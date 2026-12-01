@@ -8,7 +8,12 @@
     複数形:
         0個: #keyword: 0 複数 英語
             0個の場合も、複数形で書きます
-    不定詞と動名詞: #keyword:
+    不定詞と動名詞: #keyword:  #ref: ${typrm_files}/ref/English/Verbs_taking_ing_form_or_to_infinitive.html
+        まとめ資料:  #ref: ${typrm_files}/ref/English/Verbs_taking_ing_form_or_to_infinitive.html
+        -ing だけを取る: enjoy, skip
+        to + 動詞 だけを取る: want
+        意味が変わる: stop, remember, try
+        意味はほぼ同じ: その他
         不定詞:  #// to 未来
         動名詞:  #// 現在過去 ing
         サンプル:
@@ -72,6 +77,7 @@
         address: address reviewer's comment  #// レビュアーのコメントに対処した
         apply: apply reviewer's suggestions  #// apply comment は不自然
         accept: 受け入れる 承諾する 意見に同意したというニュアンス 実際に行動を起こしたかが不明確
+    access: access A （前置詞なし）
     after: #// 後
         A after B:  B の後の A  #// B, A の順序における A
         A before B: B の前の A  #// A, B の順序における A  #keyword: A before B
@@ -104,6 +110,7 @@
     cf.: 参照
     check: または make sure
     coalesce: 融合する。（読み：コーレース）
+    contain:  #search: 入った, 含む
     credit:  #// cresit ではない
     daily: 毎日の  #// dayly ではない
     deep: 深い  #// 対義語は shallow
@@ -213,6 +220,8 @@
         遠回しな表現を使うべきです:
             Could you please
     polling: ポーリング  #// pooling ではありません
+    populate: データを入れて使える状態にする。
+        write a record to the database よりも fill in the database よりも populate the database のほうが自然
     portion: 部分、量や割合を重視する「部分」  #keyword: English part
     practice: 練習。 best practice 最も優れている手法
     predictable: 予測可能な
@@ -252,7 +261,9 @@
         主体 supports 対象
         対象 is/are supported (by 主体)  受動態
     summary:  #// sammary ではない
+    survey: 調査
     technique:  #// tecnique ではない
+    tilde: チルダ
     time:
         on time: 時間通りに、予定された時刻にぴったりに
         be in time: 間に合う
@@ -313,7 +324,10 @@
     次:
         A の次: next to A
     解析: analyze (分析する), identify (特定する)
-    入った, 含む: __Parent__ with __Item__
+    入った, 含む:
+        - file containing secrets  #keyword: contain
+        - password file
+        - __Parent__ with __Item__
     文字化け: garbled text
     注意: attention 注意, caution 警戒, warning 警告, advice 助言
     補足, 備考, 特記事項:  #glossary: English
@@ -348,6 +362,7 @@
         一般: except for ____
         中以外: except in ____
     アスタリスク: asterisk
+    マーケット: market  #// macket ではない
     チェックをしない(オプション): chrome --no-default-browser-check  #keyword: no check option
     日時, 時間, 日付: #keyword: English date
         配達日: delivery date

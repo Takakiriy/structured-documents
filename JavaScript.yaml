@@ -415,6 +415,12 @@
                 function  a(): ClassA {}
             type-predicates:  #keyword: type-predicates, 型ガード
                 TypeScriptの型定義から型ガードを自動生成する type-predicates-generator の紹介: #ref: https://zenn.dev/kimuson/articles/type_predicates_generator
+            型チェックの健全性と完全性: #keyword:  #ref: ${typrm_files}/ref/JavaScript/soundness_completeness.html
+                （AIとの会話）:  #ref: https://claude.ai/chat/1025fa87-a43d-4910-b420-f70df36b2744
+                ゴール >> TypeScript Design Goals:  #ref: https://github.com/microsoft/TypeScript/wiki/TypeScript-Design-Goals
+                配列の共変性(covariance):  #ref: ${typrm_files}/ref/JavaScript/soundness_completeness.html
+                その他, 他の言語の対応:  #ref: ${typrm_files}/ref/JavaScript/TypeScript_Rust_Java_soundness.html
+                関連: #search: サニタイジング
             関連:
                 ユーティリティ型
         グローバル オブジェクト, グローバル変数:
@@ -1111,7 +1117,7 @@
                 replace:  #keyword: JavaScript string replace
                     基本: |
                         const  before = "abcba";
-                        const  after = before.replace(/b/g, 'x');  // "axcxa" 
+                        const  after = before.replace(/b/g, 'x');  // "axcxa"
                     複数マッチさせるとき: 第1引数は g オプションが付いた正規表現を指定してください
                     第2引数が文字列のとき:
                         第2引数に '$' を含まないとき: 置き換えた後の文字列
@@ -1259,7 +1265,7 @@
                         Array.from(new Buffer('漢 字')).map(d=>d.toString(16).toUpperCase())
             日時: #keyword: JavaScript Date,  JavaScript 日付 時間 Date
                 #ref: ${programming}/スクリプト/JavaScrpt/JavaScript.svg#Date
-                現在の日時: const  now = new Date();  #keyword: JavaScript now
+                現在の日時: const  now = new Date();  #keyword: JavaScript now,  JavaScript today
                 基本: |
                     date.getFullYear()
                     date.getMonth()    #// 0 から 11
@@ -1271,6 +1277,7 @@
                     date.toLocaleDateString()
                     date.toLocaleTimeString()
                     date.toISOString()
+                    書式, 文字列: #search: JavaScript Date format
                 ローカル タイムゾーン: #keyword: JavaScript local time zone
                     基本:
                         - date.toLocaleString()      // "2024/1/15 19:30:00"（JST の場合）
@@ -1596,7 +1603,7 @@
                             label: STATUS[key],
                         }));
                             // → [{ value: 'active', label: 'アクティブ' }, ...]
-            Union 型: #keyword: TypeScript Union, 合併型(?)  #// 複数の型のうちどれか1つの型の値をとりうる型
+            Union 型: #keyword: TypeScript Union, TypeScript type |,  TypeScript 合併型(?)  #// 複数の型のうちどれか1つの型の値をとりうる型
                 #ref: https://www.typescriptlang.org/docs/handbook/typescript-in-5-minutes.html#unions
                 複数の型:
                     サンプル: |
@@ -1630,6 +1637,7 @@
                             console.log(color);
                     参考:
                         enum と Union 型の比較: #search: TypeScript enum Union
+                （関連>> type &）: #search: intersection 型
             enum:
                 enum 型:
                     文字列の値: |  #// スタイルについて  #search: coding style const
@@ -2232,7 +2240,8 @@
                         順序が入れ替わる例: #search: parseMap
                     Map は簡単にサイズを取得できます:
                     参考: #ref: https://developer.mozilla.org/ja/docs/Web/JavaScript/Guide/Keyed_collections
-                オブジェクト, 連想配列:  #keyword: 連想配列  #// {[name: string]: boolean},  object["key1"]
+                オブジェクト, インデックス型, 連想配列:  #keyword: 連想配列, TypeScript index signature  #// {[name: string]: boolean},  object["key1"]
+                    #ref: https://typescriptbook.jp/reference/values-types-variables/object/index-signature
                     型の例: | #keyword: TypeScript dictionary type
                         Record<string, boolean>
                         {[name: string]: boolean}
@@ -3001,6 +3010,15 @@
                         Indexed Access Types: #keyword:  #ref: https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html
                 #search: JavaScript typeof
             implements, extends: #keyword: TypeScript implements,  TypeScript extends
+            Intersection 型: #keyword: TypeScript Intersection, TypeScript type &
+                サンプル: |
+                    type Dog = { name: string; bark(): void };
+                    type Cat = { name: string; meow(): void };
+
+                    function greet(pet: Dog | Cat) {
+                        console.log(pet.name);   // OK: 両方が持っている
+                        pet.bark();               // Error: Cat には bark が無いかもしれない
+                    }
             プロパティ: #keyword: JavaScript property,  JavaScript attribute  #// 属性とは言いません。データ プロパティ
                 #ref: https://typescriptbook.jp/reference/values-types-variables/object/properties-of-objects
                 参照: | #// 属性の値を参照します
@@ -5757,60 +5775,64 @@ JSON:  #keyword: JSON,  JavaScript TypeScript JSON
                 "趣味": ["読書", "旅行", "写真撮影"]
             }
         書式: #keyword: JSON forms  #ref: https://www.json.org/json-en.html
-            <object>: |
-                :== { <whitespace> }
-                :== { <whitespace> <string> <whitespace> : <value> }
-            <array>: |
-                :== [ <whitespace> ]
-                :== [ <value> ]
-                :== [ <value> , <value> ]
-                :== [ <value> , <value> , <value>, ... ]
-            <whitespace>: |
-                :== <>                              #// 文字無し
-                :== < >                             #// 空白
-                :== <\n>                            #// line feed
-                :== <\r>                            #// carriage return
-                :== <\t>                            #// tab
-                :== <whitespace> <whitespace> ...
-            <value>: |
-                :== <whitespace> <string> <whitespace>
-                :== <whitespace> <number> <whitespace>
-                :== <whitespace> <object> <whitespace>
-                :== <whitespace> <array> <whitespace>
-                :== <whitespace> true  <whitespace>     #// 大文字小文字区別なし
-                :== <whitespace> false <whitespace>     #// 大文字小文字区別なし
-                :== <whitespace> null  <whitespace>     #// 大文字小文字区別なし
-            <string>: |
-                :== ""
-                :== "<characters>"     #// ' ' で囲むのは不正です
-            <characters>: |
-                :== <any_characters>   #// <any_characters> は " と \ 以外
-                :== \"                 #// "
-                :== \\                 #// \   "a\"b" は a"b になります
-                :== \/                 #// /
-                :== \b                 #// back space という値
-                :== \f                 #// form feed という値
-                :== \n                 #// line feed という値
-                :== \r                 #// carriage return という値
-                :== \t                 #// tab という値
-                :== \u<4_hex_digits>
-            <number>: |
-                := <integer>
-                := <fraction>
-                := <exponent>
-            <integer>: |
-                :== 0
-                :== <positive_integer>
-                :== - <positive_integer>
-            <positive_integer>: |
-                :== <1-9>
-                :== <1-9> <0-9>
-                :== <1-9> <0-9> <0-9> ...
-            <fraction>: |
-                :== <0-9> . <0-9>
-                :== <0-9> ... . <0-9> ...
-            <exponent>: |
-                :== <fraction> e|E +|- <0-9>
+            BNF:
+                <object>: |
+                    :== { <whitespace> }
+                    :== { <whitespace> <string> <whitespace> : <value> }
+                <array>: |
+                    :== [ <whitespace> ]
+                    :== [ <value> ]
+                    :== [ <value> , <value> ]
+                    :== [ <value> , <value> , <value>, ... ]
+                <whitespace>: |
+                    :== <>                              #// 文字無し
+                    :== < >                             #// 空白
+                    :== <\n>                            #// line feed
+                    :== <\r>                            #// carriage return
+                    :== <\t>                            #// tab
+                    :== <whitespace> <whitespace> ...
+                <value>: |
+                    :== <whitespace> <string> <whitespace>
+                    :== <whitespace> <number> <whitespace>
+                    :== <whitespace> <object> <whitespace>
+                    :== <whitespace> <array> <whitespace>
+                    :== <whitespace> true  <whitespace>     #// 大文字小文字区別なし
+                    :== <whitespace> false <whitespace>     #// 大文字小文字区別なし
+                    :== <whitespace> null  <whitespace>     #// 大文字小文字区別なし
+                <string>: |
+                    :== ""
+                    :== "<characters>"     #// ' ' で囲むのは不正です
+                <characters>: |
+                    :== <any_characters>   #// <any_characters> は " と \ 以外
+                    :== \"                 #// "
+                    :== \\                 #// \   "a\"b" は a"b になります
+                    :== \/                 #// /
+                    :== \b                 #// back space という値
+                    :== \f                 #// form feed という値
+                    :== \n                 #// line feed という値
+                    :== \r                 #// carriage return という値
+                    :== \t                 #// tab という値
+                    :== \u<4_hex_digits>
+                <number>: |
+                    := <integer>
+                    := <fraction>
+                    := <exponent>
+                <integer>: |
+                    :== 0
+                    :== <positive_integer>
+                    :== - <positive_integer>
+                <positive_integer>: |
+                    :== <1-9>
+                    :== <1-9> <0-9>
+                    :== <1-9> <0-9> <0-9> ...
+                <fraction>: |
+                    :== <0-9> . <0-9>
+                    :== <0-9> ... . <0-9> ...
+                <exponent>: |
+                    :== <fraction> e|E +|- <0-9>
+            キーをダブルクォーテーションで囲む理由:
+                ECMAScript 3(当時の JavaScript)では、オブジェクトのキーに予約語(class、if など)を使うときは、クォートで囲む必要があるが、
+                JSON の仕様に予約語の一覧を載せること（ユーザーに気を使うこと）に Crockford は嫌ったため
         変換します:
             const  jsonTree = JSON.stringify(flatJSON, null, '    ');
             #search: JSON.stringify
@@ -6564,12 +6586,33 @@ YAML: #keyword:  #ref: https://yaml.org  #search: steps.yaml
             コード:
                 aa.bb = 12
                 aa.cc = 34
-            YAML >> :を使う場合:
+            YAML >> 基本:  #// : の右に空白が必要です
                 aa:
                     bb: 12
                     cc: 34
-            YAML >> {} を使う場合:
-                aa: {bb:12, cc:34}
+            YAML >> 1行で書く場合:
+                サンプル:
+                    aa: {bb: 12, cc: 34}
+                上記サンプルと同じ内容:
+                    aa:
+                        bb: 12
+                        cc: 34
+                紛らわしいサンプル:  #keyword: 紛らわしい YAML (s1m1)
+                    #// VSCode のパンくずリストを見れば確認できます
+                    aa:
+                        - bb: 12, cc:34    #// "12, cc:34" という値になります
+                        - "bb": 12, "cc":34    #// '12, "cc":34' という値になります
+            YAML >> 1行でシーケンス要素とマッピングを書く場合:
+                1:
+                    サンプル:
+                        aa:
+                            - bb: 12
+                    上記サンプルと同じ内容:
+                        aa: [{bb: 12}]
+                    紛らわしいサンプル:
+                        aa:
+                            - bb: 12, cc:34
+                        #search: 紛らわしい YAML (s1m1)
             解説:
                 aa がマッピング（構造体）の場合、
                     aa の中にフィールド名（bb:）を書きます。もしくは、
@@ -6847,19 +6890,22 @@ CSV:  #keyword: JavaScript CSV
 画像: #keyword: Node.js JavaScript image
     sharp: #keyword: Node.js JavaScript sharp  #ref: https://sharp.pixelplumbing.com
         プロジェクト: #keyword: sharp project
-            処理手順: #keyword: sharp project steps
+            手順: #keyword: sharp project steps  #// トリミング等の処理を繰り返し行うための手順
                 プロジェクトを VSCode で開きます:
                     #ref: ${GitHub}/MyPrivateCode/image_sharp
                 _input フォルダーに入力画像ファイルをコピーします:
                     #ref: ${GitHub}/MyPrivateCode/image_sharp/_input
                 コードを編集します:
                     #ref: ${GitHub}/MyPrivateCode/image_sharp/src/sharp.ts
+                使うモジュールをインストールします:
+                    npm ci
                 処理を実行します:
                     F5 キー
                 _output フォルダーに出力画像ファイルができます:
                     #ref: ${GitHub}/MyPrivateCode/image_sharp/_output
-            トリミング: #keyword: sharp trimming
-                処理手順: #search: sharp project steps
+            #↓ 上記「手順」で繰り返す処理の内容
+            トリミング: #keyword: sharp trimming  #// 画像の一部を切り出します
+                手順: #search: sharp project steps
                 サンプル コード: |  #ref: ${GitHub}/MyPrivateCode/image_sharp/src/sharp.ts#function  trimming
                     async function  trimming() {
                         const  files = await listUpFiles('../_input', '../_output');
@@ -6876,8 +6922,22 @@ CSV:  #keyword: JavaScript CSV
                         }
                     }
                 座標: #search: mac image width height size
+            塗りつぶし: #keyword: sharp fill,  sharp composite  #// sharp（libvips のラッパー）は、既存の画像を書き換えるモデルを採っていないため、塗りつぶしの機能は無く、重ね合わせる機能があります
+                サンプル コード: |  #ref: ${GitHub}/MyPrivateCode/image_sharp/src/sharp.ts#function  trimmingAndFill
+                    const  composited = await sharp(file.inputFilePath)
+                        .composite([{
+                            left: 440,
+                            top: 800,
+                            input: { create: { width: 60, height: 180, channels: 4, background: '#000000' } },
+                        },{
+                            left: 570,
+                            top: 800,
+                            input: { create: { width: 200, height: 180, channels: 4, background: '#000000' } },
+                        }])
+                        .toBuffer();
+                    ...
             薄くする: #keyword: image 薄くする,  明るくする brightness
-                処理手順: #search: sharp project steps
+                手順: #search: sharp project steps
                 linear: |  #ref: ${GitHub}/MyPrivateCode/image_sharp/src/sharp.ts#function  linear
                     sharp(file.inputFilePath)
                         .linear(0.5, 128)
@@ -6938,7 +6998,7 @@ CSV:  #keyword: JavaScript CSV
         document.addEventListener('keypress', keypress_ivent);
         function keypress_ivent(e) {
             document.getElementById('output').innerHTML = e.key;
-            return false; 
+            return false;
         }
 #↓コマンド
 node:  #keyword: Node.js  #ref: https://nodejs.org/en
@@ -7636,6 +7696,10 @@ npm:  #keyword: npm, Node.js package manager
                         再実行: f コマンド
                     コマンド:
                         f:  #// Press f to quit "only failed tests" mode.
+    セキュリティ:
+        npmパッケージ侵害:
+            API キー が盗まれる
+            #ref: https://x.com/aikidocommjp/status/2108324370179653795
 npx:  #keyword:  #// コマンドをダウンロードして実行します  #ref: ${programming}/スクリプト/JavaScrpt/JavaScript.svg#npx
     手順 >> 実行する:  #search: package.json scripts  >> npx を使う場合
         コマンド: npx __CommandLine__
@@ -10881,17 +10945,102 @@ Storybook:  #keyword: Storybook
         CLI: #keyword: https://www.chromatic.com/docs/cli
 Atomic Design:  #keyword:  #glossary: Atomic Design  #ref: https://bradfrost.com/blog/post/atomic-web-design/
     #keyword: Atoms, Molecules, Organisms, Templates, Pages,  React 分類 部品  #ref: ${programming}/ユーザインターフェイス/使い勝手.svg#AtomicDesign
+    全体: |
+        | 階層      | CLI での意味                                       | 内部に構成してよいもの                 |
+        |-----------|----------------------------------------------------|----------------------------------------|
+        | Pages     | 実際の値が入った最終的な実行単位                   | Templates, Organisms, Molecules, Atoms |
+        | Templates | オプション解析・引数検証・実行順序を定めた骨格     | Organisms, Molecules, Atoms            |
+        | Organisms | Molecules と Atoms を組み合わせた、まとまった機能  | Molecules, Atoms                       |
+        | Molecules | Atoms を組み合わせた、1つの意味を持つ処理          | Atoms                                  |
+        | Atoms     | それ以上分けない最小の処理                         | なし                                   |
+    #↓ 階層
     Atoms: #// 原子
-    #// Atoms: 単独コンポーネント, Molecules: 複数組合せコンポーネント
+        #// Atoms: 単独コンポーネント, Molecules: 複数組合せコンポーネント
     Molecules: #// 分子, 「モレキュール」, Atoms を組み合わせて作る部品。ほとんどない
-    #// Molecules: ～が変わる, Organisms: 組み合わせによって意味/意図が変わらない
+        #// Molecules: ～が変わる, Organisms: 組み合わせによって意味/意図が変わらない
     Organisms:  #// 有機体, 「オーガニズム」（エッチなオーガズムではないw）,  ほとんどの部品はこれ
-    #// Organisms: ～ができない, Templates: 配置を自由に変えることができる
+        #// Organisms: ～ができない, Templates: 配置を自由に変えることができる
     Templates:
-    #// Templates: ～に依存しない, Pages: 実際のデータに依存する
-    Pages:  
+        #// Templates: ～に依存しない, Pages: 実際のデータに依存する
+    Pages:
+    #↓
     参考:
         Atomic Design と、弊チームで扱うためのカスタマイズについて: #ref: https://qiita.com/putan/items/ec312314698087fca5b2
+JSDoc: #keyword:
+    書式:
+        1. コメントの記号:
+            /** で始まり */ で終わるブロックコメントであることが必須です。
+                /** — 認識される
+                /*** — アスタリスク3つ以上は認識されない
+                /* — 通常のブロックコメント。認識されない
+                // — 何行連ねても認識されない
+            先頭行が /** だけで、次の行から本文を書くのが標準です。各行頭の * は慣習で、ツールが取り除きます。無くても動きますが、付けるのが通例です。
+        2. 位置:
+            説明対象の直前にあることが必須です。これが今回の話の核心で、以下はすべて認識されません。
+                関数定義の中（{ の後）
+                関数定義の後
+                引数リストの途中
+            直前であれば、間に空行や他のコメントがあっても多くの実装は追随しますが、間に別の文（式や宣言）が挟まると、そちらに紐付くか無効になります。
+        3. 対象となる構文: |
+            宣言に対して付きます。式の位置でも変数に代入される関数なら付きます。
+                /** ... */
+                function  getOverlays() { }          // 認識される
+
+                /** ... */
+                const getOverlays = () => { };       // 認識される（const に付く）
+
+                /** ... */
+                class Masker { }                     // 認識される
+
+                class Masker {
+                    /** ... */
+                    getOverlays() { }                // メソッドも認識される
+                }
+
+                const options = {
+                    /** ... */
+                    getOverlays() { },               // オブジェクトのメソッドも認識される
+                };
+        4. 本文と型の分離:
+            説明文 — タグ不要。/** */ の先頭に置いた文が説明として扱われ、markdown として解釈される
+            型情報 — @param、@returns、@type などのタグが必須。本文の記述からは読み取られない
+        5. 型を有効にする追加条件: |
+            @param {number} などの型を TypeScript に検査させるには、次のいずれかが必要です。
+                ファイル先頭に // @ts-check を書く
+                jsconfig.json / tsconfig.json で checkJs: true を設定する
+            これらが無い場合、ホバー表示には型が出ますが、型の不一致はエラーになりません。
+        6. タグの書式: |
+            @タグ名 {型} 名前 - 説明
+            @ は行頭（先頭の * を除いた位置）にあること。行の途中に書いたものはタグとして解釈されない
+            型は { } で囲む。省略すると型なしの記述扱いになる
+            省略可能な引数は @param {string} [color]、既定値付きは @param {string} [color='#000000']
+            説明の前の - は任意
+        7. ツールごとの差:
+            条件1〜3はどのツールも共通です。それ以降は実装差があります。
+                VS Code / TypeScript — 上記の条件で動作。独自タグは無視される
+                typedoc — 認識するタグの一覧が独自で、@param などは共通だが対応していないタグもある
+                ESLint (jsdoc プラグイン) — タグの網羅性や書式を検査する。設定次第で厳しさが変わる
+    inline JSDoc:
+        サンプル: |
+            export function  getOverlays(
+                // composite() に渡すオーバーレイの配列を作る
+                regions: Region[],
+                    // 塗りつぶす領域の配列。各要素は画像左上を原点とした
+                    // ピクセル座標
+                imageWidth: number,   // 合成先の画像の幅
+                imageHeight: number,  // 合成先の画像の高さ
+                color: string = '#000000',  // 塗りつぶす色。'#000000' や 'black' などの CSS 色名
+            ): sharp.OverlayOptions[]  // composite() にそのまま渡せる配列
+            {
+                ...
+        以下についてコメントを書く場合、書く位置を以下のようにしてください。:
+            関数全体の説明: ( の直後、最初の引数より前の単独行
+            引数の説明: 引数と同じ行の行末
+            直前の引数の説明の続き: 引数の後、次の引数より前の単独行
+            戻り値の説明: 戻り値の型（無ければ ")"）の行末
+
+
+
 用語: #glossary:
     client side navigation: JavaScript でページが変わったように見せること。リンク先の HTML をロードしないため高速
     SPA: Single Page Application。複数のページをまとめることで、動作が素早くなったホームページ。

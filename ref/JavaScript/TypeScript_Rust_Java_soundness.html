@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TypeScript 以外の言語は型の保証を守っているか</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+.Page {
+    margin: 0;
+    padding: 0;
+    background: #F5F6F1;
+    color: #1E2530;
+    font-family: 'BIZ UDGothic', Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+.Code {
+    font-family: 'Iosevka', 'Consolas', 'Menlo', monospace;
+}
+
+.Header {
+    background: #1E2530;
+    color: #F5F6F1;
+    padding: 40px 6vw 34px 6vw;
+}
+
+.Header_Title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 14px 0;
+    line-height: 1.55;
+}
+
+.Header_Lead {
+    max-width: 780px;
+    color: #D6DBD3;
+    font-size: 15.5px;
+    margin: 0;
+}
+
+.Header_Lead  strong {
+    color: #FFFFFF;
+}
+
+.Section {
+    padding: 6px 6vw 14px 6vw;
+    max-width: 1040px;
+}
+
+.Section--scroll {
+    overflow-x: auto;
+}
+
+.Section_Title {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 38px 0 12px 0;
+    color: #1E2530;
+}
+
+.Section_Text {
+    font-size: 15px;
+    color: #2F3A41;
+    margin: 0 0 14px 0;
+    max-width: 860px;
+}
+
+.Section_Text  .Code,
+.Table  .Code,
+.Note  .Code {
+    font-size: 13.5px;
+    background: #E9EBE2;
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+.Lead_Line {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1E2530;
+    margin: 0 0 8px 0;
+}
+
+.Diagram_Wrap {
+    overflow-x: auto;
+    background: #FFFFFF;
+    border: 1px solid #D5D9CD;
+    border-radius: 6px;
+    padding: 16px 18px 6px 18px;
+    margin: 0 0 18px 0;
+}
+
+.Diagram_Svg {
+    width: 100%;
+    height: auto;
+    min-width: 700px;
+    font-family: 'BIZ UDGothic', Arial, sans-serif;
+}
+
+.Diagram_Caption {
+    font-size: 12.5px;
+    color: #4A545B;
+    text-align: center;
+    margin: 4px 0 12px 0;
+}
+
+.Tag_Row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0 0 16px 0;
+}
+
+.Tag {
+    flex: 1 1 280px;
+    background: #FFFFFF;
+    border: 1px solid #D5D9CD;
+    border-left: 4px solid #8C9184;
+    border-radius: 4px;
+    padding: 12px 16px;
+    font-size: 14px;
+    color: #2F3A41;
+}
+
+.Tag--reject {
+    border-left-color: #2F6E7A;
+}
+
+.Tag--runtime {
+    border-left-color: #B26A1F;
+}
+
+.Tag--escape {
+    border-left-color: #6B5FA8;
+}
+
+.Tag_Name {
+    font-weight: 700;
+    color: #1E2530;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.Case {
+    margin: 0 0 30px 0;
+}
+
+.Case_Title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    color: #1E2530;
+}
+
+.Part_Title {
+    font-size: 14.5px;
+    font-weight: 700;
+    margin: 16px 0 6px 0;
+    padding-left: 10px;
+    border-left: 3px solid #8C9184;
+    color: #1E2530;
+}
+
+.Compare--single {
+    max-width: 700px;
+}
+
+.Case_Mechanism {
+    font-size: 14.5px;
+    color: #2F3A41;
+    margin: 0 0 12px 0;
+    max-width: 860px;
+}
+
+.Compare {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.Compare_Col {
+    flex: 1 1 320px;
+    min-width: 0;
+    background: #FFFFFF;
+    border: 1px solid #D5D9CD;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.Compare_Head {
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+.Compare_Head--ts {
+    background: #FBEAE5;
+    color: #8F3822;
+}
+
+.Compare_Head--rust {
+    background: #E3EFF1;
+    color: #1B4D57;
+}
+
+.Compare_Head--java {
+    background: #FAEEDC;
+    color: #7A4710;
+}
+
+.Code_Wrap {
+    overflow-x: auto;
+    background: #1C2226;
+}
+
+.Code_Pre {
+    margin: 0;
+    padding: 14px 16px;
+    font-family: 'Iosevka', 'Consolas', 'Menlo', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #E8EBE2;
+    white-space: pre;
+}
+
+.Result {
+    padding: 10px 14px 12px 14px;
+    font-size: 13.5px;
+    color: #2F3A41;
+    border-top: 1px solid #E3E6DC;
+}
+
+.Result_Label {
+    font-weight: 700;
+    color: #1E2530;
+}
+
+.Result_Output {
+    display: block;
+    margin-top: 4px;
+    font-family: 'Iosevka', 'Consolas', 'Menlo', monospace;
+    font-size: 12.5px;
+    color: #1E2530;
+    background: #EEF0E8;
+    padding: 6px 8px;
+    border-radius: 3px;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+.TableWrap {
+    overflow-x: auto;
+    margin: 0 0 24px 0;
+}
+
+.Table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 760px;
+    background: #FFFFFF;
+    font-size: 13.8px;
+}
+
+.Table  th {
+    text-align: left;
+    background: #1E2530;
+    color: #F5F6F1;
+    padding: 10px 14px;
+    font-weight: 700;
+}
+
+.Table  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #E3E6DC;
+    color: #2F3A41;
+    vertical-align: top;
+}
+
+.Table  .Group_Head {
+    font-size: 14px;
+    padding: 9px 14px;
+    border-top: 3px solid #FFFFFF;
+}
+
+.Table  .Group_Head--reject {
+    background: #E3EFF1;
+    color: #1B4D57;
+}
+
+.Table  .Group_Head--runtime {
+    background: #FAEEDC;
+    color: #7A4710;
+}
+
+.Table  .Group_Head--escape {
+    background: #E9E6F4;
+    color: #4A3F80;
+}
+
+.Table  .Group_Head--unknown {
+    background: #E9EBE2;
+    color: #2F3A41;
+}
+
+.Mark_Ok {
+    font-weight: 700;
+    color: #1B4D57;
+}
+
+.Mark_Runtime {
+    font-weight: 700;
+    color: #7A4710;
+}
+
+.Mark_None {
+    color: #4A545B;
+}
+
+.Note {
+    margin: 0 0 16px 0;
+    padding: 12px 16px;
+    background: #FFFFFF;
+    border: 1px solid #D5D9CD;
+    border-left: 4px solid #8C9184;
+    font-size: 14px;
+    color: #2F3A41;
+    max-width: 860px;
+}
+
+.Note_Label {
+    font-weight: 700;
+    color: #1E2530;
+}
+
+.List {
+    margin: 0 0 16px 0;
+    padding-left: 22px;
+    font-size: 14.5px;
+    color: #2F3A41;
+    max-width: 860px;
+}
+
+.List  li {
+    margin-bottom: 6px;
+}
+
+.Toc {
+    margin: 26px 6vw 6px 6vw;
+    padding: 16px 22px 12px 22px;
+    max-width: 860px;
+    background: #FFFFFF;
+    border: 1px solid #D5D9CD;
+    border-radius: 6px;
+}
+
+.Toc_Title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    color: #1E2530;
+}
+
+.Toc_List {
+    margin: 0;
+    padding-left: 22px;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.Toc_Sub {
+    margin: 0 0 4px 0;
+    padding-left: 22px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.Toc_Link {
+    color: #1B4D57;
+    text-decoration: underline;
+}
+
+.Foot {
+    padding: 26px 6vw 46px 6vw;
+    border-top: 1px solid #D5D9CD;
+    color: #4A545B;
+    font-size: 13px;
+}
+
+.Foot  a {
+    color: #1B4D57;
+}
+
+</style>
+</head>
+<body class="Page">
+
+<header class="Header">
+    <h1 class="Header_Title">TypeScript 以外の言語は、型の保証を守っているか</h1>
+    <p class="Header_Lead">TypeScript で型チェックを通過するのに実行時に壊れる例を、Rust と Java で書き直して比べました。<strong>実際にコンパイルして実行できたものだけ</strong>を結果として載せ、試していないものは試していないと書いています。</p>
+</header>
+
+<nav class="Toc">
+    <h2 class="Toc_Title">目次</h2>
+    <ul class="Toc_List">
+    <li><a class="Toc_Link" href="#toc_heading_1">概要</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_2">健全性と、この資料の関係</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_3">型の保証を守る2通りの方法</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_4">対象外にするもの(前提)</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_5">検証の条件</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_6">対応表</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_7">TypeScript で欠けている点と、ほかの言語の対応</a>
+        <ul class="Toc_Sub">
+            <li><a class="Toc_Link" href="#toc_heading_8">範囲外の添字が、未定義の値のまま後続の処理へ流れる</a></li>
+            <li><a class="Toc_Link" href="#toc_heading_9">配列の共変性で、別の型の値が書き込まれる</a></li>
+            <li><a class="Toc_Link" href="#toc_heading_10">readonly が、代入で無視される</a></li>
+            <li><a class="Toc_Link" href="#toc_heading_11">タプルの長さが、pop() に追従しない</a></li>
+        </ul>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_12">結果の読み方</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_13">今回確認していないこと</a>
+    </li>
+    </ul>
+</nav>
+
+<section class="Section">
+
+    <h2 class="Section_Title" id="toc_heading_1">概要</h2>
+    <p class="Section_Text">この資料は、TypeScript で型チェックを通過するのに実行時に壊れる例を、Rust と Java で書き直して比べたものです。知りたいことは、TypeScript 以外の言語は同じ場面で型の保証を守っているか、守っているならどの時点でどう守るかです。</p>
+
+    <ul class="List">
+        <li><strong>確認できた結果:</strong> TypeScript は、<span class="Code">strict</span> などを有効にしても通過し、実行時に壊れました。Rust は危険な書き方をコンパイル時に拒否し、Java は違反した瞬間に実行時の例外で止めました。</li>
+        <li><strong>載せている結果:</strong> 実際にコンパイルして実行したものだけです。試していないものは「未検証」と書いています。</li>
+        <li><strong>対象外にしたもの:</strong> <span class="Code">any</span> や <span class="Code">unsafe</span> のように、書いた人が「安全でない」と自分で明示する操作です。詳しくは「対象外にするもの(前提)」にあります。</li>
+    </ul>
+
+</section>
+
+<section class="Section Section--scroll">
+
+    <h2 class="Section_Title" id="toc_heading_2">健全性と、この資料の関係</h2>
+    <p class="Lead_Line">健全な型システムと、そうでない型システムの違いを、2つの集合の関係で表した図です。</p>
+
+    <div class="Diagram_Wrap">
+        <svg class="Diagram_Svg" viewBox="0 0 900 290" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="200" cy="125" rx="160" ry="100" fill="#2F6E7A" fill-opacity="0.12" stroke="#2F6E7A" stroke-width="2"></ellipse>
+            <ellipse cx="200" cy="145" rx="100" ry="50" fill="#C1543A" fill-opacity="0.14" stroke="#A6432B" stroke-width="2"></ellipse>
+            <text x="200" y="52" font-size="14" font-weight="700" fill="#1B4D57" text-anchor="middle">実際に安全なプログラム</text>
+            <text x="200" y="142" font-size="13.5" font-weight="700" fill="#8F3822" text-anchor="middle">型チェックを通過する</text>
+            <text x="200" y="161" font-size="13.5" font-weight="700" fill="#8F3822" text-anchor="middle">プログラム</text>
+            <text x="200" y="252" font-size="15" font-weight="700" fill="#1E2530" text-anchor="middle">健全である</text>
+            <text x="200" y="273" font-size="12.5" fill="#2F3A41" text-anchor="middle">実際に安全 ⊇ 型チェックを通過する</text>
+
+            <ellipse cx="640" cy="125" rx="160" ry="100" fill="#2F6E7A" fill-opacity="0.12" stroke="#2F6E7A" stroke-width="2"></ellipse>
+            <ellipse cx="750" cy="135" rx="110" ry="55" fill="#C1543A" fill-opacity="0.14" stroke="#A6432B" stroke-width="2"></ellipse>
+            <text x="620" y="52" font-size="14" font-weight="700" fill="#1B4D57" text-anchor="middle">実際に安全なプログラム</text>
+            <text x="712" y="130" font-size="13.5" font-weight="700" fill="#8F3822" text-anchor="middle">型チェックを通過する</text>
+            <text x="712" y="149" font-size="13.5" font-weight="700" fill="#8F3822" text-anchor="middle">プログラム</text>
+            <circle cx="835" cy="135" r="7" fill="#A6432B"></circle>
+            <line x1="835" y1="142" x2="835" y2="200" stroke="#A6432B" stroke-width="1.4"></line>
+            <text x="835" y="218" font-size="12.5" font-weight="700" fill="#8F3822" text-anchor="middle">安全でないのに通過する</text>
+            <text x="835" y="235" font-size="12.5" font-weight="700" fill="#8F3822" text-anchor="middle">プログラム</text>
+            <text x="640" y="252" font-size="15" font-weight="700" fill="#1E2530" text-anchor="middle">健全でない</text>
+            <text x="640" y="273" font-size="12.5" fill="#2F3A41" text-anchor="middle">はみ出す点が1つでもある</text>
+        </svg>
+        <p class="Diagram_Caption">左は通過する集合が安全な集合の中に収まっている状態、右は収まりきらない点がある状態</p>
+    </div>
+
+    <p class="Section_Text"><strong>健全性(soundness)</strong>とは、型チェックを通過したプログラムが、実行時に型の保証を破らない性質です。「型チェックを通過するプログラム」の集合が「実際に安全なプログラム」の集合の中に収まっているとき、その型システムは健全です。通過するのに安全でないプログラムが1つでもあれば、健全ではありません。</p>
+
+    <p class="Section_Text"><strong>TypeScript と健全性:</strong> 公式 wiki の Non-goals に「Apply a sound or "provably correct" type system. Instead, strike a balance between correctness and productivity.」とあり、健全性を設計目標にしていません。ただし「放棄している」と言うと、部分的には守っている実態と合いません。この資料の例は、最大設定でも健全でない箇所が残ることを示しています。</p>
+
+    <p class="Section_Text"><strong>この資料との関係:</strong> 以降の例は、すべて「型チェックを通過するのに、実行時に型の保証が破れる」例、つまり TypeScript の健全性の穴です。Rust と Java は、その穴をコンパイル時に拒否するか、実行時に検査するかのどちらかで守っていました。ただし、Rust や Java が健全だと示す資料ではありません。示しているのは、ここで試した例での反応の違いだけです。</p>
+
+    <div class="Note">
+        <span class="Note_Label">扱わないこと　</span>完全性(安全なプログラムを型チェックが弾いてしまわないか)は、この資料では扱いません。健全性と完全性の違い、静的チェックと動的チェックの関係は、別資料 <span class="Code">soundness_completeness.html</span> にあります。
+    </div>
+
+</section>
+
+<section class="Section Section--scroll">
+
+    <h2 class="Section_Title" id="toc_heading_3">型の保証を守る2通りの方法</h2>
+    <p class="Lead_Line">同じ危険なコードに対して、3つの言語がどの時点で、どう反応したかを並べた図です。</p>
+
+    <div class="Diagram_Wrap">
+        <svg class="Diagram_Svg" viewBox="0 0 840 330" xmlns="http://www.w3.org/2000/svg">
+            <rect x="20" y="16" width="140" height="36" fill="#1E2530"></rect>
+            <text x="90" y="39" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">言語</text>
+            <rect x="170" y="16" width="310" height="36" fill="#1E2530"></rect>
+            <text x="325" y="39" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">コンパイル時</text>
+            <rect x="490" y="16" width="330" height="36" fill="#1E2530"></rect>
+            <text x="655" y="39" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">実行時</text>
+
+            <rect x="20" y="64" width="140" height="76" fill="#E3EFF1" stroke="#2F6E7A" stroke-width="1.4"></rect>
+            <text x="90" y="108" font-size="16" font-weight="700" fill="#1B4D57" text-anchor="middle">Rust</text>
+            <rect x="170" y="64" width="310" height="76" fill="#E3EFF1" stroke="#2F6E7A" stroke-width="1.4"></rect>
+            <text x="325" y="96" font-size="14" font-weight="700" fill="#1B4D57" text-anchor="middle">危険な書き方を拒否する</text>
+            <text x="325" y="118" font-size="12.5" fill="#1B4D57" text-anchor="middle">E0308 / E0599</text>
+            <rect x="490" y="64" width="330" height="76" fill="#F5F6F1" stroke="#8C9184" stroke-width="1.4" stroke-dasharray="5 4"></rect>
+            <text x="655" y="96" font-size="13.5" fill="#2F3A41" text-anchor="middle">拒否された形は実行まで届かない</text>
+            <text x="655" y="118" font-size="12.5" fill="#2F3A41" text-anchor="middle">範囲外アクセスだけは panic で停止</text>
+
+            <rect x="20" y="152" width="140" height="76" fill="#FAEEDC" stroke="#B26A1F" stroke-width="1.4"></rect>
+            <text x="90" y="196" font-size="16" font-weight="700" fill="#7A4710" text-anchor="middle">Java</text>
+            <rect x="170" y="152" width="310" height="76" fill="#F5F6F1" stroke="#8C9184" stroke-width="1.4" stroke-dasharray="5 4"></rect>
+            <text x="325" y="184" font-size="13.5" fill="#2F3A41" text-anchor="middle">配列の共変は通過する</text>
+            <text x="325" y="206" font-size="12.5" fill="#2F3A41" text-anchor="middle">ジェネリクスの共変は拒否する</text>
+            <rect x="490" y="152" width="330" height="76" fill="#FAEEDC" stroke="#B26A1F" stroke-width="1.4"></rect>
+            <text x="655" y="184" font-size="14" font-weight="700" fill="#7A4710" text-anchor="middle">違反した瞬間に例外で止める</text>
+            <text x="655" y="206" font-size="12.5" fill="#7A4710" text-anchor="middle">ArrayStoreException / ArrayIndexOutOfBoundsException</text>
+
+            <rect x="20" y="240" width="140" height="76" fill="#FBEAE5" stroke="#A6432B" stroke-width="1.4"></rect>
+            <text x="90" y="284" font-size="16" font-weight="700" fill="#8F3822" text-anchor="middle">TypeScript</text>
+            <rect x="170" y="240" width="310" height="76" fill="#F5F6F1" stroke="#8C9184" stroke-width="1.4" stroke-dasharray="5 4"></rect>
+            <text x="325" y="272" font-size="13.5" fill="#2F3A41" text-anchor="middle">今回の例はすべて通過する</text>
+            <text x="325" y="294" font-size="12.5" fill="#2F3A41" text-anchor="middle">strict など厳しい設定でも通過する</text>
+            <rect x="490" y="240" width="330" height="76" fill="#FBEAE5" stroke="#A6432B" stroke-width="1.4"></rect>
+            <text x="655" y="272" font-size="14" font-weight="700" fill="#8F3822" text-anchor="middle">型の検査が実行時に存在しない</text>
+            <text x="655" y="294" font-size="12.5" fill="#8F3822" text-anchor="middle">誤った値がそのまま流れ、後で壊れる</text>
+        </svg>
+        <p class="Diagram_Caption">実線の枠は「その時点で保証を守る処理がある」、破線の枠は「その時点では何も起きない」を表す</p>
+    </div>
+
+    <p class="Section_Text">言語が型の保証を守る方法は、次の2通りに分けられます(3つ目の「安全でない操作を明示させる」方法は、次の章の通り対象外です)。</p>
+
+    <div class="Tag_Row">
+        <div class="Tag Tag--reject">
+            <span class="Tag_Name">コンパイル時に拒否する</span>
+            型の互換ルールを厳しくして、危険な代入そのものを許しません。今回は Rust で確認しました。
+        </div>
+        <div class="Tag Tag--runtime">
+            <span class="Tag_Name">実行時に検査する</span>
+            型情報を実行時にも持ち、違反した瞬間に例外を出します。今回は Java で確認しました。
+        </div>
+    </div>
+
+</section>
+
+<section class="Section Section--scroll">
+
+    <h2 class="Section_Title" id="toc_heading_4">対象外にするもの(前提)</h2>
+    <p class="Section_Text">この資料は、書いた人が「安全でない」と自分で明示する操作を対象外にします。型システムが許可した結果ではなく、書いた人が検査を止めた結果だからです。対象は、こうした操作を書かなくても型チェックを通過する例に絞ります。</p>
+
+    <div class="TableWrap">
+        <table class="Table">
+            <thead>
+                <tr>
+                    <th>言語</th>
+                    <th>対象外にするキーワード</th>
+                    <th>書き方の意味</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>TypeScript</td>
+                    <td><span class="Code">any</span></td>
+                    <td>型の検査を止める</td>
+                </tr>
+                <tr>
+                    <td>TypeScript</td>
+                    <td><span class="Code">as</span></td>
+                    <td>型アサーション(書いた人が型を主張する)</td>
+                </tr>
+                <tr>
+                    <td>TypeScript</td>
+                    <td><span class="Code">!</span></td>
+                    <td>非 null アサーション</td>
+                </tr>
+                <tr>
+                    <td>TypeScript</td>
+                    <td><span class="Code">@ts-ignore</span>・<span class="Code">@ts-expect-error</span></td>
+                    <td>型エラーの表示を抑止する</td>
+                </tr>
+                <tr>
+                    <td>TypeScript</td>
+                    <td><span class="Code">x is T</span></td>
+                    <td>ユーザー定義の型ガード(書いた人が判定を主張する)</td>
+                </tr>
+                <tr>
+                    <td>Rust</td>
+                    <td><span class="Code">unsafe</span></td>
+                    <td>コンパイラの検査が及ばない操作を書いた人の責任で行う</td>
+                </tr>
+                <tr>
+                    <td>Java</td>
+                    <td><span class="Code">@SuppressWarnings("unchecked")</span></td>
+                    <td>未検査の警告を抑止する</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="Note">
+        <span class="Note_Label">この一覧について　</span>「検査を止める、または書いた人の責任にする書き方」という一般的な理解に基づいて列挙したもので、すべての挙動を今回動かして確認したわけではありません。<span class="Code">JSON.parse</span> の戻り値は <span class="Code">any</span> なので、これを使う例も対象外にしました。
+    </div>
+
+</section>
+
+<section class="Section">
+
+    <h2 class="Section_Title" id="toc_heading_5">検証の条件</h2>
+    <p class="Section_Text">結果は、次の環境で実際にコンパイルして実行したものです。バージョンやフラグが変わると、結果が変わる可能性があります。</p>
+
+    <div class="TableWrap">
+        <table class="Table">
+            <thead>
+                <tr>
+                    <th>言語</th>
+                    <th>処理系</th>
+                    <th>設定と実行方法</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>TypeScript</td>
+                    <td>tsc 7.0.2</td>
+                    <td><span class="Code">strict</span>・<span class="Code">noUncheckedIndexedAccess</span>・<span class="Code">exactOptionalPropertyTypes</span>・<span class="Code">noPropertyAccessFromIndexSignature</span> をすべて有効にしてコンパイル。実行は <span class="Code">node --experimental-strip-types</span></td>
+                </tr>
+                <tr>
+                    <td>Rust</td>
+                    <td>rustc 1.97.0</td>
+                    <td><span class="Code">--edition 2021</span> でコンパイルし、実行</td>
+                </tr>
+                <tr>
+                    <td>Java</td>
+                    <td>OpenJDK 21.0.12.1</td>
+                    <td><span class="Code">javac</span> でコンパイルし、<span class="Code">java</span> で実行</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<section class="Section Section--scroll">
+
+    <h2 class="Section_Title" id="toc_heading_6">対応表</h2>
+    <p class="Section_Text">TypeScript で型チェックを通過するのに実行時に壊れた例を、「型の保証を守る2通りの方法」の分類ごとに並べた表です。対象外にした操作(<span class="Code">any</span>・<span class="Code">as</span>・<span class="Code">unsafe</span> など)を使う例は含めていません。各行は、その言語がその例を分類の方法で守ったことを表します。「未検証」は、今回試していないことを表します。</p>
+
+    <div class="TableWrap">
+        <table class="Table">
+            <thead>
+                <tr>
+                    <th>TypeScript で破れた例</th>
+                    <th>言語</th>
+                    <th>結果</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><th class="Group_Head Group_Head--reject" colspan="3">コンパイル時に拒否する</th></tr>
+                <tr>
+                    <td><span class="Code">readonly</span> の無視</td>
+                    <td>Rust</td>
+                    <td>E0308(共有参照から書き込み可能な参照への代入は拒否される)</td>
+                </tr>
+                <tr>
+                    <td>タプルの <span class="Code">pop()</span> 後の要素アクセス</td>
+                    <td>Rust</td>
+                    <td>E0599(タプルに <span class="Code">pop</span> が無い)</td>
+                </tr>
+                <tr>
+                    <td>ジェネリクスの共変(<span class="Code">List&lt;Dog&gt;</span> を <span class="Code">List&lt;Animal&gt;</span> に代入)</td>
+                    <td>Java</td>
+                    <td>incompatible types のコンパイルエラー</td>
+                </tr>
+                <tr>
+                    <td>配列の共変性</td>
+                    <td>Rust</td>
+                    <td>E0308。ただし構造体に部分型が無く、無関係な型として拒否されただけなので、比較対象にならない</td>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr><th class="Group_Head Group_Head--runtime" colspan="3">実行時に検査する</th></tr>
+                <tr>
+                    <td>配列の共変性</td>
+                    <td>Java</td>
+                    <td>ArrayStoreException(書き込みの瞬間に止まる)</td>
+                </tr>
+                <tr>
+                    <td>配列の範囲外アクセス</td>
+                    <td>Java</td>
+                    <td>ArrayIndexOutOfBoundsException</td>
+                </tr>
+                <tr>
+                    <td>配列の範囲外アクセス</td>
+                    <td>Rust</td>
+                    <td>panic(index out of bounds)</td>
+                </tr>
+            </tbody>
+            <tbody>
+                <tr><th class="Group_Head Group_Head--unknown" colspan="3">どの分類になるか未検証</th></tr>
+                <tr>
+                    <td>メソッド記法の引数の双変</td>
+                    <td>Rust・Java</td>
+                    <td class="Mark_None">未検証</td>
+                </tr>
+                <tr>
+                    <td>余分なキーが実体に残る</td>
+                    <td>Rust・Java</td>
+                    <td class="Mark_None">未検証</td>
+                </tr>
+                <tr>
+                    <td><span class="Code">readonly</span> の無視</td>
+                    <td>Java</td>
+                    <td class="Mark_None">未検証</td>
+                </tr>
+                <tr>
+                    <td>タプルの <span class="Code">pop()</span> 後の要素アクセス</td>
+                    <td>Java</td>
+                    <td class="Mark_None">未検証</td>
+                </tr>
+                <tr>
+                    <td>ジェネリクスの共変</td>
+                    <td>Rust</td>
+                    <td class="Mark_None">未検証</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</section>
+
+<section class="Section Section--scroll">
+
+    <h2 class="Section_Title" id="toc_heading_7">TypeScript で欠けている点と、ほかの言語の対応</h2>
+    <p class="Section_Text">対応表のうち、TypeScript 側で型の保証が欠けている点を章ごとに示し、そのあとにほかの言語の対応状況を並べます。各ブロックでは、型チェッカーが何を根拠に判定したかを先に書き、結果を後に書いています。</p>
+
+    <div class="Case">
+        <h3 class="Case_Title" id="toc_heading_8">範囲外の添字が、未定義の値のまま後続の処理へ流れる</h3>
+        <h4 class="Part_Title">TypeScript で欠けている点</h4>
+        <p class="Case_Mechanism">TypeScript は、配列の添字アクセスの型を要素の型そのものとして扱います(<span class="Code">noUncheckedIndexedAccess</span> が無効のとき)。長さの検査は実行時に存在しないため、範囲外の添字は <span class="Code">undefined</span> を返し、後続の処理で壊れます。</p>
+        <div class="Compare Compare--single">
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--ts">TypeScript</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">const scores: number[] = [10, 20];
+console.log(scores[5].toFixed(1));</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">strict のみ:</span> コンパイルを通過し、実行すると
+                    <span class="Result_Output">TypeError: Cannot read properties of undefined (reading 'toFixed')</span>
+                    <span class="Result_Label">noUncheckedIndexedAccess を有効にした場合:</span>
+                    <span class="Result_Output">error TS2532: Object is possibly 'undefined'.</span>
+                </div>
+            </div>
+        </div>
+        <h4 class="Part_Title">ほかの言語の対応状況</h4>
+        <p class="Case_Mechanism">Java と Rust は、添字アクセスのたびに長さを実行時に検査します。</p>
+        <div class="Compare">
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--java">Java</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">int[] scores = { 10, 20 };
+System.out.println(scores[args.length + 5]);</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">結果:</span> コンパイルを通過し、実行すると
+                    <span class="Result_Output">ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 2</span>
+                </div>
+            </div>
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--rust">Rust</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">let scores: Vec&lt;i32&gt; = vec![10, 20];
+let i = scores.len() + 3;
+println!("{}", scores[i]);</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">結果:</span> コンパイルを通過し、実行すると
+                    <span class="Result_Output">panicked: index out of bounds: the len is 2 but the index is 5</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="Case">
+        <h3 class="Case_Title" id="toc_heading_9">配列の共変性で、別の型の値が書き込まれる</h3>
+        <h4 class="Part_Title">TypeScript で欠けている点</h4>
+        <p class="Case_Mechanism">TypeScript は、<span class="Code">Dog[]</span> を <span class="Code">Animal[]</span> として扱うことをコンパイル時に許可します。配列は自分の要素の型を実行時に持たないため、別の型の値を書き込んでも検査されず、そのまま書き込めてしまいます。</p>
+        <div class="Compare Compare--single">
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--ts">TypeScript</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">function addStray(animals: Animal[]): void {
+    const rogue: RogueDog = {
+        name: 'Stray',
+        dangerouslySetInnerHTML: 'x',
+    };
+    animals.push(rogue);
+}
+
+const dogs: Dog[] = [
+    { name: 'Pochi', breed: 'Shiba' },
+];
+addStray(dogs);
+for (const dog of dogs) {
+    console.log(dog.breed.toUpperCase());
+}</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">結果:</span> コンパイルを通過し、実行すると 1 件目の表示後に
+                    <span class="Result_Output">SHIBA
+TypeError: Cannot read properties of undefined (reading 'toUpperCase')</span>
+                </div>
+            </div>
+        </div>
+        <h4 class="Part_Title">ほかの言語の対応状況</h4>
+        <p class="Case_Mechanism">Java は、TypeScript と同じように <span class="Code">Dog[]</span> を <span class="Code">Animal[]</span> として扱うことをコンパイル時に許可します。ただし配列が自分の要素の型を実行時に覚えているので、別の型の値を書き込もうとした瞬間に例外を出します。Rust は構造体に部分型が無く、同じ形のコードを書けません。</p>
+        <div class="Compare">
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--java">Java</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">Dog[] dogs = new Dog[] { new Dog() };
+Animal[] animals = dogs;
+animals[0] = new RogueDog();
+System.out.println(dogs[0].breed);</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">結果:</span> コンパイルを通過し、書き込みの瞬間に
+                    <span class="Result_Output">ArrayStoreException: Covariance$RogueDog</span>
+                </div>
+            </div>
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--rust">Rust</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">fn add_stray(animals: &amp;mut Vec&lt;Animal&gt;) {
+    animals.push(Animal { name: "Stray".into() });
+}
+
+let mut dogs: Vec&lt;Dog&gt; = vec![
+    Dog { name: "Pochi".into(), breed: "Shiba".into() },
+];
+add_stray(&amp;mut dogs);</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">結果:</span> コンパイルが失敗
+                    <span class="Result_Output">error[E0308]: mismatched types</span>
+                    <span class="Code">Dog</span> と <span class="Code">Animal</span> は無関係な別の型です。拒否された理由が TypeScript と同じ判断ではないため、公平な比較ではありません。
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="Case">
+        <h3 class="Case_Title" id="toc_heading_10">readonly が、代入で無視される</h3>
+        <h4 class="Part_Title">TypeScript で欠けている点</h4>
+        <p class="Case_Mechanism">TypeScript は、<span class="Code">readonly</span> の有無を型の互換性の判定に使いません。そのため <span class="Code">readonly</span> なプロパティを持つ型の値を、書き込み可能な型の変数に代入でき、例外も出ずに値が書き換わります。</p>
+        <div class="Compare Compare--single">
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--ts">TypeScript</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">const frozen: { readonly count: number } = { count: 1 };
+const mutable: { count: number } = frozen;
+mutable.count = 99;
+console.log(frozen.count);</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">結果:</span> コンパイルを通過し、実行すると
+                    <span class="Result_Output">99</span>
+                </div>
+            </div>
+        </div>
+        <h4 class="Part_Title">ほかの言語の対応状況</h4>
+        <p class="Case_Mechanism">Rust は、共有参照(<span class="Code">&amp;i32</span>)から書き込み可能な参照(<span class="Code">&amp;mut i32</span>)への代入を拒否します。Java は未検証です。</p>
+        <div class="Compare">
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--rust">Rust</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">let x = 1;
+let shared: &amp;i32 = &amp;x;
+let exclusive: &amp;mut i32 = shared;
+*exclusive = 99;</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">結果:</span> コンパイルが失敗
+                    <span class="Result_Output">error[E0308]: mismatched types</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="Case">
+        <h3 class="Case_Title" id="toc_heading_11">タプルの長さが、pop() に追従しない</h3>
+        <h4 class="Part_Title">TypeScript で欠けている点</h4>
+        <p class="Case_Mechanism">TypeScript のタプル型 <span class="Code">[number, number]</span> は、<span class="Code">pop()</span> で長さが変わっても型が追従しません。</p>
+        <div class="Compare Compare--single">
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--ts">TypeScript</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">const pair: [number, number] = [1, 2];
+pair.pop();
+console.log(pair[1].toFixed(1));</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">結果:</span> 最大設定でもコンパイルを通過し、実行すると
+                    <span class="Result_Output">TypeError: Cannot read properties of undefined (reading 'toFixed')</span>
+                </div>
+            </div>
+        </div>
+        <h4 class="Part_Title">ほかの言語の対応状況</h4>
+        <p class="Case_Mechanism">Rust のタプルは長さが型に含まれ、<span class="Code">pop</span> というメソッド自体がありません。Java は未検証です。</p>
+        <div class="Compare">
+            <div class="Compare_Col">
+                <div class="Compare_Head Compare_Head--rust">Rust</div>
+                <div class="Code_Wrap"><pre class="Code_Pre">let mut pair: (i32, i32) = (1, 2);
+pair.pop();</pre></div>
+                <div class="Result">
+                    <span class="Result_Label">結果:</span> コンパイルが失敗
+                    <span class="Result_Output">error[E0599]: no method named `pop` found for tuple `(i32, i32)`</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<section class="Section">
+
+    <h2 class="Section_Title" id="toc_heading_12">結果の読み方</h2>
+
+    <ul class="List">
+        <li><strong>違いは、違反した値がプログラムの中に流れ込むかどうかです。</strong> Java の配列も、コンパイル時には TypeScript と同じように通ります。しかし書き込みの瞬間に例外が出るので、誤った型の値が配列に残りません。TypeScript は誤った値が残ったまま進み、後で別の場所で壊れます。</li>
+        <li><strong>TypeScript に実行時の検査が無いのは、設計の結果です。</strong> TypeScript の Design Goals には「完全に消去可能な構造的型システムを使う」とあり、Non-Goals には「実行時の型情報を追加しない」「sound な型システムを適用しない」とあります。型は実行時に消えるため、Java のように実行時に検査する手段がありません。この点は、公式 wiki の原文(<span class="Code">TypeScript-Design-Goals.md</span>)を直接読んで確認しました。Non-Goals の該当行は「Apply a sound or "provably correct" type system. Instead, strike a balance between correctness and productivity.」(sound な型システムの適用は目標ではなく、代わりに正しさと生産性のバランスを取る)です。確認は 2026 年 11 月 1 日時点で、将来、文面が変わる可能性はあります。</li>
+        <li><strong>Java の <span class="Code">ArrayStoreException</span> や <span class="Code">ArrayIndexOutOfBoundsException</span> は、動的チェックの一種です。</strong> 静的チェックが通した後で、実行時の検査が保証を守っています。別資料 <span class="Code">soundness_completeness.html</span> の「静的チェックと動的チェック」の関係と同じ構図です。</li>
+    </ul>
+
+    <div class="Note">
+        <span class="Note_Label">この比較で言えないこと　</span>Rust の構造体には部分型が無いため、TypeScript と Rust の差は「Rust のほうが厳密に判定している」だけでは説明できません。そもそも書ける型の関係が違います。
+    </div>
+
+</section>
+
+<section class="Section">
+
+    <h2 class="Section_Title" id="toc_heading_13">今回確認していないこと</h2>
+
+    <ul class="List">
+        <li>Java や Scala の型システムにも、健全性の穴が見つかったことがあります。これは今回の検索結果にあった掲示板の書き込みで知った内容で、論文などの一次情報は確認していません。</li>
+        <li>Haskell・OCaml・Kotlin は、サンドボックスに処理系が無く試していません。</li>
+        <li>メソッドの引数の双変、余分なキーが実体に残る例は、Rust・Java では試していません。</li>
+        <li>上の表で「コンパイル時に拒否」とした例も、書き方を変えれば通過する可能性があります。今回示したのは、特定の書き方に対する結果です。</li>
+    </ul>
+
+</section>
+
+<footer class="Foot">
+    <p>Sources:</p>
+    <p><a href="https://jopemachine.github.io/2021/11/17/Typescript-Design-Goals">Typescript의 Design goals</a>、<a href="https://dsebastien.net/blog/2020-04-25-typescript-non-goals">Discover the Non-Goals of TypeScript</a>、<a href="https://github.com/microsoft/TypeScript/wiki/TypeScript-Design-Goals">TypeScript Design Goals(公式 wiki)</a></p>
+</footer>
+
+</body>
+</html>

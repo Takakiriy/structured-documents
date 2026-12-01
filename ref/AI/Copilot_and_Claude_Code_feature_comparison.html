@@ -1,0 +1,635 @@
+<!-- AI-generated code -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VS Code で Claude を使う3つの方法の機能比較</title>
+<!-- フォントはネット接続時のみ読み込まれる。オフラインでは OS の代替フォントで表示される
+     Fonts load only when online. Offline, the OS fallback fonts are used -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/index.css">
+<style>
+    .page {
+        margin: 0;
+        background: #f7f8fa;
+        color: #1a1a1a;
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+    .main {
+        box-sizing: border-box;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 16px 16px 48px;
+    }
+    .page_title {
+        font-size: 1.6em;
+        line-height: 1.4;
+        margin: 16px 0 8px;
+    }
+    .lead {
+        margin: 0 0 24px;
+    }
+    .section {
+        background: #ffffff;
+        border: 1px solid #d5d9e0;
+        border-radius: 10px;
+        padding: 16px;
+        margin: 0 0 24px;
+    }
+    .section_title {
+        font-size: 1.3em;
+        line-height: 1.4;
+        margin: 0 0 12px;
+    }
+    .memo {
+        color: #333333;
+        font-size: 0.85em;
+        line-height: 1.8;
+        margin: 0 0 24px;
+    }
+    .sub_title {
+        font-size: 1.1em;
+        line-height: 1.4;
+        margin: 24px 0 8px;
+        padding-left: 10px;
+        border-left: 4px solid #1a4d8f;
+    }
+    .paragraph {
+        margin: 0 0 12px;
+    }
+    .note {
+        color: #333333;
+        font-size: 0.95em;
+        margin: 8px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* 横並び。幅が足りないときは縦積みに折り返す
+       Side by side; wraps into a vertical stack when the width is not enough */
+    .card_row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .card {
+        flex: 1 1 200px;
+        box-sizing: border-box;
+        border: 2px solid #c9d3e3;
+        border-radius: 10px;
+        padding: 10px 14px;
+        background: #fbfcfe;
+    }
+    .card_title {
+        font-weight: bold;
+        margin: 0 0 4px;
+    }
+    .card_text {
+        margin: 0;
+    }
+
+    /* 図: 画面幅に合わせて縮小し、33% より小さくなる幅では横スクロール
+       Figures shrink to the screen width; below 33% scale they scroll horizontally */
+    .figure_box {
+        overflow-x: auto;
+        margin: 8px 0 12px;
+    }
+    .diagram {
+        display: block;
+        width: 100%;
+        min-width: 251px;
+        height: auto;
+    }
+
+    /* コードと表: 文字を画面幅に比例させ、下限は 16px の 33%
+       Code and tables: font scales with the screen width, lower limit is 33% of 16px */
+    .code_block {
+        overflow-x: auto;
+        margin: 8px 0 12px;
+        padding: 12px;
+        background: #f1f3f6;
+        border: 1px solid #d5d9e0;
+        border-radius: 8px;
+        color: #111111;
+        font-family: Iosevka, "BIZ UDGothic", monospace;
+        font-size: clamp(5.28px, calc((100vw - 64px) / 34), 16px);
+        line-height: 1.6;
+    }
+    .table_box {
+        overflow-x: auto;
+        margin: 8px 0 12px;
+        font-size: clamp(5.28px, calc((100vw - 48px) / 46), 16px);
+    }
+    .table {
+        width: 100%;
+        min-width: 46em;
+        border-collapse: collapse;
+    }
+    .table_head {
+        background: #e8edf5;
+        text-align: left;
+    }
+    .table_cell {
+        border: 1px solid #c9d0db;
+        padding: 6px 10px;
+        vertical-align: top;
+    }
+    .table_cell_name {
+        border: 1px solid #c9d0db;
+        padding: 6px 10px;
+        vertical-align: top;
+        font-weight: bold;
+        width: 18%;
+    }
+    .table_cell_differs {
+        border: 1px solid #c9d0db;
+        padding: 6px 10px;
+        vertical-align: top;
+        background: #fff7f0;
+    }
+    .inline_code {
+        font-family: Iosevka, "BIZ UDGothic", monospace;
+        background: #eef1f5;
+        padding: 0 4px;
+        border-radius: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    /* 根拠の区分。色だけでなく記号と文字でも区別する
+       Evidence labels; distinguished by symbol and text, not only by color */
+    .tag_docs {
+        display: inline-block;
+        border: 1px solid #1a4d8f;
+        color: #1a4d8f;
+        background: #eef3fb;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+    .tag_memory {
+        display: inline-block;
+        border: 1px solid #6a4a00;
+        color: #6a4a00;
+        background: #fff8e1;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+    .tag_guess {
+        display: inline-block;
+        border: 1px solid #4a4a4a;
+        color: #333333;
+        background: #f0f0f0;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+    .tag_unknown {
+        display: inline-block;
+        border: 1px solid #a3280b;
+        color: #a3280b;
+        background: #fff0ec;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+
+    .check_list {
+        margin: 0;
+        padding-left: 1.4em;
+    }
+    .check_item {
+        margin: 0 0 10px;
+    }
+    .check_result {
+        display: block;
+        color: #1a4d8f;
+    }
+
+    /* SVG の部品 / SVG parts */
+    .svg_box_form1 { fill: #eef3fb; stroke: #1a4d8f; stroke-width: 2; }
+    .svg_box_common { fill: #f3f5f8; stroke: #4a5566; stroke-width: 2; }
+    .svg_box_form2 { fill: #fff4ec; stroke: #b23c0b; stroke-width: 2; }
+    .svg_box_unknown { fill: #ffffff; stroke: #a3280b; stroke-width: 2; stroke-dasharray: 8 5; }
+    .svg_arrow { stroke: #333333; stroke-width: 2; fill: none; }
+    .svg_arrow_head { fill: #333333; }
+    .svg_title { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 17px; font-weight: bold; fill: #1a1a1a; }
+    .svg_text { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 14px; fill: #1a1a1a; }
+    .svg_text_small { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 13px; fill: #333333; }
+</style>
+</head>
+<body class="page">
+<main class="main">
+
+<h1 class="page_title">VS Code で Claude を使う3つの方法の機能比較</h1>
+<p class="lead">VS Code で Claude を使う方法は3通りあります。形1は Copilot Chat の中で Claude を選ぶ方法、形2は Copilot と Claude Code を同じ VS Code で同時に使う方法、形3は Claude Code だけを使う方法です。形2では、入力中の補完(灰色の候補を Tab で確定する機能)を Copilot が出し、大きな作業を Claude Code に指示します。この資料は、導入前の時点(2026年9月30日)で分かっている範囲で3つを比較し、導入の手順をまとめたものです。</p>
+<p class="memo">各項目の根拠: <span class="tag_docs">● 確認済</span> 公式ドキュメントで確認 / <span class="tag_memory">○ 記憶</span> 以前のドキュメントの記憶で、今回は未確認 / <span class="tag_guess">△ 推測</span> 仕組みからの推測 / <span class="tag_unknown">? 不明</span> ドキュメントに記述がなく判断できない</p>
+
+<section class="section">
+    <h2 class="section_title">1. 全体像</h2>
+    <p class="paragraph">形1は、VS Code が Claude Agent SDK を内部で動かします。この SDK は Claude Code を動かしているのと同じツール・エージェントループ・コンテキスト管理を部品として提供するもの(旧名 Claude Code SDK)なので、Claude が考えて作業する中身は3つとも同じです。形2と形3は、どちらも Claude Code 本体を使います。形2と形3の違いは、Copilot が同時に動いているかどうかだけで、形3には入力中の補完がありません。Claude Code には入力中の補完の機能がないためです <span class="tag_memory">○ 記憶</span>。</p>
+    <p class="paragraph">下の図は、Claude の機能を「形1だけにあるもの」「3つともにあるもの」「Claude Code(形2・形3)だけにあるもの」「Claude Code にはあるが形1で使えるか不明なもの」の4つに分けたものです。</p>
+    <div class="figure_box">
+        <svg class="diagram" viewBox="0 0 760 450" role="img" aria-label="片方だけの機能、共通の機能、不明の機能の図">
+            <text class="svg_title" x="125" y="30" text-anchor="middle">Copilot Chat の Claude だけ</text>
+            <text class="svg_title" x="380" y="30" text-anchor="middle">共通</text>
+            <text class="svg_title" x="635" y="30" text-anchor="middle">Claude Code だけ</text>
+
+            <rect class="svg_box_form1" x="10" y="44" width="230" height="266" rx="10"/>
+            <text class="svg_text" x="24" y="74">● Copilot の料金で使える</text>
+            <text class="svg_text" x="24" y="110">● セッションの途中で</text>
+            <text class="svg_text" x="42" y="130">課金先のモデルを切替</text>
+            <text class="svg_text" x="24" y="166">● クラウドで実行</text>
+            <text class="svg_text" x="42" y="186">(issue の割り当ても)</text>
+            <text class="svg_text" x="24" y="222">● VS Code の</text>
+            <text class="svg_text" x="42" y="242">セッション一覧で管理</text>
+            <text class="svg_text" x="24" y="278">● VS Code のツールは</text>
+            <text class="svg_text" x="42" y="298">一部のみ使える</text>
+
+            <rect class="svg_box_common" x="265" y="44" width="230" height="266" rx="10"/>
+            <text class="svg_text" x="279" y="74">● 同じエンジン</text>
+            <text class="svg_text" x="297" y="94">(Claude Agent SDK)</text>
+            <text class="svg_text" x="279" y="130">● 3つの権限モード</text>
+            <text class="svg_text" x="279" y="166">● / コマンドで管理:</text>
+            <text class="svg_text" x="297" y="186">サブエージェント、hooks、</text>
+            <text class="svg_text" x="297" y="206">メモリ、コードレビュー</text>
+            <text class="svg_text" x="279" y="242">● 権限チェックを</text>
+            <text class="svg_text" x="297" y="262">すべて飛ばす設定</text>
+            <text class="svg_text_small" x="279" y="296">(Claude Code 側は ○ 記憶)</text>
+
+            <rect class="svg_box_form2" x="520" y="44" width="230" height="266" rx="10"/>
+            <text class="svg_text" x="534" y="74">○ VS Code の外で使える</text>
+            <text class="svg_text" x="552" y="94">ターミナル、JetBrains、</text>
+            <text class="svg_text" x="552" y="114">claude -p の非対話実行</text>
+            <text class="svg_text" x="534" y="150">△ 新機能を VS Code の</text>
+            <text class="svg_text" x="552" y="170">対応を待たずに使える</text>
+
+            <rect class="svg_box_unknown" x="10" y="330" width="740" height="110" rx="10"/>
+            <text class="svg_title" x="24" y="358">? Claude Code にはあるが、Copilot Chat の Claude で使えるか不明</text>
+            <text class="svg_text" x="24" y="388">・会話を巻き戻してファイルを元に戻す</text>
+            <text class="svg_text" x="24" y="414">・過去のセッションの続きを話す</text>
+            <text class="svg_text" x="400" y="388">・プラグイン</text>
+            <text class="svg_text" x="400" y="414">→ 導入後に確かめる(3章)</text>
+        </svg>
+    </div>
+    <h3 class="sub_title">1つのプロジェクトでどの使い方もできるようにするときのファイル</h3>
+    <p class="paragraph">どの形を使うかは、各自の VS Code に何を入れたかで決まり、プロジェクトのファイルでは決まりません。どの形も同じプロジェクトのファイルを読むので、1つのプロジェクトで3つとも使えます。形1の中身は Claude Code と同じエンジンなので、<span class="inline_code">.claude/</span> や <span class="inline_code">CLAUDE.md</span> の設定は3つとも使われます <span class="tag_guess">△ 推測</span>。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head">
+                <tr>
+                    <th class="table_cell">プロジェクトに置くファイル</th>
+                    <th class="table_cell">Copilot Chat の Claude(形1)</th>
+                    <th class="table_cell">Copilot + Claude Code(形2)</th>
+                    <th class="table_cell">Claude Code のみ(形3)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="table_cell"><span class="inline_code">AGENTS.md</span></td>
+                    <td class="table_cell">Copilot Chat は読む <span class="tag_docs">● 確認済</span>。Claude のセッションにも渡るかは <span class="tag_unknown">? 不明</span></td>
+                    <td class="table_cell">Copilot は読む <span class="tag_docs">● 確認済</span>。Claude Code は CLAUDE.md がないときだけ読む <span class="tag_memory">○ 報道記事で確認</span></td>
+                    <td class="table_cell">Claude Code は CLAUDE.md がないときだけ読む <span class="tag_memory">○ 報道記事で確認</span></td>
+                </tr>
+                <tr>
+                    <td class="table_cell"><span class="inline_code">CLAUDE.md</span>(中に <span class="inline_code">@AGENTS.md</span> と書いて取り込む)</td>
+                    <td class="table_cell">読む。<span class="inline_code">/init</span> でプロジェクトメモリを作れるとドキュメントにあるため <span class="tag_guess">△ 推測</span></td>
+                    <td class="table_cell">Claude Code は読む <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell"><span class="inline_code">.claude/settings.json</span></td>
+                    <td class="table_cell">読む。<span class="tag_guess">△ 推測</span></td>
+                    <td class="table_cell">Claude Code は読む <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell">サブエージェント、hooks(<span class="inline_code">.claude/</span> の中)</td>
+                    <td class="table_cell"><span class="inline_code">/</span> コマンドで扱える <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell">Claude Code で使える <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell"><span class="inline_code">.github/instructions/*.instructions.md</span></td>
+                    <td class="table_cell">Copilot Chat は読む <span class="tag_docs">● 確認済</span>。Claude のセッションにも渡るかは <span class="tag_unknown">? 不明</span></td>
+                    <td class="table_cell">Copilot は読む <span class="tag_docs">● 確認済</span>。Claude Code は読まない <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell">Claude Code は読まない <span class="tag_memory">○ 記憶</span>。置く必要はない</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="note"><span class="inline_code">CLAUDE.md</span> を置くと、Claude Code は <span class="inline_code">AGENTS.md</span> を自動では読まなくなります。そのため、<span class="inline_code">CLAUDE.md</span> の中で取り込みます。こうしておくと、形1の Claude セッションが <span class="inline_code">AGENTS.md</span> を直接読まない場合でも、<span class="inline_code">CLAUDE.md</span> 経由で同じ指示が届きます <span class="tag_guess">△ 推測</span>。形1が何を読んだかは、形1のチャットで <span class="inline_code">/memory</span> を開くと確かめられます。形2で Copilot Chat のエージェントと Claude Code に同時に同じファイルを編集させると、互いの作業を知らないため変更がぶつかります。</p>
+</section>
+
+<section class="section">
+    <h2 class="section_title">2. 項目ごとの比較</h2>
+    <p class="paragraph">背景が薄いオレンジの行は、形によって違いがあるか、違いがあるかもしれない項目です。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head">
+                <tr>
+                    <th class="table_cell">項目</th>
+                    <th class="table_cell">Copilot Chat の Claude(形1)</th>
+                    <th class="table_cell">Copilot + Claude Code(形2)</th>
+                    <th class="table_cell">Claude Code のみ(形3)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="table_cell_name">作業の中身</td>
+                    <td class="table_cell">Claude Agent SDK。Claude Code と同じツールとループ <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell">Claude Code 本体</td>
+                    <td class="table_cell">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">入力中の補完</td>
+                    <td class="table_cell_differs">Copilot が出す <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell_differs">同左</td>
+                    <td class="table_cell_differs">なし <span class="tag_memory">○ 記憶</span></td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">権限モード</td>
+                    <td class="table_cell">自動で編集 / 変更前に確認 / 先に計画 <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell">同等のモードあり <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">/ コマンド</td>
+                    <td class="table_cell">サブエージェント、hooks、メモリ、レビューを管理 <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell">同じものに加え多数 <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">権限チェックを飛ばす</td>
+                    <td class="table_cell">VS Code の設定 <span class="inline_code">github.copilot.chat.claudeAgent.allowDangerouslySkipPermissions</span> <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell">起動オプション <span class="inline_code">--dangerously-skip-permissions</span> <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">料金</td>
+                    <td class="table_cell_differs">Copilot か Anthropic。モデルを切り替えると課金先も切り替わる <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell_differs">Copilot と Anthropic の2つ <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell_differs">Anthropic だけ(Pro/Max プランか API キー) <span class="tag_memory">○ 記憶</span></td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">クラウドでの実行</td>
+                    <td class="table_cell_differs">実行場所にクラウドを選べる。GitHub で issue を割り当てたセッションも一覧に並ぶ。事前に有効化が必要 <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell_differs">Claude Code on the web など別の仕組み <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell_differs">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">VS Code のツール</td>
+                    <td class="table_cell_differs">全部は使えない。使えないものの一覧はない <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell_differs">Claude Code 自身のツールで作業する <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell_differs">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">VS Code の外での利用</td>
+                    <td class="table_cell_differs">できない <span class="tag_guess">△ 推測</span></td>
+                    <td class="table_cell_differs">ターミナル単体、JetBrains、<span class="inline_code">claude -p</span> での非対話実行 <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell_differs">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">巻き戻し</td>
+                    <td class="table_cell_differs">VS Code のチェックポイントが効くか <span class="tag_unknown">? 不明</span></td>
+                    <td class="table_cell_differs">会話を巻き戻してファイルも戻せる <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell_differs">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">セッションの再開</td>
+                    <td class="table_cell_differs">一覧に並ぶ <span class="tag_docs">● 確認済</span>。続きを話せるかは <span class="tag_unknown">? 不明</span></td>
+                    <td class="table_cell_differs"><span class="inline_code">/resume</span> で続きを話せる <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell_differs">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">プラグイン</td>
+                    <td class="table_cell_differs"><span class="tag_unknown">? 不明</span></td>
+                    <td class="table_cell_differs">使える <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell_differs">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">新機能の反映</td>
+                    <td class="table_cell_differs">VS Code 側が対応してから <span class="tag_guess">△ 推測</span></td>
+                    <td class="table_cell_differs">Claude Code の更新ですぐ <span class="tag_guess">△ 推測</span></td>
+                    <td class="table_cell_differs">同左</td>
+                </tr>
+                <tr>
+                    <td class="table_cell_name">同じファイルの同時編集</td>
+                    <td class="table_cell_differs">起こらない(エージェントが1つ) <span class="tag_guess">△ 推測</span></td>
+                    <td class="table_cell_differs">Copilot Chat のエージェントと Claude Code を同時に動かすと起こりうる <span class="tag_guess">△ 推測</span></td>
+                    <td class="table_cell_differs">起こらない <span class="tag_guess">△ 推測</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="section">
+    <h2 class="section_title">3. 導入後に確かめること</h2>
+    <p class="paragraph">1章と2章で「? 不明」や「○ 記憶」とした項目のうち、主なものは次の操作で確かめられます。結果は VS Code と Claude Code のバージョンで変わることがあります。</p>
+    <ol class="check_list">
+        <li class="check_item">何かファイルを編集させた後、前のメッセージの位置から元に戻す操作ができるか試す。
+            <span class="check_result">→ 戻せれば、巻き戻しの差はない。</span></li>
+        <li class="check_item">VS Code を再起動し、セッション一覧から前のセッションを開いて続きを話す。
+            <span class="check_result">→ 前の会話を覚えていれば、セッション再開の差はない。</span></li>
+        <li class="check_item">チャット入力で <span class="inline_code">/</span> を入力し、一覧に <span class="inline_code">/plugin</span> があるか見る。
+            <span class="check_result">→ あれば、プラグインは使える可能性が高い。</span></li>
+        <li class="check_item">形1の <span class="inline_code">/</span> の一覧と、ターミナルで Claude Code を起動して <span class="inline_code">/</span> を入力した一覧を見比べる。
+            <span class="check_result">→ 形1にないコマンドが、そのまま機能の差になる。</span></li>
+        <li class="check_item">Claude Code の拡張だけを有効にした状態(形3)で、エディターにコードを入力し、灰色の候補が出るか見る。
+            <span class="check_result">→ 出なければ、形3では入力中の補完がない。</span></li>
+    </ol>
+    <pre class="code_block">cd __ProjectFolder__
+claude</pre>
+</section>
+
+<section class="section">
+    <h2 class="section_title">4. 既存の TypeScript プロジェクトで使い始める手順</h2>
+    <p class="paragraph">どの形でも、プロジェクト側で必須の作業はありません。形の違いは、VS Code に何を入れるかだけです。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head">
+                <tr>
+                    <th class="table_cell">入れるもの</th>
+                    <th class="table_cell">Copilot Chat の Claude(形1)</th>
+                    <th class="table_cell">Copilot + Claude Code(形2)</th>
+                    <th class="table_cell">Claude Code のみ(形3)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="table_cell">GitHub Copilot(GitHub にサインイン)</td>
+                    <td class="table_cell">入れる</td>
+                    <td class="table_cell">同左</td>
+                    <td class="table_cell">入れない</td>
+                </tr>
+                <tr>
+                    <td class="table_cell">Claude Code の拡張(Claude にサインイン)</td>
+                    <td class="table_cell">入れない</td>
+                    <td class="table_cell">入れる</td>
+                    <td class="table_cell">同左</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="sub_title">Copilot Chat の Claude を使う場合</h3>
+    <ol class="check_list">
+        <li class="check_item">VS Code に GitHub Copilot を入れ、GitHub にサインインする。</li>
+        <li class="check_item">VS Code でプロジェクトのフォルダーを開く。</li>
+        <li class="check_item">Copilot Chat パネルを開き、新しいチャットを始める。</li>
+        <li class="check_item">エージェントの選択欄で「Claude」を選び、実行場所は「ローカル」を選ぶ。</li>
+        <li class="check_item">権限モードとモデルを選び、指示を入力する。</li>
+    </ol>
+    <p class="note">選択欄に Claude が出ないときは、VS Code の設定 <span class="inline_code">github.copilot.chat.claudeAgent.enabled</span> がオンか確認します(既定はオン)<span class="tag_docs">● 確認済</span>。</p>
+
+    <h3 class="sub_title">Copilot と Claude Code を同時に使う場合</h3>
+    <ol class="check_list">
+        <li class="check_item">VS Code に GitHub Copilot を入れ、GitHub にサインインする。</li>
+        <li class="check_item">拡張機能ビューで「Claude Code」を検索して入れる <span class="tag_memory">○ 記憶</span>。</li>
+        <li class="check_item">VS Code でプロジェクトのフォルダーを開く。</li>
+        <li class="check_item">エディター右上の Claude Code のアイコンを押してパネルを開く <span class="tag_memory">○ 記憶</span>。初回は Claude のアカウント(Pro/Max プラン)か API キーでサインインする <span class="tag_memory">○ 記憶</span>。</li>
+        <li class="check_item">パネルに指示を入力する。変更案の差分を確認して適用する。
+            <span class="check_result">→ エディターでの入力中は、これまで通り Copilot が補完を出す。</span></li>
+    </ol>
+
+    <h3 class="sub_title">Claude Code だけを使う場合</h3>
+    <ol class="check_list">
+        <li class="check_item">GitHub Copilot は入れない。すでに入っている場合は、拡張機能ビューで無効にする。</li>
+        <li class="check_item">拡張機能ビューで「Claude Code」を検索して入れる <span class="tag_memory">○ 記憶</span>。</li>
+        <li class="check_item">VS Code でプロジェクトのフォルダーを開く。</li>
+        <li class="check_item">エディター右上の Claude Code のアイコンを押してパネルを開く <span class="tag_memory">○ 記憶</span>。初回は Claude のアカウント(Pro/Max プラン)か API キーでサインインする <span class="tag_memory">○ 記憶</span>。</li>
+        <li class="check_item">パネルに指示を入力する。変更案の差分を確認して適用する。</li>
+    </ol>
+
+    <h3 class="sub_title">ターミナルで Claude Code を使う場合</h3>
+    <p class="paragraph">拡張の代わりに、ターミナルで Claude Code 本体(CLI)を使うこともできます。npm に <span class="inline_code">@anthropic-ai/claude-code</span> が公開されていることは確認済みです(2026年9月30日に <span class="inline_code">npm view</span> で確認)。公式の推奨はネイティブのインストーラーです <span class="tag_memory">○ 記憶</span>。拡張を入れると CLI も使えるようになるかは <span class="tag_unknown">? 不明</span> です。</p>
+    <pre class="code_block">npm install -g @anthropic-ai/claude-code
+cd __ProjectFolder__
+claude</pre>
+
+    <h3 class="sub_title">指示ファイル(任意)</h3>
+    <p class="paragraph">必須ではありませんが、テストや型チェックのコマンドを指示ファイルに書いておくと、Claude がコマンドを推測で間違えることが減ります。どのファイルに書くかは1章の表のとおりです。Claude Code では <span class="inline_code">/init</span> で <span class="inline_code">CLAUDE.md</span> の下書きを作れます <span class="tag_memory">○ 記憶</span>。</p>
+</section>
+
+<section class="section">
+    <h2 class="section_title">5. 特定のプロジェクトだけで AI を使う設定</h2>
+    <p class="paragraph">特定のプロジェクトだけで AI を使うための設定は、Copilot 側の設定(下の A)と Claude Code 側の設定(下の B)の2種類があります。形1の Claude は Copilot Chat の一部として動くので、Copilot 側の設定で Copilot が動くプロジェクトを限定すると、形1の Claude も同じプロジェクトに限定されます。Claude Code は Copilot とは別のプログラムなので、Copilot 側の設定では限定されず、Claude Code 側の設定が別に必要です。形2は Copilot と Claude Code の両方を使うので、両方の設定が必要です。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head">
+                <tr>
+                    <th class="table_cell">設定</th>
+                    <th class="table_cell">Copilot Chat の Claude(形1)</th>
+                    <th class="table_cell">Copilot + Claude Code(形2)</th>
+                    <th class="table_cell">Claude Code のみ(形3)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="table_cell">Copilot 側の設定(下の A)</td>
+                    <td class="table_cell">必要。これだけで Claude も限定される</td>
+                    <td class="table_cell">必要</td>
+                    <td class="table_cell">不要(Copilot を入れないため)</td>
+                </tr>
+                <tr>
+                    <td class="table_cell">Claude Code 側の設定(下の B)</td>
+                    <td class="table_cell">不要(Claude Code を入れないため)</td>
+                    <td class="table_cell">必要</td>
+                    <td class="table_cell">同左</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="sub_title">A. Copilot 側の設定</h3>
+    <p class="paragraph">VS Code の設定 <span class="inline_code">chat.disableAIFeatures</span> をオンにすると、チャットや入力中の補完が消え、Copilot の拡張も無効になります。形1の Claude も Copilot Chat の中で動くので、一緒に止まります。この設定はユーザー単位でもワークスペース単位でも指定できます <span class="tag_docs">● 確認済</span>。VS Code では、ワークスペースの設定がユーザー設定より優先されます。そこで、ユーザー設定で全体をオフにし、使うプロジェクトの設定でだけオンに戻します。</p>
+    <div class="figure_box">
+        <svg class="diagram" viewBox="0 0 760 330" role="img" aria-label="ユーザー設定とワークスペース設定の優先順位の図">
+            <defs>
+                <marker id="arrowHeadSetting" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                    <path class="svg_arrow_head" d="M 0 0 L 10 5 L 0 10 Z"/>
+                </marker>
+            </defs>
+            <rect class="svg_box_common" x="20" y="20" width="720" height="60" rx="10"/>
+            <text class="svg_title" x="40" y="46">ユーザー設定(全プロジェクトに効く)</text>
+            <text class="svg_text" x="40" y="68">"chat.disableAIFeatures": true → AI オフ</text>
+
+            <path class="svg_arrow" d="M 135 80 L 135 128" marker-end="url(#arrowHeadSetting)"/>
+            <path class="svg_arrow" d="M 380 80 L 380 128" marker-end="url(#arrowHeadSetting)"/>
+            <path class="svg_arrow" d="M 625 80 L 625 128" marker-end="url(#arrowHeadSetting)"/>
+
+            <rect class="svg_box_form1" x="20" y="130" width="230" height="180" rx="10"/>
+            <text class="svg_title" x="34" y="158">使うプロジェクト</text>
+            <text class="svg_text_small" x="34" y="186">.vscode/settings.json に</text>
+            <text class="svg_text_small" x="34" y="206">"chat.disableAIFeatures": false</text>
+            <text class="svg_text" x="34" y="244">→ ワークスペースの設定が</text>
+            <text class="svg_text" x="52" y="264">優先され、AI オン</text>
+
+            <rect class="svg_box_common" x="265" y="130" width="230" height="180" rx="10"/>
+            <text class="svg_title" x="279" y="158">その他のプロジェクト</text>
+            <text class="svg_text_small" x="279" y="186">設定なし</text>
+            <text class="svg_text" x="279" y="244">→ ユーザー設定のまま</text>
+            <text class="svg_text" x="297" y="264">AI オフ</text>
+
+            <rect class="svg_box_unknown" x="520" y="130" width="220" height="180" rx="10"/>
+            <text class="svg_title" x="534" y="158">穴: clone した他人の</text>
+            <text class="svg_title" x="534" y="180">リポジトリ</text>
+            <text class="svg_text_small" x="534" y="206">false が書かれていると</text>
+            <text class="svg_text" x="534" y="244">→ ワークスペースの設定が</text>
+            <text class="svg_text" x="552" y="264">優先され、AI オン</text>
+        </svg>
+    </div>
+    <p class="paragraph">ユーザー設定(<span class="inline_code">settings.json</span>)に書く内容:</p>
+    <pre class="code_block">"chat.disableAIFeatures": true</pre>
+    <p class="paragraph">使うプロジェクトの <span class="inline_code">.vscode/settings.json</span> に書く内容:</p>
+    <pre class="code_block">{
+    "chat.disableAIFeatures": false
+}</pre>
+    <p class="paragraph">設定したら、別のプロジェクトを開き、チャットのアイコンが出ず、入力中に補完が出ないことを確かめます。</p>
+    <p class="paragraph">この設定だけでは、次の場合に、使うプロジェクト以外でも AI が動きます。完全に限定するには、それぞれの対策が必要です。</p>
+    <ul class="check_list">
+        <li class="check_item"><b>clone したリポジトリの設定</b>: 上の図の右の穴です。Copilot の拡張自体を「無効」にし、使うプロジェクトでだけ「有効 (ワークスペース)」にする方法を組み合わせます。拡張の有効・無効はリポジトリの外(VS Code 側)に保存されるので、リポジトリのファイルでは変えられません。ただし、今の VS Code で Copilot Chat をワークスペース単位で有効化できるかは <span class="tag_unknown">? 不明</span> です。拡張機能ビューで Copilot を右クリックし、「有効 (ワークスペース)」が選べるかで確かめられます。</li>
+        <li class="check_item"><b>GitHub 上のクラウドのエージェント</b>: Copilot coding agent やクラウドの Claude は、VS Code の設定と関係なく GitHub 上のリポジトリで動きます。GitHub の Copilot 設定で、これらを使える範囲を制限するか無効にします。</li>
+        <li class="check_item"><b>Claude Code</b>: 形1だけを使う場合は入れないでください。入れると、VS Code の設定とは無関係に、ターミナルからどのフォルダーでも起動できます。形2で使う場合は B の設定もします。</li>
+    </ul>
+    <p class="paragraph">組織として強制したい場合は、Copilot Business や Enterprise の組織のポリシーやコンテンツ除外を使うと、個人の設定より強く制御できます。</p>
+
+    <h3 class="sub_title">B. Claude Code 側の設定</h3>
+    <p class="paragraph">Claude Code には「このプロジェクトでだけ動く」という設定項目はない、というのが記憶の範囲での理解です <span class="tag_memory">○ 記憶</span>。Claude Code の settings のドキュメントで確かめられます。そのため、次の方法を組み合わせます。1と2は Claude Code を起動できる場所を減らす方法、3と4は起動した後に作業できる範囲を絞る仕組み、5は GitHub 上で扱えるリポジトリを絞る方法、6は組織で強制する方法です。</p>
+    <ol class="check_list">
+        <li class="check_item"><b>Claude Code 本体を、そのプロジェクトにだけ入れる</b>: PC 全体には入れず、そのプロジェクトの開発用の依存として入れます。他のフォルダーでは <span class="inline_code">claude</span> コマンドが見つからなくなります。npm に <span class="inline_code">@anthropic-ai/claude-code</span> が公開されていることは確認済みです(2026年9月30日に <span class="inline_code">npm view</span> で確認、バージョン 2.1.285)。ただし、公式の推奨はネイティブのインストーラーで、プロジェクト単位で入れる使い方が正式にサポートされているかは <span class="tag_unknown">? 不明</span> です。
+            <span class="check_result">→ 穴: 他のフォルダーで <span class="inline_code">npx @anthropic-ai/claude-code</span> と打つと、その場でダウンロードされて起動します。</span></li>
+        <li class="check_item"><b>VS Code の Claude Code 拡張を、そのプロジェクトでだけ有効にする</b>: 拡張機能ビューで Claude Code を「無効」にし、そのプロジェクトを開いた状態で「有効 (ワークスペース)」にします <span class="tag_memory">○ 記憶</span>。この状態はリポジトリの外に保存されるので、リポジトリのファイルでは変えられません。</li>
+        <li class="check_item"><b>フォルダーの信頼確認</b>: Claude Code は初めて起動したフォルダーで、そのフォルダーを信頼するかを確認します <span class="tag_memory">○ 記憶</span>。他のフォルダーで誤って起動しても、ここで断れば作業を始めません。止める仕組みではなく、確認の機会です。</li>
+        <li class="check_item"><b>起動したフォルダーの外</b>: Claude Code が起動したフォルダーの外のファイルを読み書きするには、許可が必要です <span class="tag_memory">○ 記憶</span>。</li>
+        <li class="check_item"><b>GitHub 上の Claude</b>: Claude Code の GitHub Actions や Web 版は、Claude の GitHub アプリがインストールされたリポジトリだけを扱えます <span class="tag_memory">○ 記憶</span>。アプリは使うリポジトリにだけインストールします。</li>
+        <li class="check_item"><b>組織として強制したい場合</b>: 管理者が置く管理用の設定ファイル(managed settings)は、個人やプロジェクトの設定より優先されます <span class="tag_memory">○ 記憶</span>。</li>
+    </ol>
+    <p class="paragraph">プロジェクトにだけ入れる場合のコマンド(そのプロジェクトのフォルダーで実行):</p>
+    <pre class="code_block">npm install --save-dev @anthropic-ai/claude-code
+npx claude</pre>
+</section>
+
+<section class="section">
+    <h2 class="section_title">6. 参照</h2>
+    <p class="note">code.visualstudio.com/docs/agents/agent-types/third-party-agents<br>
+    code.visualstudio.com/docs/agents/agent-types/cloud-agents<br>
+    code.visualstudio.com/docs/agents/agent-troubleshooting/faq<br>
+    docs.github.com/en/copilot/reference/custom-instructions-support<br>
+    platform.claude.com/docs/ja/agent-sdk/overview</p>
+</section>
+
+</main>
+</body>
+</html>

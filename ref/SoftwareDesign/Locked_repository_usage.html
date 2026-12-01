@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>固定バージョンのリポジトリを作って使う</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    color-scheme: light dark;
+    --paper: light-dark(#fbfaf6, #1b1a17);
+    --ink: light-dark(#17181a, #ece8df);
+    --ink-soft: light-dark(#3d4046, #c4bfb4);
+    --faint: light-dark(#8a857a, #8f897d);
+    --rule: light-dark(#cfcabc, #4a463e);
+    --panel: light-dark(#f2eee4, #26241f);
+    --code-back: light-dark(#eeeade, #24221d);
+    --pin: light-dark(#7a3b12, #e0a070);
+    --net: light-dark(#14524a, #7fcbbd);
+    --box: light-dark(#ffffff, #2a2823);
+    --box-line: light-dark(#b9b2a2, #5d584d);
+    --lane: light-dark(#f4f1e8, #23211d);
+    --lane-net: light-dark(#e9f1ee, #1d2a27);
+    --lane-net-line: light-dark(#7fa79f, #3f6d64);
+    --internet: light-dark(#e3edf7, #1d2733);
+    --internet-line: light-dark(#5b7fa3, #5b7fa3);
+    --staging: light-dark(#e4f0ea, #1e2c25);
+    --staging-line: light-dark(#4f8a72, #4f8a72);
+    --product: light-dark(#f7ecdc, #33291c);
+    --product-line: light-dark(#a8814a, #a8814a);
+    --vm: light-dark(#ece9f4, #27243a);
+    --vm-line: light-dark(#7a6ea8, #7a6ea8);
+    --arrow: light-dark(#6d6656, #a59d8a);
+    --script: light-dark(#1f56b8, #8fb8ff);
+    --ng: light-dark(#b3261e, #ff8a7a);
+    --hover: light-dark(#ffe08a, #6b5200);
+    --tap: light-dark(#b9e3ff, #0f4a6e);
+    --underline: light-dark(#2e8b57, #6fcf97);
+}
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+.page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 18px 80px;
+}
+
+.title {
+    font-size: 1.7em;
+    line-height: 1.4;
+    margin: 0 0 6px;
+    font-weight: 700;
+}
+
+.lead {
+    margin: 0 0 14px;
+    color: var(--ink-soft);
+}
+
+.toc {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 12px 18px;
+    margin: 24px 0 10px;
+}
+
+.toc-title {
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.toc-list {
+    margin: 0;
+    padding-left: 1.4em;
+}
+
+.toc-sub {
+    margin: 0;
+    padding-left: 1.2em;
+    font-size: 0.94em;
+}
+
+.link {
+    color: var(--net);
+}
+
+.chapter {
+    font-size: 1.22em;
+    font-weight: 700;
+    margin: 46px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--rule);
+}
+
+.heading {
+    font-size: 1.1em;
+    font-weight: 700;
+    margin: 26px 0 6px;
+}
+
+.text {
+    margin: 0 0 14px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 0 0 14px;
+}
+
+.column {
+    flex: 1 1 280px;
+    min-width: 0;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 14px 16px;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.panel-title {
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.list {
+    margin: 0 0 14px;
+    padding-left: 1.4em;
+}
+
+.item {
+    margin: 0 0 4px;
+}
+
+.figure {
+    margin: 18px 0 24px;
+    overflow-x: auto;
+}
+
+.diagram {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+}
+
+.caption {
+    margin: 6px 0 0;
+    color: var(--ink-soft);
+    font-size: 0.88em;
+    text-align: center;
+}
+
+.code {
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    font-size: clamp(0.33em, 1.8vw, 0.9em);
+    line-height: 1.75;
+    background: var(--code-back);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 0 0 16px;
+    overflow-x: auto;
+    color: var(--ink);
+}
+
+.table-wrap {
+    overflow-x: auto;
+    margin: 0 0 18px;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(0.33em, 2vw, 1em);
+}
+
+.table-head {
+    text-align: left;
+    font-weight: 700;
+    background: var(--panel);
+    border-bottom: 2px solid var(--rule);
+    padding: 8px 10px;
+    vertical-align: top;
+}
+
+.table-cell {
+    border-bottom: 1px solid var(--rule);
+    padding: 8px 10px;
+    vertical-align: top;
+}
+
+.mono {
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    font-size: 0.94em;
+    white-space: nowrap;
+}
+
+.pin {
+    color: var(--pin);
+    font-weight: 700;
+}
+
+.net {
+    color: var(--net);
+    font-weight: 700;
+}
+
+.tag {
+    font-size: 0.72em;
+    color: var(--faint);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 0 4px;
+    margin-left: 4px;
+    white-space: nowrap;
+    text-decoration: none;
+    vertical-align: 1px;
+}
+
+.k {
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.quote {
+    text-decoration: none;
+}
+
+.underline .quote {
+    text-decoration: underline dashed var(--underline);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1.5px;
+}
+
+.k.hover {
+    background: var(--hover);
+}
+
+.k.tap {
+    background: var(--tap);
+}
+
+.svg-box { fill: var(--box); stroke: var(--box-line); stroke-width: 1; }
+.svg-item { fill: var(--panel); stroke: var(--box-line); stroke-width: 1; }
+.svg-lane { fill: var(--lane); stroke: var(--box-line); stroke-width: 1; }
+.svg-lane-net { fill: var(--lane-net); stroke: var(--lane-net-line); stroke-width: 1; }
+.svg-internet { fill: var(--internet); stroke: var(--internet-line); stroke-width: 1; }
+.svg-staging { fill: var(--staging); stroke: var(--staging-line); stroke-width: 1; }
+.svg-product { fill: var(--product); stroke: var(--product-line); stroke-width: 1; }
+.svg-vm { fill: var(--vm); stroke: var(--vm-line); stroke-width: 1; }
+.svg-lane-title { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 15px; font-weight: 700; fill: var(--ink); }
+.svg-strong { font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace; font-size: 13px; fill: var(--ink); }
+.svg-script { font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace; font-size: 13px; font-weight: 700; fill: var(--script); }
+.svg-ok { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 12px; font-weight: 700; fill: var(--net); }
+.svg-ng { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 12px; font-weight: 700; fill: var(--ng); }
+.svg-arrow-conflict { stroke: var(--ng); stroke-width: 2; stroke-dasharray: 4 3; }
+.svg-note { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 12px; fill: var(--ink-soft); }
+.svg-arrow { stroke: var(--arrow); stroke-width: 2; fill: none; }
+.svg-arrow-read { stroke: var(--net); stroke-width: 2; fill: none; }
+.svg-arrow-human { stroke: var(--arrow); stroke-width: 2; fill: none; stroke-dasharray: 5 4; }
+.svg-head { fill: none; stroke: var(--arrow); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.svg-head-read { fill: none; stroke: var(--net); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.svg-highlight { fill: var(--hover); }
+.svg-highlight.tap { fill: var(--tap); }
+</style>
+</head>
+<body class="underline">
+<div class="page">
+
+<h1 class="title">固定バージョンのリポジトリを作って使う</h1>
+<p class="lead">インターネットにつながる VM-R で RPM を集めてリポジトリを作り、つながらない VM-A がそこから同じバージョンをインストールします。特定のパッケージだけ、バージョンを指定して固定する（ピン留めする）こともできます。</p>
+<p class="lead">VM-R が RPM を集めてくる先を、この資料では上流と呼びます。VM-R の <span class="mono">dnf</span> に登録されて有効になっている配布元のリポジトリ（Rocky、EPEL、docker-ce など）のことです。VM-A は上流を見ず、VM-R が作ったリポジトリ（リポジトリ ID は <span class="mono">local-locked</span>）だけを見ます。</p>
+
+<nav class="toc">
+<p class="toc-title">目次</p>
+<ol class="toc-list">
+    <li><a class="link" href="#overview">全体の流れ</a>
+        <ul class="toc-sub">
+            <li><a class="link" href="#stages">staging と product</a></li>
+            <li><a class="link" href="#order">スクリプトの実行順序</a></li>
+            <li><a class="link" href="#premise">VM-R と VM-A のベース OS</a></li>
+        </ul>
+    </li>
+    <li><a class="link" href="#contents">リポジトリの中身</a></li>
+    <li><a class="link" href="#arrays">設定する 3つの配列</a>
+        <ul class="toc-sub">
+            <li><a class="link" href="#pin">バージョンを指定して固定する（ピン留め）</a></li>
+            <li><a class="link" href="#versions">設定と入るバージョンの関係</a></li>
+        </ul>
+    </li>
+    <li><a class="link" href="#steps">手順</a>
+        <ul class="toc-sub">
+            <li><a class="link" href="#make">VM-R で staging リポジトリを作る</a></li>
+            <li><a class="link" href="#copy">product をコピーしてから staging を作る</a></li>
+            <li><a class="link" href="#publish">リポジトリを公開する</a></li>
+            <li><a class="link" href="#install">VM-A でインストールする</a></li>
+            <li><a class="link" href="#promote">staging を product に昇格させる</a></li>
+        </ul>
+    </li>
+    <li><a class="link" href="#fix">配列を直す</a>
+        <ul class="toc-sub">
+            <li><a class="link" href="#conflicts">Conflicts で競合するパッケージ</a></li>
+            <li><a class="link" href="#base-change">ベース OS を変えたとき</a></li>
+        </ul>
+    </li>
+    <li><a class="link" href="#modes">install-packages.sh のモード</a></li>
+    <li><a class="link" href="#confirmation">確認の区分</a></li>
+</ol>
+</nav>
+
+<h2 class="chapter" id="overview">1章　全体の流れ</h2>
+
+<h3 class="heading" id="stages">staging と product</h3>
+
+<p class="text">次の図は、2つのリポジトリと、それを使う VM の関係を表します。</p>
+
+<div class="figure">
+<svg class="diagram" viewBox="0 0 900 300" width="900" height="300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="staging と product の関係の図">
+    <defs>
+        <marker id="head1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path class="svg-head" d="M2 1 L8 5 L2 9"/>
+        </marker>
+    </defs>
+
+    <rect class="svg-internet" x="20" y="30" width="180" height="70" rx="8"/>
+    <text class="svg-lane-title" x="110" y="58" text-anchor="middle">インターネット</text>
+    <text class="svg-note" x="110" y="80" text-anchor="middle">上流のリポジトリ</text>
+
+    <line class="svg-arrow" x1="200" y1="65" x2="247" y2="65" marker-end="url(#head1)"/>
+    <text class="svg-note" x="223" y="52" text-anchor="middle">取得</text>
+
+    <rect class="svg-staging" x="255" y="30" width="200" height="70" rx="8"/>
+    <text class="svg-lane-title" x="355" y="58" text-anchor="middle">staging</text>
+    <text class="svg-note" x="355" y="80" text-anchor="middle">検証用のリポジトリ</text>
+
+    <line class="svg-arrow" x1="355" y1="100" x2="355" y2="152" marker-end="url(#head1)"/>
+    <text class="svg-note" x="370" y="128" dominant-baseline="central">昇格</text>
+
+    <rect class="svg-product" x="255" y="160" width="200" height="70" rx="8"/>
+    <text class="svg-lane-title" x="355" y="188" text-anchor="middle">product</text>
+    <text class="svg-note" x="355" y="210" text-anchor="middle">検証済みのリポジトリ</text>
+
+    <line class="svg-arrow" x1="455" y1="65" x2="552" y2="65" marker-end="url(#head1)"/>
+    <text class="svg-note" x="503" y="52" text-anchor="middle">インストール</text>
+
+    <line class="svg-arrow" x1="455" y1="195" x2="552" y2="195" marker-end="url(#head1)"/>
+    <text class="svg-note" x="503" y="182" text-anchor="middle">インストール</text>
+
+    <rect class="svg-vm" x="560" y="25" width="320" height="80" rx="8"/>
+    <text class="svg-lane-title" x="720" y="53" text-anchor="middle">VM-A（staging 構成）</text>
+    <text class="svg-note" x="720" y="76" text-anchor="middle">新しい構成を試す</text>
+
+    <rect class="svg-vm" x="560" y="155" width="320" height="80" rx="8"/>
+    <text class="svg-lane-title" x="720" y="183" text-anchor="middle">VM-A（product 構成）</text>
+    <text class="svg-note" x="720" y="206" text-anchor="middle">検証済みの構成を入れる</text>
+
+    <text class="svg-note" x="450" y="272" text-anchor="middle">staging 構成の VM-A で検証し、問題が無ければ product へ昇格させる</text>
+</svg>
+<p class="caption">図　staging と product の関係の図</p>
+</div>
+
+<p class="text">上流から集めた最新の内容で作るのが <span class="mono">staging</span>、VM-A で検証して問題が無かったものを昇格させた先が <span class="mono">product</span> です。VM-A は、どちらかのリポジトリからインストールして構成します。昇格の手順は<a class="link" href="#promote">「staging を product に昇格させる」</a>に書きます。</p>
+
+<h3 class="heading" id="order">スクリプトの実行順序</h3>
+
+<p class="text">次の図は、VM-R でリポジトリを作ってから、VM-A がインストールするまでのスクリプトの実行順序を表します。</p>
+
+<div class="figure">
+<svg class="diagram" viewBox="0 0 900 460" width="900" height="460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="スクリプトの実行順序の図">
+    <defs>
+        <marker id="head2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path class="svg-head" d="M2 1 L8 5 L2 9"/>
+        </marker>
+    </defs>
+
+    <rect class="svg-lane-net" x="8" y="8" width="410" height="440" rx="14"/>
+    <text class="svg-lane-title" x="28" y="38">VM-R　インターネットにつながる</text>
+
+    <rect class="svg-box" x="28" y="58" width="370" height="66" rx="8"/>
+    <text class="svg-script" x="44" y="84">install-packages.sh</text>
+    <text class="svg-strong" x="200" y="84">--write-package-lists</text>
+    <text class="svg-note" x="44" y="106">配列の内容を一覧ファイルに書き出す</text>
+    <line class="svg-arrow" x1="213" y1="128" x2="213" y2="152" marker-end="url(#head2)"/>
+
+    <rect class="svg-box" x="28" y="158" width="370" height="106" rx="8"/>
+    <text class="svg-script" x="44" y="184">make-locked-repository.sh</text>
+    <text class="svg-note" x="44" y="206">一覧と依存関係のパッケージの RPM を集める</text>
+    <text class="svg-note" x="44" y="226">info フォルダーに versionlock.list などを書く</text>
+    <text class="svg-note" x="44" y="248">UpgradedPackages の直し方を知らせる</text>
+    <line class="svg-arrow" x1="213" y1="268" x2="213" y2="292" marker-end="url(#head2)"/>
+
+    <rect class="svg-box" x="28" y="298" width="370" height="86" rx="8"/>
+    <text class="svg-strong" x="44" y="324">python3 -m http.server 8080</text>
+    <text class="svg-note" x="44" y="346">リポジトリの親フォルダーを公開する</text>
+    <text class="svg-note" x="44" y="366">VM-A から HTTP で見えるようにする</text>
+
+    <rect class="svg-lane" x="482" y="8" width="410" height="440" rx="14"/>
+    <text class="svg-lane-title" x="502" y="38">VM-A　インターネットにつながらない</text>
+
+    <line class="svg-arrow" x1="482" y1="250" x2="422" y2="250" marker-end="url(#head2)"/>
+    <text class="svg-note" x="450" y="218" text-anchor="middle">HTTP で</text>
+    <text class="svg-note" x="450" y="236" text-anchor="middle">取りに行く</text>
+
+    <rect class="svg-box" x="502" y="58" width="370" height="66" rx="8"/>
+    <text class="svg-script" x="518" y="84">use-locked-repository.sh</text>
+    <text class="svg-note" x="518" y="106">リポジトリと GPG 鍵を登録する</text>
+    <line class="svg-arrow" x1="687" y1="128" x2="687" y2="152" marker-end="url(#head2)"/>
+
+    <rect class="svg-box" x="502" y="158" width="370" height="106" rx="8"/>
+    <text class="svg-script" x="518" y="184">install-packages.sh</text>
+    <text class="svg-strong" x="518" y="204">　--version-lock ...</text>
+    <text class="svg-strong" x="518" y="224">　--upgraded-packages ...</text>
+    <text class="svg-note" x="518" y="248">versionlock.list のバージョンをインストールする</text>
+    <line class="svg-arrow" x1="687" y1="268" x2="687" y2="292" marker-end="url(#head2)"/>
+
+    <rect class="svg-box" x="502" y="298" width="370" height="86" rx="8"/>
+    <text class="svg-strong" x="518" y="324">VerifyInstalledMatchesVersionlock</text>
+    <text class="svg-note" x="518" y="346">install-packages.sh の関数。入ったバージョンが</text>
+    <text class="svg-note" x="518" y="366">versionlock.list と同じかを確かめる</text>
+
+    <text class="svg-note" x="502" y="406">同じ versionlock.list を渡せば、いつ実行しても</text>
+    <text class="svg-note" x="502" y="426">同じバージョンが入る</text>
+</svg>
+<p class="caption">図　スクリプトの実行順序の図</p>
+</div>
+
+<p class="text">VM-R では、<span class="mono">install-packages.sh</span> が配列を一覧ファイルに書き出し、<span class="mono">make-locked-repository.sh</span> がその一覧と依存関係のパッケージの RPM を集めてリポジトリを作ります。VM-A では、<span class="mono">use-locked-repository.sh</span> でリポジトリを登録し、<span class="mono">install-packages.sh</span> の固定モードでインストールします。ファイルの関係は<a class="link" href="#contents">2章</a>、実行するコマンドは<a class="link" href="#steps">4章</a>に書きます。</p>
+
+<h3 class="heading" id="premise">VM-R と VM-A のベース OS</h3>
+
+<p class="text"><span class="mono">make-locked-repository.sh</span> は、VM-R に入っているパッケージを、VM-A にも入っているものとして扱います。Conflicts で競合するパッケージの組（<span class="mono">curl</span> と <span class="mono">curl-minimal</span> など）のうち、リポジトリに残すのは VM-R に入っているほうです。UpgradedPackages の完成形も、VM-R に入っているパッケージから求めます。</p>
+
+<p class="text">そのため、VM-R のベース OS は、VM-A と同じ OS の、同じ種類のイメージにします。同じ種類とは、入っているパッケージの名前の構成が同じという意味です。同じ OS でも、最小限のパッケージのイメージ（<span class="mono">curl-minimal</span> が入る）と、フルのパッケージのイメージ（<span class="mono">curl</span> が入る）は違う種類です。種類が違うと、VM-A に入っていないほうのパッケージがリポジトリと一覧に入り、VM-A の <span class="mono">dnf install</span> が「conflicts with」で失敗します<a class="tag" href="#confirmation">動作確認</a>。</p>
+
+<p class="text">マイナー バージョンは違ってもかまいません。VM-R には、対応する中で最も古いイメージを使います（<a class="link" href="#base-change">「ベース OS を変えたとき」</a>）。VM-A は、それより新しいイメージ（たとえば VM-R が 9.4、VM-A が 9.6）でもかまいません。</p>
+
+<p class="text">同じ種類かどうかは、2つの一覧のパッケージ名を見比べて確かめます。<span class="mono">make-locked-repository.sh</span> がリポジトリに書き出す <span class="mono">info/base-installed-packages.list</span> と、VM-A で <span class="mono">install-packages.sh</span> が書き出す <span class="mono">RPM_base-installed-packages.list</span> です。マイナー バージョンが違えばバージョンの部分は違うので、パッケージ名だけを見比べます。</p>
+
+<h2 class="chapter" id="contents">2章　リポジトリの中身</h2>
+
+<p class="text">次の図は、<span class="mono">install-packages.sh</span> の 3つの配列から info フォルダーのファイルができるまでと、それを読むスクリプトを表します。</p>
+
+<div class="figure">
+<svg class="diagram" viewBox="0 0 960 750" width="960" height="750" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="info フォルダーのファイルとスクリプトの関係の図">
+    <defs>
+        <marker id="head3w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path class="svg-head" d="M2 1 L8 5 L2 9"/>
+        </marker>
+        <marker id="head3r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path class="svg-head-read" d="M2 1 L8 5 L2 9"/>
+        </marker>
+    </defs>
+
+    <rect class="svg-lane-net" x="8" y="8" width="652" height="690" rx="14"/>
+    <text class="svg-lane-title" x="22" y="36">VM-R</text>
+    <rect class="svg-lane" x="292" y="64" width="356" height="622" rx="12"/>
+    <text class="svg-lane-title" x="306" y="90">info フォルダー</text>
+    <text class="svg-note" x="306" y="110">リポジトリの中。HTTP で公開する</text>
+    <rect class="svg-lane" x="676" y="8" width="276" height="690" rx="14"/>
+    <text class="svg-lane-title" x="690" y="36">VM-A</text>
+
+    <!-- VM-R: install-packages.sh の配列 -->
+    <rect class="svg-box" x="22" y="52" width="242" height="134" rx="8"/>
+    <text class="svg-script" x="34" y="73">install-packages.sh</text>
+    <text class="svg-note" x="34" y="91">の配列</text>
+    <rect class="svg-item" x="30" y="100" width="226" height="22" rx="5"/>
+    <text class="svg-strong" x="40" y="116">VersionLockPackages</text>
+    <rect class="svg-item" x="30" y="128" width="226" height="22" rx="5"/>
+    <text class="svg-strong" x="40" y="144">UpgradedPackages</text>
+    <rect class="svg-item" x="30" y="156" width="226" height="22" rx="5"/>
+    <text class="svg-strong" x="40" y="172">ExcludePackages</text>
+    <line class="svg-arrow" x1="60" y1="186" x2="60" y2="206" marker-end="url(#head3w)"/>
+    <text class="svg-strong" x="70" y="201" style="font-size:12px">--write-package-lists</text>
+
+    <!-- VM-R: ホーム フォルダーの一覧 -->
+    <rect class="svg-box" x="22" y="210" width="242" height="92" rx="8"/>
+    <text class="svg-note" x="34" y="229">ホーム フォルダーの一覧</text>
+    <text class="svg-strong" x="34" y="249" style="font-size:12px">RPM_version-lock-packages.list</text>
+    <text class="svg-strong" x="34" y="268" style="font-size:12px">RPM_upgraded-packages.list</text>
+    <text class="svg-strong" x="34" y="287" style="font-size:12px">RPM_exclude-packages.list</text>
+    <line class="svg-arrow-read" x1="143" y1="302" x2="143" y2="338" marker-end="url(#head3r)"/>
+
+    <!-- VM-R: make-locked-repository.sh -->
+    <rect class="svg-box" x="22" y="342" width="242" height="338" rx="8"/>
+    <text class="svg-script" x="34" y="366">make-locked-repository.sh</text>
+    <text class="svg-note" x="34" y="388">info フォルダーのファイルを</text>
+    <text class="svg-note" x="34" y="406">すべて書く (右の矢印)</text>
+    <text class="svg-note" x="34" y="534">読むもの:</text>
+    <text class="svg-note" x="34" y="554">・前回の versionlock.list</text>
+    <text class="svg-note" x="34" y="572">　(前回からの変更の表示)</text>
+    <text class="svg-note" x="34" y="594">・--show-reminder のとき、</text>
+    <text class="svg-note" x="34" y="612">　dnf-upgrade-packages.list と</text>
+    <text class="svg-note" x="34" y="630">　-from-variable.list</text>
+
+    <!-- info files -->
+    <rect class="svg-box" x="304" y="344" width="332" height="46" rx="8"/>
+    <text class="svg-strong" x="316" y="363">versionlock.list</text>
+    <text class="svg-note" x="316" y="381">VM-A で固定するバージョンの一覧</text>
+    <rect class="svg-box" x="304" y="402" width="332" height="46" rx="8"/>
+    <text class="svg-strong" x="316" y="421">versionlock-__DateTime__.list</text>
+    <text class="svg-note" x="316" y="439">上と同じ内容の履歴。読むスクリプトは無い</text>
+    <rect class="svg-box" x="304" y="460" width="332" height="46" rx="8"/>
+    <text class="svg-strong" x="316" y="479">dnf-upgrade-packages.list</text>
+    <text class="svg-note" x="316" y="497">UpgradedPackages の完成形</text>
+    <rect class="svg-box" x="304" y="518" width="332" height="46" rx="8"/>
+    <text class="svg-strong" x="316" y="537" style="font-size:12px">dnf-upgrade-packages-from-variable.list</text>
+    <text class="svg-note" x="316" y="555">RPM_upgraded-packages.list のコピー</text>
+    <rect class="svg-box" x="304" y="576" width="332" height="46" rx="8"/>
+    <text class="svg-strong" x="316" y="595">gpgkeys.list</text>
+    <text class="svg-note" x="316" y="613">と GPG 鍵。VM-R で有効な上流のリポジトリの鍵</text>
+    <rect class="svg-box" x="304" y="634" width="332" height="46" rx="8"/>
+    <text class="svg-strong" x="316" y="653">base-installed-packages.list</text>
+    <text class="svg-note" x="316" y="671">VM-R のベース OS のパッケージの一覧</text>
+
+    <!-- make writes -->
+    <line class="svg-arrow" x1="264" y1="367" x2="300" y2="367" marker-end="url(#head3w)"/>
+    <line class="svg-arrow" x1="264" y1="425" x2="300" y2="425" marker-end="url(#head3w)"/>
+    <line class="svg-arrow" x1="264" y1="483" x2="300" y2="483" marker-end="url(#head3w)"/>
+    <line class="svg-arrow" x1="264" y1="541" x2="300" y2="541" marker-end="url(#head3w)"/>
+    <line class="svg-arrow" x1="264" y1="599" x2="300" y2="599" marker-end="url(#head3w)"/>
+    <line class="svg-arrow" x1="264" y1="657" x2="300" y2="657" marker-end="url(#head3w)"/>
+
+    <!-- 人が完成形を配列に貼り付ける -->
+    <path class="svg-arrow-human" d="M304 494 L280 494 L280 139 L260 139" marker-end="url(#head3w)"/>
+    <text class="svg-note" x="290" y="143">← 完成形を人が配列に貼り付ける (5章)</text>
+
+    <!-- VM-A -->
+    <rect class="svg-box" x="688" y="344" width="252" height="162" rx="8"/>
+    <text class="svg-strong" x="700" y="371">--version-lock</text>
+    <text class="svg-script" x="700" y="420">install-packages.sh</text>
+    <text class="svg-note" x="700" y="440">(固定モード)</text>
+    <text class="svg-strong" x="700" y="487">--upgraded-packages</text>
+    <rect class="svg-box" x="688" y="576" width="220" height="46" rx="8"/>
+    <text class="svg-script" x="700" y="604">use-locked-repository.sh</text>
+    <rect class="svg-box" x="688" y="634" width="252" height="46" rx="8"/>
+    <text class="svg-strong" x="700" y="653" style="font-size:12px">RPM_base-installed-packages.list</text>
+    <text class="svg-note" x="700" y="671">VM-A のホーム フォルダー</text>
+
+    <!-- VM-A reads -->
+    <line class="svg-arrow-read" x1="636" y1="367" x2="684" y2="367" marker-end="url(#head3r)"/>
+    <line class="svg-arrow-read" x1="636" y1="483" x2="684" y2="483" marker-end="url(#head3r)"/>
+    <line class="svg-arrow-read" x1="636" y1="599" x2="684" y2="599" marker-end="url(#head3r)"/>
+
+    <!-- install-packages.sh writes its base list -->
+    <line class="svg-arrow" x1="924" y1="506" x2="924" y2="630" marker-end="url(#head3w)"/>
+
+    <!-- 人がパッケージ名を見比べる -->
+    <line class="svg-arrow-human" x1="640" y1="657" x2="684" y2="657" marker-start="url(#head3w)" marker-end="url(#head3w)"/>
+
+    <!-- legend -->
+    <line class="svg-arrow" x1="22" y1="728" x2="62" y2="728" marker-end="url(#head3w)"/>
+    <text class="svg-note" x="70" y="732">書く</text>
+    <line class="svg-arrow-read" x1="120" y1="728" x2="160" y2="728" marker-end="url(#head3r)"/>
+    <text class="svg-note" x="168" y="732">読む</text>
+    <line class="svg-arrow-human" x1="220" y1="728" x2="260" y2="728" marker-start="url(#head3w)" marker-end="url(#head3w)"/>
+    <text class="svg-note" x="268" y="732">人が行う (完成形の貼り付け、ベース OS のパッケージ名の見比べ)</text>
+</svg>
+<p class="caption">図　info フォルダーのファイルとスクリプトの関係の図</p>
+</div>
+
+<p class="text"><span class="mono">UpgradedPackages</span> 配列が主で、<span class="mono">dnf-upgrade-packages.list</span> はそこから作られる副の一覧です。<span class="mono">make-locked-repository.sh</span> が VM-R の状態から UpgradedPackages の完成形を求めて書き出し、人がその内容を配列に貼り付けます（<a class="link" href="#fix">5章</a>）。</p>
+
+<p class="text">次の表は、リポジトリの中のファイルと、その内容です。</p>
+
+<div class="table-wrap">
+<table class="table">
+    <tr>
+        <th class="table-head">場所</th>
+        <th class="table-head">内容</th>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono">*.rpm</span></td>
+        <td class="table-cell">配列に書いたパッケージと、その依存関係のパッケージ</td>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono">repodata/</span></td>
+        <td class="table-cell"><span class="mono">createrepo_c</span> が作るメタデータ</td>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono" data-k="versionlock.list">info/versionlock.list</span></td>
+        <td class="table-cell">VM-A に渡す、固定するバージョンの一覧。<span class="mono">VersionLockPackages</span> と、完成形の UpgradedPackages の分が載る</td>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono" data-k="versionlock-__DateTime__.list">info/versionlock-__DateTime__.list</span></td>
+        <td class="table-cell">上と同じ内容の履歴。上書きしないので、世代ごとの違いを見比べられる</td>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono" data-k="dnf-upgrade-packages.list">info/dnf-upgrade-packages.list</span></td>
+        <td class="table-cell">UpgradedPackages の完成形（<a class="link" href="#fix">5章</a>）。VM-A の固定モードで、<span class="mono">dnf upgrade</span> の代わりに <span class="mono">dnf install</span> に渡す</td>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono" data-k="dnf-upgrade-packages-from-variable.list">info/dnf-upgrade-packages-from-variable.list</span></td>
+        <td class="table-cell"><span class="mono">UpgradedPackages</span> 配列そのもの（<span class="mono">RPM_upgraded-packages.list</span>）のコピー。完成形と見比べると変更点が分かる</td>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono" data-k="gpgkeys.list">info/gpgkeys.list</span> と GPG 鍵</td>
+        <td class="table-cell">VM-R で有効な上流のリポジトリの GPG 鍵と、そのファイル名の一覧</td>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono" data-k="base-installed-packages.list">info/base-installed-packages.list</span></td>
+        <td class="table-cell"><span class="mono">make-locked-repository.sh</span> が VM-R を変更する前に、VM-R に入っていたパッケージの一覧（<a class="link" href="#premise">1章</a>）</td>
+    </tr>
+</table>
+</div>
+<p class="caption">表　リポジトリの中のファイルの表</p>
+
+<h2 class="chapter" id="arrays">3章　設定する 3つの配列</h2>
+
+<p class="text">設定は、<span class="mono">install-packages.sh</span> の先頭にある 3つの配列だけです。<span class="mono">make-locked-repository.sh</span> は配列を持たず、<span class="mono">install-packages.sh</span> が配列を書き出したファイルを受け取ります（<a class="link" href="#contents">2章</a>）。<span class="mono">install-packages.sh</span> は OS のメジャー バージョンごとに用意し、<span class="mono">make-locked-repository.sh</span> は共通に使えます。</p>
+
+<div class="row">
+    <div class="column">
+        <div class="panel">
+            <p class="panel-title"><span class="mono">VersionLockPackages</span></p>
+            <p class="text">このシステムが必要とするパッケージ。<span class="mono">install-packages.sh</span> にユーザーが定義する関数（<span class="mono">InstallNginx</span> など）がインストールし、入ったバージョンを検証します。</p>
+        </div>
+    </div>
+    <div class="column">
+        <div class="panel">
+            <p class="panel-title"><span class="mono">UpgradedPackages</span></p>
+            <p class="text">ベース OS に元から入っていて、上流で更新されるパッケージ。通常モードでは <span class="mono">dnf upgrade</span> で更新します。固定モードでは、この配列から作った完成形の一覧（<span class="mono">dnf-upgrade-packages.list</span>）を <span class="mono">dnf install</span> に渡します。</p>
+        </div>
+    </div>
+    <div class="column">
+        <div class="panel">
+            <p class="panel-title"><span class="mono">ExcludePackages</span></p>
+            <p class="text">リポジトリに入れないパッケージ。Conflicts で競合するパッケージの組のうち、VM-R と VM-A で使わないほうを書きます。</p>
+        </div>
+    </div>
+</div>
+
+<pre class="code"><span class="k" data-k="VersionLockPackages">VersionLockPackages</span>=(
+    "nginx"
+    "httpd-tools"
+    "python3-dnf-plugin-versionlock"
+)
+
+<span class="k" data-k="UpgradedPackages">UpgradedPackages</span>=(
+    "curl-minimal"
+    "glibc"
+    "tzdata"
+)
+
+<span class="k" data-k="ExcludePackages">ExcludePackages</span>=(
+    "libcurl"
+)</pre>
+
+<p class="text"><span class="mono">ExcludePackages</span> が必要になるのは、同じ機能を提供し、Conflicts で競合するパッケージが上流にあるときです。たとえば <span class="mono">curl-minimal</span> が要求する <span class="mono">libcurl(x86-64)</span> は、<span class="mono">libcurl</span> と <span class="mono">libcurl-minimal</span> のどちらでも満たせます。<span class="mono">make-locked-repository.sh</span> が使う依存関係の解決（<span class="mono">dnf download --resolve</span>）は、VM-R に入っているほうを選ぶとは限りません<a class="tag" href="#confirmation">動作確認</a>。</p>
+
+<p class="text">Conflicts の相手がパッケージ名で書かれている組（<span class="mono">curl</span> と <span class="mono">curl-minimal</span> など）は、<span class="mono">make-locked-repository.sh</span> が VM-R に入っていないほうの RPM を自動で削除します。相手が Provides の名前で書かれている組（<span class="mono">libcurl-minimal</span> の相手は <span class="mono">libcurl(x86-64)</span>）は検出できないので、使わないほうを <span class="mono">ExcludePackages</span> に書いてください（<a class="link" href="#conflicts">「Conflicts で競合するパッケージ」</a>）。</p>
+
+<h3 class="heading" id="pin">バージョンを指定して固定する（ピン留め）</h3>
+
+<p class="text">上流の新しいバージョンでテストが通らなくなったときは、そのパッケージのバージョンを配列に指定して固定します。これをピン留めと呼びます。書き方は <span class="mono">versionlock.list</span> と同じ NEVRA の形式です。エポック（<span class="mono">0:</span> や <span class="mono">1:</span>）を含む行だけが、ピン留めとして扱われます。パッケージ名にはコロンを使えないため、コロンの有無で見分けています。</p>
+
+<pre class="code"><span class="k" data-k="VersionLockPackages">VersionLockPackages</span>=(
+    "nginx-1:1.14.1-9.module+el8.0.0+4108+af250afe.*"
+    "httpd-tools"
+    "python3-dnf-plugin-versionlock"
+)
+
+<span class="k" data-k="UpgradedPackages">UpgradedPackages</span>=(
+    "curl-minimal"
+    "glibc"
+    "openssl-1:1.1.1k-14.el8_10.*"
+    "tzdata"
+)</pre>
+
+<p class="text">どちらの配列でもピン留めできます。上の例では <span class="mono">nginx</span> と <span class="mono">openssl</span> のバージョンが固定され、ほかは上流の最新になります。</p>
+
+<p class="text">書く内容は、固定したいバージョンが入っているリポジトリの <span class="mono" data-k="versionlock.list">info/versionlock.list</span> から、そのまま写します。手で書くと、エポックやリリースを間違えやすいためです。末尾の <span class="mono">*</span> は、どのアーキテクチャにも一致するワイルドカードです<a class="tag" href="#confirmation">ドキュメント</a>。</p>
+
+<p class="text">固定したバージョンが依存関係の条件を満たせないときは、<span class="mono">dnf</span> が依存関係の解決に失敗します。同じソース RPM から作られたパッケージ（<span class="mono">curl</span> と <span class="mono">libcurl</span> など）は、まとめて固定する必要があります。</p>
+
+<h3 class="heading" id="versions">設定と入るバージョンの関係</h3>
+
+<p class="text">次の表は、配列への書き方ごとに、リポジトリと VM-A に入るバージョンを表します。</p>
+
+<div class="table-wrap">
+<table class="table">
+    <tr>
+        <th class="table-head">配列への書き方</th>
+        <th class="table-head">リポジトリに入るバージョン</th>
+        <th class="table-head">VM-A に入るバージョン</th>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono">httpd-tools</span><br><span class="net">名前だけ</span></td>
+        <td class="table-cell">上流の最新</td>
+        <td class="table-cell">リポジトリにあるバージョン</td>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono">nginx-1:1.14.1-9.*</span><br><span class="pin">ピン留め</span></td>
+        <td class="table-cell">固定したバージョン</td>
+        <td class="table-cell">固定したバージョン</td>
+    </tr>
+    <tr>
+        <td class="table-cell">依存関係のパッケージ<br><span class="net">配列に書かない</span></td>
+        <td class="table-cell">上流の最新</td>
+        <td class="table-cell">リポジトリにあるバージョン</td>
+    </tr>
+    <tr>
+        <td class="table-cell"><span class="mono">libcurl</span><br><span class="pin">ExcludePackages に書く</span></td>
+        <td class="table-cell">入らない</td>
+        <td class="table-cell">入らない</td>
+    </tr>
+</table>
+</div>
+<p class="caption">表　設定と入るバージョンの関係の表</p>
+
+<p class="text">リポジトリには、配列に書いたパッケージと、その依存関係のパッケージが入ります。<span class="mono" data-k="versionlock.list">info/versionlock.list</span> に書かれるのは配列に書いた名前のぶんだけで、依存関係で入っただけのパッケージは含みません。</p>
+
+<p class="text">同じパッケージの古いバージョンは、リポジトリを作り直すたびに削除されます。古いバージョンを使い続ける方法は<a class="link" href="#copy">「product をコピーしてから staging を作る」</a>に書きます。</p>
+
+<h2 class="chapter" id="steps">4章　手順</h2>
+
+<h3 class="heading" id="make">VM-R で staging リポジトリを作る</h3>
+
+<p class="text">VM-R は、ベース OS のイメージから作った直後の VM を使います（<a class="link" href="#premise">1章</a>）。<span class="mono">dnf install</span> を実行した後の VM では、依存関係で入ったパッケージも「入っている」と判定されるので、UpgradedPackages の削除すべき名前（<a class="link" href="#fix">5章</a>）が見つかりません。</p>
+
+<p class="text"><span class="mono">product</span> リポジトリがあるときは、先に<a class="link" href="#copy">「product をコピーしてから staging を作る」</a>の手順を実行します。スクリプトはホーム フォルダーに置いてある前提です。</p>
+
+<pre class="code">cd  ~/
+./<span class="k" data-k="install-packages.sh">install-packages.sh</span>  --write-package-lists
+
+./<span class="k" data-k="make-locked-repository.sh">make-locked-repository.sh</span> \
+    --destination ~/repositories/staging \
+    --packages ~/RPM_version-lock-packages.list \
+    --upgraded-packages ~/RPM_upgraded-packages.list \
+    --exclude-packages ~/RPM_exclude-packages.list</pre>
+
+<p class="text"><span class="mono">--destination</span> に指定したフォルダーが無ければ作られます。省いたときは <span class="mono">~/repositories/rpm</span> に作ります。最後に警告が出たら、<a class="link" href="#fix">5章</a>に従って配列を直します。</p>
+
+<h3 class="heading" id="copy">product をコピーしてから staging を作る</h3>
+
+<p class="text"><span class="mono">product</span> を <span class="mono">staging</span> にコピーしてからリポジトリを作ると、次の 2点が変わります。</p>
+
+<ul class="list">
+    <li class="item">変わっていない RPM を取り直さないので、早く終わります。</li>
+    <li class="item">上流から消えた古いバージョンが手元に残るので、ピン留めしたバージョンを使い続けられます。</li>
+</ul>
+
+<pre class="code">cd  ~/repositories/
+mv  ./staging  ./staging_2026-11-26    #// 前の staging を残す。日付は置き換える。staging が無ければ不要
+cp -r  ./product  ./staging</pre>
+
+<p class="text"><span class="mono">staging</span> が残ったまま <span class="mono">cp -r</span> を実行すると、<span class="mono">staging</span> の中に <span class="mono">product</span> がコピーされます<a class="tag" href="#confirmation">ドキュメント</a>。先に <span class="mono">mv</span> で名前を変えてください。</p>
+
+<p class="text">コピーしたものより古いバージョンにできるかどうかは、上流にそのバージョンが残っているかで決まります。上流は、古い erratum（更新のアドバイザリー）のパッケージを残さないことがあります<a class="tag" href="#confirmation">推測</a>。消えていれば、ピン留めしても取得できません。コピーが手元に残すのは、そのとき入っていたバージョンだけです。それより古いバージョンが必要なときは、目的のバージョンを含む世代のリポジトリ（<span class="mono">mv</span> で残したものなど）をコピー元に選んでください。</p>
+
+<h3 class="heading" id="publish">リポジトリを公開する</h3>
+
+<pre class="code">( cd  ~/repositories/  &amp;&amp;  <span class="k" data-k="python3 -m http.server 8080">python3 -m http.server 8080</span> )</pre>
+
+<p class="text">公開するのはリポジトリのフォルダーではなく、その親の <span class="mono">~/repositories/</span> です。<span class="mono">http.server</span> は、指定したフォルダーの下をそのままの階層で配ります<a class="tag" href="#confirmation">動作確認</a>。そのため、VM-A からは <span class="mono">http://192.168.0.5:8080/staging/</span> のように、リポジトリのフォルダー名を付けた URL で見えます。親を公開しておけば、<span class="mono">staging</span> と <span class="mono">product</span> が 1つのサーバーで同時に見え、VM-A 側は URL を変えるだけで切り替えられます。</p>
+
+<h3 class="heading" id="install">VM-A でインストールする</h3>
+
+<p class="text">スクリプトはホーム フォルダーに置いてある前提です。</p>
+
+<pre class="code">cd  ~/
+./<span class="k" data-k="use-locked-repository.sh">use-locked-repository.sh</span>  --base-url http://192.168.0.5:8080/staging    #// VM-R の IP アドレスに置き換える
+
+./<span class="k" data-k="install-packages.sh">install-packages.sh</span> \
+    <span class="k" data-k="--version-lock">--version-lock</span> http://192.168.0.5:8080/staging/info/versionlock.list \
+    <span class="k" data-k="--upgraded-packages">--upgraded-packages</span> http://192.168.0.5:8080/staging/info/dnf-upgrade-packages.list    #// 2か所の IP アドレスを置き換える</pre>
+
+<p class="text">どちらの引数もファイルのパスで渡せます。同じリポジトリの 2つのファイルを指定してください。<span class="mono">--base-url</span> は省略できません。</p>
+
+<p class="text"><span class="mono">install-packages.sh</span> の <span class="mono">dnf install</span> が「conflicts with」で失敗したときは、<a class="link" href="#premise">1章</a>の前提を確かめます。<span class="mono">install-packages.sh</span> は、VM を変更する前のパッケージの一覧を <span class="mono" data-k="RPM_base-installed-packages.list">~/RPM_base-installed-packages.list</span> に書き出しています。これと、VM-R の <span class="mono" data-k="base-installed-packages.list">info/base-installed-packages.list</span>、<span class="mono">UpgradedPackages</span> 配列（<span class="mono" data-k="dnf-upgrade-packages-from-variable.list">info/dnf-upgrade-packages-from-variable.list</span>）の 3つのパッケージ名を見比べてください。エラー メッセージにも、この 3つと直し方が表示されます。</p>
+
+<p class="text">staging で問題が出たときは、原因になったパッケージのバージョンをピン留めし（<a class="link" href="#pin">3章</a>）、staging を作り直します。</p>
+
+<h3 class="heading" id="promote">staging を product に昇格させる</h3>
+
+<p class="text">staging 構成の VM-A で検証して問題が無ければ、VM-R で <span class="mono">staging</span> を <span class="mono">product</span> にコピーします。info フォルダーのファイルも一緒にコピーされるので、<span class="mono">product</span> の中身は、検証したときの <span class="mono">staging</span> と同じになります。</p>
+
+<pre class="code">cd  ~/repositories/
+mv  ./product  ./product_2026-11-26    #// 前の product を残す。日付は置き換える。product が無ければ不要
+cp -r  ./staging  ./product</pre>
+
+<p class="text">repodata のメタデータは、RPM の場所をリポジトリのフォルダーからの相対パスで持っているので、フォルダーごとコピーしても使えます<a class="tag" href="#confirmation">推測</a>。</p>
+
+<p class="text">VM-A を product から構成するときは、<a class="link" href="#install">「VM-A でインストールする」</a>のコマンドの URL の <span class="mono">staging</span> を <span class="mono">product</span> に変えます。前の product に戻すときは、<span class="mono">mv</span> で残したフォルダーの名前を <span class="mono">product</span> に戻します。</p>
+
+<h2 class="chapter" id="fix">5章　配列を直す</h2>
+
+<p class="text"><span class="mono">make-locked-repository.sh</span> は最後に、<span class="mono">UpgradedPackages</span> に追加すべきパッケージと、削除すべきパッケージを調べます。次の表は、それぞれの判定の条件です。</p>
+
+<div class="table-wrap">
+<table class="table">
+    <tr>
+        <th class="table-head">判定</th>
+        <th class="table-head">条件</th>
+    </tr>
+    <tr>
+        <td class="table-cell">追加すべき</td>
+        <td class="table-cell">VM-R で <span class="mono">dnf upgrade</span> が更新するか新しくインストールするのに、どちらの一覧にも無い</td>
+    </tr>
+    <tr>
+        <td class="table-cell">削除すべき</td>
+        <td class="table-cell">一覧にあるのに VM-R に入っておらず、<span class="mono">dnf upgrade</span> が新しくインストールもしない</td>
+    </tr>
+</table>
+</div>
+<p class="caption">表　追加すべき名前と削除すべき名前の判定の表</p>
+
+<p class="text">新しくインストールされるものには、更新されたパッケージが新たに必要とするものと、弱い依存関係（Recommends）で付いてくるものがあります。後者は依存関係をたどるだけでは分からないため、<span class="mono">dnf upgrade --assumeno</span> で実際の変更内容を調べています。<span class="mono">--assumeno</span> は最後の確認に「いいえ」と答えるので、VM は変わりません<a class="tag" href="#confirmation">ドキュメント</a>。これらの RPM もリポジトリに入ります。</p>
+
+<p class="text">両方を反映した完成形が表示されるので、そのまま <span class="mono">install-packages.sh</span> の <span class="mono">UpgradedPackages</span> 配列に貼り付けてください。同じ内容は <span class="mono" data-k="dnf-upgrade-packages.list">info/dnf-upgrade-packages.list</span> にも書き出されます。リポジトリはできあがっているので、警告が出てもエラーにはなりません。</p>
+
+<pre class="code">====================================================================
+UpgradedPackages を以下の内容にしてください。
+
+<span class="k" data-k="UpgradedPackages">UpgradedPackages</span>=(  #// dnf upgrade packages for staging repository
+    "curl-minimal"
+    "glibc"
+    "tzdata"
+    "zlib"
+)
+====================================================================
+
+警告: UpgradedPackages を上記のように修正してください (追加 1 個、削除 0 個)。
+      追加は dnf upgrade が更新または新規インストールし、VersionLockPackages にも UpgradedPackages にも無いパッケージです。
+      削除は rpm で見つからず、dnf upgrade でも新規インストールされないパッケージです。
+      追加すべきパッケージの RPM は、このリポジトリに入れてあります。
+      上にスクロールして UpgradedPackages=( ... ) の内容を確認し、
+      UpgradedPackages 配列に反映してください。
+      反映しないと、VM-A の DnfUpgrade (install-packages.sh の固定モード) で "conflicts with" のエラーになることがあります。
+      変更点: diff  ~/repositories/staging/info/dnf-upgrade-packages-from-variable.list  ~/repositories/staging/info/dnf-upgrade-packages.list</pre>
+
+<p class="text">ベース OS のイメージが古いほど、追加すべきパッケージが多く見つかります。古いイメージでしか分からない情報なので、そこで見つけた名前を配列に入れておくと、新しいイメージで作り直しても同じ構成のリポジトリになります。</p>
+
+<p class="text">リポジトリを作り終えた後に、もう一度警告を見たいときは、<span class="mono">--show-reminder</span> を付けて実行します。<span class="mono">--destination</span> だけで動き、リポジトリの中のファイルから求めるので、その後に VM を変更していても同じ内容になります。警告が不要なら何も表示しません。</p>
+
+<h3 class="heading" id="conflicts">Conflicts で競合するパッケージ</h3>
+
+<p class="text">次の図は、Conflicts で競合するパッケージの組の種類ごとに、<span class="mono">make-locked-repository.sh</span> がどう処理し、どの組が問題として残るかを表します。</p>
+
+<div class="figure">
+<svg class="diagram" viewBox="0 0 900 480" width="900" height="480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Conflicts で競合するパッケージの組と make-locked-repository.sh の処理の図">
+    <defs>
+        <marker id="head4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path class="svg-head" d="M2 1 L8 5 L2 9"/>
+        </marker>
+    </defs>
+
+    <rect class="svg-lane-net" x="1" y="1" width="898" height="478" rx="14"/>
+
+    <text class="svg-lane-title" x="24" y="30">VM-R に入っているもの</text>
+    <text class="svg-lane-title" x="200" y="30">dnf download が集めた RPM</text>
+    <text class="svg-script" x="580" y="30">make-locked-repository.sh</text>
+    <text class="svg-lane-title" x="786" y="30">の処理</text>
+
+    <!-- Conflicts の相手がパッケージ名 -->
+    <rect class="svg-lane" x="10" y="46" width="880" height="128" rx="10"/>
+    <text class="svg-lane-title" x="24" y="68">Conflicts の相手がパッケージ名</text>
+    <rect class="svg-item" x="24" y="82" width="150" height="30" rx="5"/>
+    <text class="svg-strong" x="34" y="102">curl-minimal</text>
+    <rect class="svg-item" x="200" y="82" width="165" height="30" rx="5"/>
+    <text class="svg-strong" x="210" y="102">curl-minimal</text>
+    <rect class="svg-item" x="200" y="134" width="165" height="30" rx="5"/>
+    <text class="svg-strong" x="210" y="154">curl</text>
+    <line class="svg-arrow" x1="282" y1="112" x2="282" y2="130" marker-end="url(#head4)"/>
+    <text class="svg-strong" x="296" y="126" style="font-size:12px">Conflicts: curl</text>
+    <text class="svg-ok" x="590" y="102">組として検出される</text>
+    <text class="svg-note" x="590" y="122">VM-R に入っていない curl の RPM を</text>
+    <text class="svg-note" x="590" y="142">自動で削除する</text>
+
+    <!-- Conflicts の相手が Provides の名前 -->
+    <rect class="svg-lane" x="10" y="186" width="880" height="128" rx="10"/>
+    <text class="svg-lane-title" x="24" y="208">Conflicts の相手が Provides の名前</text>
+    <rect class="svg-item" x="24" y="222" width="150" height="30" rx="5"/>
+    <text class="svg-strong" x="34" y="242">libcurl-minimal</text>
+    <rect class="svg-item" x="200" y="222" width="165" height="30" rx="5"/>
+    <text class="svg-strong" x="210" y="242">libcurl-minimal</text>
+    <rect class="svg-item" x="200" y="274" width="165" height="30" rx="5"/>
+    <text class="svg-strong" x="210" y="294">libcurl</text>
+    <line class="svg-arrow" x1="282" y1="252" x2="282" y2="270" marker-end="url(#head4)"/>
+    <text class="svg-strong" x="296" y="266" style="font-size:12px">Conflicts: libcurl(x86-64)</text>
+    <text class="svg-note" x="375" y="294">libcurl(x86-64) を提供する</text>
+    <text class="svg-ng" x="590" y="242">組として検出されない</text>
+    <text class="svg-note" x="590" y="262">両方の RPM がリポジトリに残る</text>
+    <text class="svg-note" x="590" y="282">→ ExcludePackages に libcurl を書く</text>
+
+    <!-- 組のどちらも VM-R に入っていない -->
+    <rect class="svg-lane" x="10" y="326" width="880" height="128" rx="10"/>
+    <text class="svg-lane-title" x="24" y="348">組のどちらも VM-R に入っていない</text>
+    <text class="svg-note" x="24" y="382">（どちらも入っていない）</text>
+    <rect class="svg-item" x="200" y="362" width="165" height="30" rx="5"/>
+    <text class="svg-strong" x="210" y="382">__PackageNameA__</text>
+    <rect class="svg-item" x="200" y="414" width="165" height="30" rx="5"/>
+    <text class="svg-strong" x="210" y="434">__PackageNameB__</text>
+    <line class="svg-arrow" x1="282" y1="392" x2="282" y2="410" marker-end="url(#head4)"/>
+    <text class="svg-strong" x="296" y="406" style="font-size:12px">Conflicts: __PackageNameB__</text>
+    <text class="svg-ng" x="590" y="382">どちらを残すか決められない</text>
+    <text class="svg-note" x="590" y="402">警告を出し、両方の RPM を残す</text>
+    <text class="svg-note" x="590" y="422">→ 使わないほうを ExcludePackages に書く</text>
+
+    <line class="svg-arrow" x1="24" y1="470" x2="64" y2="470" marker-end="url(#head4)"/>
+    <text class="svg-note" x="72" y="474">矢印の元の RPM に「Conflicts: 矢印の先」が書かれている</text>
+</svg>
+<p class="caption">図　Conflicts で競合するパッケージの組と処理の図</p>
+</div>
+
+<p class="text"><span class="mono">make-locked-repository.sh</span> は、Conflicts の相手がパッケージ名で書かれている組のうち、VM-R に入っていないほうの RPM を自動で削除し、件数を表示します。</p>
+
+<pre class="code">この VM に入っていない排他的な RPM を削除しました: 1 個</pre>
+
+<p class="text">組のどちらも VM-R に入っていないときは、どちらを残すか決められないので、警告を出します。VM-A で使わないほうの名前を <span class="mono">ExcludePackages</span> に追加してください。</p>
+
+<pre class="code">警告: 排他的かもしれないパッケージが同居していますが、どちらもこの VM に入っていないため
+      どちらを残すべきか判断できません。
+    __PackageNameA__ と __PackageNameB__
+      VM-A で使わないほうの名前を install-packages.sh の ExcludePackages に追加してください。</pre>
+
+<p class="text">Conflicts の相手が Provides の名前で書かれている組（<span class="mono">libcurl</span> と <span class="mono">libcurl-minimal</span> など）は、削除も警告もされません（<a class="link" href="#arrays">3章</a>）。<span class="mono">ExcludePackages</span> に追加した後に作り直しても、フォルダーに既にある RPM は削除されないので、手で消してください。</p>
+
+<pre class="code">rm  ~/repositories/staging/libcurl-[0-9]*.rpm    #// libcurl-minimal-*.rpm は消さない</pre>
+
+<h3 class="heading" id="base-change">ベース OS を変えたとき</h3>
+
+<p class="text">次の図は、イメージの種類を変えたのに <span class="mono">UpgradedPackages</span> を空にしなかったときに、残った名前が VM-A で競合する関係を表します。</p>
+
+<div class="figure">
+<svg class="diagram" viewBox="0 0 900 320" width="900" height="320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ベース OS のイメージの種類を変えたときに UpgradedPackages に残った名前が競合する図">
+    <defs>
+        <marker id="head5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path class="svg-head" d="M2 1 L8 5 L2 9"/>
+        </marker>
+    </defs>
+
+    <rect class="svg-lane-net" x="1" y="1" width="898" height="318" rx="14"/>
+
+    <rect class="svg-box" x="20" y="40" width="260" height="96" rx="8"/>
+    <text class="svg-lane-title" x="34" y="64">前の構成の VM-R</text>
+    <text class="svg-note" x="34" y="84">最小限のパッケージのイメージ</text>
+    <rect class="svg-item" x="34" y="96" width="232" height="26" rx="5"/>
+    <text class="svg-strong" x="44" y="114">curl-minimal</text>
+    <line class="svg-arrow" x1="150" y1="136" x2="150" y2="170" marker-end="url(#head5)"/>
+    <text class="svg-note" x="160" y="158">見つけた名前を配列に書く</text>
+    <rect class="svg-box" x="20" y="174" width="260" height="100" rx="8"/>
+    <text class="svg-strong" x="34" y="196">UpgradedPackages</text>
+    <rect class="svg-item" x="34" y="206" width="232" height="26" rx="5"/>
+    <text class="svg-strong" x="44" y="224">curl-minimal</text>
+    <rect class="svg-item" x="34" y="240" width="232" height="26" rx="5"/>
+    <text class="svg-strong" x="44" y="258">glibc</text>
+    <rect class="svg-box" x="320" y="40" width="260" height="96" rx="8"/>
+    <text class="svg-lane-title" x="334" y="64">新しい構成の VM-A</text>
+    <text class="svg-note" x="334" y="84">フルのパッケージのイメージ</text>
+    <rect class="svg-item" x="334" y="96" width="232" height="26" rx="5"/>
+    <text class="svg-strong" x="344" y="114">curl</text>
+    <line class="svg-arrow" x1="280" y1="222" x2="316" y2="222" marker-end="url(#head5)"/>
+    <rect class="svg-box" x="320" y="174" width="260" height="100" rx="8"/>
+    <text class="svg-script" x="334" y="196">install-packages.sh</text>
+    <text class="svg-strong" x="334" y="216">DnfUpgrade</text>
+    <text class="svg-strong" x="334" y="248" style="font-size:12px">dnf install curl-minimal glibc</text>
+    <line class="svg-arrow-conflict" x1="450" y1="174" x2="450" y2="124"/>
+    <text class="svg-ng" x="460" y="158">conflicts with</text>
+    <rect class="svg-box" x="620" y="174" width="260" height="100" rx="8"/>
+    <text class="svg-lane-title" x="634" y="198">直し方</text>
+    <text class="svg-strong" x="634" y="222" style="font-size:12px">UpgradedPackages=( )</text>
+    <text class="svg-note" x="634" y="244">にして、新しい構成の VM-R で</text>
+    <text class="svg-note" x="634" y="262">リポジトリを作り直す</text>
+    <text class="svg-note" x="20" y="300">配列に残った前の構成の名前 (curl-minimal) が、そのまま新しい構成の VM-A に渡り、入っている curl と競合する</text>
+</svg>
+<p class="caption">図　ベース OS を変えたときに残った名前が競合する図</p>
+</div>
+
+<p class="text"><span class="mono">UpgradedPackages</span> は、対応する中で最も古いベース OS で見つけた名前が積み上がったものです。対応する最も古いベース OS を新しいものに変えたときは、それまでの名前が残っていると、もう更新されないパッケージが混ざります。VM-R と VM-A のイメージの種類（<a class="link" href="#premise">1章</a>）を一緒に変えたときは、もう入っていないパッケージの名前が混ざります。</p>
+
+<p class="text">どちらの場合も、配列を一度空にして、新しいベース OS の VM-R で作り直してください。空から始めれば、その OS で実際に必要な名前だけが並びます。</p>
+
+<pre class="code"><span class="k" data-k="UpgradedPackages">UpgradedPackages</span>=( )</pre>
+
+<p class="text">この状態で <span class="mono">--write-package-lists</span> と <span class="mono">make-locked-repository.sh</span> を実行すると、追加すべき名前がすべて警告に出ます。表示された内容を配列に貼り付けて、もう一度実行してください。</p>
+
+<h2 class="chapter" id="modes">6章　install-packages.sh のモード</h2>
+
+<p class="text">次の表は、<span class="mono">install-packages.sh</span> のオプションと、それによって決まるモードです。</p>
+
+<div class="table-wrap">
+<table class="table">
+    <tr>
+        <th class="table-head">モード</th>
+        <th class="table-head">オプション</th>
+        <th class="table-head">見るリポジトリ</th>
+        <th class="table-head">すること</th>
+    </tr>
+    <tr>
+        <td class="table-cell">一覧モード</td>
+        <td class="table-cell"><span class="mono">--write-package-lists</span></td>
+        <td class="table-cell">見ない</td>
+        <td class="table-cell">配列を一覧ファイルに書き出して終わる</td>
+    </tr>
+    <tr>
+        <td class="table-cell">通常モード</td>
+        <td class="table-cell">オプションなし</td>
+        <td class="table-cell">上流</td>
+        <td class="table-cell">最新をインストールする。ピン留めしたものはそのバージョンになる</td>
+    </tr>
+    <tr>
+        <td class="table-cell">固定モード</td>
+        <td class="table-cell"><span class="mono">--version-lock</span> と<br><span class="mono">--upgraded-packages</span></td>
+        <td class="table-cell"><span class="mono">local-locked</span></td>
+        <td class="table-cell">渡された一覧のバージョンをインストールする</td>
+    </tr>
+    <tr>
+        <td class="table-cell">URL 表示</td>
+        <td class="table-cell"><span class="mono">--rpm-url</span></td>
+        <td class="table-cell">有効なリポジトリ</td>
+        <td class="table-cell">RPM の取得先を表示して終わる</td>
+    </tr>
+</table>
+</div>
+<p class="caption">表　install-packages.sh のモードの表</p>
+
+<h2 class="chapter" id="confirmation">7章　確認の区分</h2>
+
+<p class="text">本文のタグは、外部のコマンドやスクリプトの動きを、どこで確認したかを表します。</p>
+
+<ul class="list">
+    <li class="item"><span class="tag">動作確認</span>　<span class="mono">make-locked-repository.sh</span> と <span class="mono">use-locked-repository.sh</span> を、VM-R と VM-A で実際に動かして確かめた内容です。結果は、上流のリポジトリの内容と、<span class="mono">dnf</span> のバージョンで変わることがあります。<span class="mono">base-installed-packages.list</span> を書き出す処理は、後から追加したもので、まだ動かしていません。</li>
+    <li class="item"><span class="tag">ドキュメント</span>　各コマンド（<span class="mono">dnf</span>、<span class="mono">dnf versionlock</span>、<span class="mono">cp</span>）のドキュメントに書かれている内容です。</li>
+    <li class="item"><span class="tag">推測</span>　確かめていない内容です。次の方法で確かめられます。
+        <ul class="list">
+            <li class="item">上流に古いバージョンが残っているか：VM-R で次のコマンドを実行し、表示されるバージョンを見る
+<pre class="code">dnf list --showduplicates  __PackageName__    #// パッケージ名に置き換える</pre></li>
+            <li class="item">コピーしたリポジトリが使えるか：昇格の後、VM-A で <span class="mono">product</span> の URL を使ってインストールできるかを見る</li>
+        </ul>
+    </li>
+</ul>
+
+</div>
+<script>
+{
+    // 本文の引用文字列と、図・コードの中の同じ文字列を、ホバーとタップで一緒に強調する
+    const svgNS = "http://www.w3.org/2000/svg";
+    let tappedKey = null;
+
+    const keyOf = (element) => (element.dataset.k || element.textContent).trim();
+
+    // 配列の情報が渡っていく先。配列名かホーム フォルダーの一覧を強調すると、経路の全体も強調する
+    const versionLockPath = [ "VersionLockPackages", "RPM_version-lock-packages.list", "versionlock.list", "--version-lock" ];
+    const upgradedPath = [ "UpgradedPackages", "RPM_upgraded-packages.list", "dnf-upgrade-packages-from-variable.list",
+        "dnf-upgrade-packages.list", "versionlock.list", "--version-lock", "--upgraded-packages" ];
+    const excludePath = [ "ExcludePackages", "RPM_exclude-packages.list" ];
+    const pathOfKey = {
+        "VersionLockPackages": versionLockPath,
+        "RPM_version-lock-packages.list": versionLockPath,
+        "UpgradedPackages": upgradedPath,
+        "RPM_upgraded-packages.list": upgradedPath,
+        "ExcludePackages": excludePath,
+        "RPM_exclude-packages.list": excludePath,
+    };
+    const pathKeys = new Set(Object.values(pathOfKey).flat());
+
+    // 図の文字列と、コードの中で data-k を付けた文字列が、強調の相手になる
+    const figureTexts = [ ...document.querySelectorAll("svg text") ];  // .svg-script も含む
+    const codeTexts = [ ...document.querySelectorAll("pre [data-k]") ];
+    const targetKeys = new Set([ ...figureTexts, ...codeTexts ].map(keyOf));
+
+    // 本文の .mono のうち、図やコードにある文字列と同じものを引用として扱う
+    const quotes = [ ...document.querySelectorAll(".page p .mono, .page li .mono, .page td .mono") ]
+        .filter((element) => targetKeys.has(keyOf(element)));
+    const quoteKeys = new Set(quotes.map(keyOf));
+    for (const element of quotes) {
+        element.classList.add("k", "quote");
+        element.dataset.k = keyOf(element);
+    }
+    for (const element of [ ...figureTexts, ...codeTexts ]) {
+        if (!quoteKeys.has(keyOf(element))  &&  !pathKeys.has(keyOf(element))) continue;
+        element.classList.add("k");
+        element.dataset.k = keyOf(element);
+    }
+
+    const elementsOf = (key) => document.querySelectorAll('.k[data-k="' + CSS.escape(key) + '"]');
+
+    const mark = (key, cls) => {
+        for (const pathKey of (pathOfKey[key] || [ key ])) {
+            markOne(pathKey, cls);
+        }
+    };
+
+    const markOne = (key, cls) => {
+        for (const element of elementsOf(key)) {
+            element.classList.add(cls);
+            if (element instanceof SVGTextElement && !element.highlightRect) {
+                const box = element.getBBox();
+                const rect = document.createElementNS(svgNS, "rect");
+                rect.setAttribute("class", "svg-highlight " + cls);
+                rect.setAttribute("x", box.x - 3);
+                rect.setAttribute("y", box.y - 1);
+                rect.setAttribute("width", box.width + 6);
+                rect.setAttribute("height", box.height + 2);
+                rect.setAttribute("rx", 3);
+                element.parentNode.insertBefore(rect, element);
+                element.highlightRect = rect;
+            }
+        }
+    };
+
+    const unmark = (cls) => {
+        for (const element of document.querySelectorAll(".k." + cls)) {
+            element.classList.remove(cls);
+            if (element.highlightRect) {
+                element.highlightRect.remove();
+                element.highlightRect = null;
+            }
+        }
+    };
+
+    const updateUnderline = () => {
+        document.body.classList.toggle("underline", document.querySelector(".k.hover, .k.tap") !== null);
+    };
+
+    for (const element of document.querySelectorAll(".k")) {
+        element.addEventListener("pointerenter", (event) => {
+            if (event.pointerType !== "mouse" || tappedKey !== null) return;
+            mark(element.dataset.k, "hover");
+            updateUnderline();
+        });
+        element.addEventListener("pointerleave", (event) => {
+            if (event.pointerType !== "mouse") return;
+            unmark("hover");
+            updateUnderline();
+        });
+    }
+
+    document.addEventListener("click", (event) => {
+        const target = event.target.closest(".k");
+        const previousKey = tappedKey;
+        unmark("hover");
+        unmark("tap");
+        tappedKey = null;
+        if (target && target.dataset.k !== previousKey) {
+            tappedKey = target.dataset.k;
+            mark(tappedKey, "tap");
+        }
+        updateUnderline();
+    });
+}
+</script>
+</body>
+</html>

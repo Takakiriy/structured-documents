@@ -309,6 +309,7 @@ HTML タグ:  #keyword: HTML tag  #ref: ${programming}/HTML ブラウザ/H
                 プレビュー:  #// レスポンスの概要  #keyword: Chrome network tool preview
                 回答:  #// レスポンスの生データ
                 ブラウザーのログを記録します: #search: browser network log
+                （関連）>> キャプチャー:  #search: HTTP capture
 Google フォームでアンケート（フォーム）を作る:  #keyword: Google フォーム
     メニュー: https://www.google.com/intl/ja_jp/forms/about/ >> パーソナル >>
         （アカウントの選択）（右上）>> テンプレート ギャラリー（右上） >> お客様アンケート
@@ -558,8 +559,9 @@ Web サーバー: #keyword: HTTP server,  Web server
                     http://localhost:8080/api/v1
                         #template: localhost:__Port__
         Python http.server:  #search: http.server
-    nginx: #keyword:
+    NGINX: #keyword:
         公式: #ref: http://nginx.org/en/docs/
+        バージョン >> 一覧:  #ref: https://nginx.org/en/download.html
         手順:
             起動します:  #search: install nginx
             現在公開しているポート番号を一覧します:
@@ -912,6 +914,7 @@ Web サーバー: #keyword: HTTP server,  Web server
                             return
                         super().handle()
     PHP: #keyword:
+        （関連）WordPress: #search:
         タイムゾーン: #keyword: PHP timezone
             確認:  #// Docker 内に PHP が Alpine Linux の上にあるときの PHP のタイムゾーンを調べます
                 コマンド: |
@@ -1125,6 +1128,10 @@ TCP/IP, UDP 通信: #keyword:
     TCP/IP: #// 同期式
         TCP reset (RST): #keyword:
             RST パケット: 接続要求を拒絶するときに送ります  #ref: https://e-words.jp/w/RSTパケット.html
+        SYN が捨てられる: #keyword: drop TCP/IP SYN
+            ざっくりいうと、疎通が取れてないという意味です。
+            TCP/IP の最初の送信 SYN が通信相手に届いていないことから。
+            「解決された IP がコンテナのものではない」か「フィルターで DROP されている」かのどちらかです。
         信頼性の機能:
             リトライ: #keyword: TCP/IP リトライ
                 パケットの送信がリトライされても、アプリケーションでは気にする必要はありません。
@@ -1149,6 +1156,14 @@ TCP/IP, UDP 通信: #keyword:
             ポート番号:  #keyword: SNMP port
                 SNMP エージェント: 161 (UDP)
                 SNMP マネージャー: 162 (UDP)
+            コミュニティ名: #keyword: SNMP community name
+                ❗注意: パスワード的な役割もあるため、インターネット検索等に入力しないでください
+                snmpd.conf ファイルから調べる:  #ref: /etc/snmp/config.d/main.conf
+                    内容を見て調べる場合:
+                        com2sec  OPS  10.0.0.0/8  monitoring
+                                                  ~~~~~~~~~~ ← これ（monitoring）がコミュニティ名
+                    スクリプトで変数に定義する場合:
+                        Community="$( cat /etc/snmp/snmpd.conf  |  grep com2sec  |  head -1  |  awk  '{print $NF}' )"
             Zabbix SNMP エージェント:  #search: Zabbix SNMP agent
             SNMP マネージャー: #keyword: SNMP マネージャー
                 snmp_walk:  #// Linux コマンド
@@ -1158,6 +1173,13 @@ TCP/IP, UDP 通信: #keyword:
                 構成:
                     snmptrap (CLI) --> snmptrapd
                     snmpd --> snmptrapd
+            #↓ クライアント、管理元
+            snmpget, snmpwalk:
+                サンプル: |
+                    Community="$( cat /etc/snmp/snmpd.conf  |  grep com2sec  |  head -1  |  awk  '{print $NF}' )"
+                    snmpget  -v2c  -c ${Community}  localhost  .1.3.6.1.4.1.2021.8.1.2.1  #// インスタンスの OID を指定します  #search: SNMP OID exec
+                    snmpwalk -v2c  -c ${Community}  localhost  .1.3.6.1.4.1.2021.8.1.3    #// サブツリーのルートOID を指定します  #search: SNMP OID exec
+            #↓ サーバー、管理対象
             snmpd: #keyword: snmpd, SNMP エージェント  #// 監視される側のデーモン
                 SNMP trap: #keyword:  #// 監視対象のホストにある SNMP エージェントがリクエストのオーナーとして Zabbix サーバーに通知します
                     コマンド:
@@ -1190,7 +1212,7 @@ TCP/IP, UDP 通信: #keyword:
                         問題:
                             ハング問題: 外部コマンドが終わらないと SNMP 応答が返らない問題
                             fork 問題: SNMPポーリングによって 大量のプロセスが生成される問題
-                ファイル:
+                ファイル: #glossary: snmpd
                     snmpd.conf:  #ref: /etc/snmp/snmpd.conf
                         コメント: |
                             # を行頭に書きます
@@ -1222,6 +1244,8 @@ TCP/IP, UDP 通信: #keyword:
                             proc:  #// プロセスを監視します。プロセスが停止していたら、SNMPマネージャへ通知（SNMPトラップ）します
                                 書式: proc __ProcessName__ __MininumProcessCount__ __MaximumProcessCount__
                                 __ProcessName__: ps -e で表示されるプロセス名
+                    snmp/config.d/____.conf:  #ref: /etc/snmp/config.d/____.conf
+                        main.conf からインクルードされます
                 コード:
                     エージェントの実装:
                         比較: |
@@ -1300,6 +1324,8 @@ TCP/IP, UDP 通信: #keyword:
                             timeout は毎回最初から行われるため、更新できなくなる
                                 タイムアウトより長く処理ができる（SNMPクライアントのタイムアウトや snmpd のタイムアウトより）
                         タイムアウト時の動き: #search: SNMP time out result
+                トラブルシューティング:
+                    タイムアウトする:  #ref: ${typrm_files}/ref/Linux/snmpd_timeout.html
             snmptrapd:  #// 監視する側のデーモン ポート162
             MIB: #keyword:  #// ミブ  #ref: https://www.zabbix.com/documentation/5.4/en/manual/config/items/itemtypes/snmp/mibs
                 概要: Management Information Base
@@ -1537,328 +1563,6 @@ HTTP 通信: #keyword: HTTP
             プロトコルの部分も暗号化
             経路の QUIC のバージョンアップが不要に
             #ref: https://gigazine.net/news/20231009-http-3-quic-eating-world/
-    HTTP リクエストを送るツール:  #glossary:  #keyword: HTTP request tool
-        cURL (curl): #keyword: cURL  #// 読みは「カール」Client for URLs  #ref: https://curl.se/docs/faq.html#What_is_cURL >> curl0001.wav
-            #// カールとは読めないので cURL が正規であることを示した後は curl と表記する。公式も同様  #ref: https://curl.se/docs/faq.html
-            公式:
-                #ref: https://github.com/curl/curl
-                #ref: https://curl.se/docs/manpage.html
-            基本, Linux版:  #// CentOS7
-                手順:
-                    基本:
-                        curl  http://example.com  #// HTTP の GET メソッドを送信します。標準出力に出力します
-                    ダウンロード:
-                        curl -O __URL__
-                        curl -o "__SavePath__" __URL__
-                    ダウンロードして先頭も表示します: |  #keyword: curl download echo head
-                        file_name="____.zip"  &&  curl -O http://example.com/files/${file_name}  &&  echo "Response: $( head -c 50 ${file_name} )"
-                    proxy を使わない:  #// 一部の送信先に対してプロキシに問い合わせをしないで送信します
-                        --noproxy オプション:
-                            curl -X POST -d 'json={"json":"message"}' http://192.168.33.1:8888/debug.test --noproxy "192.168.33.1"
-                    POST メソッド: |  #keyword: curl POST,  curl JSON,  curl body,  Content-Type:application/json
-                        curl -X POST  -i  http://example.com  -H "Content-Type:application/json"  -d '{"command": "save"}'
-                    クエリーパラメーター:  #// URL の ? より右  #keyword: curl bash query parameter
-                        パラメーターを区切る & をプロセス制御として解釈されないように \& に変えて指定します:
-                            curl  http://localhost:8500/____?recurse\&pretty
-                        pretty:  #keyword: curl pretty
-                            内容: インデントを入れた JSON を表示します。多くの HTTP API で採用されています
-                            コマンド例: curl  http://____?pretty
-                    ベーシック認証しながら, -u, --user オプション: #keyword: curl user  #// ベーシック認証しながら HTTP アクセスします
-                        コマンドにパスワードを指定する場合:
-                            curl  -k  -u "__User__:__Password__"  https://____
-                            curl  --insecure  --user "__User__:__Password__"  https://____
-                        curl 実行時にパスワードを入力する場合:  #// 未確認
-                            curl  -k  -u ":"  https://____
-                    ACL 疎通確認 (cURL): #keyword: ACL 疎通確認 (cURL),  curl 疎通確認  #// 指定した IP アドレスのサーバーが存在するか、またはサーバーまでの経路の途中で拒否されていないかを確認します
-                        注意: 必要なら ミラー サーバー も確認してください
-                        実行するコマンド:
-                            curl --verbose 'http://__IP_Address__/api'
-                            curl --insecure --verbose 'https://__IP_Address__/api'
-                            #// など。
-                            #// 診断結果は以下を参照
-                        # ↓状況と動き
-                        サーバー到達済み:
-                            ポート open:
-                                サービス listen: |  #// ポートが開いていてサービスがリッスンしているときの動き
-                                    $ curl --insecure --verbose 'https://__IP_Address__/api'  #// パスワードなし
-                                    * About to connect() to __IP_Address__ port 443 (#0)
-                                    *   Trying __IP_Address__...
-                                    * Connected to __IP_Address__ (__IP_Address__) port 443 (#0)
-                                        （以下略）
-                                サービス stop: |  #// ポートは開いているがサービスが起動していないときの動き
-                                    *   Trying 127.0.0.1... Connection refused <- 接続拒否
-                            ポート close: |  #// ポートが開いていないときの動き。下記 3990 はポート番号。ポートが開いていないのはファイアウォールの設定
-                                $ curl --insecure --verbose 'https://__IP_Address__/api'  #// パスワードなし
-                                * About to connect() to __IP_Address__ port 443 (#0)
-                                *   Trying __IP_Address__...
-                                    （120秒後）
-                                * Connection timed out
-                                * Failed connect to __IP_Address__:443; Connection timed out
-                                * Closing connection 0
-                                curl: (7) Failed connect to __IP_Address__:443; Connection timed out
-                        サーバー未到達:
-                            プロキシ未設定: |
-                                $ curl https://__FQDN__
-                                curl: (7) Failed to connect to __FQDN__ port 443: No route to host
-                                または
-                                [Errno 14] curl#7 - \"Failed to connect to 2600:____:____:____:3:____:____:____: Network is unreachable\""
-                            FQDN の指定ミス: |  #// DNS に登録されていないとき
-                                $ curl https://__FQDN__
-                                curl: (6) Could not resolve host: __FQDN__
-                        #↓ 疎通確認
-                        ポートの疎通確認:
-                            -v オプションで詳細を表示します:
-                            開いているとき: |  #focus: (35), など
-                                curl --insecure https://192.168.34.21:8080
-                                    curl: (35) SSL connect error
-                            閉じているとき: |  #focus: (7)
-                                curl --insecure https://192.168.34.21:99
-                                    curl: (7) couldn't connect to host
-                            プロキシが邪魔しているとき:  #// --noproxy オプションで疎通できることが多いです
-                                curl --insecure http://192.168.34.21:8080
-                                    （止まったまま）
-                                curl --insecure --noproxy "*"  http://192.168.34.21:8080
-                        関連 >> telnet による疎通確認:  #// 待たされません  #search: Linux telnet port
-                    リトライ: #keyword: curl retry
-                        while true; do
-                            curl ____  &&  break
-                            sleep  1s
-                        done
-                    ファイル アップロード: #keyword: curl file upload
-                        基本:  #// multipart/form-data
-                            curl -X POST http://localhost:8080/upload \
-                                -F "file=@/path/to/file.txt"
-                            #// @ をファイルパスの前につけるとファイルの内容を送信します
-                            #// サーバー側のフレームワーク（Express、FastAPI、Goなど）によって受け取り方が異なるので、
-                            #// フィールド名（-F "file=..." の file 部分）をサーバー側の実装に合わせる必要があります。
-                        デバッグに便利なオプション: |
-                            curl -X POST http://localhost:8080/upload \
-                                -F "file=@/path/to/file.txt" \
-                                -v          # リクエスト/レスポンス詳細を表示
-                                -o out.json # レスポンスをファイルに保存
-                        複数ファイルの場合:
-                            curl -X POST http://localhost:8080/upload \
-                            -F "file=@/path/to/file1.txt" \
-                            -F "file=@/path/to/file2.txt"
-                        フィールド名を指定したい場合:
-                            curl -X POST http://localhost:8080/upload \
-                            -F "file=@/path/to/file.txt" \
-                            -F "name=myfile" \
-                            -F "description=テストファイル"
-                        Content-Type を明示する場合:
-                            curl -X POST http://localhost:8080/upload \
-                                -F "file=@/path/to/image.png;type=image/png"
-                        バイナリをそのまま送る場合: |  #// application/octet-stream  ファイルをそのままボディに送る（multipartなし）
-                            curl -X POST http://localhost:8080/upload \
-                                -H "Content-Type: application/octet-stream" \
-                                --data-binary @/path/to/file.bin
-                        認証が必要な場合:
-                            Bearer Token: |
-                                curl -X POST http://localhost:8080/upload \
-                                    -H "Authorization: Bearer YOUR_TOKEN" \
-                                    -F "file=@/path/to/file.txt"
-                            Basic 認証: |
-                                curl -X POST http://localhost:8080/upload \
-                                    -u username:password \
-                                    -F "file=@/path/to/file.txt"
-                コマンド: #keyword: curl options
-                    基本:
-                        curl  http://example.com  #// HTTP の GET メソッドを送信します。標準出力に出力します
-                    -k, --insecure オプション:  #// セキュアでないというエラーを無視して実行します
-                        サンプル:  #search: curl user
-                    -d, --data, --data-binary オプション:  #// ペイロードや JSON も指定します  #keyword: curl payload data
-                        コマンド内:
-                            サンプル: |
-                                curl -X GET http://localhost:9200/logs-my_app-default/_search  -H "Content-Type: application/json" -d '{
-                                        "query": {
-                                            "match_all": { }
-                                        }
-                                    }'
-                        ファイル内:
-                            テキスト ファイル:
-                                --data @__FilePath__
-                            バイナリ ファイル:
-                                --data-binary @__FilePath__
-                    -O オプション: #keyword: curl -O,  cURL download  #// 標準出力ではなくファイルに保存します
-                        -   curl -L  "http://example.com/index.html"  --output "index.html"  #// --output オプションにはフォルダーのパスを指定できません
-                        -   curl -LO  "http://example.com/index.html"  #// ./index.html ファイルができます
-                    -J オプション: #keyword; curl -J   #// -O オプションと一緒に使い、ファイル名を HTTP ヘッダー の Content-Disposition に変更します
-                    -i オプション: #//🌟 ヘッダー情報と ステータス コード も表示します
-                    -f, --fail オプション: #// HTTPステータスコードが 400以上（エラー）の場合、curl は終了コード 22 を返します
-                    -s, --silent オプション: #// スピード表示をしないようにします
-                        サンプル: curl -s  http://example.com  | grep "Example Domain"
-                        スピード表示の例: |
-                            . % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
-                                                            Dload  Upload   Total   Spent    Left  Speed
-                            100  1256  100  1256    0     0   5774      0 --:--:-- --:--:-- --:--:--  5788
-                    -L, --location オプション:  #// リダイレクトがあったらリダイレクト先をダウンロードします
-                        #ref: https://curl.se/docs/manpage.html#-L
-                    -H オプション: #// ヘッダーを指定します  #search: curl payload data
-                    --connect-timeout オプション: #// 接続するまでのタイムアウト
-                        --connect-timeout __Seconds__
-                    --max-time オプション: #keyword: curl time out  #// レスポンスするまでのタイムアウト
-                        --max-time __Seconds__
-                        #ref: https://unix.stackexchange.com/questions/94604/does-curl-have-a-timeout
-                    --unix-socket オプション: #keyword: curl --unix-socket  #// HTTP の代わりに Unix ソケット を使います
-                        curl  --unix-socket /run/example/socket http://localhost:0/api/customers
-                    -v, --verbose オプション:
-                        #ref: https://curl.se/docs/manpage.html#-v
-            PowerShell版: #keyword: curl PowerShell
-                Invoke-WebRequest:  #// このエイリアスが curl
-                ダウンロードしてファイルに保存します:  #// GET メソッド
-                    Invoke-WebRequest  https://github.com/Takakiriy/typrm/archive/refs/heads/main.zip  -OutFile "typrm.zip"
-                        または
-                    curl  -Method Get  https://github.com/Takakiriy/typrm/archive/refs/heads/main.zip  -OutFile "typrm.zip"
-                POST メソッドを呼び出します:
-                    curl  -Method Post  -Body 'param1=value1&param2=value2'  http://httpbin.org/post
-                エラー Use -UseBasicParsing: #keyword: Invoke-WebRequest -UseBasicParsing
-                    手順: curl (PowerShell 5.x)
-                    ログ: |
-                        Security Warning: Script Execution Risk
-                        Invoke-WebRequest parses the content of the web page. Script code in the web page might be run when the page is parsed.
-                            RECOMMENDED ACTION:
-                                Use the -UseBasicParsing switch to avoid script code execution.
-                        Do you want to continue?
-                        [Y] はい(Y)  [A] すべて続行(A)  [N] いいえ(N)  [L] すべて無視(L)  [S] 中断(S)  [?] ヘルプ (既定値は "N"):
-                    対処:
-                        curl -UseBasicParsing ____
-                    #ref: https://www.say-tech.co.jp/contents/blog/yamanxworld/2025news051
-            Docker版:  #// curl だけを使えるコンテナー
-                curl docker: #keyword:  #ref: https://hub.docker.com/r/curlimages/curl
-                    multi_vm_ansible >> branch_docker:
-                        #search: multi_vm_ansible
-                    (@node1):
-                        共通:
-                            #search: docker sudo
-                            - docker pull curlimages/curl
-                            - docker run --rm curlimages/curl:7.82.0 --version
-                        PROXY が無い場合:
-                            - docker run --rm  curlimages/curl:7.82.0  -v -L https://curl.haxx.se
-                        PROXY が有る場合:
-                            - docker run --rm  --env HTTPS_PROXY=____  curlimages/curl:7.82.0  -v -L https://curl.haxx.se
-            トラブルシューティング:
-                Docker コンテナーの中で疎通できなくなった。今まで疎通できていたが、Docker ホストの DNS や iptables などの変更があったらしい:
-                    手順とログ: |  #keyword: curl time out in docker
-                        #// コンテナ―内は NG
-                        $ docker exec -it __ContainerName__ bash
-                            root@ff410888f2bc:/# curl https://server1.example.com/api/v4/
-                                （長時間停止）^C
-                            root@ff410888f2bc:/# curl -k https://100.100.100.100/api/v4/
-                                （長時間停止）^C
-                            root@ff410888f2bc:/# curl https://100.100.100.100/api/v4/
-                                （長時間停止）^C
-                        コンテナ―外は OK
-                        $ curl -k https://server1.example.com/api/v4/
-                            {"error":"404 Not Found"}  疎通できている OK
-                        $ curl  https://server1.example.com/api/v4/
-                            {"error":"404 Not Found"}  疎通できている OK
-                        $ curl -k https://100.100.100.100/api/v4/
-                            curl: (56) Received HTTP code 403 from proxy after CONNECT
-                        $ curl -v -k https://100.100.100.100/api/v4/
-                            詳細
-                    対処:
-                        docker サービスの再起動:
-                            sudo systemctl restart docker
-                        Docker コンテナ―の再起動:
-                curl を呼ぶと疎通できるようになる:
-                    対処:
-                        未確認
-                        #ref: ${typrm_files}/ref/HTML-AI.yaml#label: TCP/IP retry
-                SSL:;; no alternative certificate subject name matches target host name:
-                    手順: curl https://100.100.100.100/api/v4/
-                    ログ: |
-                        curl: (60) SSL: no alternative certificate subject name matches target host name '100.100.100.100'
-                        More details here: https://curl.haxx.se/docs/sslcerts.html
-
-                        curl failed to verify the legitimacy of the server and therefore could not
-                        establish a secure connection to it. To learn more about this situation and
-                        how to fix it, please visit the web page mentioned above.
-                    原因:
-                        このSSL証明書エラーは、IPアドレスでアクセスしているため証明書のサブジェクト名（通常はドメイン名）
-                        と一致しないことが原因です。
-                    対処:  #// 緊急時
-                        curl -k https://100.100.100.100/api/v4/
-                Warning:;; Binary output can mess up your terminal. Use "--output -" to tell:
-                    ログ: | 
-                        curl  "http://localhost:8000/"
-                            Warning: Binary output can mess up your terminal. Use "--output -" to tell 
-                            Warning: curl to output it to your terminal anyway, or consider "--output 
-                            Warning: <FILE>" to save to a file.
-                        curl  "http://localhost:8000/"  --output -
-                            P
-                        curl  "https://localhost:8000/"
-                            curl: (60) SSL certificate problem: self signed certificate
-                            More details here: https://curl.haxx.se/docs/sslcerts.html
-                            curl failed to verify the legitimacy of the server and therefore could not
-                            establish a secure connection to it. To learn more about this situation and
-                            how to fix it, please visit the web page mentioned above.
-                    原因1:
-                        TLSハンドシェイクのバイト列（P を含む）が返ってきており、それをcurlがバイナリと判断して Binary output can mess の警告を出しています
-                    原因2:
-                        自己署名証明書を使っているので (60) エラーになっています
-                    対処:
-                        https を指定し、自己署名証明書を許可します(-k, --insecure):
-                            curl  -k  "https://localhost:8000/"
-                #search: network trouble shooting
-                #search: sudo trouble shooting
-        wget:  #search: curl
-        http: | #keyword: http command, http command is not curl
-            http example.com:8888/api/v1/schedule
-            http PUT example.com:8888/api/v1/schedule spec='*/10 * * * *'
-                curl -X PUT example.com:8888/api/v1/schedule -d "spec=*/10 * * * *"
-                curl -X PUT example.com:8888/api/v1/schedule -d "spec=*/10 * * * *" -H "Content-Type: application/x-www-form-urlencoded"
-                curl -X PUT example.com:8888/api/v1/schedule -d '{"spec": "*/10 * * * *"}' -H "Content-Type: application/json"
-        Talend API Tester:  #keyword: Talend API Tester
-            GET メソッドを発行して HTTP ヘッダーを確認します: #keyword: Talend API Tester GET
-                インストールします:  #keyword: install Talend API Tester
-                    URL: https://chrome.google.com/webstore/detail/talend-api-tester-free-ed/aejoelaoggembcahagimdiliamlcdmfm?hl=ja
-                    Chrome に追加 ボタン:
-                開きます:  #// Talend API Tester を開きます
-                    メニュー: Chrome >> 拡張機能（右上のジグソーパズル アイコン） >> Talend API Tester
-                    （初回のみ）Use Talend API Tester – Free Edition ボタン:
-                GET メソッドを発行します:
-                    METHOD（左上）: GET, https://____
-                    Send ボタン（右上）:
-                HTTP ヘッダーを確認します:
-                    HTTP タブ（下半分）
-            POST メソッドをテスト発行します:
-                参考:
-                    - https://qiita.com/ktr1211/items/c16cb4f99f91b998af46
-                Talend API Tester のインストールと起動:
-                    #search: install Talend API Tester
-                POST メソッド発行:
-                    METHOD（左上）: POST, https://____
-                    BODY（右下）:
-                        メニュー: Text（右）を Form に変更 >> Add form parameter ボタン
-                        name: ____
-                        text: ____
-                    Send ボタン（右上）:
-                    応答メッセージは HTTP タグに表示されます:
-        Postman:
-            （書きかけ）Postman で POST メソッドをテスト発行します:
-                参考: https://kekaku.addisteria.com/wp/20180606063858
-                インストール:
-                    ダウンロード版:
-                        URL: https://www.postman.com/downloads/ >> Download the App >> Windows 64-bit >>
-                            Postman-win64-7.36.1-Setup.exe
-                        アカウントを持っていない場合（未確認）:
-                            ユーザー名: ____
-                            メールアドレス: ____
-                            パスワード: ____
-                        アカウントを持っている場合:
-                            Sign in with Single Sign-On (SSO) ボタン:
-                            Sign in with Google or a Passowrd ボタン:
-                        #// C:\Users\____\AppData\Local\Postman\Postman.exe にインストールされます
-                    （書きかけ）Web 版:
-                        URL: https://www.postman.com/
-                        ユーザー名: ____
-                        メールアドレス: ____
-                        パスワード: ____
-                        Create free account ボタン:
-                        What's your name?: ____
-                        Which of these roles is closest to yours?: ____
-                        Continue ボタン:
-                        Continue Without a Team ボタン:
     プロトコル:
         101 Switching Protocols: #keyword:  #ref: https://developer.mozilla.org/ja/docs/Web/HTTP/Status/101
             注意: HTTP2 では禁止です。HTTP 1.1 で使えます
@@ -1867,12 +1571,12 @@ HTTP 通信: #keyword: HTTP
                 #ref: https://developer.mozilla.org/en-US/docs/Web/HTTP/Protocol_upgrade_mechanism
             WebSocket ハンドシェイク: #keyword:
                 #ref: https://developer.mozilla.org/ja/docs/Web/API/WebSockets_API/Writing_WebSocket_servers#websocket_ハンドシェイク
-                TCP	66	58888 → 8000 [ACK] Seq=1 Ack=1 Win=29312 Len=0
-                HTTP	260	GET /echo HTTP/1.1 
-                        TCP	66	8000 → 58888 [ACK] Seq=1 Ack=195 Win=15616 Len=0
-                        HTTP	195	HTTP/1.1 101 Switching Protocols 
-                TCP	66	58888 → 8000 [ACK] Seq=195 Ack=130 Win=30336 Len=0
-                WebSocket	87	WebSocket Text [FIN] [MASKED]
+                TCP   66  58888 → 8000 [ACK] Seq=1 Ack=1 Win=29312 Len=0
+                HTTP  260  GET /echo HTTP/1.1
+                        TCP  66  8000 → 58888 [ACK] Seq=1 Ack=195 Win=15616 Len=0
+                        HTTP  195  HTTP/1.1 101 Switching Protocols
+                TCP        66  58888 → 8000 [ACK] Seq=195 Ack=130 Win=30336 Len=0
+                WebSocket  87  WebSocket Text [FIN] [MASKED]
     HTTP サーバー:  #search: HTTP server
     モックサーバー: #keyword: Web API モック サーバー
         json-server: #keyword:  #// Node.js 用
@@ -2946,9 +2650,14 @@ HTTP 通信: #keyword: HTTP
                             - 途中から変わる直前の HTTP リクエストのパターンが固有であるときは、それまでのリクエストごとに状態遷移する必要はありません
                         複数の状態:  #search: WireMock multi requiredScenarioState
                     参照:  #// 状態の参照
-                        特定のシナリオの状態:
+                        状態のみ:
                             コマンド:  #// 以下のいずれか
-                                - curl -X GET  http://localhost:8080/__admin/scenarios | grep "\"\(name\|state\)\""
+                                http:
+                                    curl --silent  -X GET  http://localhost:__Port__/__admin/scenarios | grep "\"\(name\|state\)\""
+                                https:
+                                    curl --silent --insecure  -X GET  https://localhost:__Port__/__admin/scenarios | grep "\"\(name\|state\)\""
+                                #// --silent オプションを付けたときに、何も返らないときは、--silent オプションを一旦外してエラーメッセージを見てください
+                                #// よくあるのは --insecure の指定忘れです
                             bash 関数: |
                                 function  FindWireMockState() {
                                     local  scenarioName="ToDo"
@@ -2958,9 +2667,10 @@ HTTP 通信: #keyword: HTTP
 
                                     echo  "http://localhost:8080/__admin/scenarios: {\"name\" : \"${scenarioName}\", \"state\" : \"${state}\"}"
                                 }
-                        全ての状態:
+                        全ての情報:
                             コマンド:
-                                curl -X GET  http://localhost:8080/__admin/scenarios
+                                -   curl  -X GET  http://localhost:__Port__/__admin/scenarios
+                                -   curl --insecure  -X GET  https://localhost:__Port__/__admin/scenarios
                             出力例: |
                                 {
                                     "scenarios" : [ {
@@ -2985,6 +2695,19 @@ HTTP 通信: #keyword: HTTP
                                             "id" : "3fb89973-d2ba-4059-aabb-9e3b4b41855c",
                                             "request" : {
                                             ...
+                        エラーのログから状態を見る:
+                            ログ: |  #// 以下の場合、最も path がマッチするものは __Path__ で、その現在の状態は Started です
+                                | Closest stub               | Request                                                  |
+                                -----------------------------------------------------------------------------------------
+                                PATCH                        | GET                                 <<<<< HTTP method does not match
+                                [regex]                      | path
+                                path                         |
+                                [Scenario 'B' state: Main]   | [Scenario 'B' state: Started]       <<<<< Scenario does not match
+                            解説:
+                                - 上記の場合、最も path がマッチするものは PATCH __Path__ です。
+                                - GET が正しいなら、__Path__ が間違っています。特に末尾の / に注意
+                                - PATCH __Path__ が持っている Scenario の状態は、Scenario 'B' state Main です。
+                                - 現在の Scenario 'B' の状態は Started です
                     できない？: #keyword: not supported WireMock scenario
                         複数の状態, 複数の requiredScenarioState: #keyword: WireMock multi requiredScenarioState
                             _: 複数の状態変数をマッチさせることはできません。
@@ -3053,8 +2776,338 @@ HTTP 通信: #keyword: HTTP
             設定: #settings:
                 __WireMockJar__: wiremock-jre8-standalone-2.33.2.jar
                 __PortNum__: 8080
+    HTTP リクエストを送るツール:  #glossary:  #keyword: HTTP request tool
+        cURL (curl): #keyword: cURL  #// 読みは「カール」Client for URLs  #ref: https://curl.se/docs/faq.html#What_is_cURL >> curl0001.wav
+            #// カールとは読めないので cURL が正規であることを示した後は curl と表記する。公式も同様  #ref: https://curl.se/docs/faq.html
+            公式:
+                #ref: https://github.com/curl/curl
+                #ref: https://curl.se/docs/manpage.html
+            基本, Linux版:  #// CentOS7
+                手順:
+                    基本:
+                        curl  http://example.com  #// HTTP の GET メソッドを送信します。標準出力に出力します
+                    ダウンロード:
+                        curl -O __URL__
+                        curl -o "__SavePath__" __URL__
+                    ダウンロードして先頭も表示します: |  #keyword: curl download echo head
+                        file_name="____.zip"  &&  curl -O http://example.com/files/${file_name}  &&  echo "Response: $( head -c 50 ${file_name} )"
+                    サイズを取得します:  #// ダウンロードされるファイルのサイズ
+                        curl -sIL  __URL__  |  grep -i  content-length  |  awk  '{print $2}'
+                    proxy を使わない:  #// 一部の送信先に対してプロキシに問い合わせをしないで送信します
+                        --noproxy オプション:
+                            curl -X POST -d 'json={"json":"message"}' http://192.168.33.1:8888/debug.test --noproxy "192.168.33.1"
+                    POST メソッド: |  #keyword: curl POST,  curl JSON,  curl body,  Content-Type:application/json
+                        curl -X POST  -i  http://example.com  -H "Content-Type:application/json"  -d '{"command": "save"}'
+                    クエリーパラメーター:  #// URL の ? より右  #keyword: curl bash query parameter
+                        パラメーターを区切る & をプロセス制御として解釈されないように \& に変えて指定します:
+                            curl  http://localhost:8500/____?recurse\&pretty
+                        pretty:  #keyword: curl pretty
+                            内容: インデントを入れた JSON を表示します。多くの HTTP API で採用されています
+                            コマンド例: curl  http://____?pretty
+                    ベーシック認証しながら, -u, --user オプション: #keyword: curl user  #// ベーシック認証しながら HTTP アクセスします
+                        コマンドにパスワードを指定する場合:
+                            curl  -k  -u "__User__:__Password__"  https://____
+                            curl  --insecure  --user "__User__:__Password__"  https://____
+                        curl 実行時にパスワードを入力する場合:  #// 未確認
+                            curl  -k  -u ":"  https://____
+                    ACL 疎通確認 (cURL): #keyword: ACL 疎通確認 (cURL),  curl 疎通確認  #// 指定した IP アドレスのサーバーが存在するか、またはサーバーまでの経路の途中で拒否されていないかを確認します
+                        注意: 必要なら ミラー サーバー も確認してください
+                        #↓ 疎通確認
+                        方法1:  #ref: ${typrm_files}/ref/HTML/Reading_Curl_verbose_output.html
+                        方法2:
+                            実行するコマンド:
+                                curl --verbose 'http://__IP_Address__/api'
+                                curl --insecure --verbose 'https://__IP_Address__/api'
+                                #// など。
+                                #// 診断結果は以下を参照
+                            # ↓状況と動き
+                            サーバー到達済み:
+                                ポート open:
+                                    サービス listen: |  #// ポートが開いていてサービスがリッスンしているときの動き
+                                        $ curl --insecure --verbose 'https://__IP_Address__/api'  #// パスワードなし
+                                        * About to connect() to __IP_Address__ port 443 (#0)
+                                        *   Trying __IP_Address__...
+                                        * Connected to __IP_Address__ (__IP_Address__) port 443 (#0)
+                                            （以下略）
+                                    サービス stop: |  #// ポートは開いているがサービスが起動していないときの動き
+                                        *   Trying 127.0.0.1... Connection refused <- 接続拒否
+                                ポート close: |  #// ポートが開いていないときの動き。下記 3990 はポート番号。ポートが開いていないのはファイアウォールの設定
+                                    $ curl --insecure --verbose 'https://__IP_Address__/api'  #// パスワードなし
+                                    * About to connect() to __IP_Address__ port 443 (#0)
+                                    *   Trying __IP_Address__...
+                                        （120秒後）
+                                    * Connection timed out
+                                    * Failed connect to __IP_Address__:443; Connection timed out
+                                    * Closing connection 0
+                                    curl: (7) Failed connect to __IP_Address__:443; Connection timed out
+                            サーバー未到達:
+                                プロキシ未設定: |
+                                    $ curl https://__FQDN__
+                                    curl: (7) Failed to connect to __FQDN__ port 443: No route to host
+                                    または
+                                    [Errno 14] curl#7 - \"Failed to connect to 2600:____:____:____:3:____:____:____: Network is unreachable\""
+                                FQDN の指定ミス: |  #// DNS に登録されていないとき
+                                    $ curl https://__FQDN__
+                                    curl: (6) Could not resolve host: __FQDN__
+                        方法3:
+                            -v オプションで詳細を表示します:
+                            開いているとき: |  #focus: (35), など
+                                curl --insecure https://192.168.34.21:8080
+                                    curl: (35) SSL connect error
+                            閉じているとき: |  #focus: (7)
+                                curl --insecure https://192.168.34.21:99
+                                    curl: (7) couldn't connect to host
+                            プロキシが邪魔しているとき:  #// --noproxy オプションで疎通できることが多いです
+                                curl --insecure http://192.168.34.21:8080
+                                    （止まったまま）
+                                curl --insecure --noproxy "*"  http://192.168.34.21:8080
+                        関連 >> telnet による疎通確認:  #// 待たされません  #search: Linux telnet port
+                    リトライ: #keyword: curl retry
+                        while true; do
+                            curl ____  &&  break
+                            sleep  1s
+                        done
+                    ファイル アップロード: #keyword: curl file upload
+                        基本:  #// multipart/form-data
+                            curl -X POST http://localhost:8080/upload \
+                                -F "file=@/path/to/file.txt"
+                            #// @ をファイルパスの前につけるとファイルの内容を送信します
+                            #// サーバー側のフレームワーク（Express、FastAPI、Goなど）によって受け取り方が異なるので、
+                            #// フィールド名（-F "file=..." の file 部分）をサーバー側の実装に合わせる必要があります。
+                        デバッグに便利なオプション: |
+                            curl -X POST http://localhost:8080/upload \
+                                -F "file=@/path/to/file.txt" \
+                                -v          # リクエスト/レスポンス詳細を表示
+                                -o out.json # レスポンスをファイルに保存
+                        複数ファイルの場合:
+                            curl -X POST http://localhost:8080/upload \
+                            -F "file=@/path/to/file1.txt" \
+                            -F "file=@/path/to/file2.txt"
+                        フィールド名を指定したい場合:
+                            curl -X POST http://localhost:8080/upload \
+                            -F "file=@/path/to/file.txt" \
+                            -F "name=myfile" \
+                            -F "description=テストファイル"
+                        Content-Type を明示する場合:
+                            curl -X POST http://localhost:8080/upload \
+                                -F "file=@/path/to/image.png;type=image/png"
+                        バイナリをそのまま送る場合: |  #// application/octet-stream  ファイルをそのままボディに送る（multipartなし）
+                            curl -X POST http://localhost:8080/upload \
+                                -H "Content-Type: application/octet-stream" \
+                                --data-binary @/path/to/file.bin
+                        認証が必要な場合:
+                            Bearer Token: |
+                                curl -X POST http://localhost:8080/upload \
+                                    -H "Authorization: Bearer YOUR_TOKEN" \
+                                    -F "file=@/path/to/file.txt"
+                            Basic 認証: |
+                                curl -X POST http://localhost:8080/upload \
+                                    -u username:password \
+                                    -F "file=@/path/to/file.txt"
+                コマンド: #keyword: curl options  #glossary: curl
+                    基本:
+                        curl  http://example.com  #// HTTP の GET メソッドを送信します。標準出力に出力します
+                    -k, --insecure オプション:  #// セキュアでないというエラーを無視して実行します
+                        サンプル:  #search: curl user
+                    -d, --data, --data-binary オプション:  #// ペイロードや JSON も指定します  #keyword: curl payload data
+                        コマンド内:
+                            サンプル: |
+                                curl -X GET http://localhost:9200/logs-my_app-default/_search  -H "Content-Type: application/json" -d '{
+                                        "query": {
+                                            "match_all": { }
+                                        }
+                                    }'
+                        ファイル内:
+                            テキスト ファイル:
+                                --data @__FilePath__
+                            バイナリ ファイル:
+                                --data-binary @__FilePath__
+                    -O オプション: #keyword: curl -O,  cURL download  #// 標準出力ではなくファイルに保存します
+                        -   curl -L  "http://example.com/index.html"  --output "index.html"  #// --output オプションにはフォルダーのパスを指定できません
+                        -   curl -LO  "http://example.com/index.html"  #// ./index.html ファイルができます
+                    -J オプション: #keyword; curl -J   #// -O オプションと一緒に使い、ファイル名を HTTP ヘッダー の Content-Disposition に変更します
+                    -i オプション: #//🌟 ヘッダー情報と ステータス コード も表示します
+                    -f, --fail オプション: #// HTTPステータスコードが 400以上（エラー）の場合、curl は終了コード 22 を返します
+                    -s, --silent オプション: #// スピード表示をしないようにします
+                        サンプル: curl -s  http://example.com  | grep "Example Domain"
+                        スピード表示の例: |
+                            . % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                                            Dload  Upload   Total   Spent    Left  Speed
+                            100  1256  100  1256    0     0   5774      0 --:--:-- --:--:-- --:--:--  5788
+                    -L, --location オプション:  #// リダイレクトがあったらリダイレクト先をダウンロードします
+                        #ref: https://curl.se/docs/manpage.html#-L
+                    -x オプション, --noproxy オプション: #keyword: curl -x  #// プロキシを指定してアクセスします
+                        -   curl  -x http://proxy.example.com:8080  https://example.com
+                        -   curl  --noproxy "*"  https://example.com  #// プロキシなし
+                    -H オプション: #// ヘッダーを指定します  #search: curl payload data
+                    --connect-timeout オプション: #// 接続するまでのタイムアウト
+                        --connect-timeout __Seconds__
+                    --max-time オプション: #keyword: curl time out  #// レスポンスするまでのタイムアウト
+                        --max-time __Seconds__
+                        #ref: https://unix.stackexchange.com/questions/94604/does-curl-have-a-timeout
+                    --unix-socket オプション: #keyword: curl --unix-socket  #// HTTP の代わりに Unix ソケット を使います
+                        curl  --unix-socket /run/example/socket http://localhost:0/api/customers
+                    -v, --verbose オプション:
+                        #ref: https://curl.se/docs/manpage.html#-v
+            PowerShell版: #keyword: curl PowerShell
+                Invoke-WebRequest:  #// このエイリアスが curl
+                ダウンロードしてファイルに保存します:  #// GET メソッド
+                    Invoke-WebRequest  https://github.com/Takakiriy/typrm/archive/refs/heads/main.zip  -OutFile "typrm.zip"
+                        または
+                    curl  -Method Get  https://github.com/Takakiriy/typrm/archive/refs/heads/main.zip  -OutFile "typrm.zip"
+                POST メソッドを呼び出します:
+                    curl  -Method Post  -Body 'param1=value1&param2=value2'  http://httpbin.org/post
+                エラー Use -UseBasicParsing: #keyword: Invoke-WebRequest -UseBasicParsing
+                    手順: curl (PowerShell 5.x)
+                    ログ: |
+                        Security Warning: Script Execution Risk
+                        Invoke-WebRequest parses the content of the web page. Script code in the web page might be run when the page is parsed.
+                            RECOMMENDED ACTION:
+                                Use the -UseBasicParsing switch to avoid script code execution.
+                        Do you want to continue?
+                        [Y] はい(Y)  [A] すべて続行(A)  [N] いいえ(N)  [L] すべて無視(L)  [S] 中断(S)  [?] ヘルプ (既定値は "N"):
+                    対処:
+                        curl -UseBasicParsing ____
+                    #ref: https://www.say-tech.co.jp/contents/blog/yamanxworld/2025news051
+            Docker版:  #// curl だけを使えるコンテナー
+                curl docker: #keyword:  #ref: https://hub.docker.com/r/curlimages/curl
+                    multi_vm_ansible >> branch_docker:
+                        #search: multi_vm_ansible
+                    (@node1):
+                        共通:
+                            #search: docker sudo
+                            - docker pull curlimages/curl
+                            - docker run --rm curlimages/curl:7.82.0 --version
+                        PROXY が無い場合:
+                            - docker run --rm  curlimages/curl:7.82.0  -v -L https://curl.haxx.se
+                        PROXY が有る場合:
+                            - docker run --rm  --env HTTPS_PROXY=____  curlimages/curl:7.82.0  -v -L https://curl.haxx.se
+            トラブルシューティング:
+                Docker コンテナーの中で疎通できなくなった。今まで疎通できていたが、Docker ホストの DNS や iptables などの変更があったらしい:
+                    手順とログ: |  #keyword: curl time out in docker
+                        #// コンテナ―内は NG
+                        $ docker exec -it __ContainerName__ bash
+                            root@ff410888f2bc:/# curl https://server1.example.com/api/v4/
+                                （長時間停止）^C
+                            root@ff410888f2bc:/# curl -k https://100.100.100.100/api/v4/
+                                （長時間停止）^C
+                            root@ff410888f2bc:/# curl https://100.100.100.100/api/v4/
+                                （長時間停止）^C
+                        コンテナ―外は OK
+                        $ curl -k https://server1.example.com/api/v4/
+                            {"error":"404 Not Found"}  疎通できている OK
+                        $ curl  https://server1.example.com/api/v4/
+                            {"error":"404 Not Found"}  疎通できている OK
+                        $ curl -k https://100.100.100.100/api/v4/
+                            curl: (56) Received HTTP code 403 from proxy after CONNECT
+                        $ curl -v -k https://100.100.100.100/api/v4/
+                            詳細
+                    対処:
+                        docker サービスの再起動:
+                            sudo systemctl restart docker
+                        Docker コンテナ―の再起動:
+                curl を呼ぶと疎通できるようになる:
+                    対処:
+                        未確認
+                        #ref: ${typrm_files}/ref/HTML-AI.yaml#label: TCP/IP retry
+                SSL:;; no alternative certificate subject name matches target host name:
+                    手順: curl https://100.100.100.100/api/v4/
+                    ログ: |
+                        curl: (60) SSL: no alternative certificate subject name matches target host name '100.100.100.100'
+                        More details here: https://curl.haxx.se/docs/sslcerts.html
+
+                        curl failed to verify the legitimacy of the server and therefore could not
+                        establish a secure connection to it. To learn more about this situation and
+                        how to fix it, please visit the web page mentioned above.
+                    原因:
+                        このSSL証明書エラーは、IPアドレスでアクセスしているため証明書のサブジェクト名（通常はドメイン名）
+                        と一致しないことが原因です。
+                    対処:  #// 緊急時
+                        curl -k https://100.100.100.100/api/v4/
+                Warning:;; Binary output can mess up your terminal. Use "--output -" to tell:
+                    ログ: | 
+                        curl  "http://localhost:8000/"
+                            Warning: Binary output can mess up your terminal. Use "--output -" to tell 
+                            Warning: curl to output it to your terminal anyway, or consider "--output 
+                            Warning: <FILE>" to save to a file.
+                        curl  "http://localhost:8000/"  --output -
+                            P
+                        curl  "https://localhost:8000/"
+                            curl: (60) SSL certificate problem: self signed certificate
+                            More details here: https://curl.haxx.se/docs/sslcerts.html
+                            curl failed to verify the legitimacy of the server and therefore could not
+                            establish a secure connection to it. To learn more about this situation and
+                            how to fix it, please visit the web page mentioned above.
+                    原因1:
+                        TLSハンドシェイクのバイト列（P を含む）が返ってきており、それをcurlがバイナリと判断して Binary output can mess の警告を出しています
+                    原因2:
+                        自己署名証明書を使っているので (60) エラーになっています
+                    対処:
+                        https を指定し、自己署名証明書を許可します(-k, --insecure):
+                            curl  -k  "https://localhost:8000/"
+                #search: network trouble shooting
+                #search: sudo trouble shooting
+        wget:  #search: curl
+        http: | #keyword: http command, http command is not curl
+            http example.com:8888/api/v1/schedule
+            http PUT example.com:8888/api/v1/schedule spec='*/10 * * * *'
+                curl -X PUT example.com:8888/api/v1/schedule -d "spec=*/10 * * * *"
+                curl -X PUT example.com:8888/api/v1/schedule -d "spec=*/10 * * * *" -H "Content-Type: application/x-www-form-urlencoded"
+                curl -X PUT example.com:8888/api/v1/schedule -d '{"spec": "*/10 * * * *"}' -H "Content-Type: application/json"
+        Talend API Tester:  #keyword: Talend API Tester
+            GET メソッドを発行して HTTP ヘッダーを確認します: #keyword: Talend API Tester GET
+                インストールします:  #keyword: install Talend API Tester
+                    URL: https://chrome.google.com/webstore/detail/talend-api-tester-free-ed/aejoelaoggembcahagimdiliamlcdmfm?hl=ja
+                    Chrome に追加 ボタン:
+                開きます:  #// Talend API Tester を開きます
+                    メニュー: Chrome >> 拡張機能（右上のジグソーパズル アイコン） >> Talend API Tester
+                    （初回のみ）Use Talend API Tester – Free Edition ボタン:
+                GET メソッドを発行します:
+                    METHOD（左上）: GET, https://____
+                    Send ボタン（右上）:
+                HTTP ヘッダーを確認します:
+                    HTTP タブ（下半分）
+            POST メソッドをテスト発行します:
+                参考:
+                    - https://qiita.com/ktr1211/items/c16cb4f99f91b998af46
+                Talend API Tester のインストールと起動:
+                    #search: install Talend API Tester
+                POST メソッド発行:
+                    METHOD（左上）: POST, https://____
+                    BODY（右下）:
+                        メニュー: Text（右）を Form に変更 >> Add form parameter ボタン
+                        name: ____
+                        text: ____
+                    Send ボタン（右上）:
+                    応答メッセージは HTTP タグに表示されます:
+        Postman:
+            （書きかけ）Postman で POST メソッドをテスト発行します:
+                参考: https://kekaku.addisteria.com/wp/20180606063858
+                インストール:
+                    ダウンロード版:
+                        URL: https://www.postman.com/downloads/ >> Download the App >> Windows 64-bit >>
+                            Postman-win64-7.36.1-Setup.exe
+                        アカウントを持っていない場合（未確認）:
+                            ユーザー名: ____
+                            メールアドレス: ____
+                            パスワード: ____
+                        アカウントを持っている場合:
+                            Sign in with Single Sign-On (SSO) ボタン:
+                            Sign in with Google or a Passowrd ボタン:
+                        #// C:\Users\____\AppData\Local\Postman\Postman.exe にインストールされます
+                    （書きかけ）Web 版:
+                        URL: https://www.postman.com/
+                        ユーザー名: ____
+                        メールアドレス: ____
+                        パスワード: ____
+                        Create free account ボタン:
+                        What's your name?: ____
+                        Which of these roles is closest to yours?: ____
+                        Continue ボタン:
+                        Continue Without a Team ボタン:
     キャプチャー:  #keyword: HTTP capture  #// HTTP 通信の様子を表示します
         HTTP:
+            ブラウザーの開発者ツール:
             Python: #search: capture XML-RPC Python client
             tcpdump: #keyword:  #// HTTP 通信をキャプチャーします
                 手順:  #// インストール、キャプチャー、表示、モック作成
@@ -3178,8 +3231,54 @@ HTTP 通信: #keyword: HTTP
                         参考:  #ref: https://linuxjm.osdn.jp/html/tcpdump/man1/tcpdump.1.html >> expression(条件式)
                 記録とその表示:  #// 通信内容をファイルに保存します。ファイルの内容を表示します
                     ファイルに保存しない場合:
-                        #search: tcpdump CentOS7 ping example
-                        #search: tcpdump Web API example
+                        ping:  #search: tcpdump CentOS7 ping example
+                        Web API:  #search: tcpdump Web API example
+                        snmpd: #keyword: tcpdump snmpd
+                            コマンド:  #// snmpd に関する通信内容を表示します
+                                tcpdump  -i any  -nn  -tttt  -vv  udp port 161
+                            -vv: やり取りするデータも表示します
+                            応答時間だけ表示し続ける場合:
+                                表示例:
+                                    18:36:38 GetBulk(29)          .1.3.6.1.4.1.2021.9.1.101.2     0.000s
+                                    18:36:42 GetBulk(27)          .1.3.6.1.4.1.2021.8.1           2.619s [exec]
+                                    18:36:43 GetRequest(82)       .1.3.6.1.2.1.1.1.0              1.833s
+                                    18:36:45 GetBulk(27)          .1.3.6.1.4.1.2021.10.1          0.000s
+                                コード: |  #// 以下の大きいコマンドをコピペして使えます。ファイルにアクセスしません
+                                    #// タイムスタンプ・種類・OID・応答時間・execラベルをリアルタイムに表示する / Show timestamp, type, OID, response time, and an exec label in real time
+                                    tcpdump  -i any  -nn  -tt  -l  -v  udp port 161  |  awk  '
+                                    {
+                                        if (match($0, /^[0-9]+\.[0-9]+/)) {
+                                            curTime = substr($0, RSTART, RLENGTH)
+                                            next
+                                        }
+                                        if (match($0, /R=[0-9]+/)) {
+                                            rid = substr($0, RSTART+2, RLENGTH-2)
+                                        } else {
+                                            next
+                                        }
+
+                                        if (match($0, /(GetRequest|GetNextRequest|GetBulk|SetRequest|InformRequest)\([0-9]+\)/)) {
+                                            reqType[rid] = substr($0, RSTART, RLENGTH)
+                                            reqTime[rid] = curTime
+
+                                            firstOid = ""
+                                            if (match($0, /\.1(\.[0-9]+){5,}/)) {
+                                                firstOid = substr($0, RSTART, RLENGTH)
+                                            }
+                                            reqOid[rid] = firstOid
+                                            next
+                                        }
+                                        if (match($0, /GetResponse\([0-9]+\)/) && (rid in reqTime)) {
+                                            elapsed = curTime - reqTime[rid]
+                                            ts = strftime( "%H:%M:%S", reqTime[rid] )
+                                            label = (index(reqOid[rid], ".1.3.6.1.4.1.2021.8.1") == 1) ? "[exec]" : ""
+                                            printf "%s %-20s %-30s %6.3fs %s\n", ts, reqType[rid], reqOid[rid], elapsed, label
+                                            fflush()
+                                            delete reqTime[rid]
+                                            delete reqType[rid]
+                                            delete reqOid[rid]
+                                        }
+                                    }'
                     ファイルに保存する場合:
                         記録:
                             #search: tcpdump -w
@@ -3306,6 +3405,16 @@ HTTP 通信: #keyword: HTTP
             Fiddler:  #keyword:  #// HTTP 通信の様子を表示します（キャプチャーします）
                 注意: メアドの登録が必要です
                 参考: #ref: https://qiita.com/taketakekaho/items/397bc6e9afa32329edd0
+            Burp Suite:
+                使う時の流れ:  #// 段階的な絞り込みが実務上の一般的な流れです
+                    #ref: https://burp-resources-ja.webappsec.jp/Documentation/burp/documentation/desktop/getting-started/reissuing-http-requests.html
+                    #ref: https://hwdream.com/burp_suite/
+                    #ref: https://cyberdraco.net/blog/burpsuite/how-to-burpsuite-part2/
+                    - Burp Suite を開きます  #// GUI を持つ Java アプリです
+                    - ブラウザーの開発者ツールのネットワーク タブ と似た画面で通信内容を観察します（HTTP history）
+                    - 気になる API を Repeater で少しのパターンを手動検証します
+                        #// HTTP history から気になる API を適切に選ぶのは、選ぶ人のスキルに依存します。
+                    - 有望であれば Intruder で大量パターンを発行して網羅的に検証します  #// または最初から有料版の Scanner に任せます
         XML-RPC:
             Python: #search: capture XML-RPC Python client
             Wireshark: #search:
@@ -3355,6 +3464,7 @@ HTTP 通信: #keyword: HTTP
             GET:  なし      通常なし
             POST: あり      あり
             PATCH:
+            QUERY:                        #ref: https://x.com/midudev/status/2069768169347076511
         他のメソッド:
             HEAD: GET したときのヘッダーだけリクエストします。たとえば生存確認するときに使われます
                 #ref: https://developer.mozilla.org/ja/docs/Web/HTTP/Methods/HEAD
@@ -4031,19 +4141,52 @@ URL: #keyword:
                 local  keyValues=( $( echo "${ampersandKeyValues}" | sed 's/&/ /g' ) )
         関連 >> History state:  #search: HTML history.state
     フラグメント: #keyword: URL fragment  #// URL の # より右
-    (%)表記, URLエンコード:  #keyword: URL %,  URLエンコード,  パーセント エンコーディング,  percent URL
-        Unicode 文字列に変換します:
-            オンライン:  #ref: https://tech-unlimited.com/urlencode.html
+    (%)表記, URLエンコード:  #keyword: URL %,  URLエンコード,  percent URL binary,  URL アドレス 文字コード バイナリ パーセント表記
+        パーセント エンコーディング: #keyword: percent encoding  #ref: https://ja.wikipedia.org/wiki/パーセントエンコーディング
+            基本:
+                - バイトを % と 16進数 で表現します
+                - (%) 自身は %25 にします
+            大文字か小文字か:
+                - 生成側は大文字を使うべきだと定めています
+                - デコード側は両方を受け付けなければなりません
+            不正バイト後の再開:  #keyword: UTF-8 ill-formed subsequence maximal subpart
+                E3 E3 81 82 なら、先頭の E3 だけが不正で、残りは あ になり、出力は %E3あ です。
+                バイト列     不正な部分         理由
+                -------------------------------------------------------------------------
+                E3 E3 81 82  1 つ目の E3 のみ   2 つ目の E3 は継続バイトでないので取り込めない
+                E3 86        E3 86 の 2 バイト  86 は継続バイトなので取り込まれるが、3 バイトに満たない
+                E3 81 41     E3 81 の 2 バイト  41 は ASCII なので取り込めない。41 は A として残る
+                E3 81 82     なし               妥当な あ
+                #ref: https://www.unicode.org/review/pr-121.html
+                #ref: https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-3/
+                #ref: https://www.unicode.org/review/resolved-pri-100.html#pri121
+                #ref: https://encoding.spec.whatwg.org/#utf-8-decoder
+        デコード:  #// Unicode 文字列に変換します
+            オンラインで試す:  #ref: https://tech-unlimited.com/urlencode.html
             CentOS7:
                 echo "__%E3%83%AF%E3%83%BC%E3%83%89__"  |  sed 's/+/ /g;s/%/\\x/g'  |  xargs -0 printf "%b"
                     #// __%E3%83%AF%E3%83%BC%E3%83%89__ の部分を置き換えてください
                 #ref: https://askubuntu.com/questions/53770/how-can-i-encode-and-decode-percent-encoded-strings-on-the-command-line#answer-295312
-        パーセント エンコーディング に変換します:
-            オンライン:  #ref: https://tech-unlimited.com/urlencode.html
+            Python:
+                unquote_to_bytes:
+                    大文字と小文字のどちらも受け付けます。
+        エンコード:  #// パーセント エンコーディング に変換します
+            オンラインで試す:  #ref: https://tech-unlimited.com/urlencode.html
+            不正文字だけエンコードする: #keyword: unprintable library  #ref: ${GitHub}/MyPrivateCode/HTML/unprintable/README.md
+                JavaScript の string 型:
+                    不正文字を格納することはできません。Uint8Array 型から string 型に変換するときに注意してください
             CentOS7:
                 curl -s -o /dev/null -w %{url_effective} --get --data-urlencode "__ワード__" ""  |  sed -E 's/^.{2}//';  echo  ""
                     #// __ワード__ の部分を置き換えてください
                 #ref: https://gist.github.com/westfly/ed7e25ee4353751d94132f92837a7074
+            Python >> quote: |
+                >>> from urllib.parse import quote
+                >>> quote('あ')
+                '%E3%81%82'    ... 大文字
+            JavaScript >> encodeURIComponent: |
+                '%E3%81%82'    ... 大文字
+            Java >> URLEncoder: |
+                '%E3%81%82'    ... 大文字
         参考:
             下記のスクリプトは、漢字に対応していません: |  #ref: https://askubuntu.com/questions/53770/how-can-i-encode-and-decode-percent-encoded-strings-on-the-command-line#:~:text=urlencode()
                 #!/bin/bash

@@ -341,7 +341,8 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                         - https://hub.docker.com/r/gitlab/gitlab-runner/tags
                             #template: https://hub.docker.com/r/__User__/__ImageName__/tags
                     Filter Tags（検索ボックス）にタグの一部を入力します:
-                        サンプル:
+                        サンプル:  #// Filter Tags に ubuntu-v などを入力します
+                            - v
                             - ubuntu-v  #// gitlab/gitlab-runner:ubuntu-v16.6.0
                             - alpine-v  #// gitlab/gitlab-runner:alpine-v16.6.0
             文書設定: #settings:
@@ -606,26 +607,46 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                     メニュー: https://gitlab.com/-/profile/personal_access_tokens >> Personal Access Tokens >> ゴミ箱 ボタン
                 #ref: https://docs.docker.com/engine/reference/commandline/login/#credential-stores
         ログイン:  #keyword: Docker login,  Docker log in,  Docker container login bash
-            #snip:  docker exec  -it __ContainerName__  bash
-            コンテナー(VM)にログインする場合:
-                コンテナー名をメモします:
-                    docker ps --format "{{.Names}}"  #// で表示された一覧の中の、対象のコンテナー名を __ContainerName__ とします
-                ログインします:
-                    コンテナーの起動に成功している場合:
-                        コンテナーの中に bash が有る場合:
-                            docker exec -it  __ContainerName__  bash
-                        コンテナーの中に bash が無い場合:
-                            - docker exec -it  __ContainerName__  sh
-                            - docker exec -it  __ContainerName__  /bin/sh
-                    コンテナー起動時に終了してしまう場合:  #// Dockerfile の CMD のデバッグ時など
-                        docker run コマンドのコマンド引数に bash を指定するかコマンド引数を bash に変更します:  #search: docker run command argument
-                            docker run -it --rm  --name __NewContainerName__  __DockerImageName__  bash
-                        docker-compose.yml : |
-                            entrypoint: '/bin/sh -c "sleep infinity"'
-                        #// 既存の entrypoint は # でコメントアウトします
-                参考: #ref: ${programming}/OS/VMWare.svg#Docker_exec
-            docker-compose を使う場合:  #search: docker-compose login
-            Docker リポジトリにログインする場合:  #// docker login コマンド  #search: docker login registry steps
+            コンテナー内のシェルを開きます:
+                #snip:  docker exec  -it __ContainerName__  bash
+                コンテナー(VM)にログインする場合:
+                    コンテナー名をメモします:
+                        docker ps --format "{{.Names}}"  #// で表示された一覧の中の、対象のコンテナー名を __ContainerName__ とします
+                    ログインします:
+                        コンテナーの起動に成功している場合:
+                            コンテナーの中に bash が有る場合:
+                                docker exec -it  __ContainerName__  bash
+                            コンテナーの中に bash が無い場合:
+                                - docker exec -it  __ContainerName__  sh
+                                - docker exec -it  __ContainerName__  /bin/sh
+                        コンテナー起動時に終了してしまう場合:  #// Dockerfile の CMD のデバッグ時など
+                            docker run コマンドのコマンド引数に bash を指定するかコマンド引数を bash に変更します:  #search: docker run command argument
+                                docker run -it --rm  --name __NewContainerName__  __DockerImageName__  bash
+                            docker-compose.yml : |
+                                entrypoint: '/bin/sh -c "sleep infinity"'
+                            #// 既存の entrypoint は # でコメントアウトします
+                    参考: #ref: ${programming}/OS/VMWare.svg#Docker_exec
+                docker-compose を使う場合:  #search: docker-compose login
+                Docker リポジトリにログインする場合:  #// docker login コマンド  #search: docker login registry steps
+            Docker registory のトークンを保存します:
+                docker login コマンド: #keyword:
+                    コマンド: |
+                        REGISTER_PAT=""  &&  read -rs -p "Enter password: "  REGISTER_PAT  &&  echo  "(length=${#REGISTER_PAT})"
+                            #// __AccountOfPAT__ のパスワードを入力します
+                        docker login  __DomainName__  -u __AccountOfPAT__  -p ${REGISTER_PAT}
+                            #// __DomainName__ または __DomainName__/__Group__ 。 GitHub Container Registry なら、https://ghcr.io の ghcr.io です
+                        unset  REGISTER_PAT
+                    保存先:
+                        ~/.docker/config.json
+                    #search: docker logout コマンド
+                docker logout コマンド: #keyword:
+                    ログイン状態を確認します:
+                        less ~/.docker/config.json
+                    ログアウト コマンド: |
+                        docker logout  __DomainName__
+                            #// __DomainName__ または __DomainName__/__Group__
+                    認証情報が削除されたことを確認します:
+                        less ~/.docker/config.json
         環境依存を無くす:  #// Docker コンテナー は Linux の種類やバージョンの影響を受けない
             環境判定:
                 /.dockerenv: | #keyword: /.dockerenv,  IsInDockerContainer  #// Docker コンテナーの中なら /.dockerenv にファイルがあります
@@ -737,6 +758,9 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                             ログインしたらコマンドを実行します:
                                 CMD に書かれたコマンドや、その他の任意のコマンドを実行できます。
             サンプル:  #search: Dockerfile example1
+            コメント: | #keyword: Dockerfile comment
+                行頭または空白でインデントした #
+                1行目に近い位置で # syntax= や # escape= と書くと、コメントではなくパーサー ディレクティブとして解釈されます。
             #// 以下は Dockerfile の命令
             FROM:  #// ベースとするイメージ  #ref: http://docs.docker.jp/engine/reference/builder.html#from
                 書式: #keyword: docker image name,  __DockerImageName__  #search: docker tag
@@ -879,6 +903,11 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                 表示:
                     コンテナ―:  #// コンテナ―内の環境変数の値を表示します
                         docker inspect --format='{{range .Config.Env}}{{println .}}{{end}}' __ContainerName__
+                    イメージ: #keyword: docker image Dockerfile ENV
+                        コマンド:
+                            docker image inspect  "__ImageName__:__Tag__"  --format '{{ range .Config.Env }}{{ println . }}{{ end }}'
+                        補足:
+                            Dockerfile に同じ環境変数名に対する ENV が 2か所あったときは、最も下の ENV の設定値が表示されます
                     プロセス:  #// コンテナ―内のプロセスの環境変数の値を一覧します
                         docker exec -it  -e http_proxy=${http_proxy}  -e https_proxy=${https_proxy}  __ContainerName__  env
                 参照, コマンドのパラメーター: #keyword: evaluate docker environment variable
@@ -1147,6 +1176,7 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                             echo test | docker run -i busybox cat
                     -t オプション: #keyword: docker t option  #// ターミナル。tty を使います。これがないとシェルからコンテナーが標準入力や Ctrl + C を受け取れない
                         #// 逆にターミナルがない環境で指定するとエラーになります
+                        Git bash の場合:  #search: Git bash Windows Terminal
                     --rm オプション: 実行が完了したときにコンテナーを削除します
                 公式: #ref: http://docs.docker.jp/engine/reference/run.html#foreground
             -e, --env オプション: #keyword: docker run --env  #// 環境変数を指定します  #ref: http://docs.docker.jp/v19.03/engine/reference/commandline/run.html#e-env-env-file
@@ -1288,6 +1318,8 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
             基本:
                 docker inspect __ContainerName__
             バージョン:  #search: docker inspect version
+            #↓ 関連
+            イメージ:  #search: docker image inspect
             ネットワーク:  #search: docker network inspect
             ボリューム:  #search: docker inspect volume
         docker stop: #search:
@@ -1360,10 +1392,12 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
             公式:
                 #ref: https://docs.docker.jp/engine/reference/commandline/history.html
         docker commit:  #// 今動いてるコンテナーを image にします
-            docker commit  "__Container__"  "__ImageName__:__Tag__"
-            docker history  "__ImageName__:__Tag__"
-                #// docker run に指定したイメージからの差分がイメージになります
-        docker pull:  #ref: https://docs.docker.jp/engine/reference/commandline/pull.html
+            注意 >> セキュリティ チェック:  #ref: ${typrm_files}/ref/VMWare/Docker_image_for_AI.html
+            コマンド:
+                docker commit  "__Container__"  "__ImageName__:__Tag__"
+                docker history  "__ImageName__:__Tag__"
+                    #// docker run に指定したイメージからの差分がイメージになります
+        docker pull: #keyword: docker pull,  docker image download  #ref: https://docs.docker.jp/engine/reference/commandline/pull.html
             -   docker pull debian
             -   docker pull mysql:8.0
         docker push:  #search: upload Docker image
@@ -1432,6 +1466,9 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
             削除: #keyword: delete docker image,  delete docker container,  docker stop,  docker rm,  remove delete docker container
                 Dockerイメージなどを削除します:  #// 停止についてもここに書いてあります。イメージ ＝ VM全体の内容。キャッシュにもなる
                     ダッシュボードを使う場合:  #search: Docker Dashboard
+                    一覧して削除する場合:
+                        docker images
+                        docker image rm __DockerImageName__:__Tag__
                     1つの Docker コンテナ―停止・イメージを削除します: #🌟
                         コンテナーの名前を調べます:
                             - docker ps -a   #// コンテナーを一覧します。表示された表の最も右の列にある対象のコンテナー名を __ContainerName__ とします
@@ -1480,6 +1517,21 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                 参考:
                     #ref: https://docs.docker.com/storage/storagedriver/#images-and-layers
                     #ref: https://www.creationline.com/lab/35518
+            プロパティ, inspect:  #keyword: docker image inspect
+                ENV:  #search: docker image Dockerfile ENV
+                バージョン:  #// latest タグが付いた Docker イメージ のバージョンを表示します
+                    コマンドを実行して表示する場合 >> gitlab-runner の場合: |
+                        docker  run --rm --entrypoint  gitlab-runner  gitlab/gitlab-runner:latest  --version
+                            Version:      19.3.1
+                            Git revision: a16f5092
+                            Git branch:   19-3-stable
+                            GO version:   go1.26.5
+                            Built:        2026-08-24T14:27:08Z
+                            OS/Arch:      linux/amd64
+                    汎用:  #❗注意 サービスではなく、ベースとした Linux のバージョンの場合もあります
+                        docker  image inspect  "__ImageName__:latest"  --format  '{{ index .Config.Labels "org.opencontainers.image.version" }}'
+                            1.2
+            セキュリティ チェック:  #ref: ${typrm_files}/ref/VMWare/Docker_image_for_AI.html
             カタログ:  #search: Docker image catalog
             バージョン:  #search: Docker image version
             hello-world: |  #keyword: docker hello-world
@@ -1659,6 +1711,8 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                     Dockerfile に VOLUME がないイメージを使う場合:
                         コンテナー内の特定のフォルダーをボリュームに接続しないと、コンテナー終了時にファイルの変更が失われます
                 ボリュームを一覧します:  #search: docker volume ls
+                削除します:
+                    docker volume rm  __DockerVolume__
                 コンテナ―との関連:  #search: docker inspect
                     docker inspect -f '{{ range .Mounts }}{{ .Name }} {{ end }}'  __ContainerName__
                 ホストのフォルダーを共有する場合: #keyword: Docker shared folder
@@ -1762,7 +1816,8 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
         ネットワーク:  #keyword: Docker network
             手順:
                 セットアップ:
-                    プロキシ:  #// プロキシがある LAN にいる場合、Docker 周りに設定等が必要です  #keyword: Docker proxy
+                    プロキシ: #keyword: Docker proxy  #// プロキシがある LAN にいる場合、Docker 周りに設定等が必要です
+                        #search: proxy
                         クライアントの場所:  #// プロキシの参照元（クライアント）による選択
                             コンテナー内: #keyword: Docker container proxy  #// コンテナー内でダウンロードをするときに使うプロキシ。Dockerfile の RUN や CMD で yum や apt などを指定した場合
                                 （以下のサンプルでプロキシを使うコマンド）: yum -y update
@@ -1870,13 +1925,33 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                                     （Windows 通知領域）Docker（を右クリック）>> Dashboard >> Settings（歯車アイコン：上）>>
                                         Resources（左）>> PROXIES
                                 公式:  #ref: https://docs.docker.com/network/proxy/
-                        指定する場所:  #// プロキシの設定をする場所による選択
+                        指定する場所: #keyword: set proxy for Docker  #// プロキシの設定をする場所による選択
                             ホスト OS のコマンド内:  #search: Docker proxy --build-arg
-                            Dockerfile 内:  #search: Docker proxy ENV
                             ホスト OS 内 ~/.docker/config.json :  #search: Docker proxy Linux
+                            Dockerfile 内:  #search: Docker proxy ENV
+                        探す:
+                            sudo docker inspect  __ContainerName__  |  grep  proxy
                         トラブルシューティング(Docker network):  #search: docker DNS trouble
                 ホストとコンテナーの間の通信:  #search: docker run -p option
                 コンテナーとコンテナーの通信:  #search: docker network create
+                    同一ネットワーク判定（レアケース）:  #// 2つのコンテナーが同じネットワークに属しているかを判定します。違うネットワーク間では接続できません。
+                        コマンド:
+                            docker inspect  -f  '{{ .Name }}{{ range $name, $net := .NetworkSettings.Networks }} {{ $name }}={{ $net.NetworkID }}{{ end }}'  __ContainerA__  __ContainerB__
+                                /__ContainerA__ __Project___default=6f3a1c9d2b84...
+                                /__ContainerB__ __Project___default=6f3a1c9d2b84...
+                        判定方法: 表示される ID が同じなら、同じネットワークです
+                        __NetworkNameA__:
+                            ネットワーク名は docker network ls コマンドで一覧される NAME のうちのどれかです。
+                            __Project___default
+                    同一名前解決判定（レアケース）:  #// コンテナーの名前解決（DNS 等によってホスト名から IP アドレスを引くこと）が、Docker が持っている名前解決と同じ結果になっているかチェックします:
+                        #// 表示される IP アドレスが違う場合、Docker の埋め込み DNS が名前を解決できず、上流の DNS サーバーへ転送した結果が返っている可能性があります。
+                        Docker デーモンが管理しているコンテナーの IP アドレスを表示します:
+                            docker inspect  -f  '{{ range .NetworkSettings.Networks }}{{ .IPAddress }}{{ end }}'  __ContainerName__
+                        同じネットワークに繋いだコンテナーから名前解決した IP アドレスを表示します:  #search: getent hosts
+                            通常:
+                                docker run  --rm  --network  __NetworkName__  busybox  getent  hosts  __ServiceName__
+                            busybox をダウンロードできない場合:  #// 手元にあるイメージのうち、起動してもすぐ処理を始めないものに置き替えます
+                                docker run  --rm  --network  __NetworkName__  __ImageName__  getent  hosts  __ServiceName__
                     仮想 ネットワーク アダプター:  #search: Docker network adapter
                 セキュリティ, iptables などの操作: #keyword: Docker iptables  #// デフォルトでは、インターネットからコンテナーにアクセスできるようになります
                     公式 >> Packet filtering and firewalls:  #ref: https://docs.docker.com/network/packet-filtering-firewalls/
@@ -1963,6 +2038,9 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                     Docker Remote API:
                         デフォルトでは開いていません  #search: Docker Remote API
             構成, 概念:
+                ネットワーク名: #keyword: Docker network name
+                    - docker network ls コマンドで一覧される NAME のうちのどれかです  #search: docker network ls
+                    - まれにネットワーク名が同じなのに異なるネットワーク（ネットワーク ID）になることがあります
                 ブリッジ ネットワーク, Docker network: #keyword: Docker bridge network,  Docker network  #// 仮想的な L2 スイッチ
                     デフォルト, docker0:
                         コンテナ作成時に何も指定しないと、docker0 というデフォルトの ブリッジ ネットワーク に接続されます。
@@ -2035,6 +2113,11 @@ Docker: #keyword:  #ref: ${programming}/OS/VMWare.svg#Docker
                             ping __ServerContainer__
                             exit
                 docker network ls: #// ネットワークを一覧します
+                    NETWORK ID     NAME                  DRIVER    SCOPE
+                    b324b2676b2e   bridge                bridge    local
+                    1645b903393f   host                  host      local
+                    a5dec708b8cc   __Project___default   bridge    local
+                    3b5868b1631e   none                  null      local
                 docker network inspect __NetworkName__: #keyword: docker network inspect  #// IP アドレスなどを一覧します
                     __NetworkName__: docker network ls コマンドを実行したときの NAME 列。通常 bridge
                     実行例: |
@@ -3033,6 +3116,7 @@ Docker Hub: #keyword: Docker Hub,  Docker image catalog  #ref: https://hub.docke
 Kubernetes (k8s): #keyword:  #// クーべネティス 「ク」にアクセント → #ref: https://www.youtube.com/watch?v=uMA7qqXIXBk >> 0:58 「kube（クーベ）」「K8s (ケーエイツ)」
     #// 複数ホストでコンテナを運用したい場合などの管理
     helm:  #// Kubernetes の パッケージ マネージャー
+        chart: #keyword: Helm chart  #//helm のパッケージ形式
     コンパクトな Kubernetes:
         k3s: #keyword:  #ref: https://qiita.com/ynott/items/89941c36c606a8384028
         MicroK8s: #keyword:
@@ -3880,7 +3964,7 @@ VirtualBox:  #keyword: VirtualBox  #// 仮想化プロバイダーの 1つ
                 VM 名:  #// VBoxManage コマンド に指定する VM 名
                     ~/VirtualBox VMs フォルダー の中のフォルダー名
     コマンド:  #search: VBoxManage
-    概念:
+    構成:
         ウィンドウ, 仮想画面:  #// ホスト側のウィンドウ
             日本語表示にします:
                 VirtualBox >> File >> Preferenes >> Language >> 日本語（最下近く）
@@ -3954,7 +4038,7 @@ VirtualBox:  #keyword: VirtualBox  #// 仮想化プロバイダーの 1つ
                     仮想マシンを VirtualBox に追加します:
                         - VirtualBox マネージャー >> 仮想マシン >> 追加（１つ以上も可能）
                             #// *.vmdk ファイルを選びます  #keyword: *.vmdk
-            VM の電源を入れます: #keyword: VirtualBox VM start
+            VM の電源を入れます: #keyword: VirtualBox VM start,  VirtualBox VM power on
                 起動します, 保存状態のVMから復帰します:
                     VirtualBox >>（VM を右クリック）>> 起動 >> ヘッドレス起動（など）
                 VM が保存状態と表示されれいなければ VM を追加しなおします:
@@ -4044,6 +4128,10 @@ VirtualBox:  #keyword: VirtualBox  #// 仮想化プロバイダーの 1つ
                 ([fe80::1]):  #// リンクローカル  #search: [fe80::1]
                 224.0.0.1: 全てのホスト向けマルチキャスト
                 224.0.0.2: 全ルータ向けマルチキャスト
+                #↓ RFC 5737 ドキュメント用（TEST-NET）
+                192.0.2.___: TEST-NET-1
+                198.51.100.___: TEST-NET-2
+                203.0.113.___: TEST-NET-3
             アダプター: #keyword: VirtualBox network adapter  #// VM に刺さっている仮想的な NIC  #search: ネットワーク アダプター
                 表示: VirtualBox >>（VM：左半分のどれか）>> 設定（上）>> ネットワーク（左）  #keyword: VirtualBox network adapter window
                 通常の構成: #// NAT + ホスト オンリー アダプター
@@ -4117,6 +4205,9 @@ VirtualBox:  #keyword: VirtualBox  #// 仮想化プロバイダーの 1つ
                             （未確認）対応するアダプターが Windows に無い場合:
                                 作成: VirtualBox >> ツール（左上）>> ホストオンリーネットワーク タブ >> 作成（上）
                                 設定変更: （アダプターを選ぶ）>> プロパティ（上）>> IPv4 アドレス（を編集）
+                削除: #keyword: remove VirtualBox ethernet adapter
+                    VirtualBox 7.2.6:
+                        ファイル >> ツール >> ネットワーク >> Ethernet Adapter（を右クリック）>> 除去
             DHCPサーバー: #keyword: VirtualBox DHCP
                 dig 対応: #keyword: VirtualBox dig  #// 不可
                     - DHCP サーバーの標準機能が DNS の一部の機能に該当しますが、dig コマンドには応答できません。
@@ -4219,12 +4310,14 @@ VirtualBox:  #keyword: VirtualBox  #// 仮想化プロバイダーの 1つ
                 Stderr: VBoxManage.exe: error: Failed to open/create the internal network 'HostInterfaceNetworking-VirtualBox Host-Only Ethernet Adapter #4' (VERR_INTNET_FLT_IF_NOT_FOUND).
                 VBoxManage.exe: error: Failed to attach the network LUN (VERR_INTNET_FLT_IF_NOT_FOUND)
                 VBoxManage.exe: error: Details: code E_FAIL (0x80004005), component ConsoleWrap, interface IConsole
-            対処: #keyword: VirtualBox Windows IPv6
+            対処A: #keyword: VirtualBox Windows IPv6
                 Windows の ネットワーク アダプター の IPv6 を無効にして、
                 ネットワーク アダプター を 無効 にして 有効 にします。
                 #search: Windows IPv6
+            対処B:
+                VirtualBox を更新し、Windows を再起動します  #// Windows 24H2→25H2 の後、VirtualBox 7.2.6→7.2.20
         - #// VSCode から VM に SSH 接続できない  #search: VSCode SSH trouble
-        - #// Windows のブラウザーなどから VM にアクセスできない #keyword: VirtualBox network trouble Windows and VM 
+        - #// Windows のブラウザーなどから VM にアクセスできない #keyword: VirtualBox network trouble Windows and VM
             ホスト オンリー アダプター を正しく設定します: #search: set VirtualBox host-only adapter
             iptables: #search:
         - #// 瞑想中（システムエラー）
@@ -4591,6 +4684,8 @@ WSL, Windows Subsystem for Linux:  #keyword: WSL, WSL2
             Docker:  #search: install Docker for WSL2
             SSH: #keyword: WSL2 SSH
                 #search: WSL2 URL
+            WSL の更新:
+                wsl --update
         バックアップ, リストア:  #keyword: back up WSL2,  WSL2 export import  #// ここは、初期状態の VM を複製（リストア）する場合についても書かれています
             #// 仮想ハードディスクのみバックアップ, リストアします。通常それで十分です。
             バックアップ:
@@ -4930,8 +5025,21 @@ WSL, Windows Subsystem for Linux:  #keyword: WSL, WSL2
                             .7z ファイル（を右クリック）>> すべて展開 >>（パスを親フォルダーに編集します）>> 展開 ボタン
                         双方の .7z ファイルを削除します:  #// コピー先の .7z ファイルと、コピー元の .7z ファイルを削除します:
                             .7z ファイル（を右クリック）>> 削除  #// コピー先とコピー元
-        ディストロ:
-            独立した VM ではなく、1つの Linux カーネル(1つの軽量 VM)を全ディストロで共有するコンテナ。userland
+        ディストロ: #keyword: WSL2 distro
+            _: 独立した VM ではなく、1つの Linux カーネル(1つの軽量 VM)を全ディストロで共有するコンテナ。userland
+            Docker コンテナーとディストロの違い:
+                ディストロは ネットワーク アダプター を共有します:
+                    IP アドレス:
+                        2つのディストロを起動しても、IP アドレスは同じです。 IP アドレス によるフィルターを一部のディストロにかけることはできません。
+                    ポート番号:
+                        別のディストロで使われているポートを使うことはできません。
+                    （実験）:
+                        それぞれの distro で、次の 2 つを実行します。
+                            ip -4 addr show eth0
+                            stat -L -c %i /proc/self/ns/net
+                        どちらのコマンドも distro 間で同じ出力でした。ミラー モードでも同じでした。
+            起動・停止 状態:
+                wsl -l -v
         軽量 VM, カーネル: #keyword: WSL2 kernel  #// 軽量ユーティリティ仮想マシン(lightweight utility virtual machine、ユーティリティ VM)
             概要:
                 Hyper-V の技術で作られる仮想マシン。通常の VM と違い、起動が速く、メモリを Windows と動的に融通し合うので
@@ -4942,6 +5050,9 @@ WSL, Windows Subsystem for Linux:  #keyword: WSL, WSL2
                 ユーティリティ, VM(utility VM: WSL2 や Windows Sandbox などが使う、特定用途向けに最適化された Hyper-V ベースの VM の総称。ユーザーが Hyper-V マネージャーで見たり管理したりする通常の VM とは別扱いで、Windows 側のサービス(Host Compute Service)が自動管理します
                 仮想マシン プラットフォーム, Virtual Machine Platform: WSL2 を使うために有効化する Windows のオプション機能の名前。フル機能の Hyper-V を入れなくても、このユーティリティ VM を動かすための最小限の仮想化基盤を提供します。Windows Home でも WSL2 が使えるのはこの機能のおかげです
                 WSL2 VM: ドキュメントや issue で慣用的に使われる呼び方で、正式名称ではありませんが同じものを指します
+            ログ:
+                (WSL2 の Linux 内で)
+                sudo  dmesg  --follow  --time-format iso
         VHDX ファイル, ストレージ: #keyword:  #// VM が使うストレージの内容が書かれたファイル
             場所の例: '%userprofile%\AppData\Local\Packages\CanonicalGroupLimited.Ubuntu16.04onWindows_79rhkp1fndgsc\LocalState\ext4.vhdx'
             （関連）:
@@ -5009,7 +5120,7 @@ WSL, Windows Subsystem for Linux:  #keyword: WSL, WSL2
     トラブルシューティング（WSL）: #keyword: WSL2 trouble shooting
         エラー, /mnt/c/WINDOWS/system32/cmd.exe cannot execute binary file Exec format error:  #keyword: cannot execute binary file Exec format error
             手順:
-                WSL2 内から Windows の実行ファイルを実行します
+                WSL2 内から Windows の実行ファイルを実行します。
             ログ: |
                 wsl -d __Distro__
                 # /mnt/c/WINDOWS/system32/cmd.exe /c 'echo %USERNAME%'
@@ -5019,17 +5130,29 @@ WSL, Windows Subsystem for Linux:  #keyword: WSL, WSL2
                 $ "/mnt/c/Program Files/Git/bin/bash.exe"
                     /mnt/c/Program Files/Git/bin/bash.exe: cannot execute binary file: Exec format error
             対処A:
-                WSL を更新します:
-                    wsl --update
-                    wsl --shutdown
+                自動修復プログラムを動かします: #keyword: keep-binfmt-registration.sh
+                    WSLInterop が消される問題を回避するスクリプト
+                    #ref: ${GitHub}/MyPrivateCode/bash/keep-binfmt-registration/keep-binfmt-registration.sh
+                wsl --shutdown するときは、すべての WSL VSCode の Reload Window ボタンを押します:
+                    WSL2 の再起動のために wsl --shutdown すると VSCode の Reconnect が走り、WSLInterop が消されるので、止めるようガイドする
+                    #search: ShutdownWSL
+                #// 以上により、WSL2 で VM 構築スクリプトの並列動作や、VM 構築スクリプトを動かしながら WSL2 を使うことができるようになります
             対処B:
                 WSL を再起動します:
                     wsl --shutdown
+                    #// distro が起動したときに修復されるため
+                すべての WSL VSCode の Reload Window ボタンを押します:
+            対処C:
+                WSL を更新します:
+                    wsl --update
+                    wsl --shutdown
+                    #// WSL 2.9.3 で修正される見込み。2026年11月以降
+                すべての WSL VSCode の Reload Window ボタンを押します:
             原因: #keyword: WSLInterop
-                _: 上記ログにある WSLInterop が存在しないことが原因
+                _: wsl --unregister（自動でも実行される）を実行したとき、上記ログにある WSLInterop が削除されて、存在しないことが原因
                 問題ないとき:
                     ls  /proc/sys/fs/binfmt_misc/
-                        WSLInterop  ...
+                        WSLInterop  register  status  ...
                 問題があるときの対処法:
                     wsl --shutdown
                 WSLInterop が消える原因: |
@@ -5037,10 +5160,28 @@ WSL, Windows Subsystem for Linux:  #keyword: WSL, WSL2
                     binfmt エントリがグローバルに消える問題が確認されています(issue #13885)。
                     WSL はアイドル状態のディストロを約30秒〜(設定による)で自動 terminate するため、ユーザーが何も操作していなくても裏で発生します
                     binfmt エントリは、軽量 VM がディストロごとではなく WSL2 全体で1つしかないことです
+                    binfmt_misc の登録表は VM のカーネルに1つしかなく、全ディストロで共有されている。
+                    systemd 有効ディストロが終了すると、約1秒後に全エントリが全ディストロから消える(WSL issue #13885, rancher-desktop issue #10049)。
+                    issue #10049 は systemd-binfmt.service が動いたディストロを条件としているが、
+                    binfmt.d も systemd-binfmt.service も無いディストロの終了でも発生した(ディストロの特定は未確認)。
+                    WSL はセッションの無いディストロを自動終了するので、操作していなくても発生する。
+                    実行中のディストロの wsl --unregister も終了を伴うので発生すると推測(未確認)。
+                    WSL 2.9.3(Pre-release)の #40621 で修正された可能性がある(未確認)。
+                発生例: |
+                    VSCode の WSL 接続が約30秒ごとに Reconnect を繰り返し、そのたびに接続先ディストロが起動して
+                    約17〜19秒後に終了し、そのたびに消えた。Reload Window で止まった。Reconnect が失敗し続けた原因は未確認。
+                原因の特定: |
+                    #// 消えた時刻を記録する(どのディストロでもよい)
+                    previous="";  while true; do  current="$( ls  /proc/sys/fs/binfmt_misc  |  tr  '\n'  ' ' )";  if [ "${current}" != "${previous}" ]; then  echo  "$( date  '+%Y-%m-%d %H:%M:%S.%3N' )  ${current}";  previous="${current}";  fi;  sleep  0.2;  done
+                    #// ディストロの終了の時刻を記録する。消える約1秒前に EXT4-fs (sdX): unmounting filesystem __UUID__ が出る
+                    sudo  dmesg  --follow  --time-format iso
+                    #// その UUID のディストロを特定する(各ディストロで実行)
+                    findmnt  -n -o UUID  /
                 WSLInterop の作り直し:  #// wsl --shutdown を不要にします
                     #// 未確認
-                    sudo  mkdir  -p  /usr/lib/binfmt.d
-                    sudo  sh  -c  'echo  ":WSLInterop:M::MZ::/init:PF"  >  /usr/lib/binfmt.d/WSLInterop.conf'
+                    if [ ! -e /proc/sys/fs/binfmt_misc/WSLInterop ]; then  echo  ':WSLInterop:M::MZ::/init:PF'  |  sudo  tee  /proc/sys/fs/binfmt_misc/register  >  /dev/null;  fi
+            #ref: https://github.com/microsoft/WSL/issues/13885
+            #ref: https://github.com/rancher-sandbox/rancher-desktop/issues/10049
         エラー, WSL2 更新の後 Error connect ENOENT /run/user/1000/vscode-ipc-4dd76ca5-6ac4-4c7f-8286-1a4472c1eac0.sock:
             手順: (WSL2内で） code ____
             ログ: |
@@ -6168,15 +6309,21 @@ Vagrant: #keyword:  #// ベイグラントと読みます  #ref: https://www.vag
 Ansible: #keyword: Ansible, an
     概要:
         基本:
-            #ref: ${programming}/ネットワーク・セキュリティ/Cloud/Cloud.svg#Ansible
+            - https://docs.ansible.com/projects/ansible/latest/getting_started/index.html
             - https://docs.ansible.com/ansible/2.9_ja/network/getting_started/basic_concepts.html  #template: __DocumentVersion__
             - https://docs.ansible.com/ansible/latest/network/getting_started/basic_concepts.html
             - https://qiita.com/elu_jaune/items/d3223922df42d9d4b45b
-        このドキュメントの Ansible バージョン:
-            - https://docs.ansible.com/ansible/2.9_ja/  #template: __DocumentVersion__
-        日本語版がある 2.9:
-            - https://docs.ansible.com/ansible/2.9_ja/  #// コード部分は、レイアウトが崩れます。
-            - https://docs.ansible.com/ansible/2.9/
+            #ref: ${programming}/ネットワーク・セキュリティ/Cloud/Cloud.svg#Ansible
+        モジュールの URL のバージョン:
+            最新版:
+                - https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/
+                    #// https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/git_module.html
+            このドキュメントの Ansible バージョン:
+                - https://docs.ansible.com/ansible/2.9_ja/  #template: __DocumentVersion__
+                    #// https://docs.ansible.com/ansible/2.9_ja/modules/git_module.html
+            日本語版がある 2.9:
+                - https://docs.ansible.com/ansible/2.9_ja/  #// コード部分は、レイアウトが崩れます。
+                - https://docs.ansible.com/ansible/2.9/
     手順、サンプル:
         サンプル プロジェクト:  #keyword: Ansible project examples
             非公開:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant
@@ -6795,10 +6942,10 @@ Ansible: #keyword: Ansible, an
                 チェック、デバッグ: #keyword: debug ansible-playbook  #glossary: Ansible
                     タスクの標準出力:  #search: Ansible task stdout
                     --syntax-check オプション:  #// 文法チェックだけ早く行います
-                    --list-tasks:
+                    --list-tasks: #keyword: Ansible list tasks
                         サンプル:
                             コマンド:
-                                ansible-playbook  __PlayBook__.yml  -i __InventoryFile__  --list-tasks  --list-hosts
+                                ansible-playbook -i __InventoryFile__  __PlayBook__.yml  --list-tasks  --list-hosts
                             出力: |  #search: Ansible example Apache
                                 playbook: playbook.yml
                                     play #1 (all): all    TAGS: []
@@ -8642,7 +8789,7 @@ Ansible: #keyword: Ansible, an
                                     cmd: yum clean all
                                     warn: no  #// 右の警告を表示しないようにします。[WARNING]: Consider using the yum module rather than running 'yum'.
             カタログ >> プログラミング言語, パッケージ:  #glossary: Ansible programming module
-                git: #keyword: Ansible git  #ref: https://docs.ansible.com/ansible/2.9_ja/modules/git_module.html  #// git clone/checkout でデプロイ（ダウンロード）します
+                git: #keyword: Ansible git  #ref: https://docs.ansible.com/projects/ansible/latest/collections/ansible/builtin/git_module.html  #// git clone/checkout でデプロイ（ダウンロード）します
                     基本:
                         サンプル.yml:
                             -   name: ____
@@ -8650,9 +8797,18 @@ Ansible: #keyword: Ansible, an
                                     repo: 'https://foosball.example.org/path/to/repo.git'
                                     dest: /srv/checkout
                                     version: release-1.1.x
+                                    single_branch: true
+                        #↓ 説明
                         version: ブランチ名、タグ名など。省略時は HEAD（git clone のデフォルトの動きと同じ）
                             ただし、git clone 済みの場合はブランチを切り替えることができないようです。（git 1.8.3.1）
                             手動で git checkout してください。
+                        single_branch:
+                            指定したブランチだけを取得します。（通常、git clone で得られるブランチ以外もダウンロードされます）。
+                            git clone --single-branch 相当。 指定されてできたワーキングは、git swtich できないそうです。（refspecに追加が必要）
+                        single_branch から switch: |
+                            git remote  set-branches --add  origin  __BranchName__  #// 全ブランチにするなら: __BranchName__ を '*' に
+                            git fetch  origin
+                            git switch  __BranchName__
                     実行が短すぎるとき:
                         TASK [__TaskName__:set_fact] のときは、まだ git clone などを実行していません。
                         TASK [__TaskName__] のときに実行しています。
@@ -10993,6 +11149,19 @@ Ansible: #keyword: Ansible, an
                                 -   role: base_rpms
                                 -   role: python
                                     when: python_is_used
+                    依存元を調べる: #keyword: list-ansible-task-origins
+                        使い方:
+                            cd  __PlaybookFolder__
+                            list-ansible-task-origins -i __Inventory__  __Playbook__.yml  "__TaskNamePart__"
+                        出力例: |
+                            "c : c task (bad)"	TAGS: []	(/home/claude/t3/roles/c/tasks/main.yml:1)
+                                role: c  <-  /home/claude/t3/roles/b/meta/main.yml  dependencies:
+                                    role: b  <-  /home/claude/t3/roles/a/meta/main.yml  dependencies:
+                                        role: a  <-  __Playbook__.yml  roles:
+                        補足:
+                            -   --tags や --skip-tags も --list-tasks と同じように指定できます
+                            -   --exact オプションを付けると完全一致しますが、出力が最大 1つになるだけです
+                        コード:  #ref: ${typrm_files}/ref/VMWare/list-ansible-task-origins
                     関連 >> ハンドラー:  #search: Ansible role handlers
                 複数ノードに対するロール:
                     - ロールではなく import する Playbook に書きます  #search: ansible import_playbook
@@ -12101,6 +12270,7 @@ Nomad: #keyword: HashiCorp Nomad,  Nomad  #// オーケストレーション ツ
                     2. Workload ID → Vaultで認証 → 短期間・最小権限のVaultトークンを発行
                     3. Vaultトークン → Vault → シークレット取得
                     4. Workload Identity はタスクのライフサイクルに連動して自動的に破棄されます
+                    #search: install Nomad Vault
                 動的シークレット: #keyword: Nomad Vault dynamic secrets,  Nomad Vault 動的シークレット
                     上記チュートリアルでは Mongo DB のシークレットを指します
         初期化します: #keyword: initialize Nomad
@@ -14858,7 +15028,7 @@ Consul: #keyword:  #// サーバ上でサービスが正常に動作していこ
                         http://localhost:8500/v1/event/fire/test
                 # イベントを取得
                     curl http://localhost:8500/v1/event/list?name=test
-        KV Store, Key-Value: #keyword: Consul KV Store 
+        KV Store, Key-Value: #keyword: Consul KV Store
             #search: Consul KV example
     コマンド:  #ref: https://www.consul.io/commands
         サンプル: #search: install Consul

@@ -1,0 +1,669 @@
+<!doctype html>
+<!-- AI-generated code -->
+<!-- 編集時の注意: <pre> の中と、<p>・<td>・<li>・<text> などの文の途中には改行を入れない (表示に空白が入るため)
+     Note: Do not add line breaks inside <pre> or in the middle of inline text such as <p>, <td>, <li> and <text> (they render as spaces) -->
+<!-- 確認方法のタグ (<a class="source">) の意味と試した条件は、5章 (id="sources") に書く。タグを付ける文を変えたら、5章と食い違わないか確かめる
+     The meaning of the verification tags (<a class="source">) and the tested conditions are in chapter 5 (id="sources"). Check consistency with chapter 5 when tagged sentences change -->
+<!-- 目次 (<nav class="toc">) のリンク先は、各 <section> と <h3> の id。章や節を追加・変更したら目次も合わせて直す
+     The table of contents (<nav class="toc">) links to the ids of each <section> and <h3>. Update it when chapters or sections change -->
+<!-- 「とき」と「場合」の使い分け: 将来ほぼ確実に起きること (cherry-pick の後、時間がたってから行う merge / rebase) は「とき」、
+     起きるかどうか分からない条件や選択 (コンフリクトしたか、rerere を使っているか、merge と rebase のどちらにするか) は「場合」
+     Usage of "とき" and "場合": use "とき" for what will almost certainly happen later (merge / rebase done long after the cherry-pick),
+     and "場合" for uncertain conditions or choices (whether a conflict occurred, whether rerere is used, merge or rebase) -->
+<html lang="ja">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Git cherry-pick 後に一部のファイルの変更を一時的に元に戻す</title>
+    <style>
+        :root { color-scheme: light; }
+        .page {
+            box-sizing: border-box;
+            max-width: 1180px;
+            margin: auto;
+            padding: clamp(12px, 3vw, 32px);
+            font-family: Arial, 'BIZ UDGothic', sans-serif;
+            font-size: 16px;
+            line-height: 1.75;
+            color: #182332;
+            background: #fff;
+        }
+        .page * { box-sizing: border-box; }
+        .page h1 { font-size: clamp(1.45rem, 3vw, 2.1rem); line-height: 1.35; }
+        .page h2 { font-size: 1.35rem; margin-top: 2.2rem; border-bottom: 2px solid #dce5f1; padding-bottom: .35rem; }
+        .page h3 { font-size: 1.08rem; margin-top: 1.1rem; }
+        .page p { margin: .7rem 0; }
+        .lead { font-size: 1.03rem; }
+        .toc { border: 1px solid #ccd8e6; border-radius: 12px; padding: 8px 20px; background: #f8fbff; }
+        .toc ol { list-style: none; margin: .3rem 0; padding-left: 1.6rem; }
+        .toc > ol { padding-left: 0; }
+        .toc a { color: #1f4f8a; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .card { border: 1px solid #ccd8e6; border-radius: 12px; padding: 10px 16px; background: #f8fbff; margin: .7rem 0; }
+        .note { border-left: 4px solid #5076a6; padding: 10px 14px; background: #f2f6fc; }
+        .scroll { max-width: 100%; overflow-x: auto; }
+        .code {
+            font-family: Iosevka, Consolas, monospace;
+            font-size: .86rem;
+            line-height: 1.6;
+            background: #172333;
+            color: #f5f7fa;
+            border-radius: 8px;
+            padding: 12px;
+            overflow-x: auto;
+            white-space: pre;
+            tab-size: 2;
+        }
+        .code a { color: #9cc9ff; }
+        .source {
+            margin: 0 .3em;
+            padding: 0 .35em;
+            border: 1px solid #dde3ea;
+            border-radius: 4px;
+            font-size: .72rem;
+            color: #9aa5b1;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        body.quote-highlighting span.quote, body.quote-highlighting code.quote {
+            text-decoration: underline dashed #2f9e44;
+            text-underline-offset: 3px;
+        }
+        .quote-active { background: #ffe58a; border-radius: 3px; }
+        .quote-pinned { background: #ffc078; border-radius: 3px; }
+        .code span.quote, body.quote-highlighting .code span.quote { text-decoration: none; }
+        .code .quote-active, .code .quote-pinned { color: #172333; }
+        .diagram { display: block; margin: auto; max-width: 100%; height: auto; }
+            /* 図は拡大せず、座標の 1 単位を 1 CSS ピクセルで表示する (図の文字を本文と同じ大きさに見せるため)。
+               画面の幅が図より狭いときだけ、幅に合わせて縮小する
+               Figures are not enlarged: 1 coordinate unit = 1 CSS pixel (so figure text looks the same size as body text).
+               Only when the screen is narrower than a figure, the figure shrinks to fit the width */
+    </style>
+</head>
+<body class="page">
+
+<h1>Git cherry-pick 後に一部のファイルの変更を一時的に元に戻す</h1>
+<p class="lead">cherry-pick したコミットに含まれる変更のうち、一部のファイルへの変更だけを元に戻しておく方法です。なお、この方法は、将来、相手のブランチ（cherry-pick したコミットがあるブランチ）を <code>git merge</code> / <code>git rebase</code> で取り込むと、元に戻しておいたファイルにも cherry-pick したコミットに含まれる変更が入ることを前提にしています。</p>
+
+<!-- ===== 目次 / Table of contents ===== -->
+<nav class="toc">
+    <ol>
+        <li><a href="#premise">1. 前提</a>
+            <ol>
+                <li><a href="#premise-structure">1.1 ブランチ・コミット・ファイルの構成</a></li>
+                <li><a href="#premise-merge-rebase">1.2 merge と rebase の仕組みの違い</a></li>
+            </ol>
+        </li>
+        <li><a href="#steps">2. cherry-pick するとき</a></li>
+        <li><a href="#future">3. 将来取り込むとき</a>
+            <ol>
+                <li><a href="#future-merge">3.1 merge する場合</a></li>
+                <li><a href="#future-rebase">3.2 rebase する場合</a></li>
+            </ol>
+        </li>
+        <li><a href="#conflict">4. cherry-pick でコンフリクトが起きた場合</a>
+            <ol>
+                <li><a href="#conflict-mechanism">4.1 コンフリクトが起きる仕組み</a></li>
+                <li><a href="#conflict-now">4.2 now.txt だけがコンフリクトした場合の手順</a></li>
+                <li><a href="#conflict-later">4.3 later.txt もコンフリクトした場合の手順</a></li>
+                <li><a href="#conflict-merge">4.4 将来 merge するとき</a></li>
+                <li><a href="#conflict-rebase">4.5 将来 rebase するとき</a></li>
+                <li><a href="#conflict-rerere">4.6 rerere を使っている場合</a></li>
+            </ol>
+        </li>
+        <li><a href="#sources">5. 確認方法の区分</a></li>
+    </ol>
+</nav>
+
+<!-- ===== 1. 前提 / Premise ===== -->
+<section id="premise">
+<h2>1. 前提</h2>
+
+<h3 id="premise-structure">1.1 ブランチ・コミット・ファイルの構成</h3>
+<p>現在のブランチ（cherry-pick を実行するブランチ）を <strong><code>current</code></strong>、相手のブランチ（cherry-pick するコミットがあるブランチ）を <strong><code>other</code></strong> とします。other のコミット <code>C</code> は、次の2つのファイルを変更します。</p>
+<ul>
+    <li><strong><code>now.txt</code></strong>：変更を今 current に取り込む</li>
+    <li><strong><code>later.txt</code></strong>：変更を今は取り込まず、将来の merge / rebase で取り込む</li>
+</ul>
+<p>以下の手順では、cherry-pick した後に later.txt への変更だけを元に戻します。</p>
+<p>下記の図（図1）は、cherry-pick と restore をした後、amend する前の状態です。</p>
+<div class="scroll">
+    <svg class="diagram" width="790" height="290" viewBox="0 0 790 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="図1 amend 前。マージベースAからcurrentはB-c、Cと一直線に進み、otherはB-o、Cに分岐する。otherのCからcurrentのCへcherry-pickの矢印があり、currentのCの後にコミットされていないrestoreの変更がある">
+        <!-- 枝の線。current (A → B-c → C') を一直線にし、other は A から上に分岐させる。右端は C / C' の丸で止める (右側のブランチ名と重ならないようにするため)
+             Branch lines. current (A → B-c → C') is a straight line and other branches upward from A. They end at the C / C' circles so that they do not overlap the branch labels on the right -->
+        <g fill="none" stroke="#54728d" stroke-width="3">
+            <path d="M75 190 H360"/>
+            <path d="M75 190 Q140 190 220 100 H360"/>
+        </g>
+        <!-- other の C から current の C への cherry-pick の矢印 (枝の線と区別するため、別の色の破線にする)
+             Cherry-pick arrow from C on other to C on current (dashed and in a different color to distinguish it from branch lines) -->
+        <defs>
+            <marker id="cherry-pick-arrowhead-1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#c2662d"/>
+            </marker>
+        </defs>
+        <path d="M360 127 V162" fill="none" stroke="#c2662d" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#cherry-pick-arrowhead-1)"/>
+        <!-- restore の変更。コミットではないので、丸ではなく破線の角丸四角で表す
+             Changes made by restore. Drawn as a dashed rounded rectangle instead of a circle because it is not a commit -->
+        <path d="M385 190 H435" fill="none" stroke="#8a97a6" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <rect x="435" y="170" width="90" height="40" rx="8" fill="#ffffff" stroke="#8a97a6" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="480" y="196" font-family="Arial, sans-serif" font-size="16" fill="#3d4b5c" text-anchor="middle">restore</text>
+        <!-- コミットの丸 / commit circles -->
+        <g fill="#dbeafc" stroke="#53739c" stroke-width="2">
+            <circle cx="75" cy="190" r="25"/>
+            <circle cx="220" cy="100" r="25"/>
+            <circle cx="360" cy="100" r="25"/>
+            <circle cx="220" cy="190" r="25"/>
+            <circle cx="360" cy="190" r="25"/>
+        </g>
+        <!-- コミット名 / commit labels -->
+        <g font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#172333" text-anchor="middle">
+            <text x="75" y="197">A</text>
+            <text x="220" y="107">B-o</text>
+            <text x="360" y="107">C</text>
+            <text x="220" y="197">B-c</text>
+            <text x="360" y="197">C</text>
+        </g>
+        <!-- 説明文 / captions -->
+        <g font-family="Arial, sans-serif" font-size="16" fill="#253e5b">
+            <text x="412" y="106"><tspan>other</tspan>（相手のブランチ）</text>
+            <text x="542" y="196"><tspan>current</tspan>（現在のブランチ）</text>
+            <text x="360" y="40" text-anchor="middle">C: 両方のファイルを変更</text>
+            <text x="360" y="245" text-anchor="middle">current の C: other の C を cherry-pick</text>
+            <text x="480" y="275" text-anchor="middle">restore: <tspan>later.txt</tspan> を戻す（未コミット）</text>
+        </g>
+    </svg>
+</div>
+<p>下記の図（図2）は、amend した後の状態です。</p>
+<div class="scroll">
+    <svg class="diagram" width="790" height="260" viewBox="0 0 790 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="図2 amend 後。マージベースAからcurrentはB-c、C'と一直線に進み、otherはB-o、Cに分岐する。C'はnow.txtへの変更だけを含む">
+        <!-- 枝の線 (図1 と同じ配置) / branch lines (same layout as figure 1) -->
+        <g fill="none" stroke="#54728d" stroke-width="3">
+            <path d="M75 190 H360"/>
+            <path d="M75 190 Q140 190 220 100 H360"/>
+        </g>
+        <!-- C から C' への cherry-pick の矢印 / cherry-pick arrow from C to C' -->
+        <defs>
+            <marker id="cherry-pick-arrowhead-2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#c2662d"/>
+            </marker>
+        </defs>
+        <path d="M360 127 V162" fill="none" stroke="#c2662d" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#cherry-pick-arrowhead-2)"/>
+        <!-- コミットの丸 / commit circles -->
+        <g fill="#dbeafc" stroke="#53739c" stroke-width="2">
+            <circle cx="75" cy="190" r="25"/>
+            <circle cx="220" cy="100" r="25"/>
+            <circle cx="360" cy="100" r="25"/>
+            <circle cx="220" cy="190" r="25"/>
+            <circle cx="360" cy="190" r="25"/>
+        </g>
+        <!-- コミット名 / commit labels -->
+        <g font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#172333" text-anchor="middle">
+            <text x="75" y="197">A</text>
+            <text x="220" y="107">B-o</text>
+            <text x="360" y="107">C</text>
+            <text x="220" y="197">B-c</text>
+            <text x="360" y="197">C'</text>
+        </g>
+        <!-- 説明文 / captions -->
+        <g font-family="Arial, sans-serif" font-size="16" fill="#253e5b">
+            <text x="412" y="106"><tspan>other</tspan>（相手のブランチ）</text>
+            <text x="412" y="196"><tspan>current</tspan>（現在のブランチ）</text>
+            <text x="360" y="40" text-anchor="middle">C: 両方のファイルを変更</text>
+            <text x="360" y="245" text-anchor="middle">C'（amend 後）: <tspan>now.txt</tspan> への変更だけを含む</text>
+        </g>
+    </svg>
+</div>
+<p><code>A</code> は other と current のマージベース（共通祖先）です。<code>B-o</code> は other 側、<code>B-c</code> は current 側で、それぞれ A の後にできたコミットです（-o は other、-c は current を表します）。<code>C'</code> は、current に cherry-pick したコミット（図1 の current の C）を amend で作り直したコミットです。amend で restore の変更がまとめられたので、C' は now.txt への変更だけを含みます（コミット ID は変わります）。</p>
+
+<h3 id="premise-merge-rebase">1.2 merge と rebase の仕組みの違い</h3>
+<p><strong>merge</strong> は、マージベースと両ブランチの最終状態の 3 つを比べます（3-way merge）。ファイルの各箇所について、片方のブランチだけがマージベースから変わっていれば、その変更を採用します。途中にどんなコミットがあるかは判定に使いません。</p>
+<p><strong>rebase</strong> は、rebase を実行したブランチのコミットを 1 つずつ、rebase に指定するベースのブランチ（ここでは other）の上に再適用します。ベースのブランチに patch-id が同じ変更があるコミットは、rebase の中で cherry-pick するコミットの一覧に含まれません（skip）。<a class="source" href="#sources">実行</a>一覧に含まれて cherry-pick されても、ファイルが何も変わらなかったコミットは取り除かれます（drop）。<a class="source" href="#sources">実行</a>どちらの場合も、そのコミットは rebase 後のブランチに残りませんが、同じ変更はベースのブランチのコミットにすでに入っているので、ファイルはその変更を含んだ状態になります。</p>
+<p>この仕組みの違いは、この記事の手順には影響しません。将来 merge と rebase のどちらで取り込む場合も、<a href="#steps">2章</a>の手順は同じで、元に戻しておいたファイルには C の変更が入ります（<a href="#future">3章</a>）。違いが出るのは、cherry-pick でコンフリクトを解消した場合に、将来どの時点で再びコンフリクトが起きるかなどです（<a href="#conflict">4章</a>）。</p>
+</section>
+
+<!-- ===== 2. cherry-pick するとき / Steps ===== -->
+<section id="steps">
+<h2>2. cherry-pick するとき</h2>
+<p>current ブランチで C を cherry-pick し、later.txt だけを cherry-pick 前の状態に戻して、cherry-pick で作ったコミット（図1 の current の C）に反映します。反映後のコミットが C' です。cherry-pick がコンフリクトで停止した場合は、<a href="#conflict-now">4.2</a> または <a href="#conflict-later">4.3</a> の手順に進みます。</p>
+<div class="note">amend はコミットを作り直すので、コミット ID が変わります。push 済みのコミットを amend すると force push が必要になり、そのコミットを取り込んだ他の人の作業と履歴が食い違います。</div>
+<pre class="code">git switch current
+git cherry-pick __CommitId__    #// __CommitId__: C のコミット ID
+#// コンフリクトで停止した場合は、ここから <a href="#conflict-now">4.2</a> または <a href="#conflict-later">4.3</a> の手順に進む
+git restore --source=HEAD^ -- later.txt
+git add later.txt
+git commit --amend --no-edit</pre>
+<div class="card"><strong><code>git switch current</code></strong>：current ブランチに切り替えます。<code>git checkout</code> は、指定するものによって、ブランチの切り替え（<code>git checkout current</code>）かファイルの復元（<code>git checkout -- later.txt</code>）のどちらかを行うコマンドです。Git 2.23 から、ブランチの切り替えだけを行う <code>git switch</code> と、ファイルの復元だけを行う <code>git restore</code> が加わり、Git 2.51 で実験的な扱いが外れて正式なコマンドになりました。<a class="source" href="#sources">ドキュメント</a><code>git checkout</code> も引き続き使えます。この記事では、役割ごとに分かれた <code>git switch</code> と <code>git restore</code> を使います。</div>
+<p><strong><code>git restore --source=HEAD^ -- later.txt</code></strong>：cherry-pick の直後の <code>HEAD^</code> は cherry-pick 前のコミット（B-c）なので、later.txt を cherry-pick 前の内容に戻します。</p>
+<p><strong><code>git commit --amend --no-edit</code></strong>：<code>git add</code> した later.txt を、コミットメッセージを変えずに、cherry-pick で作ったコミットに反映します。</p>
+</section>
+
+<!-- ===== 3. 将来取り込むとき / Future integration ===== -->
+<section id="future">
+<h2>3. 将来取り込むとき</h2>
+
+<h3 id="future-merge">3.1 merge する場合</h3>
+<p>current で other を merge します。</p>
+<pre class="code">git switch current
+git merge other</pre>
+<p>current 側の later.txt はマージベース A から変わっていないので、other 側の変更が採用されます。つまり、元に戻しておいた変更が取り込まれます。<a class="source" href="#sources">実行</a></p>
+
+<h3 id="future-rebase">3.2 rebase する場合</h3>
+<p>current を other の上に rebase します。</p>
+<pre class="code">git switch current
+git rebase other</pre>
+<p>later.txt への変更を除いた C' は、C と patch-id が異なる（C' には later.txt への変更がない）ので、skip されずに再適用されます。しかし、C' が含む now.txt への変更は other の C にすでに含まれているので、再適用してもファイルは何も変わりません。このように何も変更しないコミットは、rebase で drop されます。<a class="source" href="#sources">実行</a>C' はコミットとしては残りませんが、同じ変更は other の C で入っています。rebase 後の current は other をベースにするので、元に戻しておいた変更も含めて C の変更をすべて含みます。</p>
+</section>
+
+<!-- ===== 4. cherry-pick でコンフリクトが起きた場合 / Conflicts during cherry-pick ===== -->
+<section id="conflict">
+<h2>4. cherry-pick でコンフリクトが起きた場合</h2>
+
+<h3 id="conflict-mechanism">4.1 コンフリクトが起きる仕組み</h3>
+<p>cherry-pick は、コンフリクトで停止することがあります。<code>C</code> の親をマージベース、<code>HEAD</code>（current）を ours、<code>C</code> を theirs とする 3-way merge で C の変更を適用するので、current 側の <code>B-c</code> が C と同じ箇所を変更していると、どちらの変更を採用するかを Git が決められず、コンフリクトで停止します。</p>
+
+<p>下記の図（図3）は、コンフリクトが起きる例で、now.txt / later.txt の行が各コミットでどうなっているかを表します。</p>
+<div class="scroll">
+    <svg class="diagram" width="900" height="280" viewBox="0 0 900 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="図3 4.1 の例。A は send(message)。other の C は send(message, retry=3)。current の B-c は send(message, log=True)。C を cherry-pick してコンフリクトを解消した C' では、now.txt は send(message, log=True, retry=3)、later.txt は send(message, log=True)">
+        <!-- 枝の線 (図1 と同じ形) / branch lines (same shape as figure 1) -->
+        <g fill="none" stroke="#54728d" stroke-width="3">
+            <path d="M120 200 H480"/>
+            <path d="M120 200 Q190 200 300 90 H480"/>
+        </g>
+        <!-- C から C' への cherry-pick の矢印 / cherry-pick arrow from C to C' -->
+        <defs>
+            <marker id="cherry-pick-arrowhead-3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 Z" fill="#c2662d"/>
+            </marker>
+        </defs>
+        <path d="M480 117 V172" fill="none" stroke="#c2662d" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#cherry-pick-arrowhead-3)"/>
+        <text x="470" y="150" font-family="Arial, sans-serif" font-size="14" fill="#c2662d" text-anchor="end">cherry-pick</text>
+        <!-- コミットの丸 / commit circles -->
+        <g fill="#dbeafc" stroke="#53739c" stroke-width="2">
+            <circle cx="120" cy="200" r="25"/>
+            <circle cx="300" cy="90" r="25"/>
+            <circle cx="480" cy="90" r="25"/>
+            <circle cx="300" cy="200" r="25"/>
+            <circle cx="480" cy="200" r="25"/>
+        </g>
+        <!-- コミット名 / commit labels -->
+        <g font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#172333" text-anchor="middle">
+            <text x="120" y="207">A</text>
+            <text x="300" y="97">B-o</text>
+            <text x="480" y="97">C</text>
+            <text x="300" y="207">B-c</text>
+            <text x="480" y="207">C'</text>
+        </g>
+        <!-- ブランチ名 / branch names -->
+        <g font-family="Arial, sans-serif" font-size="16" fill="#253e5b">
+            <text x="300" y="50" text-anchor="middle">other</text>
+            <text x="88" y="206" text-anchor="end">current</text>
+        </g>
+        <!-- 各コミットでの行の内容。C' は cherry-pick のコンフリクトを解消した後
+             Line contents at each commit. C' is after resolving the cherry-pick conflict -->
+        <g font-family="Iosevka, Consolas, monospace" font-size="14" fill="#172333">
+            <text x="120" y="252" text-anchor="middle">send(message)</text>
+            <text x="300" y="252" text-anchor="middle">send(message, log=True)</text>
+            <text x="520" y="96">send(message, retry=3)</text>
+            <text x="520" y="192"><tspan>now.txt</tspan>:</text>
+            <text x="610" y="192">send(message, log=True, retry=3)</text>
+            <text x="520" y="218"><tspan>later.txt</tspan>:</text>
+            <text x="610" y="218">send(message, log=True)</text>
+        </g>
+    </svg>
+</div>
+<p>両方のファイルがコンフリクトする例（<a href="#conflict-later">4.3</a> の場合）として、now.txt と later.txt に <code>send(message)</code> という行があり、C がそれを <code>send(message, retry=3)</code> に、B-c が <code>send(message, log=True)</code> に変更しているとします。同じ行を変更しているので、cherry-pick はコンフリクトで停止します。now.txt は C の変更を今取り込むファイルなので、<code>send(message, log=True, retry=3)</code> のように両方の変更を含めて解消します。later.txt は C の変更を今は取り込まないファイルなので、<code>send(message, log=True)</code> のように current 側の内容にします（<a href="#conflict-later">4.3</a>）。</p>
+
+<h3 id="conflict-now">4.2 now.txt だけがコンフリクトした場合の手順</h3>
+<p>now.txt を解消して cherry-pick を完了させた後、<a href="#steps">2章</a>と同じ手順で later.txt を戻します。</p>
+<pre class="code">git switch current
+git cherry-pick __CommitId__    #// __CommitId__: C のコミット ID。コンフリクトで停止する
+
+#// now.txt のコンフリクト箇所をエディターで解消してから:
+git add now.txt
+git cherry-pick --continue
+
+#// ここから2章と同じ
+git restore --source=HEAD^ -- later.txt
+git add later.txt
+git commit --amend --no-edit</pre>
+
+<h3 id="conflict-later">4.3 later.txt もコンフリクトした場合の手順</h3>
+<p>now.txt はエディターで解消し、later.txt は <code>git checkout --ours</code> でファイル全体を current 側（cherry-pick 前）の内容にしてから、cherry-pick を完了させます。later.txt は cherry-pick 前の内容のままコミットされるので、2章の restore と amend は不要です。rerere を使っている場合は、<code>--continue</code> の後に <code>git rerere forget later.txt</code> を実行します（<a href="#conflict-rerere">4.6</a>）。</p>
+<pre class="code">git switch current
+git cherry-pick __CommitId__    #// __CommitId__: C のコミット ID。コンフリクトで停止する
+
+#// now.txt のコンフリクト箇所をエディターで解消してから:
+git add now.txt
+
+#// later.txt はファイル全体を current 側 (cherry-pick 前) の内容にする
+git checkout --ours -- later.txt
+git add later.txt
+git cherry-pick --continue
+
+#// rerere を使っている場合のみ (<a href="#conflict-rerere">4.6</a>)。--continue の後に実行する
+git rerere forget later.txt</pre>
+<p><strong><code>git checkout --ours -- later.txt</code></strong>：later.txt をエディターで解消しないのは、コンフリクトした箇所を current 側の内容にするだけでは、C が later.txt の別の箇所に加えた変更が、コンフリクトせずに自動で取り込まれたまま残るからです。<a class="source" href="#sources">実行</a><code>--ours</code> はファイル全体を current 側の内容にするので、その変更も入りません。<a class="source" href="#sources">実行</a></p>
+<p><strong><code>git rerere forget later.txt</code></strong>：rerere は解消内容をコミットの時点（<code>--continue</code>）で記録するので、<code>--continue</code> の後に実行します。<a class="source" href="#sources">実行</a>理由は <a href="#conflict-rerere">4.6</a> で説明します。</p>
+
+<h3 id="conflict-merge">4.4 将来 merge するとき</h3>
+<p>cherry-pick でコンフリクトした箇所は、merge でも同じ箇所がもう一度コンフリクトします。<a class="source" href="#sources">実行</a><a href="#conflict-mechanism">4.1</a> の例では、current の行は <code>send(message, log=True, retry=3)</code> ですが、other の行は B-c の変更を含まない <code>send(message, retry=3)</code> のままです。どちらもマージベース A から変わっていて内容が違うので、merge はどちらを採用するか決められません。コンフリクトする箇所があるファイルは、<a href="#conflict-now">4.2</a> の場合は now.txt だけ、<a href="#conflict-later">4.3</a> の場合は now.txt と later.txt です。<a class="source" href="#sources">実行</a>later.txt は、C の変更を含める内容（4.1 の例では <code>send(message, log=True, retry=3)</code>）で解消します。</p>
+<div class="note">merge するときの later.txt の解消に、<code>git checkout --ours</code> / <code>--theirs</code> は使わないでください。どちらもファイル全体を片方の内容にするので、C か B-c のどちらかが later.txt に加えた変更が失われます。<a class="source" href="#sources">実行</a>エディターで両方の変更を含めて解消してください。</div>
+<pre class="code">git switch current
+git merge other    #// コンフリクトで停止する
+
+#// now.txt のコンフリクト箇所をエディターで解消してから:
+git add now.txt
+
+#// later.txt もコンフリクトした場合は、C の変更を含める内容でエディターで解消してから:
+git add later.txt
+
+git commit</pre>
+
+<h3 id="conflict-rebase">4.5 将来 rebase するとき</h3>
+<p>B-c を other の上に再適用するときに、cherry-pick のときと同じコンフリクトが再び起きます。<a class="source" href="#sources">実行</a>C' は <a href="#future-rebase">3.2</a> と同じく C と patch-id が異なるので再適用され、再適用してもファイルが何も変わらなければ drop されます。<a class="source" href="#sources">実行</a>解消する内容は <a href="#conflict-merge">4.4</a> と同じで、now.txt は両方の変更を含め、later.txt は C の変更を含める内容にします。違いは、解消後に <code>git commit</code> ではなく <code>git rebase --continue</code> を実行することです。</p>
+<div class="note">rebase するときの later.txt の解消に、<code>git checkout --ours</code> / <code>--theirs</code> は使わないでください。どちらもファイル全体を片方の内容にするので、C か B-c のどちらかが later.txt に加えた変更が失われます。<a class="source" href="#sources">実行</a>エディターで両方の変更を含めて解消してください。</div>
+<pre class="code">git switch current
+git rebase other    #// B-c の再適用でコンフリクトして停止する
+
+#// now.txt のコンフリクト箇所をエディターで解消してから:
+git add now.txt
+
+#// later.txt もコンフリクトした場合は、C の変更を含める内容でエディターで解消してから:
+git add later.txt
+
+git rebase --continue</pre>
+
+<h3 id="conflict-rerere">4.6 rerere を使っている場合</h3>
+<p>rerere（<code>git config rerere.enabled true</code>）を有効にしていると、Git はコンフリクトの解消内容を記録し、後で同じ組み合わせのコンフリクトが起きたときに、記録した内容で自動的に解消します。自動で解消されても、ファイルは未マージ（unmerged）の状態のまま残るので、内容を確認してから <code>git add</code> します。<a class="source" href="#sources">ドキュメント</a><a class="source" href="#sources">実行</a>この設定は、<code>--global</code> を付けなければリポジトリのローカル設定で、他の人には共有されません。</p>
+<p><a href="#conflict-later">4.3</a> の手順で later.txt を <code>git checkout --ours</code> で解消すると、later.txt を cherry-pick 前に戻した内容が rerere に記録されます。forget しないと、この <strong>later.txt を cherry-pick 前に戻した解消内容</strong>が、将来の merge でも rebase でも later.txt に自動で使われ、C の変更が入りません。<a class="source" href="#sources">実行</a>この記事の前提（将来は later.txt にも C の変更を取り込む）とは逆の結果です。</p>
+<p>そのため、4.3 の手順で <code>git cherry-pick --continue</code> を実行した後に、<code>git rerere forget later.txt</code> で later.txt の記録だけを捨てます。<a class="source" href="#sources">実行</a>now.txt の記録は残るので、将来の rebase で B-c を再適用するときは、now.txt は自動で解消されます。<a class="source" href="#sources">実行</a>merge では、current 側に解消済みの内容が入っていてコンフリクトの組み合わせが cherry-pick のときと異なるので、使われません。<a class="source" href="#sources">実行</a>now.txt の記録は、<strong>B-c と C の両方の変更を含める形で解消したもの</strong>なので、rebase で使われても、手で解消する場合と同じ結果になります。</p>
+<p>rerere は、解消内容を <code>git add</code> の時点ではなく、コミットの時点（<code>--continue</code>）で記録します。そのため、<code>--continue</code> より前に forget を実行しても、<code>error: no remembered resolution for 'later.txt'</code> と表示されて効きません。<a class="source" href="#sources">実行</a>このときも終了ステータスは 0 なので、表示で確認してください。<code>--continue</code> の後に実行して <code>Forgot resolution for 'later.txt'</code> と表示されれば、記録は捨てられています。<a class="source" href="#sources">実行</a></p>
+<p>forget を忘れていて、将来の merge / rebase で later.txt が自動で解消された場合は、記録を捨ててコンフリクトの状態に戻し、<a href="#conflict-merge">4.4</a>・<a href="#conflict-rebase">4.5</a> と同じく C の変更を含める内容で解消します。</p>
+<pre class="code">#// merge / rebase がコンフリクトで停止し、later.txt が記録した内容で自動解消された後:
+git rerere forget later.txt
+git restore --merge -- later.txt
+
+#// later.txt を C の変更を含める内容でエディターで解消してから:
+git add later.txt</pre>
+<p><strong><code>git rerere forget later.txt</code></strong>：later.txt について記録した解消内容を捨てます。作業ツリーの later.txt は、自動で解消された内容のまま残ります。<a class="source" href="#sources">実行</a></p>
+<p><strong><code>git restore --merge -- later.txt</code></strong>：later.txt を、コンフリクトマーカーのある状態に戻します。forget した後なので、次の merge / rebase でも記録は使われません。<a class="source" href="#sources">実行</a></p>
+</section>
+
+<!-- ===== 5. 確認方法の区分 / Verification ===== -->
+<section id="sources">
+<h2>5. 確認方法の区分</h2>
+<p>本文の文末に付けたタグは、その内容をどこで確認したかを表します。タグのない文は、Git の一般的な仕組みの説明で、この記事のために個別には確認していません。</p>
+<ul>
+    <li><span class="source">ドキュメント</span>：Git の公式ドキュメントまたはリリースノートで確認した内容です。参照したもの：<a href="https://lkml.iu.edu/2508.2/02421.html">Git v2.51.0 のリリースノート</a>、<a href="https://chromium.googlesource.com/external/gitster/git-htmldocs.git/+/refs/heads/master/git-rerere.adoc">git-rerere のドキュメント</a></li>
+    <li><span class="source">実行</span>：Git 2.43.0 で、now.txt と later.txt の 2 ファイル構成の例を作り、実際に試して確認した内容です。コンフリクトの内容、Git のバージョン、<code>--empty</code> などの rebase のオプションによって結果が変わることがあります。</li>
+</ul>
+<p><code>git rerere forget</code> について：ドキュメントでは「今起きているコンフリクト」の記録を捨てるコマンドとして説明されています。<a href="#conflict-later">4.3</a> のように cherry-pick を終えた後（コンフリクトがない状態）で効くことは、Git 2.43.0 で試して確認した動きで、ドキュメントには書かれていません。他のバージョンでは、<code>Forgot resolution for 'later.txt'</code> と表示されるかどうかで、効いたかを確認してください。</p>
+</section>
+
+<script>
+    (function () {
+        // 文章中の引用と、図 (svg.diagram) の中の同じ文字列・コードブロック (pre.code) の同じコマンドの行を対応付け、
+        // どれかにマウスを乗せている間、ページ全体の同じものをすべて強調する。タップ (クリック) すると強調を固定し、
+        // 同じものをもう一度タップするか、引用以外の場所をタップすると固定を解除する。
+        // 対応付けは、ページを開くたびに図の <text> とコードブロックの行から自動で作る (文章・図・コードを直しても印を付け直す必要はない)
+        // Links quotes in the text with the same strings in figures (svg.diagram) and the same command lines in code blocks (pre.code);
+        // hovering any of them highlights all matching ones on the page. A tap (click) pins the highlight,
+        // and tapping the same one again or anywhere other than a quote releases the pin.
+        // The links are built from the figures' <text> and the code block lines on every page load (no manual markup is needed after edits)
+        var  commitNamePattern = /(?<![A-Za-z0-9_'\-])(B-o|B-c|C'|A|C|now\.txt|later\.txt)(?![A-Za-z0-9_'\-])/g;
+            // 本文の地の文 (<code> の外) から探すコミット名とファイル名。長い名前を先に書く (C' を C より先に)
+            // Commit names and file names searched in plain text (outside <code>). Longer names first (C' before C)
+        var  svgTexts = Array.prototype.slice.call(document.querySelectorAll('svg.diagram text, svg.diagram tspan'));
+            // ラベルの一部だけを対応付けるときは、その部分を <tspan> に分ける (例: <tspan>other</tspan>（相手のブランチ）)
+            // To link only part of a label, split that part into a <tspan> (e.g. <tspan>other</tspan>（相手のブランチ）)
+        var  figureStrings = new Set(svgTexts.map(function (t) { return  t.textContent.trim(); }));
+        var  codeLines = wrapCodeBlockLines();
+        var  codeLineStrings = new Set(codeLines.map(function (line) { return  line.getAttribute('data-command'); }));
+        var  quotedKeys = new Set();
+
+        markCodeQuotes();
+        markPlainTextQuotes();
+
+        codeLines.forEach(function (line) {
+            var  key = line.getAttribute('data-command');
+            if (quotedKeys.has(key)) {
+                line.classList.add('quote');
+                line.setAttribute('data-quote', key);
+            }
+        });
+
+        svgTexts.forEach(function (t) {
+            var  key = t.textContent.trim();
+            if (quotedKeys.has(key)) {
+                t.classList.add('quote');
+                t.setAttribute('data-quote', key);
+            }
+        });
+
+        var  pinnedKey = null;
+            // タップ (クリック) で強調を固定している引用の data-quote。固定していなければ null
+            // data-quote of the quote whose highlight is pinned by a tap (click), or null
+
+        document.addEventListener('mouseover', function (event) {
+            var  key = getQuoteKey(event.target);
+            if (key !== null  &&  key !== pinnedKey) {
+                setHighlight(key, 'hover');
+            }
+        });
+        document.addEventListener('mouseout', function (event) {
+            var  key = getQuoteKey(event.target);
+            if (key !== null  &&  key !== pinnedKey) {
+                setHighlight(key, null);
+            }
+        });
+        document.addEventListener('click', function (event) {
+            // タップ (クリック) で強調をトグルする。別の引用をタップしたら、前の固定は外す。
+            // 引用以外の場所をタップしたら、固定している強調を解除する
+            // Toggles the highlight on tap (click). Tapping another quote releases the previous pin.
+            // Tapping anywhere other than a quote releases the pinned highlight
+            var  key = getQuoteKey(event.target);
+            if (key === null) {
+                if (pinnedKey !== null) {
+                    setHighlight(pinnedKey, null);
+                    pinnedKey = null;
+                }
+                return;
+            }
+
+            if (key === pinnedKey) {
+                pinnedKey = null;
+                setHighlight(key, null);
+            } else {
+                if (pinnedKey !== null) {
+                    setHighlight(pinnedKey, null);
+                }
+                pinnedKey = key;
+                setHighlight(key, 'pinned');
+            }
+        });
+
+        function  wrapCodeBlockLines() {
+            // コードブロック (pre.code) の各行を <span class="code-line"> で囲み、行末のコメント (#) を除いたコマンド部分を data-command に入れる。
+            // コメントだけの行と空行は囲まない
+            // Wraps each line of code blocks (pre.code) with <span class="code-line"> and stores the command part (without a trailing # comment) in data-command.
+            // Comment-only lines and empty lines are not wrapped
+            var  lines = [ ];
+            document.querySelectorAll('pre.code').forEach(function (pre) {
+                var  htmlLines = pre.innerHTML.split('\n');
+                pre.innerHTML = htmlLines.map(function (htmlLine) {
+                    var  holder = document.createElement('span');
+                    holder.innerHTML = htmlLine;
+                    var  command = holder.textContent.replace(/\s+#.*$/, '').trim();  // 行末のコメントを除く
+                    if (command === ''  ||  command.charAt(0) === '#') {
+                        return  htmlLine;
+                    }
+
+                    return  '<span class="code-line">' + htmlLine + '</span>';
+                }).join('\n');
+
+                pre.querySelectorAll('span.code-line').forEach(function (line) {
+                    line.setAttribute('data-command', line.textContent.replace(/\s+#.*$/, '').trim());
+                    lines.push(line);
+                });
+            });
+            return  lines;
+        }
+
+        function  markCodeQuotes() {
+            // 本文の <code> のうち、図の文字列またはコードブロックのコマンドと完全に一致するものに印を付ける
+            // Marks <code> elements in the text that exactly match a figure string or a code block command
+            document.querySelectorAll('code').forEach(function (code) {
+                var  key = code.textContent.trim();
+                if (code.closest('pre, svg, nav') !== null  ||  ! (figureStrings.has(key)  ||  codeLineStrings.has(key))) {
+                    return;
+                }
+
+                code.classList.add('quote');
+                code.setAttribute('data-quote', key);
+                quotedKeys.add(key);
+            });
+        }
+
+        function  markPlainTextQuotes() {
+            // 地の文に出てくるコミット名とファイル名を <span class="quote"> で囲む
+            // Wraps commit names and file names in plain text with <span class="quote">
+            var  walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+                acceptNode: function (node) {
+                    var  parent = node.parentElement;
+                    if (parent.closest('pre, svg, code, nav, script, style, .source, h1, h2, h3') !== null) {
+                        return  NodeFilter.FILTER_REJECT;
+                    }
+                    commitNamePattern.lastIndex = 0;
+                    if (commitNamePattern.test(node.nodeValue)) {
+                        return  NodeFilter.FILTER_ACCEPT;
+                    } else {
+                        return  NodeFilter.FILTER_REJECT;
+                    }
+                }
+            });
+            var  nodes = [ ];
+            while (walker.nextNode()) {
+                nodes.push(walker.currentNode);
+            }
+
+            nodes.forEach(function (node) {
+                var  fragment = document.createDocumentFragment();
+                var  text = node.nodeValue;
+                var  lastIndex = 0;
+                commitNamePattern.lastIndex = 0;
+                var  match;
+                while ((match = commitNamePattern.exec(text)) !== null) {
+                    fragment.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+                    var  span = document.createElement('span');
+                    span.className = 'quote';
+                    span.setAttribute('data-quote', match[1]);
+                    span.textContent = match[1];
+                    fragment.appendChild(span);
+                    quotedKeys.add(match[1]);
+                    lastIndex = match.index + match[1].length;
+                }
+                fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
+
+                node.parentNode.replaceChild(fragment, node);
+            });
+        }
+
+        function  getQuoteKey(target) {
+            // イベントの対象 (またはその祖先) が引用なら、その data-quote を返す。引用でなければ null
+            // Returns data-quote of the event target (or its ancestor) if it is a quote, or null
+            var  quote = target.closest ? target.closest('.quote') : null;
+            if (quote === null) {
+                return  null;
+            }
+            return  quote.getAttribute('data-quote');
+        }
+
+        function  setHighlight(key, mode) {
+            // data-quote が key の要素 (文章中・図の中・コードブロックの行) をすべて強調する、または戻す。
+            // mode: 'hover' (ホバー中)、'pinned' (タップで固定)、null (強調しない)
+            // Highlights (or un-highlights) all elements (in the text, figures, and code block lines) whose data-quote is key.
+            // mode: 'hover' (hovered), 'pinned' (pinned by a tap), or null (no highlight)
+            document.querySelectorAll('.quote').forEach(function (el) {
+                if (el.getAttribute('data-quote') !== key) {
+                    return;
+                }
+
+                if (el instanceof SVGElement) {
+                    setSvgTextBackground(el, mode);
+                } else {
+                    el.classList.toggle('quote-active', mode === 'hover');
+                    el.classList.toggle('quote-pinned', mode === 'pinned');
+                }
+            });
+
+            document.body.classList.toggle('quote-highlighting', document.querySelector('.quote-active, .quote-pinned') !== null);
+                // どれか1つでも強調している間は、本文のすべての引用文字列に下線を表示する (CSS の body.quote-highlighting)
+                // While any quote is highlighted, all quotes in the text are underlined (body.quote-highlighting in CSS)
+        }
+
+        function  setSvgTextBackground(textElement, mode) {
+            // 図の文字列の背景を、本文の強調 (.quote-active / .quote-pinned) と同じ色にする、または戻す。
+            // 丸の中の文字列 (コミット名) は丸の色を変え、背景が無い文字列は文字の後ろに四角を入れる
+            // Sets (or resets) the background of a figure string to the same color as the text highlight (.quote-active / .quote-pinned).
+            // Strings inside a circle (commit names) recolor the circle; strings without a background get a rectangle behind them
+            var  color = '';
+            if (mode === 'hover') {
+                color = '#ffe58a';  // .quote-active と同じ色
+            } else if (mode === 'pinned') {
+                color = '#ffc078';  // .quote-pinned と同じ色
+            }
+            var  circle = findEnclosingCircle(textElement);
+            if (circle !== null) {
+                circle.style.fill = color;
+                return;
+            }
+
+            var  container = (textElement.tagName === 'tspan') ? textElement.parentNode : textElement;
+                // 背景の四角は <text> の中に置けないので、<tspan> のときは親の <text> の前に置く
+                // A background rect cannot be placed inside <text>, so for a <tspan> it goes before the parent <text>
+            var  previous = container.previousElementSibling;
+            var  background = (previous !== null  &&  previous.getAttribute('class') === 'quote-background') ? previous : null;
+            if (color === '') {
+                if (background !== null) {
+                    background.remove();
+                }
+                return;
+            }
+
+            if (background === null) {
+                var  box = textElement.getBBox();
+                background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+                background.setAttribute('x', box.x - 3);
+                background.setAttribute('y', box.y - 2);
+                background.setAttribute('width', box.width + 6);
+                background.setAttribute('height', box.height + 4);
+                background.setAttribute('rx', 3);
+                background.setAttribute('class', 'quote-background');
+                container.parentNode.insertBefore(background, container);
+            }
+
+            background.setAttribute('fill', color);
+        }
+
+        function  findEnclosingCircle(textElement) {
+            // 文字列の中心を含む丸 (同じ svg の中の circle) を返す。無ければ null
+            // Returns the circle (in the same svg) that contains the center of the string, or null
+            var  box = textElement.getBBox();
+            var  centerX = box.x + box.width / 2;
+            var  centerY = box.y + box.height / 2;
+            var  circles = textElement.ownerSVGElement.querySelectorAll('circle');
+            for (var  i = 0;  i < circles.length;  i++) {
+                var  cx = Number(circles[i].getAttribute('cx'));
+                var  cy = Number(circles[i].getAttribute('cy'));
+                var  r = Number(circles[i].getAttribute('r'));
+                if (Math.hypot(centerX - cx, centerY - cy) < r) {
+                    return  circles[i];
+                }
+            }
+            return  null;
+        }
+    })();
+</script>
+</body>
+</html>

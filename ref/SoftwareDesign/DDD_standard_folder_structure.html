@@ -1,0 +1,978 @@
+<!-- AI-generated code -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DDD の4層とフォルダー構成</title>
+    <style>
+        /*
+            .scalable-* は、画面幅に応じて文字サイズを 16px から 8px (16px の50%) まで縮小する。
+            vw の係数は、幅 375px の画面に各要素の最長行が収まるように見積もった値。
+            8px でも収まらない場合は、親の .scroll-box で横にスクロールする。
+            Scales font size from 16px down to 8px (50% of 16px) according to screen width.
+            The vw coefficient is estimated so that the longest line fits a 375px-wide screen.
+            If it still does not fit at 8px, the parent .scroll-box scrolls horizontally.
+
+            .diagram の min-width は、SVG 内の最小の文字 (18px) が 8px より小さくならない幅
+            (720 × 8 / 18 = 320px)。
+            The min-width of .diagram keeps the smallest SVG text (18px) at 8px or larger.
+        */
+
+        body {
+            margin: 0;
+            background: #fafaf7;
+            color: #111111;
+            font-family: Arial, "BIZ UDGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+            font-size: 16px;
+            line-height: 1.7;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        .page {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .page-title {
+            font-size: 1.6em;
+            line-height: 1.4;
+            margin: 8px 0 16px;
+        }
+
+        .section {
+            margin: 40px 0;
+        }
+
+        .section-title {
+            font-size: 1.35em;
+            line-height: 1.4;
+            border-bottom: 2px solid #111111;
+            padding-bottom: 4px;
+            margin: 0 0 12px;
+        }
+
+        .subsection-title {
+            font-size: 1.15em;
+            line-height: 1.4;
+            margin: 28px 0 8px;
+        }
+
+        .minor-title {
+            font-size: 1em;
+            margin: 20px 0 6px;
+        }
+
+        .paragraph {
+            margin: 12px 0;
+        }
+
+        .item-list {
+            margin: 12px 0;
+            padding-left: 1.4em;
+        }
+
+        .toc {
+            background: #ffffff;
+            border: 1px solid #111111;
+            padding: 8px 16px 12px;
+        }
+
+        .toc-title {
+            font-size: 1.1em;
+            margin: 4px 0 8px;
+        }
+
+        .toc-list {
+            margin: 0;
+            padding-left: 0;
+            list-style: none;
+        }
+
+        .toc-sublist {
+            margin: 0;
+            padding-left: 1.6em;
+            list-style: none;
+        }
+
+        .toc-link {
+            color: #0b3d91;
+        }
+
+        .source-tag {
+            /*
+                本文より目立たないように、文字と枠を薄い灰色にする。
+                文字色 #6b7280 は、背景 #fafaf7 に対してコントラスト比 約4.6:1 (WCAG AA の基準 4.5:1 以上) の見積もり。
+                Uses light gray for text and border so that tags stand out less than body text.
+                Text color #6b7280 is estimated at about 4.6:1 contrast on #fafaf7 (at least WCAG AA 4.5:1).
+            */
+            display: inline-block;
+            border: 1px solid #d4d6db;
+            border-radius: 4px;
+            background: transparent;
+            color: #6b7280;
+            font-size: 0.85em;
+            line-height: 1.4;
+            padding: 0 0.4em;
+            margin: 0 0.2em;
+            white-space: nowrap;
+        }
+
+        .scroll-box {
+            overflow-x: auto;
+        }
+
+        .scalable-table {
+            font-size: clamp(8px, 1.8vw, 16px);
+        }
+
+        .scalable-code {
+            font-size: clamp(8px, 2.4vw, 16px);
+        }
+
+        .scalable-code-tree {
+            font-size: clamp(8px, 2.2vw, 16px);
+        }
+
+        .diagram {
+            display: block;
+            width: 100%;
+            max-width: 720px;
+            min-width: 320px;
+            height: auto;
+        }
+
+        .box {
+            stroke-width: 2;
+        }
+
+        .box-presentation {
+            fill: #dbeafe;
+            stroke: #1e40af;
+        }
+
+        .box-application {
+            fill: #dcfce7;
+            stroke: #166534;
+        }
+
+        .box-domain {
+            fill: #fef9c3;
+            stroke: #854d0e;
+        }
+
+        .box-infrastructure {
+            fill: #fce7f3;
+            stroke: #9d174d;
+        }
+
+        .diagram-heading {
+            font-size: 20px;
+            font-weight: bold;
+            fill: #111111;
+        }
+
+        .layer-name {
+            font-size: 22px;
+            font-weight: bold;
+            fill: #111111;
+        }
+
+        .layer-role {
+            font-size: 18px;
+            fill: #111111;
+        }
+
+        .svg-code {
+            font-family: Iosevka, "BIZ UDGothic", monospace;
+            font-size: 18px;
+            fill: #111111;
+        }
+
+        .arrow-line {
+            stroke: #111111;
+            stroke-width: 2.5;
+            fill: none;
+        }
+
+        .arrow-line-dashed {
+            stroke: #111111;
+            stroke-width: 2.5;
+            stroke-dasharray: 8 6;
+            fill: none;
+        }
+
+        .arrow-head {
+            fill: #111111;
+        }
+
+        .arrow-label {
+            font-size: 18px;
+            font-weight: bold;
+            fill: #111111;
+        }
+
+        .scope-outer {
+            fill: #f1f1ec;
+            stroke: #444444;
+            stroke-width: 2;
+        }
+
+        .scope-aggregate {
+            fill: #fef9c3;
+            stroke: #854d0e;
+            stroke-width: 2.5;
+        }
+
+        .box-outside {
+            fill: #ffffff;
+            stroke: #111111;
+            stroke-width: 2;
+        }
+
+        .box-root {
+            fill: #ffffff;
+            stroke: #854d0e;
+            stroke-width: 2;
+        }
+
+        .box-inside {
+            fill: #fffdf0;
+            stroke: #854d0e;
+            stroke-width: 2;
+        }
+
+        .card-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .card {
+            flex: 1 1 280px;
+            box-sizing: border-box;
+            background: #ffffff;
+            border: 1px solid #111111;
+            border-top-width: 8px;
+            padding: 8px 16px 12px;
+        }
+
+        .card-presentation {
+            border-top-color: #1e40af;
+        }
+
+        .card-application {
+            border-top-color: #166534;
+        }
+
+        .card-domain {
+            border-top-color: #854d0e;
+        }
+
+        .card-infrastructure {
+            border-top-color: #9d174d;
+        }
+
+        .card-title {
+            font-size: 1.1em;
+            margin: 4px 0 8px;
+        }
+
+        .card-label {
+            font-weight: bold;
+            margin: 8px 0 0;
+        }
+
+        .card-text {
+            margin: 0;
+        }
+
+        .card-items {
+            margin: 0;
+            padding-left: 1.4em;
+        }
+
+        .data-table {
+            border-collapse: collapse;
+            white-space: nowrap;
+            background: #ffffff;
+        }
+
+        .data-table th,
+        .data-table td {
+            border: 1px solid #111111;
+            padding: 0.4em 0.7em;
+            text-align: left;
+        }
+
+        .data-table th {
+            background: #e6e6dc;
+        }
+
+        .code-text {
+            font-family: Iosevka, "BIZ UDGothic", monospace;
+        }
+
+        .code-block {
+            overflow-x: auto;
+            margin: 0;
+            padding: 0.8em 1em;
+            background: #ffffff;
+            border: 1px solid #111111;
+            font-family: Iosevka, "BIZ UDGothic", monospace;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <h1 class="page-title">DDD の4層とフォルダー構成</h1>
+
+        <nav class="toc" aria-labelledby="toc-title">
+            <h2 class="toc-title" id="toc-title">目次</h2>
+            <ul class="toc-list">
+                <li><a class="toc-link" href="#introduction">はじめに</a></li>
+                <li>
+                    <a class="toc-link" href="#layers">1. Layered Architecture の4層</a>
+                    <ul class="toc-sublist">
+                        <li><a class="toc-link" href="#layers-dependency">1.1 4層と依存の向き</a></li>
+                        <li><a class="toc-link" href="#layers-roles">1.2 各層の役割と構成要素</a></li>
+                        <li><a class="toc-link" href="#layers-count">1.3 層の数の違い</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a class="toc-link" href="#building-blocks">2. Building Blocks of a Model-Driven Design</a>
+                    <ul class="toc-sublist">
+                        <li><a class="toc-link" href="#building-blocks-list">2.1 構成要素の一覧と原典の章</a></li>
+                        <li><a class="toc-link" href="#aggregate-boundary">2.2 Aggregate の境界の内側と外側</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a class="toc-link" href="#folders">3. フォルダー構成</a>
+                    <ul class="toc-sublist">
+                        <li><a class="toc-link" href="#folders-policy">3.1 方針: 平らな配置と入れ子の配置</a></li>
+                        <li><a class="toc-link" href="#folders-rules">3.2 規則</a></li>
+                        <li><a class="toc-link" href="#folders-prefix">3.3 名前の接頭辞の意味</a></li>
+                        <li><a class="toc-link" href="#folders-json">3.4 構成例: jq のような JSON 処理コマンド</a></li>
+                        <li><a class="toc-link" href="#folders-order">3.5 構成例: 注文を扱うアプリケーション</a></li>
+                    </ul>
+                </li>
+                <li><a class="toc-link" href="#sources">出典の区分</a></li>
+            </ul>
+        </nav>
+
+        <section class="section" id="introduction">
+            <h2 class="section-title">はじめに</h2>
+            <p class="paragraph">
+                この資料は、DDD (Domain-Driven Design) の層と構成要素を整理し、それに基づくフォルダー構成を提案するものです。
+                本文は生成 AI (Claude) が作成しました。
+                原典は、Eric Evans の Domain-Driven Design: Tackling Complexity in the Heart of Software (2004) です。
+            </p>
+            <p class="paragraph">
+                各項目には、内容をどこで確認したかを示す区分を付けています。
+                区分の意味は、末尾の<a class="toc-link" href="#sources">出典の区分</a>を参照してください。
+            </p>
+        </section>
+
+        <section class="section" id="layers">
+            <h2 class="section-title">1. Layered Architecture の4層</h2>
+
+            <h3 class="subsection-title" id="layers-dependency">1.1 4層と依存の向き</h3>
+            <p class="paragraph">
+                原典は、第4章 Isolating the Domain の Layered Architecture の節で、
+                Presentation (User Interface)、Application、Domain、Infrastructure の4層を挙げています。
+                <span class="source-tag">目次で確認</span>
+            </p>
+            <p class="paragraph">
+                依存の向きには、次の2つの構成があります。図の矢印は「依存する側 → 依存される側」を表します。
+            </p>
+            <ul class="item-list">
+                <li>
+                    原典の構成: 各層は、自分より下の層にだけ依存します。
+                    Domain 層が Infrastructure 層に依存することもあります。
+                    <span class="source-tag">解説記事で確認</span>
+                </li>
+                <li>
+                    Dependency Inversion Principle (依存性逆転の原則) を適用した構成:
+                    Domain 層は他の層に依存しません。
+                    Infrastructure 層が、Domain 層が定めた抽象 (Repository のインターフェースなど) を実装します。
+                    Onion Architecture、Hexagonal Architecture、Clean Architecture は、この考え方に基づく構成です。
+                    <span class="source-tag">生成 AI の知識</span>
+                </li>
+            </ul>
+            <p class="paragraph">この資料の 3章のフォルダー構成は、後者の構成を前提にしています。</p>
+            <div class="scroll-box">
+                <svg class="diagram" viewBox="0 0 720 500" role="img" aria-labelledby="diagram-title-layers">
+                    <title id="diagram-title-layers">原典の構成と、依存性逆転を適用した構成の依存の向き</title>
+                    <defs>
+                        <marker id="arrow-head-layers" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+                            <path class="arrow-head" d="M0,0 L10,5 L0,10 z"></path>
+                        </marker>
+                    </defs>
+
+                    <text class="diagram-heading" x="20" y="36">原典の構成</text>
+                    <rect class="box box-presentation" x="20" y="60" width="320" height="64" rx="8"></rect>
+                    <text class="layer-name" x="40" y="100">Presentation</text>
+                    <rect class="box box-application" x="20" y="160" width="320" height="64" rx="8"></rect>
+                    <text class="layer-name" x="40" y="200">Application</text>
+                    <rect class="box box-domain" x="20" y="260" width="320" height="64" rx="8"></rect>
+                    <text class="layer-name" x="40" y="300">Domain</text>
+                    <rect class="box box-infrastructure" x="20" y="360" width="320" height="64" rx="8"></rect>
+                    <text class="layer-name" x="40" y="400">Infrastructure</text>
+                    <line class="arrow-line" x1="180" y1="126" x2="180" y2="157" marker-end="url(#arrow-head-layers)"></line>
+                    <line class="arrow-line" x1="180" y1="226" x2="180" y2="257" marker-end="url(#arrow-head-layers)"></line>
+                    <line class="arrow-line" x1="180" y1="326" x2="180" y2="357" marker-end="url(#arrow-head-layers)"></line>
+                    <text class="layer-role" x="20" y="460">各層は下の層にだけ依存する</text>
+                    <text class="layer-role" x="20" y="488">Domain → Infrastructure もありうる</text>
+
+                    <text class="diagram-heading" x="380" y="36">依存性逆転を適用した構成</text>
+                    <rect class="box box-presentation" x="380" y="60" width="320" height="64" rx="8"></rect>
+                    <text class="layer-name" x="400" y="100">Presentation</text>
+                    <rect class="box box-application" x="380" y="160" width="320" height="64" rx="8"></rect>
+                    <text class="layer-name" x="400" y="200">Application</text>
+                    <rect class="box box-domain" x="380" y="260" width="320" height="64" rx="8"></rect>
+                    <text class="layer-name" x="400" y="300">Domain</text>
+                    <rect class="box box-infrastructure" x="380" y="360" width="320" height="64" rx="8"></rect>
+                    <text class="layer-name" x="400" y="400">Infrastructure</text>
+                    <line class="arrow-line" x1="540" y1="126" x2="540" y2="157" marker-end="url(#arrow-head-layers)"></line>
+                    <line class="arrow-line" x1="540" y1="226" x2="540" y2="257" marker-end="url(#arrow-head-layers)"></line>
+                    <line class="arrow-line" x1="540" y1="358" x2="540" y2="327" marker-end="url(#arrow-head-layers)"></line>
+                    <text class="layer-role" x="380" y="460">Domain は他の層に依存しない</text>
+                    <text class="layer-role" x="380" y="488">Infrastructure が Domain の抽象を実装</text>
+                </svg>
+            </div>
+
+            <h3 class="subsection-title" id="layers-roles">1.2 各層の役割と構成要素</h3>
+            <p class="paragraph">
+                各層の章は、第4章 (層の説明) を除き、<span class="source-tag">生成 AI の知識</span> です。
+            </p>
+            <div class="card-list">
+                <div class="card card-presentation">
+                    <h4 class="card-title">Presentation (User Interface)</h4>
+                    <p class="card-label">役割</p>
+                    <p class="card-text">利用者との入出力を担う。画面、HTTP、CLI など。</p>
+                    <p class="card-label">構成要素</p>
+                    <p class="card-text">DDD が定める構成要素はありません。コントローラーやビューに分けるのは、使うフレームワークの慣習です。この資料の 3章では、Atomic Design の段階で分けます。</p>
+                    <p class="card-label">原典の章</p>
+                    <p class="card-text">第4章</p>
+                </div>
+                <div class="card card-application">
+                    <h4 class="card-title">Application</h4>
+                    <p class="card-label">役割</p>
+                    <p class="card-text">ユースケースを実行し、処理の流れを制御する。業務の規則そのものは持たない。</p>
+                    <p class="card-label">構成要素</p>
+                    <ul class="card-items">
+                        <li>Application Service</li>
+                    </ul>
+                    <p class="card-label">原典の章</p>
+                    <p class="card-text">第4章 (層)、第5章 (Service)</p>
+                </div>
+                <div class="card card-domain">
+                    <h4 class="card-title">Domain</h4>
+                    <p class="card-label">役割</p>
+                    <p class="card-text">業務の知識と規則を持つ。</p>
+                    <p class="card-label">構成要素</p>
+                    <ul class="card-items">
+                        <li>Entity</li>
+                        <li>Value Object</li>
+                        <li>Domain Service</li>
+                        <li>Module</li>
+                        <li>Repository (インターフェース)</li>
+                        <li>Factory</li>
+                        <li>Domain Event</li>
+                    </ul>
+                    <p class="card-text">Aggregate は構成要素の種類ではなく、構成要素をまとめる境界です (2.2)。</p>
+                    <p class="card-label">原典の章</p>
+                    <p class="card-text">第4章 (層)、第5章・第6章 (構成要素。2.1 の表を参照)</p>
+                </div>
+                <div class="card card-infrastructure">
+                    <h4 class="card-title">Infrastructure</h4>
+                    <p class="card-label">役割</p>
+                    <p class="card-text">DB、ファイル、外部 API などの技術的な詳細を担う。</p>
+                    <p class="card-label">構成要素</p>
+                    <ul class="card-items">
+                        <li>Repository の実装</li>
+                        <li>外部 API のクライアント</li>
+                        <li>ファイルや DB へのアクセス</li>
+                    </ul>
+                    <p class="card-label">原典の章</p>
+                    <p class="card-text">第4章</p>
+                </div>
+            </div>
+
+            <h3 class="subsection-title" id="layers-count">1.3 層の数の違い</h3>
+            <p class="paragraph">
+                4層は、原典が例として挙げた構成で、必ず4層と定められているわけではありません。
+                1.1 の依存性逆転を適用した構成では、Domain 層を Domain Model と Domain Service の2層に分けたり、
+                Application 層の外側に Interface Adapters 層を置いたりします。
+                <span class="source-tag">生成 AI の知識</span>
+            </p>
+        </section>
+
+        <section class="section" id="building-blocks">
+            <h2 class="section-title">2. Building Blocks of a Model-Driven Design</h2>
+            <p class="paragraph">
+                原典の第2部の題で、Domain 層を構成する要素を扱います。
+                <span class="source-tag">目次で確認</span>
+            </p>
+
+            <h3 class="subsection-title" id="building-blocks-list">2.1 構成要素の一覧と原典の章</h3>
+            <p class="paragraph">
+                右の2列は、3.4 と 3.5 の構成例への当てはめです。
+                <span class="source-tag">設計案</span>
+            </p>
+            <ul class="item-list">
+                <li>JSON 処理コマンド: jq のようなコマンドを自作する場合です。JSON を読み、フィルターで加工して出力するだけで、状態の変化を追跡しません。そのため、Entity と、Entity の生成・保存を扱う構成要素は使いません。</li>
+                <li>注文を扱うアプリケーション: 注文と顧客を、それぞれ Aggregate として扱う場合です。</li>
+            </ul>
+            <div class="scroll-box scalable-table">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>構成要素</th>
+                            <th>原典の章</th>
+                            <th>役割</th>
+                            <th>JSON 処理コマンドでの例</th>
+                            <th>注文を扱うアプリケーションでの例</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Entity</td>
+                            <td>第5章 <span class="source-tag">生成 AI の知識</span></td>
+                            <td>識別子で区別され、属性が変わっても同じものとして追跡するもの</td>
+                            <td>使わない</td>
+                            <td><span class="code-text">order.ts</span>, <span class="code-text">order-line.ts</span>, <span class="code-text">customer.ts</span></td>
+                        </tr>
+                        <tr>
+                            <td>Value Object</td>
+                            <td>第5章 <span class="source-tag">生成 AI の知識</span></td>
+                            <td>属性の値で区別されるもの</td>
+                            <td><span class="code-text">json-value.ts</span>, <span class="code-text">filter.ts</span></td>
+                            <td><span class="code-text">order-shipping-address.ts</span>, <span class="code-text">money.ts</span></td>
+                        </tr>
+                        <tr>
+                            <td>Domain Service</td>
+                            <td>第5章 <span class="source-tag">生成 AI の知識</span></td>
+                            <td>Entity にも Value Object にも属さない業務の処理</td>
+                            <td><span class="code-text">evaluate.ts</span></td>
+                            <td><span class="code-text">calculate-order-tax.ts</span></td>
+                        </tr>
+                        <tr>
+                            <td>Module</td>
+                            <td>第5章 <span class="source-tag">目次で確認</span></td>
+                            <td>1つの概念を実装するコードのまとまり (パッケージ)</td>
+                            <td>Domain 層全体で1つ</td>
+                            <td>注文、顧客 (フォルダーでは表さない。3.1)</td>
+                        </tr>
+                        <tr>
+                            <td>Aggregate</td>
+                            <td>第6章 <span class="source-tag">目次で確認</span></td>
+                            <td>変更の整合性を保つ単位としてまとめた境界</td>
+                            <td>使わない</td>
+                            <td>注文 (Root は <span class="code-text">order.ts</span>)、顧客 (Root は <span class="code-text">customer.ts</span>)</td>
+                        </tr>
+                        <tr>
+                            <td>Factory</td>
+                            <td>第6章 <span class="source-tag">目次で確認</span></td>
+                            <td>複雑なオブジェクトや Aggregate の生成</td>
+                            <td>使わない</td>
+                            <td><span class="code-text">order-factory.ts</span></td>
+                        </tr>
+                        <tr>
+                            <td>Repository</td>
+                            <td>第6章 <span class="source-tag">生成 AI の知識</span></td>
+                            <td>Aggregate の保存と取得を抽象化したもの</td>
+                            <td>使わない</td>
+                            <td><span class="code-text">order-repository.ts</span>, <span class="code-text">customer-repository.ts</span></td>
+                        </tr>
+                        <tr>
+                            <td>Domain Event</td>
+                            <td>原典になし <span class="source-tag">目次で確認</span></td>
+                            <td>業務上で起きた出来事を表すもの</td>
+                            <td>使わない</td>
+                            <td><span class="code-text">order-placed.ts</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul class="item-list">
+                <li>第5章の題は A Model Expressed in Software、第6章の題は The Life Cycle of a Domain Object です。<span class="source-tag">目次で確認</span></li>
+                <li>Domain Event は、原典の目次にはなく、Eric Evans の DDD Reference (2015) の目次にあります。<span class="source-tag">目次で確認</span></li>
+            </ul>
+
+            <h3 class="subsection-title" id="aggregate-boundary">2.2 Aggregate の境界の内側と外側</h3>
+            <p class="paragraph">
+                Aggregate の境界の内側には、Aggregate Root と、それ以外の要素があります。
+                外部は Aggregate Root だけを参照し、内側の要素は Aggregate Root を通してだけ変更します。
+                <span class="source-tag">生成 AI の知識</span>
+                次の図は、注文の Aggregate の例です。<span class="source-tag">設計案</span>
+            </p>
+            <div class="scroll-box">
+                <svg class="diagram" viewBox="0 0 720 470" role="img" aria-labelledby="diagram-title-boundary">
+                    <title id="diagram-title-boundary">注文の Aggregate の境界の内側と外側</title>
+                    <defs>
+                        <marker id="arrow-head-boundary" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto">
+                            <path class="arrow-head" d="M0,0 L10,5 L0,10 z"></path>
+                        </marker>
+                    </defs>
+
+                    <rect class="scope-outer" x="10" y="10" width="700" height="450" rx="10"></rect>
+                    <text class="layer-name" x="30" y="44">注文に関係する部品の範囲</text>
+
+                    <rect class="box-outside" x="30" y="70" width="260" height="370" rx="8"></rect>
+                    <text class="layer-name" x="46" y="104">境界の外側</text>
+                    <text class="svg-code" x="46" y="140">order-repository.ts</text>
+                    <text class="svg-code" x="46" y="168">order-factory.ts</text>
+                    <text class="svg-code" x="46" y="196">place-order.ts</text>
+                    <text class="svg-code" x="46" y="224">calculate-order-tax.ts</text>
+                    <text class="svg-code" x="46" y="252">order-placed.ts</text>
+                    <text class="layer-role" x="46" y="300">Aggregate を</text>
+                    <text class="layer-role" x="46" y="326">外側から扱う部品</text>
+
+                    <rect class="scope-aggregate" x="310" y="70" width="390" height="370" rx="8"></rect>
+                    <text class="layer-name" x="326" y="104">注文の Aggregate の境界</text>
+
+                    <rect class="box-root" x="330" y="124" width="350" height="76" rx="8"></rect>
+                    <text class="layer-name" x="346" y="156">Aggregate Root</text>
+                    <text class="svg-code" x="346" y="186">order.ts</text>
+
+                    <rect class="box-inside" x="330" y="262" width="350" height="170" rx="8"></rect>
+                    <text class="layer-name" x="346" y="294">内側の要素</text>
+                    <text class="layer-role" x="346" y="320">Aggregate Root 以外の要素</text>
+                    <text class="layer-role" x="346" y="344">Root を通してだけ触れる</text>
+                    <text class="svg-code" x="346" y="378">order-line.ts</text>
+                    <text class="svg-code" x="346" y="406">order-shipping-address.ts</text>
+
+                    <line class="arrow-line" x1="290" y1="162" x2="328" y2="162" marker-end="url(#arrow-head-boundary)"></line>
+                    <text class="arrow-label" x="292" y="150">参照</text>
+
+                    <line class="arrow-line" x1="505" y1="200" x2="505" y2="260" marker-end="url(#arrow-head-boundary)"></line>
+                    <text class="arrow-label" x="517" y="236">構成</text>
+
+                    <line class="arrow-line-dashed" x1="290" y1="390" x2="328" y2="390" marker-end="url(#arrow-head-boundary)"></line>
+                    <text class="arrow-label" x="292" y="378">例外</text>
+                </svg>
+            </div>
+            <div class="scroll-box scalable-table">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>関係</th>
+                            <th>向き</th>
+                            <th>意味</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>参照</td>
+                            <td>境界の外側 → Aggregate Root</td>
+                            <td>外側の部品は Aggregate Root を受け取ったり返したりするだけで、内部に持たない</td>
+                        </tr>
+                        <tr>
+                            <td>構成</td>
+                            <td>Aggregate Root ⊃ 内側の要素</td>
+                            <td>Aggregate Root は内側の要素をフィールドとして持つ</td>
+                        </tr>
+                        <tr>
+                            <td>例外</td>
+                            <td>境界の外側 → 内側の要素</td>
+                            <td>Repository の実装と Factory は、保存・復元・生成のために内側の要素を直接扱う</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul class="item-list">
+                <li>包含が成り立つのは、構成の関係 (Aggregate Root ⊃ 内側の要素) だけです。Atomic Design の「上位が下位を内部に構成する」と同じ関係です。</li>
+                <li>例外を除き、外側の部品は内側の要素に直接触れません。</li>
+                <li>Repository と Factory は、Aggregate ごとに作られますが、境界の内側の要素ではありません。<span class="source-tag">生成 AI の知識</span></li>
+            </ul>
+        </section>
+
+        <section class="section" id="folders">
+            <h2 class="section-title">3. フォルダー構成</h2>
+
+            <h3 class="subsection-title" id="folders-policy">3.1 方針: 平らな配置と入れ子の配置</h3>
+            <div class="scroll-box scalable-table">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>平らな配置 (package by type)</th>
+                            <th>入れ子の配置 (package by feature)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>まとめる基準</td>
+                            <td>構成要素の種類 (Entity、Value Object など)</td>
+                            <td>概念 (Aggregate)</td>
+                        </tr>
+                        <tr>
+                            <td>内側の要素の位置</td>
+                            <td>種類のフォルダーの直下</td>
+                            <td>Aggregate Root と同じフォルダーの中</td>
+                        </tr>
+                        <tr>
+                            <td>一覧のしやすさ</td>
+                            <td>すべての部品が同じ深さに並ぶ</td>
+                            <td>内側の要素は、Aggregate のフォルダーを開かないと見えない</td>
+                        </tr>
+                        <tr>
+                            <td>Aggregate の境界の表し方</td>
+                            <td>名前と lint の import 制限</td>
+                            <td>フォルダー</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="paragraph">
+                この資料では、平らな配置を優先します。<span class="source-tag">設計案</span>
+                Atomic Design では、部品を、それを使う上位の部品のフォルダーに入れず、段階 (atoms、molecules など) ごとのフォルダーに並べます。
+                平らな配置は、これと同じ考え方です。
+                package by type と package by feature は、英語圏で使われる通称で、正式な用語ではありません。<span class="source-tag">生成 AI の知識</span>
+            </p>
+            <h4 class="minor-title">原典との関係</h4>
+            <p class="paragraph">
+                原典の第5章は、コードを別のサーバーに分散させる意図がない限り、1つの概念を実装するコードを同じ Module にまとめることを勧めています。
+                <span class="source-tag">引用で確認</span>
+                平らな配置では、注文の Aggregate のファイルが <span class="code-text">entities/</span> と <span class="code-text">value-objects/</span> に分かれるので、フォルダーの上ではこの勧めと違う形になります。
+                名前の付け方と lint の import 制限は、この違いを補うためのものです。
+                原典の目次には、Aggregate ごとにサブフォルダー (パッケージ) を作ることを扱う節は見当たりません。
+                <span class="source-tag">目次で確認</span>
+            </p>
+
+            <h3 class="subsection-title" id="folders-rules">3.2 規則</h3>
+            <p class="paragraph"><span class="source-tag">設計案</span></p>
+            <h4 class="minor-title">フォルダー</h4>
+            <ul class="item-list">
+                <li>フォルダーは「層 → 構成要素の種類」の2段までにする。</li>
+                <li>1段目は 1章の4層にする。依存の向き (Domain は他の層に依存しない) をフォルダー単位で確認できる。</li>
+                <li>2段目は、その層での構成要素の種類にする。</li>
+                <li>Aggregate のフォルダーは作らない。Aggregate Root は Entity なので <span class="code-text">entities/</span> に置く。</li>
+                <li>部品のない種類のフォルダーは作らない。</li>
+                <li>Repository のインターフェースは <span class="code-text">domain/repositories/</span>、実装は <span class="code-text">infrastructure/repositories/</span> に置く。実装の名前は、インターフェースの名前に実装の技術を表す語を足したものにする (<span class="code-text">order-repository-file.ts</span>)。</li>
+            </ul>
+            <h4 class="minor-title">層ごとの2段目のフォルダー</h4>
+            <ul class="item-list">
+                <li>presentation: <span class="code-text">atoms/</span>, <span class="code-text">molecules/</span>, <span class="code-text">organisms/</span>, <span class="code-text">templates/</span>, <span class="code-text">pages/</span> (Atomic Design の段階)。CLI では <span class="code-text">commands/</span> だけで足りることが多い。</li>
+                <li>application: <span class="code-text">services/</span> (Application Service)</li>
+                <li>domain: <span class="code-text">entities/</span>, <span class="code-text">value-objects/</span>, <span class="code-text">services/</span>, <span class="code-text">repositories/</span>, <span class="code-text">factories/</span>, <span class="code-text">events/</span> (構成要素の種類)</li>
+                <li>infrastructure: <span class="code-text">repositories/</span>, <span class="code-text">clients/</span> など (実装する抽象、または接続先の種類)</li>
+            </ul>
+            <h4 class="minor-title">名前</h4>
+            <ul class="item-list">
+                <li>名前は、ドメイン全体の中で、どの Aggregate に関係するかを特定できるようにする。</li>
+                <li>名詞の名前 (Entity、Value Object、Repository、Factory など) には、Aggregate Root の名前を接頭辞として付ける (<span class="code-text">order-line.ts</span>)。</li>
+                <li>動詞から始まる名前 (Application Service、Domain Service) は、ドメイン全体の視点で動詞句が対象を特定しているなら、接頭辞を付けない (<span class="code-text">place-order.ts</span>)。対象を特定できない名前 (たとえば、注文にも請求書にも税がある場合の <span class="code-text">calculate-tax.ts</span>) は、対象を特定できる名前にする。</li>
+                <li>複数の Aggregate で使う部品には、接頭辞を付けない (<span class="code-text">money.ts</span>)。</li>
+            </ul>
+            <h4 class="minor-title">Aggregate の境界の保護</h4>
+            <ul class="item-list">
+                <li>境界の内側の要素を import してよいファイルを、同じ Aggregate の内側のファイルと、その Aggregate の Repository の実装と Factory に限る。</li>
+                <li>この制限は、ESLint の <span class="code-text">no-restricted-imports</span> や <span class="code-text">eslint-plugin-boundaries</span> で書けると考えられます。<span class="source-tag">生成 AI の知識</span> 確認するには、それぞれのドキュメントで、特定のファイルからの import だけを許す設定が書けるかを見てください。</li>
+            </ul>
+
+            <h3 class="subsection-title" id="folders-prefix">3.3 名前の接頭辞の意味</h3>
+            <p class="paragraph">
+                英語の複合名詞は、最後の単語が「何であるか」を表し、前の単語がそれを絞り込みます。
+                そのため、<span class="code-text">order</span> から始まる名前は「order そのもの、または order に固有のもの」を表します。
+            </p>
+            <div class="scroll-box scalable-table">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>名前</th>
+                            <th>意味</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="code-text">order.ts</span></td>
+                            <td>order そのもの</td>
+                        </tr>
+                        <tr>
+                            <td><span class="code-text">order-line.ts</span></td>
+                            <td>order に固有の line</td>
+                        </tr>
+                        <tr>
+                            <td><span class="code-text">order-repository.ts</span></td>
+                            <td>order に固有の repository</td>
+                        </tr>
+                        <tr>
+                            <td><span class="code-text">line.ts</span></td>
+                            <td>特定の Aggregate に固有でない、共有の line</td>
+                        </tr>
+                        <tr>
+                            <td><span class="code-text">money.ts</span></td>
+                            <td>特定の Aggregate に固有でない、共有の money</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <ul class="item-list">
+                <li>ハイフンは単語の区切りで、関係を表していません。接頭辞は「どの Aggregate に固有か」を、種類のフォルダーは「境界の内側か外側か」を表します (<span class="code-text">entities/</span> と <span class="code-text">value-objects/</span> は内側、それ以外は外側)。</li>
+                <li>Aggregate の名前が、別の Aggregate の名前で始まる場合 (たとえば、独立した Aggregate の <span class="code-text">order-history</span>) は、名前だけでは固有の部品と区別できません。Aggregate の名前を別の語にするか、接頭辞の区切りを別の記号 (<span class="code-text">order.line.ts</span> など) にします。</li>
+            </ul>
+
+            <h3 class="subsection-title" id="folders-json">3.4 構成例: jq のような JSON 処理コマンド</h3>
+            <p class="paragraph">
+                Aggregate がないので、名前の接頭辞の規則は当てはまりません。
+                Presentation 層には、Atomic Design の段階に分けるほどの部品がないので、<span class="code-text">commands/</span> だけにしています。
+                <span class="source-tag">設計案</span>
+            </p>
+            <div class="scroll-box">
+<pre class="code-block scalable-code">src/
+    presentation/
+        commands/
+            jq-like.ts
+    application/
+        services/
+            run-filter.ts
+    domain/
+        value-objects/
+            json-value.ts
+            filter.ts
+        services/
+            evaluate.ts
+    infrastructure/
+        readers/
+            read-input.ts
+            parse-json.ts
+            parse-filter.ts</pre>
+            </div>
+            <p class="paragraph">
+                <span class="code-text">parse-filter.ts</span> (フィルターの文字列の解析) を Domain 層と Infrastructure 層のどちらに置くかは、設計上の判断が分かれます。
+                フィルターの文法を、評価規則と同じく言語の一部とみなすなら、Domain 層に置きます。
+            </p>
+
+            <h3 class="subsection-title" id="folders-order">3.5 構成例: 注文を扱うアプリケーション</h3>
+            <p class="paragraph">各行の右のコメントは、その部品と Aggregate の関係を表します。<span class="source-tag">設計案</span></p>
+            <div class="scroll-box">
+<pre class="code-block scalable-code-tree">src/
+    presentation/
+        atoms/
+            button.ts
+        molecules/
+            order-line-row.ts               // 注文の外側
+        organisms/
+            order-summary.ts                // 注文の外側
+        templates/
+            order-page-layout.ts            // 注文の外側
+        pages/
+            order-page.ts                   // 注文の外側
+    application/
+        services/
+            place-order.ts                  // 注文の外側
+            cancel-order.ts                 // 注文の外側
+    domain/
+        entities/
+            order.ts                        // 注文の内側 (Aggregate Root)
+            order-line.ts                   // 注文の内側
+            customer.ts                     // 顧客の内側 (Aggregate Root)
+        value-objects/
+            order-shipping-address.ts       // 注文の内側
+            money.ts                        // 共有
+        services/
+            calculate-order-tax.ts          // 注文の外側
+        repositories/
+            order-repository.ts             // 注文の外側
+            customer-repository.ts          // 顧客の外側
+        factories/
+            order-factory.ts                // 注文の外側
+        events/
+            order-placed.ts                 // 注文の外側 (注文が発行する)
+    infrastructure/
+        repositories/
+            order-repository-file.ts        // 注文の外側
+            customer-repository-file.ts     // 顧客の外側
+        clients/
+            payment-api-client.ts</pre>
+            </div>
+            <h4 class="minor-title">コメントの意味</h4>
+            <div class="scroll-box scalable-table">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>コメント</th>
+                            <th>意味</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>X の内側 (Aggregate Root)</td>
+                            <td>X の Aggregate の Aggregate Root。外部から参照してよい入口</td>
+                        </tr>
+                        <tr>
+                            <td>X の内側</td>
+                            <td>X の Aggregate の境界の内側にある、Aggregate Root 以外の要素</td>
+                        </tr>
+                        <tr>
+                            <td>X の外側</td>
+                            <td>境界の外側から X の Aggregate を扱う部品</td>
+                        </tr>
+                        <tr>
+                            <td>X の外側 (X が発行する)</td>
+                            <td>X の Aggregate の変更によって発行される Domain Event</td>
+                        </tr>
+                        <tr>
+                            <td>共有</td>
+                            <td>どの Aggregate にも属さず、複数の Aggregate から使われる部品</td>
+                        </tr>
+                        <tr>
+                            <td>コメントなし</td>
+                            <td>特定の Aggregate と関係しない部品</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <section class="section" id="sources">
+            <h2 class="section-title">出典の区分</h2>
+            <p class="paragraph">各項目に付けた区分の意味です。</p>
+            <div class="scroll-box scalable-table">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>区分</th>
+                            <th>意味</th>
+                            <th>確認する方法</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="source-tag">目次で確認</span></td>
+                            <td>原典の目次で確認した</td>
+                            <td>確認済み</td>
+                        </tr>
+                        <tr>
+                            <td><span class="source-tag">引用で確認</span></td>
+                            <td>原典の文を引用しているサイトで確認した。原典の本文では確認していない</td>
+                            <td>原典の該当の節を読む</td>
+                        </tr>
+                        <tr>
+                            <td><span class="source-tag">解説記事で確認</span></td>
+                            <td>原典を解説した記事で確認した。原典の本文では確認していない</td>
+                            <td>原典の該当の節を読む</td>
+                        </tr>
+                        <tr>
+                            <td><span class="source-tag">生成 AI の知識</span></td>
+                            <td>生成 AI の知識による。どの資料でも確認していない</td>
+                            <td>原典の該当の章を読む</td>
+                        </tr>
+                        <tr>
+                            <td><span class="source-tag">設計案</span></td>
+                            <td>この資料で提案する設計。既存の標準ではない</td>
+                            <td>該当しない</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

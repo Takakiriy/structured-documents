@@ -340,12 +340,19 @@ Playwright: #keyword:  #// プレイライト、劇作家。 playright や playw
                 await page.getByTestId('directions').click();
             チェック, アサーション: #keyword: Playwright assertion,  Playwright expect  #ref: https://playwright.dev/docs/test-assertions
                 チェックの基本: #keyword: Playwright assertion methods
-                    サンプル: |
+                    基本サンプル: |
                         import { test, expect } from '@playwright/test';
 
                         await expect(__Locator__).toHaveText(__Text__);  // 完全一致
+                    サンプル: |
+                        import { test, expect } from '@playwright/test';
+                        await expect(__Locator__).toHaveText(__Text__);  // 完全一致  #keyword: Playwright toHaveText
+                        await expect(__Locator__).toContainText(__Text__);  // 部分一致
+                        await expect(page.getByText('__VisibleText__', { exact: false })).toBeVisible();   // exact false は部分一致  #keyword: Playwright toBeVisible
+                        await expect( page.getByTestId('status') ).toHaveText('Submitted');
                     主なメソッド:
                         toBeEmpty, toContainText, toHaveText, toHaveValue, toHaveValues, ...
+                        toBeChecked, not.toBeChecked,
                         toHaveCount(__Count__),
                         toBeFocused, toBeVisible, toBeAttached,
                         toHaveURL, toHaveTitle,
@@ -362,13 +369,6 @@ Playwright: #keyword:  #// プレイライト、劇作家。 playright や playw
                         __Options__:  #search: Playwright polling options
                     toHaveCount: #// Locators などでマッチした数
                     その他のチェック:  #search: Playwright not expect
-                表示内容のチェック:  #keyword: Playwright toBeVisible,  Playwright toHaveText
-                    サンプル: |
-                        import { test, expect } from '@playwright/test';
-                        await expect(__Locator__).toHaveText(__Text__);  // 完全一致
-                        await expect(__Locator__).toContainText(__Text__);  // 部分一致
-                        await expect(page.getByText('__VisibleText__', { exact: false })).toBeVisible();   // exact false は部分一致
-                        await expect( page.getByTestId('status') ).toHaveText('Submitted');
                     参照:  #// GUI 部品の特定方法
                         #search: Playwright CSS selector
                         #search: Playwright getByTestId
@@ -512,13 +512,14 @@ Playwright: #keyword:  #// プレイライト、劇作家。 playright や playw
                         npx playwright test  "example.spec.ts:42"   #// 42 行目にあるテスト
                         npx playwright test  "example.spec.ts"
                         npx playwright test  "example.spec.ts"  "folder/"  "folder2/"
-                    タグを指定する場合:
+                    タグを指定する場合: #keyword: Playwright --grep-tag  #// タグが付いたテストは通常でも実行されます
                         テスト コード: |
                             test('高速なテストケース', async ({ page }) => {
                             // テスト内容
                             }, { tags: ['fast'] });
                         コマンド:
                             npx playwright test --grep-tag "fast"
+                    スキップする場合:  #search: Playwright skip
                 #↓ 応用
                 フル テスト と通常テストを分けます: #keyword: Playwright @full test  #// 通常時、@full が付いたテストをスキップさせます
                     #focus: @full,  ALL_TEST
@@ -596,13 +597,17 @@ Playwright: #keyword:  #// プレイライト、劇作家。 playright や playw
                                 !@                       #// @ を含まないテストやファイルやフォルダー
                         すべて実行します:  #// フィルタリングされて表示されたテストだけが対象です
                             VSCode >> Testing ビュー >>（ルート のテストにマウスを合わせる）>> Run Test ボタン
-                    CLI の場合:
-                        - npx playwright test --grep @__Tag__   #// VSCode Testing view Filter: @playwright:@__Tag__
-                            #// 環境によっては nvm exec v16.20.1  npx ____ というコマンドになります
-                        - npx playwright test --grep-invert @__Tag__  #// 除外指定
-                        - npx playwright test --grep-invert "@"  #// VSCode Testing view Filter: "!@" or "@playwright:@standard"
-                            #// @ から始まるタグが付いているテストは全て除外
-                スキップを使う場合: |
+                    CLI の場合: #keyword: playwright --grep
+                        テストするタグ:
+                            - npx playwright test --grep @__Tag__   #// VSCode Testing view Filter: @playwright:@__Tag__
+                                #// 環境によっては nvm exec v16.20.1  npx ____ というコマンドになります
+                            #// 関連: #search: Playwright --grep-tag
+                        テストしないタグ: #keyword: playwright --grep-invert
+                            - npx playwright test --grep-invert @__Tag__  #// 除外指定
+                        タグが無いテスト:
+                            - npx playwright test --grep-invert "@"  #// VSCode Testing view Filter: "!@" or "@playwright:@standard"
+                                #// @ から始まるタグが付いているテストは全て除外
+                スキップを使う場合: |  #keyword: Playwright skip
                     test('testDisplay', async ({ page }) => {
                         test.skip(true, 'このテストは特定モードでのみ実行されます');
         テストを一覧します: #search: Playwright --list
@@ -626,6 +631,12 @@ Playwright: #keyword:  #// プレイライト、劇作家。 playright や playw
                         },
                     };
                     export default config;
+                保存場所:  #// スクショが保存してある場所
+                    場所:
+                        __Project__/test-results/__Path__-__TestName__-__Browser__/test-failed-__Num__.png
+                    ログにも場所は書いてあります: |
+                        attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+                        test-results/__Path__-__TestName__-__Browser__/test-failed-__Num__.png
     コマンド: #glossary:
         playwright test:  #keyword: npx playwright test
             サンプル: #🌟  #search: Playwright CLI  #// 一部を実行するなど
@@ -891,10 +902,14 @@ Playwright: #keyword:  #// プレイライト、劇作家。 playright や playw
                 page.locator と modal.locator:
                     モーダルダイアログ内の要素にアクセスする場合: modal.locator
                 表示されているテキスト:
-                    page.locator('xpath=(//*[contains(text(), "有効")])');
-                    #// page.locator(getTextSelector(["有効"])); ではハイライトできません #search: Playwright getTextSelector
-                複数マッチした場合: #keyword: Playwright locator 2nd match
+                    表示されているテキスト:
+                        page.locator('xpath=(//*[contains(text(), "有効")])');
+                        #// page.locator(getTextSelector(["有効"])); ではハイライトできません #search: Playwright getTextSelector
+                    表示されなくなることのテキスト: |
+                        await expect(page.getByRole('cell', { name: 'a' }).nth(1)).toBeDetached();
+                複数マッチした場合: | #keyword: Playwright locator 2nd match
                     page.locator('xpath=(//*[contains(text(), "有効")])[2]');  #// 1つ目にマッチしたものを取得するときは [0] ではなく [1] です。2つ目は [2] です
+                    await page.getByRole('button', { name: 'Sign in' }).nth(0).click();  #// nth に番号を指定します
                 絞り込み:  #search: Playwright 絞り込み
                 兄弟など:  #search: XPath Axes
                 指定のテストの後の最初のテキスト: |
@@ -993,6 +1008,7 @@ Playwright: #keyword:  #// プレイライト、劇作家。 playright や playw
                     正規表現を name に指定する: |   #// 正規表現に name がマッチする GUI 部品のコレクション
                             await expect(page.getByRole('cell', { name: /id\d{4}/ })).not.toHaveCount(0);
                         #search: Playwright getByRole cell
+                複数マッチした場合:  #search: Playwright locator 2nd match
         ElementHandle:  #// ElementHandle<SVGElement | HTMLElement>  #// get の返り値を await したもの  #search: Playwright get
             click:
                 await page.locator('#input-button').click();

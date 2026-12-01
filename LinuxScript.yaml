@@ -1,10 +1,1347 @@
 #Character Encoding: "WHITE SQUARE" U+25A1 is □.
 #keyword: Linux.yaml, Linux  #ref: ${programming}/OS/UNIX-Linux/!Linux.svg
+テキスト編集:  #// vi, sed, awk
+    vi コマンド:  #keyword: vi, vim
+        不明 >> recording mode や Vim モードの抜け方: Esc や q で抜けられない
+        保存して終了: Esc Esc Z Z
+            入力モードでなければ Esc Z Z （Esc キーを押し、Shift + Z キーを押し、Shift + Z キーを押します）
+        保存しないで終了:
+            通常時: |
+                ESC :q! Enter
+            recording と表示されているとき:  #// 最も下の行に表示されます
+                q   #// 通常時のモードに戻ります
+        保存（終了しない）: Esc :w Enter
+        入力する: i （入力モードに変更。左下に -- INSERT -- と表示されます）
+        ❗注意: クリップボードから貼り付けるときは、# によるコメント行を含めないでください。# がある行以下すべてに#が付いてしまいます
+        入力モード終了: Esc
+        カーソルの移動:
+            基本: カーソル キー
+            ファイルの先頭: gg  #keyword: vi gg
+        検索:
+            -   /__Keyword__  #// 下方向
+            -   ?__Keyword__  #// 上方向
+        強調表示させながら編集:
+            vi で検索する場合:
+                gg + / + __Keyword__ + Enter  #// Enter キー を押すと黄色く強調表示され、編集領域がアクティブになり、編集できます
+            VSCode で検索する場合:  #// キーワードにマッチする部分を強調表示しながら vi で編集します
+                - VSCode で vi を起動します
+                - Ctrl + F
+                - キーワードを入力
+                - 編集
+                - 行の追加や削除をすると、強調部分がずれてしまいますが、
+                    ホイールでスクロールさせると正しくなります
+        削除する: { 1文字手前: 入力モードで Back Space, 1文字現在位置: 非入力モードで x, 1行: d d }
+        アンドゥ: u
+        #// vi コマンドでも vim コマンドでも上記は同じです
+        #ref: ${programming}/OS/UNIX-Linux/!Linux.svg#vi
+        行番号:  #keyword: vi line number
+            表示: :set number  #// 起動時に表示するには .vimrc ファイルの変更が必要です
+            非表示: :set nonumber
+            ジャンプ:
+                編集時: __LineNum__G  #// 数字は表示されません
+                起動時: vi +__LineNum__ __FilePath__
+        問題点: 貼り付けると コメント(#) でインデントがどんどん深くなる
+        関連:
+            コピペしてファイルを作る場合:  #search: tee paste
+    visudo コマンド: #keyword:  #// root権限で /etc/sudoers ファイルを安全に編集します。エラーチェックも行われます。visudo を使わないと sudo が使えなくなる可能性があります
+        コマンド:
+            一般ユーザーの場合:
+                sudo visudo
+                #// Ubuntu の場合、nano が起動します
+            root ユーザーの場合:
+                visudo
+        env_keep:
+            ユーザーから継承する環境変数を指定します
+            #search: sudoers env_keep
+        関連 >> 特定のユーザーに sudo が使えるようにします:
+            usermod
+        /etc/sudoers ファイル: #keyword:  #// 特権ユーザーの権限や proxy に関する設定
+            サンプル: |
+                Defaults        env_reset
+                Defaults        env_keep = "http_proxy https_proxy ftp_proxy DISPLAY XAUTHORITY"
+                Defaults        mail_badpass
+                Defaults        secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+
+                # Host alias specification
+
+                # User alias specification
+
+                # Cmnd alias specification
+
+                # User privilege specification
+                root    ALL=(ALL:ALL) ALL              #// grep -E "root${tab}ALL=\(ALL\) ${tab}ALL" にマッチします
+
+                # Members of the admin group may gain root privileges
+                %admin ALL=(ALL) ALL
+
+                # Allow members of group sudo to execute any command
+                %sudo   ALL=(ALL:ALL) ALL
+
+                # See sudoers(5) for more information on "#include" directives:
+
+                #includedir /etc/sudoers.d
+            説明:
+                Defaults  env_reset:
+                    ユーザー変数を除去します  #search: sudoers ref1
+                Defaults  env_keep:  #keyword: sudoers env_keep
+                    ユーザーから継承する環境変数を指定します
+                Defaults  mail_badpass:
+                    不正なパスワード試行の通知を構成済みユーザーにメールで送信するようにシステムに指示します #search: sudoers ref1
+                Defaults  secure_path:
+                    PATH を設定します。有害である可能性のあるユーザーパスの使用が防止されます #search: sudoers ref1
+                root ALL=(ALL:ALL) ALL:
+                    書式: |
+                        - __User__    __Host__=(__ProxyUser__:__ProxyGroup__) __Command__
+                        - %__Group__  __Host__=(__ProxyUser__:__ProxyGroup__) __Command__
+                    意味: root グループは、すべてのホストにおいて、すべてのユーザーやグループとして、すべてのコマンドを実行できます
+            sudo 実行時にパスワードの入力を不要にします:  #keyword: sudo no password,  /etc/sudoers NOPASSWD
+                スクリプトの場合:  #search: bashlib  AllowNoPasswordSudo
+                手動の場合:
+                    visudo, /etc/sudoers : |
+                        root    ALL=(ALL)       ALL      #// ここは追加済み（この下に追加）
+
+                        ## jenkins user runs Ansible sometimes with sudo command
+                        jenkins ALL=(ALL)       NOPASSWD: ALL
+
+                        ## Same thing without a password
+                        %wheel	ALL=(ALL)	NOPASSWD: ALL   #// これは要らないかも
+            参考: #keyword: sudoers ref1  #ref: https://www.digitalocean.com/community/tutorials/how-to-edit-the-sudoers-file
+        #ref: https://qiita.com/buntafujikawa/items/0083b8aa1bd0e97748aa
+    nano コマンド: #keyword: nano  #// Ubuntu の既定の テキスト エディター
+        終了と保存: Ctrl + x, y, Enter
+        行削除: Ctrl + k
+    tee コマンド:  #keyword: tee  #// 標準入力の内容を表示（標準出力へ出力）しながらリダイレクトします
+        基本:  #// 標準出力を表示しながらファイルに保存します
+            echo "hello!"  |  tee ./_temporary.txt
+            command  2>&1 |  tee ./_temporary.txt
+        追記, -a オプション:  #// 標準出力を表示しながらファイルに追記します
+            echo "hello!" | tee -a ./_temporary.txt
+        ファイルを作ります: #keyword: tee edit  #// サーバーでも使えます
+            cat を使うほうが簡単に作れます: #keyword: Linux cat edit
+                ヒアドキュメントも含めて貼り付ける場合: |  #// インデントを除いて実行してください
+                    cat > sample.txt <<'HERE_DOCUMENT'
+                    ここに複数行の
+                    テキストを貼り付ける
+                    ことができます。
+                    HERE_DOCUMENT
+                ヒアドキュメントが無く貼り付ける場合: |  #// インデントを除いて実行してください
+                    cat > sample.txt
+                    ここに複数行の
+                    テキストを貼り付ける
+                    ことができます。
+                    （Ctrl+D で入力終了、ファイル保存）
+            準備:
+                - edit=__FilePath__
+                - less  "${edit}"
+            編集:
+                通常:
+                    - sudo tee ${edit} > /dev/null   または  sudo tee __FilePath__ > /dev/null
+                    - （マウスを右クリック） #// 貼り付け
+                    - Ctrl + D キー #// tee のプロセスを終了
+                非表示:  #search: tee edit password  #// 入力する内容を echo 出力しないで、複数行の内容をファイルに保存します
+                プロセス起動前に入力する場合:
+                    未確認  #search: <<- __HERE_DOCUMENT__
+        変数に格納しながら表示します: #keyword: tee /dev/tty
+            シンプル版: |  #// ただし、標準出力ではなく /dev/tty に出力するので、リダイレクト等ができません
+                    local  output="$( __Command__ __Parameters__  2>&1  |  tee /dev/tty )"
+                #search: diff test
+            一時ファイルを使う場合:  #// codediff のようなアプリケーションでは workingFolderPath に一時フォルダーがあるので、その中に一時ファイルを作れます
+                local  temporaryFile=____
+                __Command__ __Parameters__  2>&1  |  tee  "${temporaryFile}"
+            ファイルへの FIFO を使う場合: |  #// 未確認
+                fifo="/tmp/fifo_$$"
+                mkfifo "$fifo"
+
+                __Command__ __Parameters__ 2>&1 | tee "$fifo" &
+                output=""
+                while IFS= read -r line; do
+                    output="${output}${line}
+                "
+                done < "$fifo"
+                #// FIFOはパイプと同じ仕組みなので、書き込み側（コマンド）が終了してFIFOをクローズすると、読み込み側の read がEOFを受け取り while を抜けます。
+
+                rm "$fifo"
+        root ユーザー: #keyword: sudo tee  #// 管理者権限が編集に必要なファイルに追加します
+            置き換え: echo  '__AppendingContents__'  |  sudo tee  __FilePath__
+            末尾に追記: echo  '__AppendingContents__'  |  sudo tee -a  __FilePath__
+            先頭に追記:  #search: sed insert empty line
+            #search: multi line tee
+        リモート, Windows → WSL2:
+            printf '%s\n'  "__Text__"  |  wsl.exe -d "__DistroName__" -e  sudo tee  "//root/__FileName__"  >  /dev/null  ||  Error
+            #// "//root/" の "//" が "/" ではない理由は、Git bash の自動パス変換があるからです
+        貼り付け: #keyword: tee paste  #// クリップボードの内容をファイルに上書き保存します
+            - tee __FilePath__ > /dev/null     #// 左記コマンド実行後、貼り付け, Ctrl + D で完了。上書きの場合
+            - tee -a __FilePath__ > /dev/null  #// 左記コマンド実行後、貼り付け, Ctrl + D で完了。追記の場合
+            #// __FilePath__ によっては、sudo が必要です
+            #// 最後は改行文字であること
+            #// 表示が崩れても正しく保存されていることが多いです。 cat コマンドで確認してください
+        複数行: #keyword: multi line tee  #// 複数行の内容を追記します
+            コマンドに内容を含める場合:  #// Ctrl + D を押さなくても貼り付けるだけで実行できます
+                sudo が不要な場合: |
+                    cat >> __FilePath__ << _HERE_DOCUMENT
+                    __AppendingContentsLine1__
+                    __AppendingContentsLine2__
+                    _HERE_DOCUMENT
+                sudo が必要な場合: |
+                    cat << _HERE_DOCUMENT  |  sudo tee __FilePath__ > /dev/null
+                    __AppendingContentsLine1__
+                    __AppendingContentsLine2__
+                    _HERE_DOCUMENT
+                #// インデントを削除して実行してください
+            内容を貼り付ける場合:  #search: tee edit
+            （古い方法）: |  #// インデントを削除して実行してください
+                cd  $HOME  #// 例
+                echo "first
+                second
+                third
+                " | tee -a  __FilePath__  > /dev/null
+                cat  __FilePath__  #// 確認
+            #// 状況に応じて sudo を付けたり -a を削除したりしてください
+        テスト スクリプト のログを取ります:  #keyword: bash test log,  test log
+            子プロセスなしで、Main 関数の出力を記録する場合: |  #focus: Main  #// 子プロセスは不要です。Main 関数の出力を記録して期待する出力と一致するかチェックする場合
+                #search: bash options
+                AllArguments=( "$@" )
+                    --no-log)  Options_NoLog="yes"; shift;;
+
+                #// Last of script file
+
+                if [ "${Options_NoLog}" != "" ]; then
+
+                    Main  "$@"
+                else
+                    TestLogFolder="working"
+                    mkdir -p  "${TestLogFolder}"
+                    if ! [[ -v LogFilePath ]]; then  LogFilePath=""  ;fi   #// ❗set -e の場合のみ
+                    if [ "${LogFilePath}" == "" ]; then
+                        LogFilePath="${TestLogFolder}/_all_$( date --iso-8601=seconds | sed "s/:/_/g" ).log"
+                    fi
+                    echo  "$ $0  $( GetArgumentsString  "${AllArguments[@]}" )  #// $( date --iso-8601=seconds ) Current folder: ${PWD}"  >  "${LogFilePath}"
+
+                    Main  "$@"  2>&1  |  tee -a  "${LogFilePath}"
+                    ExitCode="${PIPESTATUS[0]}"
+                    if [ "${ExitCode}" != 0 ]; then
+                        exit  "${ExitCode}"
+                    fi
+
+                    #// [Optional] Check log contents
+                    if diff  "${LogFilePath}"  "log"  >  /dev/null; then
+                        rm  "${LogFilePath}"
+                        echo  "Pass."
+                    else
+                        echo  "ERROR. Output is not same as expected log. Please input the command: diff \"${LogFilePath}\"  \"log\""
+                    fi
+                fi
+            子プロセスを呼び出してその出力を記録する場合:  #focus: local-test
+                EnableLogSave: | #keyword: --no-log,  旧 --no-log-save  #// awk はログの行頭に時刻を追加します。
+                    DollarZero="$0"
+
+                    #search: bash options
+                        AllArguments=( "$@" )
+                            --no-log)  Options_NoLog="yes"; shift;;
+
+                    function  EnableLogSave() {
+                        if [ "${Options_NoLog}" == "" ]; then
+                            local  logFilePath="working/local-test-$( date +"%Y-%m-%dT%H:%M:%S%z" | sed 's/:/_/g' ).log"
+
+                            "${DollarZero}" --no-log  "${AllArguments[@]}" 2>&1  |  tee "${logFilePath}"
+                            local  exitCode=${PIPESTATUS[0]}
+
+                            echo  "$ lib/tree-breadcrumb/local-test.sh  \"${logFilePath}\"  >  \"${logFilePath}.yaml\""
+                            lib/tree-breadcrumb/local-test.sh  "${logFilePath}"  >  "${logFilePath}.yaml"
+                            test  "${exitCode}" == 0  ||  Error  "ERROR: in local-test.sh"
+                            exit
+                        fi
+                    }
+            子プロセスで Ctrl+C を trap する場合: |  #ref: ${GitHub}/MyPrivateCode/bash/test-cli/test-cli.sh#{ThisScriptFullPath}
+                set  -m
+                "${ThisScriptFullPath}" --no-log  "${AllArguments[@]}"  >  >( tee  "${LogFilePath}" )  2>&1  &  #// Enable this script log
+                ChildPID=$!
+                set  +m
+                WaitForChildExit
+        SSH 接続する場合:  #search: ssh remote command
+            ssh ____  'echo "hello!" | tee ./_temporary.txt'
+        curl の場合:  #search: curl download echo head  #// curl でダウンロードするときに、その先頭も表示します
+    echo コマンド: #keyword: echo
+        ファイルの新規作成: #keyword: echo redirect
+            1行:
+                末尾に改行あり: |
+                    echo  "abc"  > file_1.txt
+                末尾に改行なし: |
+                    printf  '%s'  "abc"  > file_1.txt
+                パスワード:  #search: input password
+            複数行: |
+                echo "
+                    Line1
+                    Line2
+                    Line3
+                "   >  file_1.txt
+            #search: Linux redirect
+        インデント付き:  #keyword: EchoWithIndent
+            コード: |
+                EchoWithIndent  "first line"$'\n'"second line"  "> "
+
+                function  EchoWithIndent() {
+                    local  message="$1"
+                    local  indent="$2"
+                    local  oldIFS="$IFS"
+
+                    IFS=$'\n'
+                    for  line  in ${message}; do
+                        echo "${indent}${line}"
+                    done
+                    IFS="$oldIFS"
+                }
+            出力: |
+                > first line
+                > second line
+        バックスラッシュの出力: #keyword: echo back slash
+            サンプル1:
+                bash:  #// bash 5.1.16(1)-release
+                    - bak1='[\t]'  &&  echo "(${bak1})"         #// ([\t]) と表示できます
+                    - bak2="[\t]"  bash -c  'echo "(${bak2})"'  #// ([\t]) と表示できます
+                    - bak3="[\t]"  echo "(${bak3})"             #// () と表示されてしまいます。なぜなら変数 bak3 を評価するタイミングが変数に値を代入する前だからです
+                zsh:   #// zsh 5.8.1 (x86_64-apple-darwin21.0)
+                    - bak1='[\t]'  &&  echo "(${bak1})"         #// ([   ]) と表示されてしまいます。タブ文字に変換されてしまします
+                    - bak2="[\t]"  bash -c  'echo "(${bak2})"'  #// ([\t]) と表示できます
+                    - bak3="[\t]"  echo "(${bak3})"             #// () と表示されてしまいます。なぜなら変数 bak3 を評価するタイミングが変数に値を代入する前だからです
+            サンプル2:   #// zsh 5.8.1 (x86_64-apple-darwin21.0)
+                -   setopt interactivecomments
+                - |
+                    bak='(\t)'
+                    echo ${bak:0:1}        # (
+                    echo ${bak:1:1}        # \   ... not a tab character
+                    echo ${bak:2:1}        # t
+                    echo ${bak:3:1}        # )
+                    echo "${bak}"          # (    )
+                    echo '${bak}'          # ${bak}
+                    echo "${bak/\\/@}"     # (@t)   #search: bash str replace
+                    echo "${bak/\\/\\\\}"  # (\t)
+        -e オプション:  #// 指定した文字列から一部を置き換えて出力します
+            \t: タブ文字
+            \n: 改行文字
+        -n オプション: #// 最後に改行文字を出力しません
+        エスケープ シーケンス:  #search:
+        標準エラー出力:
+            標準エラー出力へ出力します: | #keyword: echo stderr
+                echo  "ERROR: ${errorMessage}" >&2
+            標準エラー出力を表示しないようにします:
+                __Command__ 2> /dev/null
+    sed コマンド:  #ref: ${programming}/OS/UNIX-Linux/!Linux.svg#sed  #keyword: sed,  Linux sed
+        基本: | #// 置き換えます  #focus: sed  #keyword: sed s
+            mkdir -p ~/_work
+            cd       ~/_work
+            echo "aaaaa" >  "target.txt"
+
+            sed  -E 's/aa/AA/g'  -i "target.txt"    #// -iE はエラーになりますが、-Ei はエラーになりません。 -i を指定しないと標準出力に出力されます
+                                                    #keyword: sed -iE, grep -iE
+                                                        #// sed -iE は、-i の引数として E を指定ている扱いになります。バックアップ拡張子に E を指定しています
+                                                        #// grep -iE は -i オプションと -E オプションを指定ている扱いになります。ignore case と 拡張正規表現
+            cat "target.txt"
+                #// AAAAa
+
+            rm "target.txt"
+            cd ..
+            rm -rf ~/_work
+        / を含むとき:  #// たとえば /home/user1 を置き換えようとして s/${filePath}/__x__/ を指定するとスラッシュが制御文字として解釈されてエラーになります
+            #// 以下のいずれかに変えます
+            - s|${filePath}|__x__|
+            - s^${filePath}^__x__^
+        基本, 1行の中の編集: #🌟
+            応用:
+                1行の中の複数個所にマッチする場合:
+                    s/____/____/g: すべてを置き換えます
+                    s/____/____/: 最初の 1つだけ置き換えます
+                key:value 形式の value の編集: |
+                    mkdir -p ~/_work
+                    cd       ~/_work
+                    echo "key: aaaaa"            >  "target.txt"
+                    echo "key: aaaaa  # comment" >> "target.txt"
+
+                    sed -i -E  's/(key): *[^# ]*( *#.*)?/\1: __NewValue__\2/'  "target.txt"
+
+                    cat "target.txt"
+                        #// AAAAa
+
+                    rm "target.txt"
+                    cd ..
+                    rm -rf ~/_work
+                コメントアウト:  #keyword: comment out Linux command
+                    (#形式): |
+                        local  newSettings="$( cat "____" )"
+                        local  oldPattern='baseurl=http:\/\/ftp.*\/extras\/\$basearch\/'
+                        #// Comment out
+                        newSettings="$( echo  "${newSettings}"  |  sed -E 's|^('"${oldPattern}"')|#\1|' )"
+                    関連 >> 1行下に追加:  #search: sed add line regular expression
+                末尾の / を削除します:
+                    sed "s/^\(.*\)\/$/\1/g"
+            置き換える前 >> 正規表現: #🌟  #search: 正規表現  #// s/__Before__/__After__/ の __Before__ に指定する特殊な意味がある記号
+                #ref: ${programming}/検索技術、DB/正規表現.svg
+                メタ文字:
+                    一覧:
+                        -E オプションあり: #keyword: sed -E  #// sed -E 's/a/b/'
+                            Ubuntu 20.04, CentOS7:
+                                メタ文字: . * ^ $  (  )  {  } [ ]  |  +  ? \
+                            mac OS 13:
+                                メタ文字: . * ^ $  (  )  {  } [ ]  |  +  ? \
+                            #ref: https://stackoverflow.com/questions/3139126/whats-the-difference-between-sed-e-and-sed-e
+                            #ref: https://stackoverflow.com/questions/18840175/find-and-replace-with-spaces-using-sed-mac-terminal
+                        -e オプションあり:  #// sed -e 's/a/b/'
+                            _: mac と互換がないため非推奨
+                            Ubuntu 20.04, CentOS7:
+                                メタ文字: . * ^ $ \( \) \{ \} [ ] \| \+ \? \
+                            mac OS 13:
+                                メタ文字: . * ^ $ \( \) \{ \} [ ]
+                                使えないメタ文字: \| | \+ + \? ?
+                        なし:  #// -e, -E オプションなし,  sed 's/a/b/'
+                            _: mac と互換がないため非推奨
+                            Ubuntu 20.04, CentOS7:
+                                メタ文字: . * ^ $ \( \) \{ \} [ ] \| \+ \? \
+                            mac OS 13:
+                                メタ文字: . * ^ $ \( \) \{ \} [ ]
+                                使えないメタ文字: \| | \+ + \? ?
+                        確認手順: |
+                            cat > sh
+                                Option="-E"
+                                echo "abc"    |  sed $Option 's/^a/@/g'     ;  echo  "@bc    #// ^"
+                                echo "abc"    |  sed $Option 's/c$/@/g'     ;  echo  "ab@    #// $"
+                                echo "abc"    |  sed $Option 's/(b)/@/g'    ;  echo  "a@c    #// ( )"
+                                echo "abc"    |  sed $Option 's/\(b\)/@/g'  ;  echo  "a@c    #// \( \)"
+                                echo "eee"    |  sed $Option 's/e{2}/@/'    ;  echo  "@e     #// { }"
+                                echo "eee"    |  sed $Option 's/e\{2\}/@/'  ;  echo  "@e     #// \{ \}"
+                                echo "abcd"   |  sed $Option 's/[^d]*/@/'   ;  echo  "@d     #// [^ ] *"
+                                echo "abcd"   |  sed $Option 's/\[^d\]*/@/' ;  echo  "@d     #// \[^ \] *"
+                                echo "abcd"   |  sed $Option 's/b|d/@/g'    ;  echo  "a@c@   #// |"
+                                echo "abcd"   |  sed $Option 's/b\|d/@/g'   ;  echo  "a@c@   #// \|"
+                                echo "abc"    |  sed $Option 's/b+c/@/'     ;  echo  "a@     #// +"
+                                echo "abc"    |  sed $Option 's/b\+c/@/'    ;  echo  "a@     #// \+"
+                                echo "abc"    |  sed $Option 's/bd?c/@/g'   ;  echo  "a@     #// ?"
+                                echo "abc"    |  sed $Option 's/bd\?c/@/g'  ;  echo  "a@     #// \?"
+                            chmod +x sh
+                            ./sh
+                            rm ./sh
+                    ( ), キャプチャー グループ: #keyword: 正規表現 ( ), capture group
+                        置き換えた後:  #search: back reference
+                タブ文字, 空白, \t, \s:
+                    タブ文字, \t:  #// [] の中に \t でタブ文字にマッチするように指定すると、mac と互換性が無くなります
+                        printf '\t':
+                            \t を置き換えた後: |
+                                '"$(printf '\t')"'
+                            CentOS7, mac OS 13: |
+                                echo -e  "1\t2"  |  sed -E  's/'"$(printf '\t')"'/@/'      ;  echo -e  "1@2    #// OK"
+                                echo -e  "1\t2"  |  sed -E  's/['"$(printf '\t')"']/@/'    ;  echo -e  "1@2    #// OK"
+                                echo -e  "1\t2"  |  sed -E  's/[^'"$(printf '\t')"']*/@/'  ;  echo -e  "@\t2   #// OK"
+                            #ref: https://rcmdnk.com/blog/2016/09/13/computer-gnu-bsd-linux-mac/
+                        \t:
+                            注意: |
+                                [] の中の \t は、mac と互換がないため非推奨
+                            CentOS7: |
+                                echo -e  "1\t2"  |  sed -E  's/\t/@/'      ;  echo -e  "1@2    #// OK"
+                                echo -e  "1\t2"  |  sed -E  's/[\t]/@/'    ;  echo -e  "1@2    #// OK"
+                                echo -e  "1\t2"  |  sed -E  's/[^\t]*/@/'  ;  echo -e  "@\t2   #// OK"
+                            mac OS 13: |
+                                echo -e  "1\t2"  |  sed -E  's/\t/@/'      ;  echo -e  "1@2    #// OK"
+                                echo -e  "1\t2"  |  sed -E  's/[\t]/@/'    ;  echo -e  "1@2    #// NG"
+                                echo -e  "1\t2"  |  sed -E  's/[^\t]*/@/'  ;  echo -e  "@\t2   #// NG"
+                                echo -e  "1\t2"  |  sed -E  's/[\\t]/@/'   ;  echo -e  "1@2    #// NG"
+                                echo -e  "1\t2"  |  sed -E  's/[^\\t]*/@/' ;  echo -e  "@\t2   #// NG"
+                                echo -e  "1\t2"  |  sed -E  's/[\\\\t]/@/'  ; echo -e  "1@2    #// NG"
+                                echo -e  "1\t2"  |  sed -E  's/[^\\\\t]*/@/'; echo -e  "@\t2   #// NG"
+                        タブ文字のエスケープ: #keyword: escape tab character  #// ターミナルではタブ文字が空白文字に置き換わってしまうことへの対処
+                            補足: 空白文字に置き換わってしまうことで SSH でしかアクセスできないサーバーのファイルに含まれる
+                                タブ文字のコピー（取り出すこと）ができませんが、\t にエスケープすることで取り出せます。
+                            コマンド: cat __FilePath__ | sed 's/\t/\\t/g'
+                            貼り付け後: \t を タブ文字 '	' に置き換えます
+                    タブ文字または空白, \s, [[:space:]]:
+                        互換性:  #// 互換性があるのは [[:space:]]  #// 未確認
+                            ( [[:space:]] ): #keyword:
+                                echo "a b" | sed -E 's/[[:space:]]b/B/'  #// aB  #// macOS13
+                                #ref: https://stackoverflow.com/questions/18840175/find-and-replace-with-spaces-using-sed-mac-terminal
+                            \s: #keyword:
+                                macOS13:  #// 機能しません
+                                    echo "a b" | sed -E 's/\sb/B/'  #// a b
+                スラッシュ: #keyword: sed slash
+                    \ から / へ:
+                        echo "C:\a\b" | sed 's/\\/\//g'
+                        echo  "${USERPROFILE//\\/\/}"
+                escape-sed, パターンをエスケープします:  #keyword: escape-sed,  escape_sed,  escape regular expression
+                    sed で実行:
+                        書式:  #// 以下のいずれか
+                            -E オプションあり:  #// 推奨
+                                - echo 'a$^.*+?(){}|[]' | sed -E 's/([$^.*+?\(\){}\|[])/\\\1/g' | sed -E 's/]/\\]/g'  #// Escape
+                            -E オプションなし:
+                                - echo "__RegularExpression__" | sed 's/\([$^.*+?\(){}|[]\)/\\\1/g' | sed 's/]/\\]/g'  #// Escape
+                        サンプル:
+                            コマンド:
+                                echo "^$.*+?\(){}/[]|" | sed 's/\([$^.*+?\(){}|\/[]\)/\\\1/g' | sed 's/]/\\]/g'
+                            出力:
+                                \^\$\.\*\+\?\\\(\)\{\}\/\[\]\|
+                    bash:
+                        EscapeRegularExpression: #keyword:  #ref: ${GitHub}/breadcrumb/breadcrumb.sh#function  EscapeRegularExpression
+                    escape_sed コマンド:
+                            escape_sed
+                        #ref: https://github.com/Takakiriy/escape_sed
+                        #ref: ${GitHub}/escape_sed
+            置き換えた後 >> 特殊記号: #keyword: sed after special character  #// s/__Before__/__After__/ の __After__ に指定する特殊な意味がある記号（メタ文字と呼ぶ？）
+                '\':  #keyword: back reference  #// 置き換える前の一部を、置き換えた後の一部に入れます。 \ の右の数字は特殊記号のパラメーターです
+                    サンプル: |  #focus: \1
+                        $ echo "password: 1234" | sed "s/password:\(.*\)/pass:\1/g"
+                        pass: 1234
+                    説明:
+                        置き換える前の キャプチャー グループ ( ) にマッチ部分を置き換えた後の一部に設定します。
+                        \ の右の数字は ( ) の番号です。
+                    エスケープ: |  #focus: \\1
+                        $ echo "password: 1234" | sed 's/password:\(.*\)/pass:\\1/g'
+                        pass:\1
+                        $ echo "password: 1234" | sed "s/password:\(.*\)/pass:\\\\1/g"
+                        pass:\1
+                '&':  #// 置き換える前の全体を、置き換えた後の一部に入れます
+                    サンプル: |  #focus: &
+                        $ echo "password: 1234" | sed "s/word:\(.*\)/(&)/g"
+                        pass(word: 1234)
+                    エスケープ: |  #focus: \&
+                        $ echo "password: 1234" | sed 's/word:\(.*\)/(\&)/g'
+                        pass(&)
+                        $ echo "password: 1234" | sed "s/word:\(.*\)/(\&)/g"
+                        pass(&)
+                        $ echo "password: 1234" | sed "s/word:\(.*\)/(\\&)/g"
+                        pass(&)
+                    #ref: https://unix.stackexchange.com/questions/296705/using-sed-with-ampersand
+                '/':  #// s/__Before__/__After__/ の区切り記号
+                    エスケープ: |  #focus: \&
+                        $ echo "password: 1234" | sed 's/23/\//g'
+                        1/4
+            一部を参照する, 一部を削除する: #keyword: sed delete
+                キーワードより左:
+                    最も左にマッチした場所より左: |  #// コロンより右
+                        $ echo "http://example.com:80"  |  sed "s/:.*//"  #// マッチした場所と右側を削除
+                        http
+                    コロンと数字より左: |
+                        $ echo "http://example.com:80"  |  sed "s/:[0-9][0-9]*//"  #// マッチした場所と右側を削除
+                        http://example.com
+                キーワードより右:
+                    最も右にマッチした場所より右: |  #// コロンより右
+                        $ echo "http://example.com:80" | sed "s/.*://"  #// マッチした場所と左側を削除
+                        80
+                    最も右にマッチした場所より左: |  #// m より左
+                        $ echo "http://example.com:80" | sed 's/\(.*\)m.*/\1/'
+                        http://example.co
+                キーワードの一部:  #search: sed after special character
+                先頭数文字を削除:
+                    $ echo  "abcd"  |  sed -E 's/^.{2}//'
+                    cd
+            行番号指定:  #// 指定した行番号にある指定したパターンを置き換えます
+                書式:  sed  "__LineNum__ __Operation__"
+                注意:
+                    変数を含める場合、変数の値に対してエスケープが必要です:
+                    以下は、escape_sed が処理します:
+                        置き換えるテキストに / や \ が含まれると扱いが難しくなります。
+                        ' ' で囲む場合と " " で囲む場合で、追加する \ の数が違います。
+                        置き換える前の値と、置き換えた後の値でエスケープすべき文字が異なります（全部エスケープすればいい？）。
+                サンプル: |  #focus: sed, target.txt, AAAAa
+                    mkdir -p ~/_work
+                    cd       ~/_work
+                    echo "aaaaa" >  target.txt
+                    echo "aaaaa" >> target.txt
+                    echo "bbbbb" >> target.txt
+
+                    sed "2 s/aa/AA/g"  target.txt > _work.txt
+                    cp  _work.txt  target.txt
+
+                    sed "3 s/aa/AA/g"  target.txt > _work.txt
+                    cp  _work.txt  target.txt
+
+                    cat target.txt
+                        #// aaaaa
+                        #// AAAAa
+                        #// bbbbb
+                    rm _work.txt
+                    cd ..
+                    rm -rf ~/_work
+            行頭に追加します:
+                すべての行: | #keyword: header Linux command,  linux コマンド 行頭 追加
+                    $ echo 'Hello World' | sed -e 's/^/file: /'
+                    file: Hello World
+                特定の行:
+                    #search: comment out Linux command
+            否定の文字クラス:  #// Negative Character Class
+                #ref: https://www-creators.com/archives/1827
+        複数行の編集:
+            一部表示:
+                正規表現で: #keyword: sed multi line
+                    書式:
+                        基本:
+                            sed -n "/__BeginRegularExpression__/,/__EndRegularExpression__/p"  "__FilePath__"
+                        パイプ指定:
+                            コマンド:
+                                cat "__FilePath__"  |  sed -n "/__BeginRegularExpression__/,/__EndRegularExpression__/p"
+                            bashlib:
+                                #search: GetLineRange
+                        オフセット:
+                            sed -n "/__BeginRegularExpression__/__BeginOffset__,/__EndRegularExpression__/__EndOffset__p"  "__FilePath__"
+                            #// __BeginOffset__ や __EndOffset__ は -1 や +2 を指定して、前後の行も含めて取り出します （未確認）
+                        末尾まで:
+                            sed -n '/__BeginRegularExpression__/,$p'  "__FilePath__"
+                        n行目からマッチするまで:
+                            sed -n "__LineNum__,/__EndRegularExpression__/p"  "__FilePath__"
+                    関連:
+                        正規表現でマッチする範囲の行番号を表示します:  #search: 
+                        grep で前後の行を表示します:  #search: grep before after lines
+                    サンプル:
+                        mkdir -p ~/_tmp
+                        cd  ~/_tmp
+                        echo  "aaa" >  "a.txt"
+                        echo  "bbb" >> "a.txt"
+                        echo  "ccc" >> "a.txt"
+                        echo  "ddd" >> "a.txt"
+                        echo  "eee" >> "a.txt"
+                        sed -n -e "/bbb/,/ddd/p"  "a.txt"
+                            # bbb
+                            # ccc
+                            # ddd
+                行番号で: #keyword: sed -n
+                    1行 >> 指定した行番号の行だけ表示します:  #keyowrd: sed P
+                        書式: sed -n __LineNum__P
+                        サンプル:
+                            $ echo "an1dan2te" | grep -o an[0-9] | sed -n 2P
+                            an2
+                    複数行 >> 行番号で指定した範囲だけ表示します:  #keyowrd: sed p
+                        - sed -n __StartLineNum__,__LastLineNum__p  __FilePath__
+                        - sed -n __StartLineNum__',$p'  __FilePath__  #// 最後まで
+                        - head --lines -2  #// 最後の 2行を除く
+                        #ref: https://unix.stackexchange.com/questions/288521/with-the-linux-cat-command-how-do-i-show-only-certain-lines-by-number
+                    正規表現と行番号のミックス:  #search: sed multi line
+            追加:
+                行の追加:
+                    指定した行の 1行上下に行を追加します:
+                        正規表現で: #keyword: sed add line regular expression,  sed a  #// "/____/a line"
+                            最初にマッチした行の下:
+                                書式:
+                                    1行の場合:
+                                        -   sed -E  "/__RegularExpression__/a __InsertLineAfterMatchedLine__"  "__FilePath__"
+                                        #// Rocky8 なら -e でもよい
+                                        #// または
+                                        -   local  oldPattern='baseurl=http:\/\/ftp.*\/os\/\$basearch\/'
+                                            local  newSetting='baseurl=http://_____/os/$basearch/'
+                                            newSettings="$( echo  "${newSettings}"  |  sed -E '/^'"${oldPattern}"$'/a '"${newSetting}" )"
+                                        #// 関連 >> コメントアウト:  #search: comment out Linux command
+                                    複数行を追加する場合: （下記）
+                                サンプル:
+                                    mkdir -p ~/_tmp
+                                    cd  ~/_tmp
+                                    echo  "aaa" >  "a.txt"
+                                    echo  "bbb" >> "a.txt"
+                                    echo  "ccc" >> "a.txt"
+                                    sed  "/b/a BBBBB"  "a.txt"
+                                        # aaa
+                                        # bbb
+                                        # BBBBB
+                                        # ccc
+                                __InsertLineAfterMatchedLine__:
+                                    複数行を追加するときは、行末に \ を付けます。
+                                        sed '/__RegularExpression__/a \
+                                        First line\
+                                        Second line' "__FilePath__"
+                            最後にマッチした行の下:
+                                スクリプトの場合:
+                                    #search: InsertAfterLastMatchedLine
+                                CLI の場合:
+                                    書式: sed -E "$( grep -n '__RegExp__' "__FilePath__"  |  tail -1  |  cut -f1 -d':' )a __NewLine__"  "__FilePath__"
+                                        #// ❗パターンにマッチしないとファイルの内容が壊れます
+                                    サンプル:
+                                        コマンド:
+                                            echo  "bbb"  >   "a.txt"
+                                            echo  "bbb"  >>  "a.txt"
+                                            echo  "ccc"  >>  "a.txt"
+                                            grep  'bbb'  "a.txt"  > /dev/null  ||  Error
+                                            sed -E "$(grep -n 'bbb' "a.txt"  |  tail -1  |  cut -f1 -d':' )a BBBBB"  a.txt
+                                        出力:
+                                            bbb
+                                            bbb
+                                            BBBBB
+                                            ccc
+                                    #ref: https://stackoverflow.com/questions/37909388/append-line-after-last-match-with-sed
+                        行番号で: #keyword: sed add line number
+                            i:  #// 指定した行の上に追加します
+                                書式:
+                                    sed  -E "__LineNumberBefore__i __InsertLineAfterLineNumber__"  -i "__FilePath__"
+                                複数行の追加:
+                                    1行ずつ実行します
+                                空行の追加: #keyword: sed insert empty line
+                                    sed -E "__LineNumberBefore__s/^/\n/""  -i "__FilePath__"
+                            a:  #// 指定した行の下に追加します
+                                書式:
+                                    sed  -e "__LineNumberBefore__a __InsertLineAfterLineNumber__"  -i "__FilePath__"
+                                    #// 0 行目は指定できません
+                                サンプル:
+                                    mkdir -p ~/_tmp
+                                    cd  ~/_tmp
+                                    echo  "aaa" >  "a.txt"
+                                    echo  "bbb" >> "a.txt"
+                                    echo  "ccc" >> "a.txt"
+                                    sed  -e "2a AAAAA"  "a.txt"
+                                        # aaa
+                                        # bbb
+                                        # AAAAA
+                                        # ccc
+                        インデントした行を追加します:  #// "/____/a \  line"
+                            書式:
+                                sed  "/__RegularExpression__/a \    __InsertLineAfterMatchedLine__"  "__FilePath__"
+                            サンプル:
+                                mkdir -p ~/_tmp
+                                cd  ~/_tmp
+                                echo  "aaa" >  "a.txt"
+                                sed  "/aaa/a \    BBBBB"  "a.txt"
+                                    # aaa
+                                    #     BBBBB
+                    最終行へ: |  #keyword: sed appending at the last line  #// 最終行に行を追加します
+                        sed -i -E '$a__AppendingText__' __FilePath__  #// $a is "appending at the last line" command
+                すべての行に追加:
+                    行頭にコンマを追加:
+                        sed  's/^/,/'
+                開始パターンと終了パターンの間のすべての行の行頭に追加:  #// 開始パターンにマッチする行や、終了パターンにマッチする行も編集します
+                    sed  '/__StartPattern__/,/__EndPattern__/ s/^/__InsertString__/'  "__FilePath__"
+            削除: #keyword: sed delete lines,  sed d  #// 複数行を削除します。行の中の一部の削除ではありません。マッチする行を複数行削除するのではありません
+                正規表現で:  #// 開始パターンと終了パターンの間のすべての行について
+                    行を削除します:  #// 開始行の検索と終了行の検索を行い、それらの行とその間の行を削除します
+                        sed のみ:
+                            - sed  "/__BeginRegularExpression__/,/__EndRegularExpression__/d"  "__FilePath__"
+                            - sed  "/__BeginRegularExpression__/,\$d"  "__FilePath__"   #// 最後の行まで削除します
+                        grep + sed:
+                            DeleteMatchedLines: #keyword:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/centos7/install.sh#function  DeleteMatchedLines
+                            基本:
+                                local  line="$( grep -n "__Pattern__" )"
+                                local  lineNum=${line%%:*}
+                                sed  "${lineNum}d"
+                    行頭の文字を削除します:  #// 開始パターンにマッチする行や、終了パターンにマッチする行も編集します
+                        sed  '/__StartPattern__/,/__EndPattern__/ s/^__DeletingString__//'  "__FilePath__"
+                行頭の1文字:  #// 分かりにくい
+                    cut -c 2- file.txt > new_file.txt
+                行番号で:
+                    書式:
+                        - sed  '__LineNum__d'
+                        - sed  '__StartNum__,__LastNum__d'
+                        - sed  '__StartNum__,$d'             #// 最後まで削除します
+                        - sed  '__Operation__;__Operation__'  #// 上記削除を複数行います。例 sed  '1d;3d'
+                    サンプル: |
+                        mkdir ~/_tmp
+                        cd    ~/_tmp
+                        echo  "1" >  a.txt
+                        echo  "2" >> a.txt
+                        echo  "3" >> a.txt
+                        echo  "4" >> a.txt
+                        echo  "5" >> a.txt
+                        cat  a.txt  |  sed  '2d'
+                            # 1
+                            # 3
+                            # 4
+                            # 5
+                        cat  a.txt  |  sed  '2,4d'
+                            # 1
+                            # 5
+                        cat  a.txt  |  sed  '2d;4,5d'
+                            # 1
+                            # 3
+                        cat  a.txt  |  sed  '2,$d'  #// 最後まで
+                            # 1
+                差分:  #search: CutCommonPartLines
+            置き換え:
+                UpdateInText:  #search: bashlib UpdateInText
+            指定した文字列を含まない1行:
+                #ref: https://style.potepan.com/articles/9251.html
+        複数の編集:
+            -e オプションを並べます: |
+                sed  -e "s/1/2/"  -e "s/3/4/"
+            行番号は最初の内容を指定します:
+                コマンド: sed  -e '1i aaa'  -e '1i bbb'
+                結果:
+                    aaa
+                    bbb
+                    old text
+                こうならない:
+                    bbb
+                    aaa
+                    old text
+        コマンド:
+            オプション:
+                -i オプション:  #ref: https://stackoverflow.com/questions/18527365/what-does-sed-i-option-do
+                    概要: 指定したファイルを編集後に置き換えます。 -i オプションを使わないと編集後の内容が標準出力に出力されます
+                    書式: sed -i -E 's/__Before__/__After__/'  "__FilePath__"
+                    うまくいかないとき:
+                        _c="$(sed "s/aa/AA/g"  target.txt)";  echo "$_c" > target.txt;  unset _c
+                -E オプション:  #search: sed -E  #ref: https://unix.stackexchange.com/questions/356067/what-does-seds-e-option-do
+                -r オプション:  #// -E オプションと同じ
+            sed 内のコマンド一覧:  #// sed 's///' の s など
+                a:  #search: sed add line regular expressions
+                d:  #search: sed delete lines
+                p:  #search: sed -n
+                s:  基本  #search: sed
+            replace_example.sh コマンド: #keyword: replace_example.sh,  replace.sh  #ref: ${GitHub}/MyPrivateCode/bash/replace/replace_example.sh
+                概要: 複数の設定ファイルの内容を置き換えます
+                プロジェクト:
+                    公開前: #ref: ${GitHub}/MyPrivateCode/bash/replace/
+                コード:
+                    公開前: #ref: ${GitHub}/MyPrivateCode/bash/replace/replace_example.sh
+                    公開版: #ref: ${GitHub}/typrm/example/replace_example.sh
+                        #ref: https://github.com/Takakiriy/typrm/blob/develop/example/replace_example.sh
+                    port_replace.sh: #keyword: port_replace.sh, SetPortSetting  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/docker/port_replace.sh
+                関連:  #search: patch-o
+        参考 >> 正規表現:  #search: regular expression
+        トラブルシューティング(sed):
+            sed -e expression#1, char __Num__:unknown option to `s': #keyword:
+                エラー: |
+                    sed: -e expression #1, char __Num__: unknown option to `s'
+                対処:
+                    s/__A__/__B__/ の __A__ または __B__ に / がある場合、
+                    s|__A__|__B__| などに変えて、衝突しないようにします。
+            sed -e expression#1, char __Num__:invalid reference \1 on `s' command's RHS: #keyword:
+                sed "s/pattern/x/g" の場合:
+                    手順: sed "s/pattern/x/g"
+                    エラー: |
+                        sed: -e expression #1, char __Num__: invalid reference \1 on `s' command's RHS
+                    対処:
+                        パターンの中の \1 に対応する部分を ( ) で囲みます
+                sed "s/(.*)/x/g" の場合:
+                    手順: sed "s/(.*)/x/g"
+                    エラー: |
+                        sed: -e expression #1, char __Num__: invalid reference \1 on `s' command's RHS
+                    対処:
+                        (.*) を \(.*\) に修正します
+    patch コマンド:  #search: Linux patch
+    xargs コマンド:  #keyword: xargs  #// それぞれの行をパラメーターに渡します
+        基本:  #// 複数行のデータを 1行（複数列）に並べ変えます。1つのコマンドだけ実行します
+            サンプル:
+                $ cat list.txt
+                a
+                b
+                $ cat list.txt | xargs echo
+                a b
+                $ cat list.txt | xargs -p echo
+                echo a b ?...^C
+                #// パラメーターは空白区切りで 1行の中にまとめられ、1つのコマンドだけ実行します
+                #// 1行もないときでもコマンドを実行します
+                #// 実行する前に -p オプションを指定して確認してください
+            空白区切りが使えるコマンドの場合:  #// echo, rm
+                注意: ファイル名に空白が含まれると正しく動きません
+                echo:
+                    入力するコマンド: ____ | xargs echo
+                    実行されるコマンド: echo a b
+                    1行もないとき: 空行を表示します
+                rm:
+                    入力するコマンド: ____ | xargs rm
+                    実行されるコマンド: rm a b
+                    1行もないとき:
+                        rm: エラー「rm:オペランドがありません」
+                        rm -rf: 何もしません。エラーにもなりません
+            空白区切りが使えないコマンドの場合:  #// cp
+                cp: cp a b __DestinationFolder__
+                #// 空白区切りが使えないコマンドは、xargs の -i オプション（下記）を指定すれば使えます  #search: xargs -i
+        -p オプション:  #// 実行するコマンドを確認します
+            $ cat list.txt
+            a
+            b
+            $ cat list.txt | xargs -p echo
+            echo a b ?...
+            #// 最後の ?... が表示されて止まります。Enter キーを押すと続きを実行します ?... の意味は不明
+        -r, -no-run-if-empty オプション:  #// データが渡されなかったときにコマンドを実行しないようにします
+            echo "" | xargs -r echo "Hello"
+        -I オプション, -i オプション: #keyword: xargs -i  #// 複数行のデータの 1行ずつをコマンドに渡して実行します。区切りは改行です
+            zsh:  #// mac の bash もこの仕様。Linux でも使えます #ref: https://blog.ayakumo.net/entry/2018/02/07/070608
+                $ cat list.txt
+                a
+                b
+                $ cat list.txt | xargs -I{} echo "({})"
+                (a)
+                (b)
+            bash:  #// 非推奨。-i オプションは deprecated  #ref: https://blog.ayakumo.net/entry/2018/02/07/070608
+                $ cat list.txt
+                a
+                b
+                c d
+                $ cat list.txt | xargs -i echo "({})"
+                (a)
+                (b)
+                (c d)
+                #// パラメーターは 1行ずつ {} の部分に指定され、複数のコマンドを実行します
+        -d オプション:  #// 区切り文字を指定します
+            GNU:
+                find "${outputFolderName}" -type f  |  xargs -d '\n'  chmod -w   #// 改行文字で区切ります
+                #// 入力データを改行で区切る場合、-I オプションを使います。mac でも使えます。
+                #// 2文字以上の文字列を区切り文字にはできません
+            その他:  #// Git bash など
+                xargs  echo  |  sed 's/ /,/'
+        複数コマンド:  #// xargs sh -c '__Commands__'
+            xargs  sh -c  'gzip {}  &&  mv {}.gz /foo/bar'
+        制限:
+            xargs と ヒアドキュメントを組み合わせることはできません:  #search: grep here document
+        関連:
+            find -exec: #search: Linux find exec
+    head コマンド:  #keyword: Linux head,  head
+        基本:
+            書式: __Command__  |  head -__LineCount__
+            サンプル: free  |  head -2
+        日付付き:  #// 実行した日時とファイルの先頭を表示します  #focus: date
+            date;  cat  __FilePath__  |  head -3
+        文字数指定: __Command__  |  head -c __ByteCount__
+        末尾:  #search: Linux tail
+        先頭と末尾:
+            先頭と末尾を表示するのに、head と tail を組み合わせて ワン ライナー にすることはできません。スクリプトが必要です
+        最後の 2行を除く:
+            __Command__  |  head --lines -2
+        マッチした行とその前後:  #search: grep before after lines
+        マッチした行からマッチした行まで:  #search: sed multi line
+        n行目からマッチした行まで:  #search: sed multi line
+    tail コマンド:  #keyword: Linux tail,  tail
+        基本:  #// a.log ファイルの最後の 3行を表示します  #focus: tail
+            cat  a.log  |  tail -3
+        日付付き:  #// 実行した日時とファイルの末尾を表示します  #focus: date
+            date;  cat  __FilePath__  |  tail -3
+        -f, 表示し続ける: #keyword: Linux tail follow  #// ファイルに新たに追加された行があれば、それもリアルタイムで表示します。
+            tail -f /var/log/syslog
+        最後にマッチする行:  #search: grep tail
+        ファイルの末尾の改行の有無:  #keyword: tail file LF
+            tail -c 1 __FilePath__ | hexdump -C  #// LF=0a
+                #// 0a と表示されたら改行あり
+    awk コマンド:  #// 列に対する処理をします  #keyword: awk,  Linux row column
+        基本の書式: cat "__FilePath__"  |  awk  -F'[__Separator__]'  '{__awk_Command__}'
+        __awk_Command__:
+            print $1    :  #// 1列目だけ抽出します
+            print $(1)  :  #// カッコを付けても同じ動作をします
+            print $1,$2 :  #// 1列目と 2列目を空白区切りで並べて抽出します
+            print $1 $2 :  #// 1列目と 2列目を間を開けずに並べて抽出します
+            print $NF   :  #// 最も右の列を抽出します。 NF 変数には列数が入っています
+            print $NF-1 :  #// 右から2列目を抽出します。 NF 変数にマイナス 1という意味です。 $ より - のほうが結合度が高いです
+            print $1/$2:   #// 1列目 割る 2列目 を計算します
+            print $1 "/" $2:  #// 1列目/2列目 と表示します
+        オプション:
+            -F オプション:  #// 区切り文字
+                - CSV なら ,
+                - 複数文字指定したときは、それぞれの文字が区切り文字になります
+                - 省略すると空白またはタブ
+            -v オプション:  #// 変数を使ったオプション
+                書式: awk  -v '__VariableName__=__Value__'
+                OFS 変数:  #// 出力のフィールド区切り文字。Output Field Separator
+                    awk -v 'OFS=/' {print $1,$2}  #// __1stRow__/__2ndRow__ と出力されます
+                RS 変数:  #// 入力の行の区切り文字。Record Separator。改行は \n
+                    echo 1:2/3:4 |awk -F'[:]' -v 'RS=/' '{print $1}'  #// 1(改行)3(改行)
+                ORS 変数:  #// 出力の行の区切り文字。Output Record Separator
+        応用 >> 列の合計:
+            awk '{ sum += $2 } END { print sum }' list.txt
+                #template_: awk '{ sum += $__ColumnNum__ } END { print sum }' __FilePath__
+    tr コマンド:  #keyword: tr  #// 置き換えます、改行も置き換えることができます
+        1文字ずつ置き換えます: |
+            $ echo 012345 | tr 012 abc  #// 0→a, 1→b, 2→c
+            abc345
+        小文字に置き換えます: |  #keyword: tr to lower
+            $ echo ABC | tr A-Z a-z
+            abc
+        改行を置き換えます:  #// 複数行を1行に置き換えます
+            改行を空白に置き換えるコマンド: cat __FilePath__ | tr "\n" " "
+            改行を削除するコマンド: cat __FilePath__ | tr -d "\n"
+            サンプル: |
+                $ echo  123 > _tmp
+                $ echo  456 >> _tmp
+                $ cat _tmp
+                123
+                456
+                $ cat _tmp | tr "\n" " "
+                123 456
+                $ cat _tmp | tr -d "\n"
+                123456
+                $ rm _tmp
+        改行コードを CR+LF から LF に置き換えます:  #keyword: CRLF
+            cp "__FileName__" "_tmp.txt"
+            tr -d '\r' < "_tmp.txt" > "__FileName__"
+    cut コマンド:  #keyword: Linux cut  #// 文字数で削除します
+        echo "abcdefghi" | cut -c 5-  #// 5文字目から表示します
+    rev コマンド:  #keyword: Linux rev,  Linux reverse  #// 各行の文字を逆順にします
+    tac コマンド:  #keyword: Linux tac,  Linux reverse  #// 行を逆順にします。最終行の内容から最初の行の内容の順に変えます。 tac は cat の文字を逆にしたものです
+    sort コマンド:  #keyword: Linux sort
+        出力をソート: __Command__ | sort
+        ファイルをソートして出力: sort __FilePath__  #// 結果は表示されます
+        ファイルをソート: sort __FilePath__  > __NewFilePath__  #// 同じファイルを指定すると内容が消えます
+        CSV ファイルをソート: sort -t "," __CSV_FilePath__  #// -t "," ,  --field-separator="," オプション
+        配列をソート:
+            SetArrayFromLines  array  "$( printf  '%s\n'  "${array[@]}"  |  sort -u )"
+        逆順: sort --reverse __FilePath__  #// -r, --reverse オプション
+        データの型:
+            数値: -n, --numeric-sort
+            単位付き: -h, --human-numeric-sort  #// 単位付きデータの例： 4K, 1M, 5G
+            バージョン番号: -V, --version-sort   #// バージョン番号の例： 1.1a
+        キー列:
+            __i__ 列目: -k __i__, --key=__i__
+            __i__ 列目を数値型で: -k __i__n
+            複数指定の例: -k 2 -k 1
+        同じキーの値の行を 1行だけにする: -u, --unique
+        オプション:
+            -u: 同じキーの値の行を 1行だけにする
+        参考: sort コマンド - @IT  #ref: https://www.atmarkit.co.jp/ait/articles/1611/09/news020.html
+        関連: #search: Linux comm
+    uniq コマンド:  #keyword: Linux uniq,  重複削除  #// 重複しないようにします。連続して同じ内容の（重複する）行があれば削除します。重複の検出。重複数
+        基本:  #// 行ソート済みのテキストにおいて、重複しないようにします
+            cat list.txt | sort | uniq
+            #// sort を入れている理由は、同じ内容を連続させるためです
+        ソートさせないで重複行の削除: #keyword: awk uniq
+            基本:
+                awk '!uniq[$0]++' __FilePath__
+                #// uniq を他のシンボルに変えても実行内容は変化しません
+                #ref: https://stackoverflow.com/questions/11532157/remove-duplicate-lines-without-sorting
+            SSH の接続先で実行する場合:
+                ssh  vagrant@localhost  -p $control_local_port  -i $control_private_key \
+                    '_c="$(awk '"'"'!uniq[$0]++'"'"' /etc/hosts)";  echo "$_c"  |  sudo tee  "/etc/hosts"  > /dev/null'
+        重複している行の内容: #keyword: uniq -d,  uniq 重複検出 同じ内容の行
+            テキスト全体の場合:  #// 同じ内容の行が別の場所に離れていても対象にする場合
+                コマンド: sort "example.txt"  |  uniq -d
+                関数:  #search: bashlib GetDuplicatedLines
+                サンプル入力:
+                    aa
+                    aa
+                    bbb
+                    cccc
+                    aa
+                    aa
+                    dd
+                    bbb
+                    bbb
+                    cccc
+                サンプル出力:
+                    aa
+                    bbb
+                    cccc
+            連続する場合:  #// 同じ内容の行が連続している場合が対象。間をおいて同じ内容がある場合は対象外
+                コマンド: uniq -d "example.txt"
+                サンプル入力:
+                    aa
+                    aa
+                    bbb
+                    cccc
+                    aa
+                    aa
+                    dd
+                    bbb
+                    bbb
+                    cccc
+                サンプル出力:
+                    aa
+                    aa
+                    bbb
+        重複している行数: #keyword: uniq -c,  uniq 重複数 重複行数
+            コマンド: uniq -c "example.txt"
+            サンプル入力:
+                aa
+                aa
+                bbb
+                cccc
+                aa
+                aa
+                dd
+                bbb
+                bbb
+                cccc
+            サンプル出力:
+                2 a
+                1 bb
+                1 ccc
+                2 a
+                1 d
+                2 bb
+                1 ccc
+        関連: #search: Linux comm
+    comm コマンド:  #keyword: Linux comm  #// 共通の行を一覧します
+        サンプル:
+            コマンド: |  #focus: comm, sort
+                mkdir ~/_tmp
+                cd    ~/_tmp
+                echo "
+                    Line1
+                    Line3
+                    Line2
+                    Line4
+                "   >  file_1.txt
+                echo "
+                    Line4
+                    Line5
+                    Line2
+                "   >  file_2.txt
+
+                comm -12  <( cat file_1.txt | sort)  <( cat file_2.txt | sort)
+            出力:  #// 共通の行が無いときは、"$( comm -12 ____ ____ )" == "" になります
+                Line2
+                Line4
+            順番: ソートした後の順番。ソートさせたくないときは  #search: CommonLines
+            引数の注意:
+                <( ) は、その中のコマンドによる echo 出力を内容にしたファイルを指定したときと同じ動きをします。
+                comm -12  file_1.txt  file_2.txt を実行してもエラーにはなりませんが、
+                ソートされていないので正しく処理されません。
+                #search: Process Substitution
+        ソートしないとエラーになります:  #// comm を使う場合はソートが必要です。bashlib CutCommonPartLines はソート不要です
+            コマンド: |
+                comm -12  <(cat file_1.txt)  <(cat file_2.txt)
+            出力: |
+                comm: file 1 is not in sorted order
+                comm: file 2 is not in sorted order
+                comm: input is not in sorted order
+        関連: #glossary: bash array
+            部分共通:  #search: grep -Ff
+            差分: #keyword: bash array sub diff  #search: grep -Ff  #>> -v オプション  #search: bashlib CutCommonPartLines
+            一致しない行:  #search: bashlib NotCommonLines
+            重複しないようにします:  #search: Linux uniq
+            関数定義順比較:  #search: sh-order.sh
+    jq コマンド(JSON):  #keyword: Linux jq JSON,  jq
+        手順:
+            インストール:
+                CentOS7:
+                    sudo yum install -y jq
+                Windows Git bash:
+                    注意: ❗ jq の起動が遅すぎるため、PowerShell の ConvertFrom-Json を推奨します  #search: ConvertFrom-Json
+                        #参考: Twitter 検索: "jq" windopws
+                    ダウンロードします: https://github.com/stedolan/jq/ >>
+                        Releases（右）>> jq-win64.exe（少し下へスクロール）
+                    ダウンロードした jq-win64.exe のファイル名を jq.exe に変えます:
+                        jq.exe
+                    jq.exe を C:\Program Files\Git\usr\bin にコピーします:
+                        C:\Program Files\Git\usr\bin
+                    jq.exe の起動が時々15秒近くかからないようにします:
+                        - ❗ 以下の方法でも解決しません
+                        - jq.exe（を右クリック）>> 許可する（右下）>> OK  #// セキュリティ警告をさせないようにします
+                        - jq.exe（をダブルクリック） #// 見えないくらい一瞬だけヘルプ表示をします。なぜか必要
+                    Git bash を開いて動作確認をします:
+                        jq --version
+                関連ツール:
+                    Ubuntu の JSON:
+                        python3 -m json.tool: 整形します
+            入力フィルター:  #// 配列の構造体から、一部の構造体だけ取り出します。 jq の機能としてはフィルターに入力も出力もありません
+                #↓ 入力の形
+                配列の構造体:  #// 入力する JSON の全体が「配列の構造体」になっている場合に、特定の条件を満たす構造体だけ出力します
+                    #↓ 値の型
+                    数値型:
+                        入力サンプル: |
+                            [
+                                {
+                                    "id": 21, "data": {"name": "A", "score": 20}
+                                },
+                                {
+                                    "id": 23, "data": {"name": "B", "score": 100}
+                                }
+                            ]
+                        コマンド:
+                            cat ~/_data.json  |  jq '[.[] | select(.id == 21)]'  #// 数値型なので "21" ではなく 21 と書くこと
+                                #template__:  cat ~/_data.json | jq '[.[] | select(.__FieldName__ == "__Value__")]'
+                    文字列型:
+                        入力サンプル: |
+                            [{"id": "21", "data": "A"},{"id": "23", "data": "B"}]
+                        コマンド: | #// 文字列型なので "21" と書くこと
+                            cat ~/_data.json | jq '[.[] | select(.id == "21")]'
+                                [{"id": 21,"data": "A"}]
+                一部が配列の構造体:  #// 入力する JSON の一部が「配列の構造体」になっている場合に、特定の条件を満たす構造体だけ出力します
+                    #↓ 値の型
+                    数値型:
+                        入力サンプル: |
+                            {"items":[{"id": 21, "data": "A"},{"id": 23, "data": "B"}]}
+                        コマンド: |  #// 数値型なので "21" ではなく 21 と書くこと
+                            cat ~/_data.json  |  jq '[.items[] | select(.id == 21)]'
+                                [{"id": 21,"data": "A"}]
+                        #template__:  cat ~/_data.json | jq '[.[] | select(.__FieldName__ == "__Value__")]'
+                #↓ 詳細
+                詳細 >> 基本フィルター:  #search: jq filters
+            出力フィルター: #keyword: jq replace  #// 構造体を置き換えます。 jq の機能としてはフィルターに入力も出力もありません
+                map, 書式指定: #keyword: jq map  #focus: name, color, map, score  #// フィールドをフィルターします
+                    入力する全体が配列の構造体の場合:
+                        #↓ 置き換える前
+                        ~/_data.json:
+                            [
+                                {"name":"Name-A", "color":"red", "others":{"name": "A", "score": 20}},
+                                {"name":"Name-B", "color":"blue", "others":{"name": "B", "score": 100}}
+                            ]
+                        #↓ 置き換えた後
+                        一部のフィールド {name, color}: |
+                            cat ~/_data.json  |  jq 'map({name, color})'
+                                [
+                                    {"name":"Name-A", "color":"red"},
+                                    {"name":"Name-B", "color":"blue"}
+                                ]
+                        ネスト {score:.others.name}: |
+                            cat ~/_data.json  |  jq 'map({score:.others.score})'
+                                [{"score": 20},{"score": 100}]
+                        書式指定 "name is \(.name)":  #// フォーマットを指定して、JSON の値を、1行の中に埋め込みます。 JSON 文字列値
+                            cat ~/_data.json  |  jq '.[] | "name is \(.name) - score is \(.others.score)"'
+                                "Name-A - score is 20"
+                                "Name-B - score is 100"
+                    入力する一部が配列の構造体の場合:
+                        #focus: items
+                        #↓ 置き換える前
+                        ~/_data.json:
+                            {"items":[{"name":"Name-A", "color":"red", "others":{"name": "A", "score": 20}}, {"name":"Name-B", "color":"blue", "others":{"name": "B", "score": 100}}]}
+                        #↓ 置き換えた後
+                        一部のフィールド: |
+                            cat ~/_data.json  |  jq '.items | map({score:.others.score})'
+                                [{"score": 20},{"score": 100}]
+                        書式指定 "name is \(.name)":  #// フォーマットを指定して、JSON の値を、1行の中に埋め込みます。 JSON 文字列値
+                            cat ~/_data.json  |  jq '.items[] | "name is \(.name) - score is \(.others.score)"'
+                                "Name-A - score is 20"
+                                "Name-B - score is 100"
+                値をフィールド名にします:  #focus: Name-A, red, Name-B, blue
+                        置き換え前: [{"name":"Name-A", "color":"red", "others":""}, {"name":"Name-B", "color":"blue", "others":""}]
+                        置き換え後: {"Name-A": "red", "Name-B": "blue"}
+                        コマンド: |
+                            echo '[{"name":"Name-A", "color":"red", "others":""}, {"name":"Name-B", "color":"blue", "others":""}]' | jq 'map({(.name): .color}) | add'
+                途中が以下の場合:
+                    "[]":
+                        実行例: |  #// jq  [配列の場所 | [ 抽出するフィールド名の CSV ] | @csv]  #search: Object Identifier-Index
+                            cat _output.json | jq '[.hits.hits[] | [._source.pref_id, ._source.city_id] | @csv]'
+                        実行例 (2): |
+                            $ cat _output.json | jq '[.hits.hits[] | [.fields.pref_id[0], .fields.city_id[0]] | @csv]'
+                            [
+                                "\"13\",\"13101\"",
+                                "\"13\",\"13106\""
+                            ]
+                        入力例 (2) >> ./_output.json ファイルの内容: |
+                            {
+                            "took" : 2,
+                            "timed_out" : false,
+                            "_shards" : {
+                                "total" : 1,
+                                "successful" : 1,
+                                "skipped" : 0,
+                                "failed" : 0
+                            },
+                            "hits" : {
+                                "total" : {
+                                "value" : 2,
+                                "relation" : "eq"
+                                },
+                                "max_score" : 0.18232156,
+                                "hits" : [
+                                {
+                                    "_index" : "museum",
+                                    "_type" : "_doc",
+                                    "_id" : "44Mix3oBqF1u4elR0bef",
+                                    "_score" : 0.18232156,
+                                    "fields" : {
+                                    "pref_id" : [
+                                        "13"
+                                    ],
+                                    "city_id" : [
+                                        "13101"
+                                    ]
+                                    }
+                                },
+                                {
+                                    "_index" : "museum",
+                                    "_type" : "_doc",
+                                    "_id" : "5IMix3oBqF1u4elR0beg",
+                                    "_score" : 0.18232156,
+                                    "fields" : {
+                                    "pref_id" : [
+                                        "13"
+                                    ],
+                                    "city_id" : [
+                                        "13106"
+                                    ]
+                                    }
+                                }
+                                ]
+                            }
+                            }
+                    .__Field__:
+                        cat _output.json | jq ".field"
+                    途中の配列要素:
+                        特定のフィールドの値を持つ配列要素:
+                            cat _output.json | jq '.__ArrayField__[] | select(.__FieldName__ == "__Value__")'
+            コンパクトにします:
+                - cat _output.json | jq --compact-output
+                - cat _output.json | jq --compact-output __Parameters__
+        概念:
+            基本フィルター:  #keyword: jq filters  #glossary: jq  #search: jq filters  #ref: https://jqlang.github.io/jq/manual/#Basicfilters
+                Identity:  #// .  #ref: https://jqlang.github.io/jq/manual/#Identity:.
+                    ピリオドだけの記述は、入力したものをそのまま返します。オブジェクトならルートに相当します
+                ObjectValueIterator:  #// .[]  #ref: https://jqlang.github.io/jq/manual/#Array/ObjectValueIterator:.[]
+                    ピリオドと [] は、配列のすべての要素を返します。JSON のルートが配列ならこれが必要です
+                        .[] | .__FieldName__
+                Object Identifier-Index:  #// .__FieldName__   #ref: https://jqlang.github.io/jq/manual/#ObjectIdentifier-Index:.foo,.foo.bar
+                    オブジェクトのフィールドをたどります。
+                        .__FieldName__
+                        .__FieldName__.__FieldName__
+                    配列のフィールドなら ObjectValueIterator ですべての要素を展開します。Pipe に渡しても渡さなくても構いません。
+                        .__FieldName__[].__FieldName__
+                        .__FieldName__[] | .__FieldName__
+                Pipe:  #// |  #ref: https://jqlang.github.io/jq/manual/#Pipe:|
+                    Pipe の左の出力が Pipe の右の Identity になります。
+                    .__FieldName__[] | .__FieldName__
+                Object Construction:  #// { }  #ref: https://jqlang.github.io/jq/manual/#ObjectConstruction:{}
+                    - { __FieldNameA__: __ObjectIdentifier-Index__ }
+                    - { (__ObjectIdentifier-Index__): __ObjectIdentifier-Index__ }
+    yq コマンド(YAML):  #keyword: Linux yq YAML,  yq
+        インストール:  #// 汎用  #ref: https://github.com/mikefarah/yq
+            sudo curl -L  -o /usr/local/bin/yq  https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64
+            sudo chmod +x  /usr/local/bin/yq
+        JSON に変換します:
+            yq eval -o=json ~/_example.yaml
+    wc コマンド:  #// Word Count  行数、単語数、バイト数  #keyword: wc, Linux wc, word line byte count,  行数、単語数、バイト数
+        サンプル:
+            $ wc file.txt
+            16 37 2813 file.txt  #行数、単語数、バイト数、入力したファイルパス
+        オプション: #ref: https://atmarkit.itmedia.co.jp/ait/articles/1611/07/news026.html
+            wc --lines file.txt
+            wc --bytes file.txt
+    iconv: #keyword: iconv, nkf  #// 文字コード変換。CentOS7 でも使えます。nkf は使えません
+        書式: iconv -f __InputCode__ -t __OutputCode__ __InputFile__
+        サンプル:
+            変換: echo "あ" | iconv -f UTF-8 -t UTF-16 > _tmp.txt  #// VSCode で開き文字コード（右下）を確認
+            grep: grep -rn  $(echo "キーワード" | iconv -f UTF-8 -t EUC-JP)  * | iconv -f EUC-JP -t UTF-8
+        シェルの現在の文字コード: echo $LANG
+        文字コード名:
+            UTF-8: UTF-8, UTF8
+            UTF-16: UTF-16, UTF16
+            Shift-JIS: SHIFT-JIS, SHIFT_JIZ, SJIS
+            EUC-JP: EUC-JP, EUCJP
+            JIS （ISO2022）: ISO-2022-JP, ISO2022JP
+    クリップボード: #keyword: Linux clipboard
+        クリップボードにリダイレクトします:
+            Linux: ありません
+            zsh:
+                - echo a | pbcopy
+                - pbcopy < /dev/null
+            VSCode: #keyword: Linux Visual Studio Code clipboard
+                clear コマンドで端末の内容をクリアします:
+                    clear
+                コマンドを実行します:
+                表示内容全体をコピーします:
+                    端末ビュー（右下）のタブの右の空白部分を右クリック >>
+                    端末ビュー（右下）のメイン部分を右クリック >>
+                    Select All >>
+                    端末ビュー（右下）のメイン部分を右クリック
+                クリップボードから テキスト エディター に貼り付けて、コマンド プロンプト など不要な部分を削除します:
+                    テキスト エディター ビューのタブの右の空白部分をダブルクリック >> 貼り付け >> 編集
+            その他 OS: #ref: https://stackoverflow.com/questions/749544/pipe-to-from-the-clipboard-in-a-bash-script
+        クリップボードの内容を表示します:
+            zsh: pbpaste
+    ディスクリプター:  #keyword: ディスクリプター, descriptor
+        - ファイルを識別・同定するために割り当てられる番号
+        - ファイルの構造や内容の要約
 プロセス, ジョブ:  #keyword: Linux job,  Linux process,  process  #glossary: Linux
     子プロセス: #keyword: child process
         バックグラウンド プロセスは、起動したシェルのプロセスの子プロセスになります。
         親プロセスを終了すると子プロセスも終了します。
         コマンドが使えるか → #search: command
+    ワーカープロセス: #keyword: worker process
+        リクエストごとに起動する場合:
+            ワーカー数 1の場合:
+                flock で簡単に実装できます  #search: flock
+            ワーカー数 2以上の場合: |
+                プロセス管理が必要です。
+                「起動して 202 を返す」部分は数行で書けます。手間がかかるのは次の4点で、これを外すと動いているように見えて壊れます。
+                ワーカーを跨ぐ: gunicorn/uWSGI は複数プロセスなので、ポーリングのリクエストが起動したワーカーに来る保証がない。Popen オブジェクトやメモリ上の dict は使えず、状態はファイル・DB・Redis に置く必要がある
+                ゾンビと巻き添え終了: 誰も wait() しないと子はゾンビとして残る。また Django ワーカーが再起動されるとプロセスグループごと殺される
+                バッファリング: 子の stdout をファイルにリダイレクトすると block buffering になり、4KB たまるか終了するまでログが1行も出ない
+                ログだけでは完了を判定できない: 正常終了・異常終了・SIGKILL がログ上で区別できないので、終了コードを別に記録する
+        リクエストごとに通信する場合:  #search: プロセス間通信
+        HTTP リクエスト のタイムアウト:
+            処理に時間がかかる場合、HTTP リクエストと処理を非同期にしなければなりません
+        実行ログのレスポンス:
+            進捗状況は、既存のスクリプトに進捗状況JSONファイルを出力するオプションを追加すれば、
+            非同期でフロントエンドに返すことが簡単にできます。
+        中断・再開:
+            SIGINT（Ctrl+C) での中断、（一度に実行する UI の場合の）再開は、要望が強ければ追加で実装すべきでしょう。
     パラメーター:  #keyword: Linux parameters
         全ての引数:  #search: Linux "$@"
         引数を一覧します: #search: bash arguments
@@ -384,6 +1721,7 @@
                     echo "e9: \${out} = ${out}"
                 }
                 e9
+        エラーを無視します:  #search: set -e ignore error
         パイプ: #keyword: pipe exit code  #// パイプを含むコマンドの終了コード
             $?: 最も右のコマンドの終了コード
             ${PIPESTATUS[@]}: #keyword: PIPESTATUS  #// zsh は ${pipestatus[@]}  #// 各コマンドの終了コード
@@ -479,6 +1817,8 @@
                     ...
         ps が使えない場合:
             cat /proc/*/comm
+                または
+            sudo dnf install -y  procps-ng
     pgrep: #// プロセス名からプロセスID を調べます
         書式: pgrep -f "__PartOfCommand__"
         サンプル:
@@ -530,10 +1870,17 @@
             #search: set -m
             #search: test CLI
         その他の kill 系コマンド:  #glossary: Linux
-            pkill:  #// 条件付き。プロセス名、ユーザID、グループID、セッションID、制御端末など
+            pkill: #keyword: pkill -f  #// 条件付き。プロセス名、ユーザID、グループID、セッションID、制御端末など
                 -f オプション: コマンドに入力した内容を検索対象にします
+                WSL2 の場合 >> Windows Git bash から実行する場合:
+                    -f を使う場合:
+                        wsl.exe  -d __Distro__ --  pkill -f '__PartOfCommaneLine__'
+                    -f を使わない場合:
+                        wsl.exe  -d __Distro__ --  ps -ef
+                            user1  __PID__  __PPID__  0 11:45 pts/0  00:00:01 ____ __PartOfCommaneLine__ ____
+                        wsl.exe  -d __Distro__ --  kill -9  "__PID__"
                 Git bash の場合:  #// pkill が使えません
-                    修正前: pkill -f "${pName}" 
+                    修正前: pkill -f "${pName}"
                     修正後:
                         #// ただし、Git bash の ps は入力したコマンドは表示されず、コマンドのパスだけ表示されます
                         local  killingPID=$(ps | grep "${pName}" | awk '{print $1}' | head -n 1)
@@ -555,6 +1902,8 @@
                 どれか1つ:
                     wait -n
                 サンプル:  #search: linux ampersand wait
+            子プロセスが終了しなくても wait から戻るケース:
+                SIGWINCH:  #search: SIGWINCH wait
         終了コード:
             指定した子プロセスの終了コード
             すでに終了していても取得できます
@@ -584,6 +1933,16 @@
                 CancelDeferKillProcessGroup を呼ぶ必要はありません
             親プロセス終了時:  #// 親プロセス終了時に子プロセスも終了します  #search: AtExitForDeferKillProcessGroup
             子プロセス終了時:  #// 子プロセスが終了したので登録を解除します  #search: CancelDeferKillProcessGroup
+    watch: #keyword: Linux watch command  #// 画面を上書きしながら、指定したコマンドの実行を繰り返します
+        サンプル: |
+            watch  -n 2  'top -b  -n 1  |  head  -n 17'
+                #// top の先頭 17行を上書き表示し続けます
+                #// Ctrl + C で終了します
+        上書き表示させない場合:  #// 次の行に表示する場合、watch コマンドにそのオプションはありません
+            while true; do  top -b  -n 1  |  head  -n 17;  sleep 2  ;done
+            while true; do  date '+%F %T';  free -h;  op -b  -n 1  |  head  -n 17;  sleep 2;  done  |  tee -a  ./_memory.log
+        オプション:
+            -n: 実行間隔（秒）
     timeout:  #// タイムアウトを設定してコマンドを実行します。ただし、シェルスクリプトでは Ctrl+C が効かなくなるようです。
         ターミナルに入力する場合: |
             timeout 5s  read -rs -p "Enter password: "  PASSWORD
@@ -726,8 +2085,8 @@
     top: #keyword: Linux top,  Linux CPU 使用量 load top command
         Top 3:
             コマンド:
-                date;  top -bn 1 | grep CPU -A 3
-            出力例: |  #// キーワード CPU は強調表示されます 
+                date;  top -b  -n 1 | grep CPU -A 3
+            出力例: |  #// キーワード CPU は強調表示されます
                 Wed Dec 27 13:16:09 JST 2023
                 _ PID USER      PR  NI    VIRT    RES    SHR S %CPU %MEM     TIME+ COMMAND
                     1 root      20   0  127992   6660   4164 S  0.0  0.1   0:02.38 systemd
@@ -747,7 +2106,28 @@
                     1 root      20   0  127992   6660   4164 S  0.0  0.1   0:02.38 systemd
                     2 root      20   0       0      0      0 S  0.0  0.0   0:00.00 kthreadd
                     4 root       0 -20       0      0      0 S  0.0  0.0   0:00.00 kworker/0:0H
-                    ...                                                   
+                    ...
+        １つのプロセスを監視し続ける:
+            top -b  | grep --line-buffered  __KeyWord__ | while read -r line; do     echo "$( date )  ${line}"; done
+        上位10件を監視し続ける:
+            watch  -n 2  'top -bc  -n 1  |  head  -n 17'
+            while true; do  top -bc  -n 1  |  head  -n 17;  sleep 2  ;done
+            #search: Linux watch command
+        オプション:
+            -b: バッチ モード。Non-Interactive モード。 表示を上書きせず、次の行に出力します
+            -c: プロセスの起動コマンドの引数も表示します
+            -n: 調査回数
+    iotop: #keyword: Linux iotop,  Linux I/O 使用量 load top command
+        コマンド例:
+            iotop  -b  -t  -oP  -d 5  |  cut  -c -160
+            iotop -btoP  -d 5  |  cut  -c -160
+        オプション:
+            -b: バッチ モード。表示を上書きせず、次の行に出力します
+            -d 5: 調査間隔（秒）
+            -o: I/Oを実行しているプロセスだけを表示します
+            -P: プロセスのみ表示します。スレッドは表示しません
+            -t: 時刻を表示します
+            cut -c -160: 行頭から 160文字以降を削除します。長いコマンドラインで表示が埋め尽くされないようにします
     vmstat: #keyword: vmstat  #// メモリーの使用量や I/O の使用量をウォッチします
         コマンド:
             _: vmstat -w -t 2
@@ -954,6 +2334,7 @@
             -   date --iso-8601=seconds  |  sed "s/:/_/g"  #// 2023-10-26T12_34_56+09_00
             -   date --iso-8601=date     #// 2023-10-26
             -   date +"%Y-%m-%dT%H"
+            -   date +"%Y-%m-%dT%H:%M:%S.%N%z"  #// 2025-05-05T15:55:55.458002530+0900  #search: StartMicroseconds
         設定: sudo date -s "2023-10-26T12:34:56"
         計算: #search: bash 日時 計算
         比較: #search: bash compare date time
@@ -967,6 +2348,9 @@
         英語形式:
             date +"%b %d %Y %H:%M:%S"
         他の書式:  #search: strftime format
+    EPOCHREALTIME:  #// マイクロ秒レベル
+        #// requests bash 5.0 or later.
+        指定した範囲の処理時間の合計:  #search: StartMicroseconds
     time: #keyword: time,  Linux time  #// コマンドの実行時間
         基本: time __CommandName__ __Parameters__
         オプション:
@@ -992,6 +2376,7 @@
             (%R): 実際の時間
             (%U): ユーザー モード でのCPU実行時間
             (%S): システム モード でのCPU実行時間
+        タイムアウト:  #search: Linux timeout
     faketime: #keyword:  #// 現在日時を指定した日時で実行します
         インストールします:
             sudo dnf install -y  libfaketime
@@ -1053,7 +2438,10 @@
                 top または htop: プロセスごとのCPU使用率やメモリ使用量などをリアルタイムで表示します。
                 vmstat: 仮想メモリの統計情報を表示します。
                 iostat: 入出力統計を表示します。
-            時間計測:  #search: Linux time
+            時間計測:
+                time:  #search: Linux time  #search: Linux time
+                StartMicroseconds:  #search: StartMicroseconds
+                EPOCHREALTIME: #search:
             CPUの性能:
                 mpstat: CPUごとの統計を表示します。
                 lscpu: CPUの情報を表示します。
@@ -1122,6 +2510,10 @@ bash: #keyword: bash  #// Bourne Again Shell
                 mkdir -p ~/bin
                 echo "echo Hello, world!" > ~/bin/example-sh
                 example-sh
+        コメント: |
+            _   #__Comment__
+            _   #region_____    ... endregion まで折りたたむことができます
+            _   #endregion
         制御構文:  #search: bash if
         チュートリアル: #keyword: shell script tutorial, bash script language training
             参考:  #ref: https://go-tour-jp.appspot.com/welcome/1
@@ -1256,8 +2648,10 @@ bash: #keyword: bash  #// Bourne Again Shell
             #ref: ${typrm_files}/Qiita下書き/15_BashDebug/15_BashDebug.md  #ref: https://qiita.com/Takakiri/items/41d0d1ed67e9505598a1#u5-デバッガーを起動します
             Bash IDE: #keyword:  #// パンくずリスト、定義へのジャンプなど
                 #ref: https://marketplace.visualstudio.com/items?itemName=mads-hartmann.bash-ide-vscode
+                Bash IDE 不要なもの:
+                    折りたたみ機能（#region も含む）は Bash IDE 不要です。
                 不具合:
-                    function へのジャンプ:
+                    function へのジャンプ:  #ref: https://github.com/bash-lsp/bash-language-server/issues/1109
                         関数定義の最初に function があると、その関数へジャンプできなくなる
                     test のパンくずリスト:
                         test  "${exitCode}" == 0
@@ -1461,7 +2855,7 @@ bash: #keyword: bash  #// Bourne Again Shell
                         カレント フォルダー: #search: cd this file folder  #search: cd $0
                     _Dbg_DEBUGGER_LEVEL 環境変数: 空でなければ、デバッガーに接続しています
                 関連 >> set -x:
-                関連 >> pp: |  #keyword: bashlib pp,  pp  #// デバッグ用表示。複数行の値も表示できます
+                関連 >> pp: |  #keyword: bashlib pp,  pp,  bashlib dd,  dd  #// デバッグ用表示。複数行の値も表示できます。dd は バイナリ ダンプ します
                     #section: Debug
 
                     function  pp() {
@@ -1538,6 +2932,20 @@ bash: #keyword: bash  #// Bourne Again Shell
                             printf "%q\n" "${value}"  >&2  #// escape format
                         fi
                     }
+
+                    function  dd() {
+                        # pp
+                        #     Debug binary dump
+                        # Example:
+                        #     pp "$data"
+                        #     pp "$data" data
+                        local  value="${1-""}"  #// "${1-""}" means that "$1" default is "".
+                        local  variableName="${2-""}"  #// "${1-""}" means that "$1" default is "".
+                        if [ "${variableName}" != "" ]; then  variableName=" ${variableName}"  ;fi  #// Add spaces
+
+                        echo  "@@@${variableName} -------- $( GetCodePosition 1 ) ---------------------------"  >&2
+                        printf  '%s'  "${value}"  |  od -tx1c  >&2
+                    }
         bashdb: #keyword:
             Command index: #ref: https://bashdb.sourceforge.net/bashdb.html#Command-Index
         breadcrumb: #keyword: shell script breadcrumb,  bash breadcrumb  #ref: ${GitHub}/breadcrumb/breadcrumb.sh
@@ -1545,6 +2953,7 @@ bash: #keyword: bash  #// Bourne Again Shell
             ログのサンプル: |  #focus: Main
                 #breadcrumb: 2000-01-01T00:00:00.000000000+0900 (PID=3436) setup.sh >> Main >> SetUpVMs
             ログのツリー表示:  #keyword: tree-breadcrumb
+                （関連）: region タグを使う Log Outliner を使うほうを推奨します
                 開く:  #ref: ${GitHub}/breadcrumb/tree-breadcrumb
                 ログのサンプル:  #ref: ${GitHub}/breadcrumb/tree-breadcrumb/test/1.log.answer.yaml
             テスト名を付ける: #keyword: breadcrumb test name  #ref: ${GitHub}/MyPrivateCode/bash/test-cli/test-cli.sh#GetTestNameStartAtOption()
@@ -1553,6 +2962,13 @@ bash: #keyword: bash  #// Bourne Again Shell
                 設定サンプル:
                     スクリプト起動:  EACH_BREADCRUMB="bash  ${PWD}/_watch.sh"  __Command__  #ref: ${GitHub}/breadcrumb/watch.sh
                     変数の値の表示:  EACH_BREADCRUMB='eval  echo  " @@@ PWD = ${PWD}"'  __Command__
+                ssh や wsl コマンドが使われる場合:  #// スクリプト内で ssh や wsl コマンドを使っている場合
+                    サンプル1:
+                        wsl -d ${DistroName}  EACH_BREADCRUMB="${EACH_BREADCRUMB}"  __Command__
+                    サンプル2: | #search: WSLENV  #// WSLENV に変数名（コロン区切り）を指定すると、WSL 環境にその名前の環境変数の値を渡します。
+                        export  EACH_BREADCRUMB="${EACH_BREADCRUMB}"
+                        export  WSLENV="EACH_BREADCRUMB:${WSLENV}"  #// export を付けること
+                        wsl -d ${DistroName}  __Command__
                 ログ サンプル:  #ref: ${GitHub}/breadcrumb/log#EACH_BREADCRUMB
             --new-start オプション:
             サブ ジョブ 対応: #keyword: sub job breadcrumb,  bash sub job,  --sub-job  #search: Linux job  #// サブ ジョブ としてプロセスを起動して、処理を並列に進めるときの、開始位置
@@ -1662,6 +3078,7 @@ bash: #keyword: bash  #// Bourne Again Shell
         関連:
             カレント フォルダー >> シェル スクリプト の最初:  #search: カレント フォルダー  #search: ThisScriptFullPath
             PowerShell から Bash スクリプトを起動します:  #search: PowerShell bash script
+            Python をコマンドにします:  #search: Python script
     bash コマンド: #keyword: bash command  #// シェバンを無視して、bash から起動します。 ~/.bash_profile などを読み込んで実行します
         bash __ShellScript__:
             シェルスクリプトに実行属性が付いていなくても、シェルスクリプトを実行します
@@ -1689,13 +3106,17 @@ bash: #keyword: bash  #// Bourne Again Shell
             #ref: ${programming}/スクリプト/シェルスクリプト/シェルスクリプト.svg#read_stdin
             #// ❗ 注意： Git bash の場合、trap EXIT が有効な間、read コマンドは何も実行しなくなってしまいます。 ❗ #search: sleep infinity UI
             #// -e オプション: プロンプトが消えずに表示されるようになります。ヒストリは未確認
+        バックグラウンド ジョブ に入力させる場合: #keyword: bash background pause read,  /mnt/c/Users/Public/input_to_WSL.txt
+            #search: ReadNextLineFromWslHost
         エラーで止めます:
             Error  "user stop"
             #// ❗ 注意： trap EXIT が有効な間は、次のテストなどを続行します。そうしたくない場合は #search: sleep infinity UI
         永遠に止まります: #keyword: sleep infinity UI
             (echo  "$ sleep infinity";  sleep infinity)
         パスワードを変数に設定します: |  #keyword: bash input password
-            read -rs -p "Enter GPG file passphrase: "  GPG_FILE_PASSPHRASE
+                GpgFilePassPhrase=""  &&  read -rs -p "Enter GPG file passphrase: "  GpgFilePassPhrase  ;  echo  "(length=${#GitLabAccessToken})"
+            #template__: __Variable__=""  &&  read -rs -p "__Message__: "  __Variable__  ;  echo  "(length=${#__Variable__})"
+            #// && の左は、変数に代入することを明示するためと、検索できるようにするためのコードです
         入力を自動化します:  #search: Linux expect
         リダイレクトされる入力を変数へ:  #search: Linux bash stdin
     パイプとパラメーターの両対応: #keyword: bash pipe and arguments,  bash TargetPaths  #// ファイルのパスなど
@@ -1739,7 +3160,7 @@ bash: #keyword: bash  #// Bourne Again Shell
         指定:  #// ユーザー向け  #search: command line options
         #↓ スクリプト内
         引数をループします:  #search: bash arguments loop  #// オプションではない
-        解析:  #// 開発者向け  #search: Linux flag option shift
+        解析: #keyword: parse bash options  #// 開発者向け  #search: Linux flag option shift
             超シンプル版:
                 if [ "$1" == "--in-remote" ]; then
                     Options_InRemote="yes"
@@ -1853,14 +3274,13 @@ bash: #keyword: bash  #// Bourne Again Shell
                             出力:
                                 Unknown option --unknown
                             （共通）終了コード: 1
-                サンプル >> フルセット: #keyword: Options_AllArguments
+                サンプル >> フルセット: #keyword: AllArguments,  旧 Options_AllArguments
                     ~/bin/_try_option.sh : |  #// 末尾は .sh でなくても構いません
                         PositionalArgs=()
-                        Options_AllArguments=()
+                        AllArguments=( "$@" )
                         while [[ $# -gt 0 ]]; do
-                            Options_AllArguments+=("$1")
                             case $1 in
-                                -s|--search-path)  Options_SearchPath="$2"; if [ "$2" == "" ]; then Options_SearchPath="empty"; fi; Options_AllArguments+=("$2"); shift; shift;;  #// The value after space
+                                -s|--search-path)  Options_SearchPath="$2"; if [ "$2" == "" ]; then Options_SearchPath="empty"; fi; shift; shift;;  #// The value after space
                                 -s=*|--search-path=*) ARG="$1";  Options_SearchPath="${ARG#*=}"; unset ARG; shift;;  #// The value after equal
                                 #// -\? ... -? にマッチします
                                 --flag)  Options_Flag="yes"; shift;;  #// Without value
@@ -2132,7 +3552,12 @@ bash: #keyword: bash  #// Bourne Again Shell
                         if [[ "__String__" =~ __RegularExpression__ ]]; then  #// =~ operator is faster than grep command.
                     #// [[ ]] であること。[ ] ではありません
                     #// '__RegularExpression__' のように ' ' や " " で囲むと正しく動きません
+                    #// __RegularExpression__ に ${Variable} のように変数を指定できます
                     #// " " で囲まなくても空白 2つは 1つになりません。Word splitting が起こらないからです。
+                マッチしない条件:
+                        if ! [[ "__String__" =~ __RegularExpression__ ]]; then  #// =~ operator is faster than grep command.
+                    #// if [[ ! "__String__" =~ __RegularExpression__ ]] は非推奨。一般的らしい（優先順位的に問題ない）が、誤読の余地があるため
+                    #// [ ! -f file ] の名残説、if ( ! ( ____ )) のように ( ) の中に書きたい説
                 行頭のマッチ: #keyword: =~ ^ 行頭のマッチ  #// =~ 演算子は各行で判定しないので GrepCaret が必要です。
                     サンプル: |
                         GrepCaret=$'(^|\n)'  #// Match line start (grep "^") using =~ operator
@@ -2176,7 +3601,7 @@ bash: #keyword: bash  #// Bourne Again Shell
                     echo "__String__" | grep -E "__RegularExpression__"  &&  found="${True}"
                     if [[ "${found}" == "${True}" ]];
                 #ref: https://unix.stackexchange.com/questions/340440/bash-test-what-does-do
-            部分マッチ, glob パターン:  #keyword: bash string includes,  bash glob ==,  shellcheck disable=SC2053,  bash  string 高速 部分マッチ
+            部分マッチ, glob パターン:  #keyword: bash string includes,  bash glob ==,  #shellcheck disable=SC2053,  bash  string 高速 部分マッチ
                 サンプル: if [[ "${__Variable__}" == *"__Keyword__"* ]]; then  #shellcheck disable=SC2053
                     #// if echo "${__Variable__}" | grep -o -F "__Keyword__"; then より高速です
                 glob パターン になる部分:
@@ -2199,7 +3624,7 @@ bash: #keyword: bash  #// Bourne Again Shell
                     不適合:
                         #// glob pattern  #shellcheck disable=SC2053    ... 同じ行に他のコメントを書くことはできません
                         #shellcheck disable=SC2053  #// glob pattern    ... 同じ行に他のコメントを書くことはできません
-            大小比較, 数値の比較: #keyword: bash compare,  bash if number 数値比較  #// == は文字列比較、-eq または (( "010" == "10" )) は数値比較です。(( "010" == "10" )) は真です
+            大小比較, 数値の比較: #keyword: bash compare,  bash if (( )) number 数値比較  #// == は文字列比較、-eq または (( "010" == "10" )) は数値比較です。(( "010" == "10" )) は真です
                 整数:
                     書式A: if (( ${var} >= 0 )); then   #// ==, != >, <, >=, <=
                     書式B: if [ "${var}" -gt 0 ]; then  #// -eq, -ne, -gt, -lt, -ge, -le  #ref: https://ez-net.jp/article/C6/ujTO-ZZP/gpA8CS0xkbhq/
@@ -2274,32 +3699,36 @@ bash: #keyword: bash  #// Bourne Again Shell
                         #search: bashlib Compare
                 （関連）:  #search: bash 日時 計算
             有無, -v:  #keyword: bash if -v
-                定義済み判定:
-                    if [[ -v type ]]; then
-                未定義判定:
-                    if [[ -v type ]]; then
-                未定義、または空文字列:  #keyword: bash if -z
-                    if [ -z type ]; then
+                bash 4.2 以降:
+                    定義済み判定:
+                        if [[ -v __VariableName__ ]]; then
+                    未定義判定:
+                        if [[ -v __VariableName__ ]]; then
+                    未定義、または空文字列:  #keyword: bash if -z
+                        if [ -z __VariableName__ ]; then
+                mac (bash 3.2):  #// mac と Linux の両方に対応する場合
+                    変数の未定義や set -e を使わないようにして、if [[ -v __VariableName__ ]]; then を書くないようにします
+                    #// if で分岐させて実行させないようにすることはできません。if false のブロックの中に if [[ -v ____ ]] があるだけで起動時にエラーになるからです
             ファイルの有無: #keyword: bash file exists  #ref: ${programming}/スクリプト/シェルスクリプト/シェルスクリプト.svg#bash_cond
-                - if [ -e "${HOME}/NoFiFle" ];then  #// ファイル、または、フォルダーが存在するとき。シンボリック・リンクでは、リンク先が存在しないときは偽
-                    #// ワイルドカードも使えます  #search: bashlib ExistsByWildcard
-                - if [ ! -e "FolderA" ];then  #// exists  #// ファイル、または、フォルダー、または、リンク先が存在しないとき
-                - if [ -d "FolderA" ];then  #// directory exists  #// フォルダー、またはフォルダーへのリンクが存在するとき
-                - if [ -f "FileA" ];then  #// file exists  #keyword: bash if -f  #// ファイル、またはファイルへのリンクが存在するとき
-                - if [ -L "FileA" ];then  #// シンボリックリンクが存在するとき・リンク先が存在しなくても真
-                - if [ -r "FileA" ];then  #// 読み取り可能
-                - if [ -w "FileA" ];then  #// is not read only  #// 書き込み可能
-                - if [ "FileA" -nt "FileB" ];then  #// FileA のほうが新しいとき
-                - if [ "FileA" -ot "FileB" ];then  #// FileA のほうが古いとき
-                #以下、書きかけ
-                - -x`: 実行可能 `#// is executable`
-                - -s`: サイズが0より大きい `#// file size is larger than 0`
-                - -L`: シンボリックリンク `#// is symbolic link`
-                - -nt`: newer than (*XSI拡張) `#// is newer than`
-                - -ot`: older than (*XSI拡張) `#// is older than`
-                - -ef`: 同じファイル (*XSI拡張) `#// is same file pointed by symbolic link`
-                #// 上記以外にも、デバイスファイルなど、他の種類もあります。
-                #search: IsEmptyFolder
+                    - if [ -e "${HOME}/NoFiFle" ];then  #// ファイル、または、フォルダーが存在するとき。シンボリック・リンクでは、リンク先が存在しないときは偽
+                        #// ワイルドカードも使えます  #search: bashlib ExistsByWildcard
+                    - if [ ! -e "FolderA" ];then  #// exists  #// ファイル、または、フォルダー、または、リンク先が存在しないとき
+                    - if [ -d "FolderA" ];then  #// directory exists  #// フォルダー、またはフォルダーへのリンクが存在するとき
+                    - if [ -f "FileA" ];then  #// file exists  #keyword: bash if -f  #// ファイル、またはファイルへのリンクが存在するとき
+                    - if [ -L "FileA" ];then  #// シンボリックリンクが存在するとき・リンク先が存在しなくても真
+                    - if [ -r "FileA" ];then  #// 読み取り可能
+                    - if [ -w "FileA" ];then  #// is not read only  #// 書き込み可能
+                    - if [ "FileA" -nt "FileB" ];then  #// FileA のほうが新しいとき
+                    - if [ "FileA" -ot "FileB" ];then  #// FileA のほうが古いとき
+                    #以下、書きかけ
+                    - -x`: 実行可能 `#// is executable`
+                    - -s`: サイズが0より大きい `#// file size is larger than 0`
+                    - -L`: シンボリックリンク `#// is symbolic link`
+                    - -nt`: newer than (*XSI拡張) `#// is newer than`
+                    - -ot`: older than (*XSI拡張) `#// is older than`
+                    - -ef`: 同じファイル (*XSI拡張) `#// is same file pointed by symbolic link`
+                    #// 上記以外にも、デバイスファイルなど、他の種類もあります。
+                    #search: IsEmptyFolder
             何もしない: #keyword: bash if no operation,  bash if dummy  #// 条件分岐した先で何も処理をしない場合
                 bashlib >> NoOperation:  #search:
                 echo:
@@ -2352,11 +3781,21 @@ bash: #keyword: bash  #// Bourne Again Shell
                         -   ./test-cli  #// 全てのテストを実行します
                         -   ./test-cli --test "__TestName__"  #// 1つのテストを実行します。短いオプションは -t
                         -   ./test-cli --list  #// テスト名を一覧します。短いオプションは -l
-                    コード:  #keyword: test-cli.sh  #ref: ${GitHub}/MyPrivateCode/bash/test-cli/test-cli.sh
+                    コード: #keyword: test-cli.sh  #ref: ${GitHub}/MyPrivateCode/bash/test-cli/test-cli.sh
                     テスト:  #ref: ${GitHub}/MyPrivateCode/bash/test-cli/_test-of-test-cli.sh
                 テスト結果の収集:
                     #search: EchoTestResultBreadcrumb
                     #search: EchoEndOfTest
+                テスト ログ リポジトリ: #keyword: test log reposiroty  #// テストの結果のログをリポジトリにアップロードします。本体にログを入れないこと
+                    URL: https://____/test-log
+                    ブランチ: YYYY-MM  #// 古いブランチを消せばディスクを圧迫しません
+                    コミット メッセージ: __TestName__ YYYY-MM-DD error=__Count__
+                    ファイル:
+                        #// __TestName__ ごとに
+                        - README  #// 何のテストのログか
+                        - サマリー
+                        - 全ログ zip
+                        - その他
                 （その他テスト一般）:  #search: bash shell script test
             And, Or 判定: #keyword: bash and or  #//  && || が推奨。-a, -o は公式に非推奨になりました
                 推奨:
@@ -2846,8 +4285,11 @@ bash: #keyword: bash  #// Bourne Again Shell
                                 set -o functrace  #// same as "set -T"
                             fi
                     SIGWINCH:  #// 端末のウィンドウサイズ変更
+                        wait の動き: #keyword: SIGWINCH wait
+                            SIGWINCH のハンドラーのデフォルト動作は何もせず、子プロセスも終了しないですが、
+                            親プロセスの wait はリターンします。
                 #ref: ${programming}/スクリプト/シェルスクリプト/シェルスクリプト.svg#trap
-        set -e: #keyword: bash set -e
+        set -e: #keyword: bash set -e  #// 自動エラー終了
             基本:  #// 終了コードが 0 以外のときは exit $? と同じ動作も行われます（中断します）
                 学習用サンプル: |  #focus: set -e,  false
                     #!/bin/bash
@@ -2880,6 +4322,9 @@ bash: #keyword: bash  #// Bourne Again Shell
                 GitHub Actions: 有効
                 GitLab CI:      無効  #search: GitLab CI set -e
                 Jenkins:        無効
+            エラーを || true で無視します: #keyword: set -e ignore error
+                __Command__  ||  true
+                ( __Function__ )  ||  true
             パイプと || true の組み合わせ: |
                 (grep a b.txt || true) | wc -l
                     または
@@ -3137,7 +4582,7 @@ bash: #keyword: bash  #// Bourne Again Shell
     グループ コマンド: #keyword: bash group commands,  bash { }  #// 括弧で囲まれた部分のコマンドは、現在のシェルで実行します
         書式:
             test  "${TOKEN}" != ""  ||  { echo "❌ TOKEN is not set." >&2  &&  exit 1; }   #// } の左にセミコロンが必要です。{ の右に空白が必要です
-    サブシェル: #keyword: bash sub shell,  sub shell,  サブシェル bash ( )  #// 括弧で囲まれた部分のコマンドは、サブシェル（プロセス）で実行します
+    サブシェル: #keyword: bash sub shell,  sub shell,  サブシェル bash ( )  #// 括弧で囲まれた部分のコマンドは、サブシェル（プロセス）で実行します。環境変数の値が戻ります
         書式:
             -   (__SubShell__)  #// 括弧で囲まれた部分のコマンドは、サブシェルで実行されます
             -   __SubShell1__ | __SubShell2__  #// パイプを使うと、サブシェルで実行されます  #search: Linux pipe let
@@ -3343,6 +4788,86 @@ bash: #keyword: bash  #// Bourne Again Shell
             参考:
                 シンボリックリンクで共有されています…を正しく調べる方法: #ref: https://qiita.com/Takakiri/items/eb757eb11cdd6f8303d0
             関連: #search: symbolic link
+    トラブルシューティング (シェル スクリプト): #keyword: bash trouble
+        スクリプトの最後から戻らない: #keyword: bash script 終わらない 戻らない
+            #focus: tee,  6734,  11:45:38,  6802,  7848,  180388635580
+            ps コマンド: |  #// 以下は STIME（起動時刻）でソートしています（手動）
+                $ ps -ef
+                    UID   PID   PPID  TTY   STIME    COMMAND
+                    ____  6734     1 cons1  11:37:43 /usr/bin/bash
+                    ____  6802  6734 cons1  11:38:05 /usr/bin/tee
+                    ____  7832     1 cons1  11:45:38 /usr/bin/bash
+                    ____  7848  7832 cons1  11:45:39 /c/WINDOWS/system32/wsl
+                    ____  8055     1 cons2  12:34:24 /usr/bin/bash
+                    ____  8101  8055 cons2  12:34:34 /usr/bin/ps
+                    ____   595     1 cons0  19:36:56 /usr/bin/bash
+            /proc/____/fd: |  #// Git bash (Linux) のプロセスのみ内容が表示されます。 wsl コマンドに対して「fd の内容」は表示されません
+                $ ls -l  /proc/6802/fd  /proc/7832/fd
+                    /proc/6802/fd:
+                        total 0
+                        lrwxrwxrwx 1 ____ 1049089 0 Nov  6 12:38 0 -> 'pipe:[180388635580]'|
+                        lrwxrwxrwx 1 ____ 1049089 0 Nov  6 12:38 1 -> /dev/cons1
+                        lrwxrwxrwx 1 ____ 1049089 0 Nov  6 12:38 2 -> /dev/cons1
+                        lrwxrwxrwx 1 ____ 1049089 0 Nov  6 12:38 3 -> ____.log
+                    /proc/7832/fd:
+                        total 0
+                        lrwxrwxrwx 1 ____ 1049089 0 Nov  6 12:38 0 -> /dev/null
+                        lrwxrwxrwx 1 ____ 1049089 0 Nov  6 12:38 1 -> 'pipe:[180388635580]'|
+                        lrwxrwxrwx 1 ____ 1049089 0 Nov  6 12:38 2 -> 'pipe:[180388635580]'|
+                        lrwxrwxrwx 1 ____ 1049089 0 Nov  6 12:38 3 -> 'pipe:[193273547720]'|
+            /proc/____/cmdline: |  #// Windows のコマンドの起動コマンドも表示できます。サブシェルでは、元のプロセスのコマンドが表示されます
+                $ tr '\0' ' '  < /proc/7832/cmdline;  echo
+                    /bin/bash develop-vm/install-dev.sh
+                $ tr '\0' ' '  < /proc/7848/cmdline;  echo  #// wsl に渡した引数
+                    C:\WINDOWS\system32\wsl.exe -d Rocky8 -- bash -lc "cd ~/repositories  &&  python3 -m http.server 8188"
+            #↓ 分かること
+            プロセスの関係（総合）: |
+                [6734 /usr/bin/bash] cons1  対話の Git Bash
+                ├─ (6801 install-dev.sh 本体)  終了済み
+                │    └─ [7832 /usr/bin/bash] PPID=1  11:45:38 起動  ← 本体が fork したサブシェル (親の終了で PPID が 1 に)
+                │         └─ [7848 wsl.exe]  11:45:39 起動          ← Windows ネイティブのプログラム
+                └─ [6802 /usr/bin/tee]  11:38:05 起動  ← 6801 と同時に起動。EOF 待ち
+            tee を起動したプロセス: PPID から 6734  #focus: 6734
+            (&) で起動した job コマンド:  #focus: 0 -> /dev/null
+                非対話であるため stdin (0) は /dev/null になります
+            tee のパイプの送信元:  #focus: 180388635580,  1 ->,  2 ->
+                番号: 1 => (stdout), 2 => (stderr)
+                もし、1 -> が pipe の ID になっていなったら:
+                    関数に & を付けず、その関数の中で wsl などの Windows コマンドを実行していた場合は、
+                    おそらく、対応する pipe の ID は表示されません。
+                    すべての /proc/____/cmdline を見てください。
+            シェルが直接起動した __Command__ | tee の __Command__ のプロセスか存在しているかどうかを確認します:
+                シェルの PID を調べます:  #focus: PPID
+                    tee の PPID（親PID）を調べます: |
+                        $ ps -ef
+                            UID     PID    PPID  TTY    STIME     COMMAND
+                            user1   960    892   cons0  11:42:54  /usr/bin/tee
+                以下に該当するプロセスが表示されるかどうかを調べます:
+                    __Command__ の PPID（親PID）を調べます: |
+                        $ ps -ef
+                            UID     PID    PPID  TTY    STIME     COMMAND
+                            user1   1231   892   cons0  11:42:54  __Command__
+                #// PPID が同じ __Command__ がないときは、直接起動したプロセスは終了した、となります
+            親プロセスが終了しているが存在しているプロセスかどうかを確認します:
+                PPID が 1 のプロセスは、親プロセスが終了している可能性が高いです:
+                    $ ps -ef
+                        UID     PID    PPID  TTY    STIME     COMMAND
+                        user1   1231   1     cons0  11:42:54  __Command__
+            送信元のコマンド:  #focus: 180388635580,  7832,  7848
+                パイプ 180388635580 を持つプロセス（& や | を付けて呼び出した関数のサブシェル）7832 は、
+                元のプロセスのコマンドが表示されます。関数名や引数は表示されません。
+                通常の関数呼び出しは、サブシェルを作りません。
+                サブシェルの子プロセス 7848 の出力もパイプへ送信します。
+                    時間 →
+                6801 本体 bash ───────────────────────────────────── (スクリプトの続きを実行し、終了)
+                │ fork (&)
+                └─ 7832 bash (wsl を呼ぶ関数・サブシェル・6801 の複製) ──── wsl.exe の終了を待つ ───────────
+                        │ fork
+                        └─ 7848 bash (wsl コマンド・7832 の複製) ─exec→ 7848 wsl.exe ───（終了を待たない）
+            プロセスを特定する:
+                怪しいプロセスを 1つずつ強制終了させます:  #// 強制終了したときにスクリプトから戻ったら、そのプロセスが原因です
+                    wsl.exe  -d Rocky8 -- pkill -f  'http.server 8188'
+                    #search: pkill -f
 bashlib:  #keyword: bashlib  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh
     ファイル:
         新規 bashlib: #keyword: bashlib2  #ref: ${GitHub}/Snippets/for-bash/base/bashlib2/bashlib2/bashlib_min.sh
@@ -3423,6 +4948,7 @@ bashlib:  #keyword: bashlib  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/singl
                         }
                     EchoFromStrictCSV: #keyword: EchoFromStrictCSV, GetInitialSpacedCSV  #// strict CSV から , の右に空白がある CSV に変換します
                         echo  "$input" | sed 's/,/, /g'
+                    配列に入れる, ループ:  #search: bash CSV to array  #// ループするときは、配列に入れてから  #search: Linux bash array loop
                 簡易配列版:
                     #// 要素にコンマを含めることはできません
                     CSV → 配列:
@@ -3434,6 +4960,7 @@ bashlib:  #keyword: bashlib  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/singl
                 厳密版: GetCSVColumn, ShiftCSV, GetCSVNextColumnIndex
             コピー: CreateOrExpected, RsyncToTemporary, RsyncFromTemporary
             存在: ExistsByWildcard, IsEmptyFolder
+            ネットワーク: GetDownloadFileSize
             内容:  #search: bashlib string
             ディスク: GetCDriveFreeSizeKB
         ファイル名:
@@ -3459,7 +4986,7 @@ bashlib:  #keyword: bashlib  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/singl
         WSL: ShowWslHelp, CheckDebugDistroOfWSL
         Ansible: LoadAnsibleHosts
         Python: CreatePythonVenv
-        ネットワーク: GetIpAddress, AddKnownHost, CheckKnownHost, RemoveOldKnownHost
+        ネットワーク: GetIpAddress, AddKnownHost, CheckKnownHost, RemoveOldKnownHost, GetDownloadFileSize
         その他: NoOperation
     関数 >> その他 ABC 順: #keyword: bash library bashlib  #glossary: bashlib
         AddKnownHost:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/centos7/install.sh#function  AddKnownHost
@@ -3548,7 +5075,9 @@ bashlib:  #keyword: bashlib  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/singl
             SetBreadcrumb: #search:
             旧: EchoSection, EchoSubTest
         EchoWithIndent:  #search:
+        EnableGitVersionControl:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  EnableGitVersionControl
         EncryptGitProject:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  EncryptGitProject
+        EndMicroseconds:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  EndMicroseconds
         EndOfTest:  #ref: ${GitHub}/MyPrivateCode/bash/test-cli/test-cli.sh#function  EndOfTest()
             #search: EchoEndOfMain
         EndsWith: #ref: ${GitHub}/locommit/bin/locommit#function  EndsWith
@@ -3624,12 +5153,14 @@ bashlib:  #keyword: bashlib  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/singl
         GetCurrentShellOptions:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#GetCurrentShellOptions()
         GetCSVColumn:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  GetCSVColumn
         GetCSVNextColumnIndex:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  GetCSVNextColumnIndex
+        GetCurrentGitCommitID:  #ref: ${GitHub}/back-up-local-settings/bin/back-up-files#function  GetCurrentGitCommitID()
         GetCurrentGitBranch:
             ワーキング フォルダー の引数あり版:  #ref: ${GitHub}/back-up-local-settings/bin/back-up-files#function  GetCurrentGitBranch()
             引数なし版:
                 コマンド（推奨）:  #search: git branch --show-current
                 bashlib:  #ref: ${GitHub}/MyPrivateCode/bash/git-hooks/pre-commit#function  GetCurrentGitBranch
         GetDockerComposeMajorVersion:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/GoCD/tasks.sh#function  GetDockerComposeMajorVersion
+        GetDownloadFileSize:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  GetDownloadFileSize
         GetEpochTimeStamp:  #search: bash compare date time  #ref: ${GitHub}/MyPrivateCode/bash/normalize-iptables/diff-iptables.sh#function  GetEpochTimeStamp()
             if Compare " $(GetEpochTimeStamp "__FilePath__") > $(GetEpochTimeStamp "__FilePath__") "; then
         GetFileSizeIn7z:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#GetFileSizeIn7z()
@@ -3709,7 +5240,7 @@ bashlib:  #keyword: bashlib  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/singl
         MultiLineText:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/GoCD/service_example/test.sh#function  MultiLineText
             $'\n' が使えるかもしれません  #search: $'\n'
         NoOperation:  #ref: ${GitHub}/back-up-local-settings/bin/back-up-files#function  NoOperation()
-            #keyword: bash do nothing
+            #keyword: bash do nothing  #// DoNothing ではなく、NoOperation
             コロンも何もしないコマンドです
         NotCommonLines:  #ref: ${GitHub}/back-up-local-settings/bin/back-up-files#function  NotCommonLines()
             関連:  #search: grep -Ff  #// -v オプション
@@ -3733,8 +5264,10 @@ bashlib:  #keyword: bashlib  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/singl
         PopBreadcrumb:  #ref: ${GitHub}/breadcrumb/breadcrumb.sh#function  PopBreadcrumb
         PrintCallStack:  #ref: ${GitHub}/Snippets/for-bash/base/bashlib2/bashlib2/bashlib_test.sh#function  PrintCallStack
             #keyword: PrintCallStack bash call tree
+        PrintTotalMicroseconds:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  PrintTotalMicroseconds
         PushBreadcrumb:  #ref: ${GitHub}/breadcrumb/breadcrumb.sh#function  PushBreadcrumb
             #search: shell script breadcrumb
+        ReadNextLineFromWslHost:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  ReadNextLineFromWslHost
         RemoveEmptyElement:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  RemoveEmptyElement
             テスト:
                 arr1=( a "" c )
@@ -3799,7 +5332,9 @@ bashlib:  #keyword: bashlib  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/singl
         ShouldRunTest:  #ref: ${GitHub}/MyPrivateCode/bash/test-cli/test-cli.sh#ShouldRunTest()
         ShowLinkToRunbook:  #ref: ${GitHub}/breadcrumb/breadcrumb.sh#function  ShowLinkToRunbook
         ShowWslHelp:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  ShowWslHelp
+        ShutdownWSL:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  ShutdownWSL
         SkipEcho: #ref: ${GitHub}/Snippets/for-bash/base/bashlib2/bashlib2/bashlib_test.sh#function  SkipEcho()
+        StartMicroseconds:  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/others.sh#function  StartMicroseconds
         StartFrom:  #// インターフェース  #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/single_vm_ansible/GoCD/install.sh#function  StartFrom
         StartsWith: #ref: ${GitHub}/locommit/bin/locommit#function  StartsWith
         TestCaseName:

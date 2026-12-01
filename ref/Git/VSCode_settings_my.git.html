@@ -1,0 +1,1031 @@
+<!-- AI-generated code -->
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>チームの .vscode/settings.json を自分好みにしたまま pull し続ける ― VS Code の設定の優先順位と git の 4-way マージ</title>
+<!-- フォントはネット接続時のみ読み込まれる。オフラインでは OS の代替フォントで表示される
+     Fonts load only when online. Offline, the OS fallback fonts are used -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.3.0/index.css">
+<style>
+    .page {
+        margin: 0;
+        background: #f7f8fa;
+        color: #1a1a1a;
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 16px;
+        line-height: 1.75;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+    .main {
+        box-sizing: border-box;
+        max-width: 980px;
+        margin: 0 auto;
+        padding: 16px 16px 48px;
+    }
+    .page_title {
+        font-size: 1.6em;
+        line-height: 1.4;
+        margin: 16px 0 8px;
+    }
+    .lead {
+        margin: 0 0 24px;
+    }
+    .section {
+        background: #ffffff;
+        border: 1px solid #d5d9e0;
+        border-radius: 10px;
+        padding: 16px;
+        margin: 0 0 24px;
+    }
+    .section_title {
+        font-size: 1.3em;
+        line-height: 1.4;
+        margin: 0 0 12px;
+    }
+    .memo {
+        color: #333333;
+        font-size: 0.85em;
+        line-height: 1.8;
+        margin: 0 0 24px;
+    }
+    .sub_title {
+        font-size: 1.1em;
+        line-height: 1.4;
+        margin: 24px 0 8px;
+        padding-left: 10px;
+        border-left: 4px solid #1a4d8f;
+    }
+    .paragraph {
+        margin: 0 0 12px;
+    }
+    .case_title {
+        font-weight: bold;
+        margin: 20px 0 4px;
+        overflow-wrap: anywhere;
+    }
+    .note {
+        color: #333333;
+        font-size: 0.95em;
+        margin: 8px 0 0;
+        overflow-wrap: anywhere;
+    }
+
+    /* 横並び。幅が足りないときは縦積みに折り返す
+       Side by side; wraps into a vertical stack when the width is not enough */
+    .card_row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .card {
+        flex: 1 1 200px;
+        box-sizing: border-box;
+        border: 2px solid #c9d3e3;
+        border-radius: 10px;
+        padding: 10px 14px;
+        background: #fbfcfe;
+    }
+    .card_title {
+        font-weight: bold;
+        margin: 0 0 4px;
+    }
+    .card_text {
+        margin: 0;
+    }
+
+    /* 図: 画面幅に合わせて縮小し、33% より小さくなる幅では横スクロール
+       Figures shrink to the screen width; below 33% scale they scroll horizontally */
+    .figure_box {
+        overflow-x: auto;
+        margin: 8px 0 12px;
+    }
+    .diagram {
+        display: block;
+        width: 100%;
+        min-width: 251px;
+        height: auto;
+    }
+
+    /* コードと表: 文字を画面幅に比例させ、下限は 16px の 33%
+       Code and tables: font scales with the screen width, lower limit is 33% of 16px */
+    .code_block {
+        overflow-x: auto;
+        margin: 8px 0 12px;
+        padding: 12px;
+        background: #f1f3f6;
+        border: 1px solid #d5d9e0;
+        border-radius: 8px;
+        color: #111111;
+        font-family: Iosevka, "BIZ UDGothic", monospace;
+        font-size: clamp(5.28px, calc((100vw - 64px) / 34), 16px);
+        line-height: 1.6;
+    }
+    .table_box {
+        overflow-x: auto;
+        margin: 8px 0 12px;
+        font-size: clamp(5.28px, calc((100vw - 48px) / 46), 16px);
+    }
+    .table {
+        width: 100%;
+        min-width: 46em;
+        border-collapse: collapse;
+    }
+    .table_head {
+        background: #e8edf5;
+        text-align: left;
+    }
+    .table_cell {
+        border: 1px solid #c9d0db;
+        padding: 6px 10px;
+        vertical-align: top;
+    }
+    .table_cell_name {
+        border: 1px solid #c9d0db;
+        padding: 6px 10px;
+        vertical-align: top;
+        font-weight: bold;
+        width: 18%;
+    }
+    .table_cell_differs {
+        border: 1px solid #c9d0db;
+        padding: 6px 10px;
+        vertical-align: top;
+        background: #fff7f0;
+    }
+    .inline_code {
+        font-family: Iosevka, "BIZ UDGothic", monospace;
+        background: #eef1f5;
+        padding: 0 4px;
+        border-radius: 4px;
+        overflow-wrap: anywhere;
+    }
+
+    /* 根拠の区分。色だけでなく記号と文字でも区別する
+       Evidence labels; distinguished by symbol and text, not only by color */
+    .tag_docs {
+        display: inline-block;
+        border: 1px solid #1a4d8f;
+        color: #1a4d8f;
+        background: #eef3fb;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+    .tag_memory {
+        display: inline-block;
+        border: 1px solid #6a4a00;
+        color: #6a4a00;
+        background: #fff8e1;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+    .tag_guess {
+        display: inline-block;
+        border: 1px solid #4a4a4a;
+        color: #333333;
+        background: #f0f0f0;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+    .tag_tested {
+        display: inline-block;
+        border: 1px solid #1f6b3a;
+        color: #1f6b3a;
+        background: #eaf6ee;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+    .tag_unknown {
+        display: inline-block;
+        border: 1px solid #a3280b;
+        color: #a3280b;
+        background: #fff0ec;
+        border-radius: 4px;
+        padding: 0 5px;
+        font-size: 0.85em;
+        white-space: nowrap;
+    }
+
+    .check_list {
+        margin: 0;
+        padding-left: 1.4em;
+    }
+    .check_item {
+        margin: 0 0 10px;
+    }
+    .check_result {
+        display: block;
+        color: #1a4d8f;
+    }
+
+    /* SVG の部品 / SVG parts */
+    .svg_box_main { fill: #eef3fb; stroke: #1a4d8f; stroke-width: 2; }
+    .svg_box_common { fill: #f3f5f8; stroke: #4a5566; stroke-width: 2; }
+    .svg_box_policy { fill: #fff4ec; stroke: #b23c0b; stroke-width: 2; }
+    .svg_box_dashed { fill: #ffffff; stroke: #a3280b; stroke-width: 2; stroke-dasharray: 8 5; }
+    .svg_arrow { stroke: #333333; stroke-width: 2; fill: none; }
+    .svg_arrow_head { fill: #333333; }
+    .svg_title { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 17px; font-weight: bold; fill: #1a1a1a; }
+    .svg_text { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 14px; fill: #1a1a1a; }
+    .svg_text_small { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 13px; fill: #333333; }
+    .svg_text_code { font-family: Iosevka, "BIZ UDGothic", monospace; font-size: 13px; fill: #1a1a1a; white-space: pre; }
+    .svg_text_code_figure { font-family: Iosevka, "BIZ UDGothic", monospace; font-size: 12px; fill: #1a1a1a; white-space: pre; }
+    .svg_code_box { fill: #f6f7f9; stroke: #8b95a5; stroke-width: 1.5; }
+    .svg_local_line { fill: #fff0d9; }
+    .svg_commit_upstream { fill: #eef3fb; stroke: #1a4d8f; stroke-width: 2; }
+    .svg_commit_mine { fill: #fff4ec; stroke: #b23c0b; stroke-width: 2; }
+    .svg_commit_result { fill: #fff4ec; stroke: #b23c0b; stroke-width: 2.5; stroke-dasharray: 5 3; }
+    .svg_arrow_dashed { stroke: #6b7686; stroke-width: 1.5; fill: none; stroke-dasharray: 6 4; }
+    .svg_line { stroke: #6b7686; stroke-width: 1.5; fill: none; }
+</style>
+</head>
+<body class="page">
+<main class="main">
+
+<h1 class="page_title">チームの .vscode/settings.json を自分好みにしたまま pull し続ける ― VS Code の設定の優先順位と git の 4-way マージ</h1>
+<p class="lead">VS Code の設定は、同じ項目を複数の場所に書けます。どの値が使われるかは、書いた場所の段階で決まります。この資料は、段階ごとの設定ファイルの場所と優先順位、フォルダーを開いた場合とワークスペースファイルを開いた場合の違いをまとめたものです(2026年9月30日時点)。</p>
+<p class="memo">各項目の根拠: <span class="tag_docs">● 確認済</span> 公式ドキュメント(VS Code、git)で確認 / <span class="tag_tested">▲ 試験済</span> git 2.43(Linux)で実際に動かして確認 / <span class="tag_memory">○ 記憶</span> 以前のドキュメントの記憶で、今回は未確認 / <span class="tag_guess">△ 推測</span> 仕組みからの推測</p>
+
+<section class="section">
+    <h2 class="section_title">1. 段階と優先順位</h2>
+    <p class="paragraph">設定の段階は6つあり、下の段ほど優先されます <span class="tag_docs">● 確認済</span>。同じ項目が複数の段階に書かれていると、いちばん下の段の値が使われます。普段よく使うのは、青い枠の3つ(ユーザー設定、ワークスペース設定、ワークスペースフォルダー設定)です。</p>
+    <div class="figure_box">
+            <svg class="diagram" viewBox="0 0 760 440" role="img" aria-label="設定の段階の図。下の段ほど優先される">
+            <defs><marker id="arrowHeadLayer" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg_arrow_head" d="M 0 0 L 10 5 L 0 10 Z"/></marker></defs>
+            <rect class="svg_box_common" x="20" y="16" width="620" height="56" rx="8"/>
+            <text class="svg_title" x="36" y="40">1. 既定の設定</text>
+            <text class="svg_text_small" x="36" y="61">VS Code と拡張があらかじめ決めた値</text>
+            <rect class="svg_box_main" x="20" y="84" width="620" height="56" rx="8"/>
+            <text class="svg_title" x="36" y="108">2. ユーザー設定</text>
+            <text class="svg_text_small" x="36" y="129">PC 全体に効く。settings.json</text>
+            <rect class="svg_box_common" x="20" y="152" width="620" height="56" rx="8"/>
+            <text class="svg_title" x="36" y="176">3. リモート設定</text>
+            <text class="svg_text_small" x="36" y="197">SSH やコンテナなど、接続先ごとの設定</text>
+            <rect class="svg_box_main" x="20" y="220" width="620" height="56" rx="8"/>
+            <text class="svg_title" x="36" y="244">4. ワークスペース設定</text>
+            <text class="svg_text_small" x="36" y="265">開いたフォルダーの .vscode/settings.json か、.code-workspace の settings</text>
+            <rect class="svg_box_main" x="20" y="288" width="620" height="56" rx="8"/>
+            <text class="svg_title" x="36" y="312">5. ワークスペースフォルダー設定</text>
+            <text class="svg_text_small" x="36" y="333">.code-workspace で開いたときの、各フォルダーの .vscode/settings.json</text>
+            <rect class="svg_box_policy" x="20" y="356" width="620" height="56" rx="8"/>
+            <text class="svg_title" x="36" y="380">6. ポリシー設定</text>
+            <text class="svg_text_small" x="36" y="401">システム管理者が設定。常に他のすべてより優先</text>
+            <path class="svg_arrow" d="M 690 20 L 690 404" marker-end="url(#arrowHeadLayer)"/>
+            <text class="svg_text" x="706" y="200">下</text><text class="svg_text" x="706" y="220">ほ</text><text class="svg_text" x="706" y="240">ど</text><text class="svg_text" x="706" y="260">優</text><text class="svg_text" x="706" y="280">先</text>
+            </svg>
+    </div>
+    <p class="paragraph">言語別の設定(<span class="inline_code">"[typescript]": { ... }</span> のように言語名で囲んだ設定)は、この6段階とは別の並びになります。言語別の設定はすべて、言語別でない設定より優先されます <span class="tag_docs">● 確認済</span>。つまり、ユーザー設定に書いた言語別の設定は、ワークスペース設定に書いた言語別でない設定より優先されます。ポリシー設定だけは、言語別の設定よりも優先されます <span class="tag_docs">● 確認済</span>。</p>
+    <p class="paragraph">値がオブジェクトの設定は、段階をまたいでマージされます。同じキーがあれば、下の段の値が使われます <span class="tag_docs">● 確認済</span>。</p>
+</section>
+
+<section class="section">
+    <h2 class="section_title">2. 設定ファイルの場所</h2>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head">
+                <tr>
+                    <th class="table_cell">段階</th>
+                    <th class="table_cell">ファイル</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="table_cell">ユーザー設定</td>
+                    <td class="table_cell">Windows: <span class="inline_code">%APPDATA%\Code\User\settings.json</span><br>macOS: <span class="inline_code">$HOME/Library/Application Support/Code/User/settings.json</span><br>Linux: <span class="inline_code">$HOME/.config/Code/User/settings.json</span> <span class="tag_docs">● 確認済</span></td>
+                </tr>
+                <tr>
+                    <td class="table_cell">ワークスペース設定(フォルダーを開いた場合)</td>
+                    <td class="table_cell">開いたフォルダーの <span class="inline_code">.vscode/settings.json</span> <span class="tag_docs">● 確認済</span></td>
+                </tr>
+                <tr>
+                    <td class="table_cell">ワークスペース設定(ワークスペースファイルを開いた場合)</td>
+                    <td class="table_cell"><span class="inline_code">.code-workspace</span> ファイルの <span class="inline_code">"settings"</span> <span class="tag_docs">● 確認済</span></td>
+                </tr>
+                <tr>
+                    <td class="table_cell">ワークスペースフォルダー設定</td>
+                    <td class="table_cell">ワークスペースファイルに含めた各フォルダーの <span class="inline_code">.vscode/settings.json</span> <span class="tag_docs">● 確認済</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="note">VS Code では、設定エディターのタブ(ユーザー / ワークスペース / フォルダー)か、コマンド「Preferences: Open User Settings」「Preferences: Open Workspace Settings」「Preferences: Open Folder Settings」で、それぞれのファイルを開けます <span class="tag_docs">● 確認済</span>。</p>
+</section>
+
+<section class="section">
+    <h2 class="section_title">3. フォルダーを開いた場合とワークスペースファイルを開いた場合</h2>
+    <p class="paragraph">ワークスペース設定がどのファイルになるかは、VS Code で何を開いたかによって変わります。フォルダーを開いた場合、そのフォルダーの <span class="inline_code">.vscode/settings.json</span> がワークスペース設定です。ワークスペースファイル(<span class="inline_code">.code-workspace</span>)を開いた場合、ワークスペースファイルの <span class="inline_code">"settings"</span> がワークスペース設定になり、各フォルダーの <span class="inline_code">.vscode/settings.json</span> はその下のワークスペースフォルダー設定になります <span class="tag_docs">● 確認済</span>。</p>
+    <div class="figure_box">
+        <svg class="diagram" viewBox="0 0 760 360" role="img" aria-label="フォルダーを開いた場合とワークスペースファイルを開いた場合の設定ファイルの対応">
+            <defs><marker id="arrowHeadOpen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg_arrow_head" d="M 0 0 L 10 5 L 0 10 Z"/></marker></defs>
+            <text class="svg_title" x="185" y="26" text-anchor="middle">フォルダーを開いた場合</text>
+            <text class="svg_title" x="575" y="26" text-anchor="middle">ワークスペースファイルを開いた場合</text>
+            <rect class="svg_box_main" x="20" y="44" width="330" height="60" rx="8"/>
+            <text class="svg_text" x="34" y="68">ユーザー設定</text>
+            <text class="svg_text_code" x="34" y="90">settings.json</text>
+            <path class="svg_arrow" d="M 185 104 L 185 130" marker-end="url(#arrowHeadOpen)"/>
+            <rect class="svg_box_main" x="20" y="132" width="330" height="60" rx="8"/>
+            <text class="svg_text" x="34" y="156">ワークスペース設定</text>
+            <text class="svg_text_code" x="34" y="178">__Folder__/.vscode/settings.json</text>
+            <text class="svg_text_small" x="34" y="226">段階は2つ。フォルダーの .vscode/settings.json</text>
+            <text class="svg_text_small" x="34" y="246">がワークスペース設定になる</text>
+            <path class="svg_line" d="M 380 44 L 380 340"/>
+            <rect class="svg_box_main" x="410" y="44" width="330" height="60" rx="8"/>
+            <text class="svg_text" x="424" y="68">ユーザー設定</text>
+            <text class="svg_text_code" x="424" y="90">settings.json</text>
+            <path class="svg_arrow" d="M 575 104 L 575 130" marker-end="url(#arrowHeadOpen)"/>
+            <rect class="svg_box_main" x="410" y="132" width="330" height="60" rx="8"/>
+            <text class="svg_text" x="424" y="156">ワークスペース設定</text>
+            <text class="svg_text_code" x="424" y="178">__Name__.code-workspace の "settings"</text>
+            <path class="svg_arrow" d="M 575 192 L 575 218" marker-end="url(#arrowHeadOpen)"/>
+            <rect class="svg_box_main" x="410" y="220" width="330" height="60" rx="8"/>
+            <text class="svg_text" x="424" y="244">ワークスペースフォルダー設定</text>
+            <text class="svg_text_code" x="424" y="266">各 __Folder__/.vscode/settings.json</text>
+            <text class="svg_text_small" x="424" y="308">段階は3つ。ただしフォルダー設定では、</text>
+            <text class="svg_text_small" x="424" y="328">エディター全体に関わる設定は無視される</text>
+        </svg>
+    </div>
+    <p class="paragraph">ワークスペースファイルを開いた場合、フォルダー設定で使えるのは、ファイルやフォルダーごとに変えられる設定だけです。ズームの倍率のようにエディター全体に関わる設定はフォルダー設定では無視され、設定エディターでは灰色で表示されます <span class="tag_docs">● 確認済</span>。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head">
+                <tr>
+                    <th class="table_cell">設定の種類</th>
+                    <th class="table_cell">例</th>
+                    <th class="table_cell">フォルダー設定に書いた場合</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="table_cell">ファイルやフォルダーごとの設定</td>
+                    <td class="table_cell"><span class="inline_code">editor.tabSize</span>、<span class="inline_code">files.exclude</span> <span class="tag_memory">○ 記憶</span></td>
+                    <td class="table_cell">使われる。ワークスペースファイルの値より優先 <span class="tag_docs">● 確認済</span></td>
+                </tr>
+                <tr>
+                    <td class="table_cell">エディター全体の設定</td>
+                    <td class="table_cell"><span class="inline_code">window.zoomLevel</span> <span class="tag_docs">● 確認済</span></td>
+                    <td class="table_cell">無視される <span class="tag_docs">● 確認済</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="note">ある設定がどちらの種類かは、ワークスペースファイルを開いた状態で設定エディターのフォルダーのタブを見ると分かります。灰色で表示される設定は、エディター全体の設定です。</p>
+    <p class="paragraph">ワークスペースファイルは次の形式で、コメントを書けます。フォルダーのパスは、ワークスペースファイルからの相対パスでも絶対パスでも指定できます <span class="tag_docs">● 確認済</span>。</p>
+    <pre class="code_block">{
+    "folders": [
+        {
+            "path": "../__RepositoryFolder__"
+        }
+    ],
+    "settings": {
+        "__SettingName__": __Value__
+    }
+}</pre>
+</section>
+
+<section class="section">
+    <h2 class="section_title">4. 自分だけの設定をリポジトリに入れない方法</h2>
+    <p class="paragraph"><span class="inline_code">.vscode/settings.json</span> をリポジトリで管理すると、そこに書いた設定はリポジトリを使う全員に効きます。自分の環境だけで設定を変えたいときは、次のどちらかを使います。</p>
+
+    <h3 class="sub_title">ワークスペースファイルをリポジトリの外に置く</h3>
+    <p class="paragraph">リポジトリの外に <span class="inline_code">.code-workspace</span> を作り、<span class="inline_code">"folders"</span> にリポジトリのパスを書き、<span class="inline_code">"settings"</span> に自分だけの設定を書きます。VS Code では「ファイル &gt; ファイルでワークスペースを開く」でこのファイルを開きます。リポジトリのフォルダーを直接開いたときは、この設定は使われません。</p>
+    <pre class="code_block">~/
+├── __WorkspacesFolder__/
+│   └── __Name__.code-workspace   自分だけの設定
+└── __RepositoryFolder__/
+    └── .vscode/settings.json     全員に共通の設定</pre>
+    <p class="note">ファイルやフォルダーごとの設定は、リポジトリの <span class="inline_code">.vscode/settings.json</span> に同じ項目があるとそちらが優先されます。エディター全体の設定は、リポジトリの <span class="inline_code">.vscode/settings.json</span> に書かれていても無視されるので、ワークスペースファイルの値が使われます(3章の仕組みから)。</p>
+
+    <h3 class="sub_title">.vscode/settings.json を git の除外リストに入れる</h3>
+    <p class="paragraph"><span class="inline_code">.vscode/settings.json</span> をリポジトリで管理していない場合は、ファイルに自分の設定を書き、git の除外リスト <span class="inline_code">.git/info/exclude</span> に登録します。登録すると、<span class="inline_code">git status</span> に表示されなくなり、<span class="inline_code">git add .</span> でもコミットの対象に入りません。<span class="inline_code">.git/info/exclude</span> は自分の PC の <span class="inline_code">.git</span> フォルダーの中にあるファイルで、push や clone で他の人に渡りません <span class="tag_memory">○ 記憶</span>。そのため、<span class="inline_code">.gitignore</span> と違い、他の人のリポジトリの扱いは変わりません。</p>
+    <pre class="code_block">.vscode/settings.json</pre>
+    <p class="note">すでにリポジトリで管理しているファイルは、除外リストに書いても無視されません <span class="tag_memory">○ 記憶</span>。その場合は、ワークスペースファイルを使うか、5章の方法を使います。</p>
+</section>
+
+<section class="section">
+    <h2 class="section_title">5. my.git による 4-way マージで自分用のカスタマイズを管理する方法</h2>
+    <p class="paragraph">リポジトリで管理されている <span class="inline_code">.vscode/settings.json</span> などのファイル(以下、対象ファイル)を、自分用にカスタマイズしたまま使い続ける方法です。補足の「rebase による 4-way マージ」を、本体のリポジトリの .git(以下、本体の .git)とは別の git リポジトリ <span class="inline_code">.git/my.git</span>(以下、my.git)で行います。自分用のカスタマイズを git でバージョン管理し、リモートの更新とは 3-way マージで合わせます。この章の <span class="inline_code">.vscode/settings.json</span> は対象ファイルの例です。</p>
+
+    <h3 class="sub_title">5-1. 構成図</h3>
+    <p class="paragraph">my.git は本体の .git の中(<span class="inline_code">.git/my.git</span>)に置き、作業ツリーは本体の .git と共有します。作業ツリーの対象ファイルは my.git の HEAD の内容で、本体の .git は clean フィルターを通した内容だけを使います。clean フィルターは my.git の状態を読んで出力を決め、smudge フィルターは何も変換しません。</p>
+    <div class="figure_box">
+        <svg class="diagram" viewBox="0 0 760 888" role="img" aria-label="作業ツリーのフォルダー構成と、作業ツリーの対象ファイル、my.git、本体の .git の間の clean と smudge の流れ">
+            <defs><marker id="arrowHeadFlow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg_arrow_head" d="M 0 0 L 10 5 L 0 10 Z"/></marker><marker id="arrowHeadFlowStart" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg_arrow_head" d="M 10 0 L 0 5 L 10 10 Z"/></marker><marker id="arrowHeadFlowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path fill="#6b7686" d="M 0 0 L 10 5 L 0 10 Z"/></marker></defs>
+            <text class="svg_title" x="16" y="30">作業ツリーのフォルダー構成</text>
+            <rect class="svg_box_main" x="16" y="135" width="728" height="244" rx="6"/>
+            <rect class="svg_box_policy" x="46" y="279" width="698" height="96" rx="6"/>
+            <rect class="svg_box_common" x="58" y="87" width="686" height="22" rx="6"/>
+            <path class="svg_line" d="M 42 62 L 42 76 L 54 76"/>
+            <path class="svg_line" d="M 64 86 L 64 100 L 76 100"/>
+            <path class="svg_line" d="M 42 62 L 42 124 L 54 124"/>
+            <path class="svg_line" d="M 42 62 L 42 148 L 54 148"/>
+            <path class="svg_line" d="M 64 158 L 64 172 L 76 172"/>
+            <path class="svg_line" d="M 64 158 L 64 196 L 76 196"/>
+            <path class="svg_line" d="M 64 158 L 64 220 L 76 220"/>
+            <path class="svg_line" d="M 64 158 L 64 244 L 76 244"/>
+            <path class="svg_line" d="M 64 158 L 64 268 L 76 268"/>
+            <path class="svg_line" d="M 64 158 L 64 292 L 76 292"/>
+            <path class="svg_line" d="M 86 302 L 86 316 L 98 316"/>
+            <path class="svg_line" d="M 86 302 L 86 340 L 98 340"/>
+            <path class="svg_line" d="M 86 302 L 86 364 L 98 364"/>
+            <text class="svg_text_code_figure" x="36" y="56">__ProjectRoot__/</text>
+            <text class="svg_text_small" x="330" y="56">作業ツリーのルート。my.git の core.worktree もここ</text>
+            <text class="svg_text_code_figure" x="58" y="80">.vscode/</text>
+            <text class="svg_text_code_figure" x="80" y="104">settings.json</text>
+            <text class="svg_text_small" x="330" y="104">対象ファイル。VS Code が読む</text>
+            <text class="svg_text_code_figure" x="58" y="128">src/ など</text>
+            <text class="svg_text_code_figure" x="58" y="152">.git/</text>
+            <text class="svg_text_small" x="330" y="152">本体の .git</text>
+            <text class="svg_text_code_figure" x="80" y="176">config</text>
+            <text class="svg_text_small" x="330" y="176">filter.my4way の clean、smudge、required</text>
+            <text class="svg_text_code_figure" x="80" y="200">index</text>
+            <text class="svg_text_small" x="330" y="200">本体の .git のインデックス</text>
+            <text class="svg_text_code_figure" x="80" y="224">info/attributes</text>
+            <text class="svg_text_small" x="330" y="224">対象ファイルに filter=my4way を割り当てる</text>
+            <text class="svg_text_code_figure" x="80" y="248">hooks/post-merge</text>
+            <text class="svg_text_small" x="330" y="248">本体の .git の pull(マージ)の後に動く</text>
+            <text class="svg_text_code_figure" x="80" y="272">hooks/pre-commit</text>
+            <text class="svg_text_small" x="330" y="272">本体の .git のコミットの前に動く</text>
+            <text class="svg_text_code_figure" x="80" y="296">my.git/</text>
+            <text class="svg_text_small" x="330" y="296">my.git。Remote ブランチと Local ブランチがある</text>
+            <text class="svg_text_code_figure" x="102" y="320">info/exclude</text>
+            <text class="svg_text_small" x="330" y="320">対象ファイル以外を my.git の管理の対象外にする</text>
+            <text class="svg_text_code_figure" x="102" y="344">hooks/reference-transaction</text>
+            <text class="svg_text_small" x="330" y="344">my.git のブランチの先端が変わったときに動く</text>
+            <text class="svg_text_code_figure" x="102" y="368">my-git-4way.sh</text>
+            <text class="svg_text_small" x="330" y="368">clean フィルターとフックが呼ぶスクリプト</text>
+            <text class="svg_title" x="16" y="432">対象ファイルの内容の流れ</text>
+            <rect class="svg_box_common" x="190" y="452" width="380" height="64" rx="8"/>
+            <text class="svg_title" x="206" y="478">作業ツリーの対象ファイル</text>
+            <text class="svg_text_small" x="206" y="501">my.git の HEAD の内容 = Base + 自分用のカスタマイズ</text>
+            <rect class="svg_box_policy" x="16" y="616" width="300" height="132" rx="8"/>
+            <text class="svg_title" x="32" y="642">my.git</text>
+            <text class="svg_text_small" x="32" y="668">Remote ブランチ: 本体の .git の版</text>
+            <text class="svg_text_small" x="32" y="690">Local ブランチ: Remote + カスタマイズ</text>
+            <text class="svg_text_small" x="32" y="712">Base: 2つのブランチのマージベース</text>
+            <text class="svg_text_small" x="32" y="734">HEAD: 普段は Local ブランチ</text>
+            <rect class="svg_box_main" x="444" y="616" width="300" height="132" rx="8"/>
+            <text class="svg_title" x="460" y="642">本体の .git</text>
+            <text class="svg_text_small" x="460" y="668">インデックス: clean の出力を記録</text>
+            <text class="svg_text_small" x="460" y="690">status、diff: clean の出力と比べる</text>
+            <text class="svg_text_small" x="460" y="712">HEAD: チームと共有するコミット</text>
+            <text class="svg_text_small" x="460" y="734">フィルター: clean、smudge</text>
+            <path class="svg_arrow" d="M 230 520 L 230 612" marker-start="url(#arrowHeadFlowStart)" marker-end="url(#arrowHeadFlow)"/>
+            <text class="svg_text_small" x="220" y="560" text-anchor="end">my.git の checkout、</text>
+            <text class="svg_text_small" x="220" y="580" text-anchor="end">commit、rebase</text>
+            <path class="svg_arrow" d="M 490 520 L 490 612" marker-end="url(#arrowHeadFlow)"/>
+            <text class="svg_title" x="480" y="556" text-anchor="end">clean</text>
+            <text class="svg_text_small" x="480" y="578" text-anchor="end">出力は my.git の状態で決まる</text>
+            <path class="svg_arrow" d="M 540 612 L 540 520" marker-end="url(#arrowHeadFlow)"/>
+            <text class="svg_title" x="552" y="556">smudge = cat</text>
+            <text class="svg_text_small" x="552" y="578">変換せずにそのまま書き出す</text>
+            <path class="svg_arrow_dashed" d="M 320 682 L 436 682" marker-end="url(#arrowHeadFlowGray)"/>
+            <text class="svg_text_small" x="378" y="672" text-anchor="middle">clean が読む</text>
+            <text class="svg_text_small" x="16" y="778">clean の出力: my.git に未コミットの変更がある → 受け取った作業ツリーの内容(カスタマイズを含む)</text>
+            <text class="svg_text_small" x="114" y="800">my.git の Remote ブランチの先端がマージベースと一致しない → Remote ブランチの先端の内容</text>
+            <text class="svg_text_small" x="114" y="822">どちらでもない → Base(マージベース)の内容</text>
+            <text class="svg_text_small" x="16" y="850">smudge: 本体の .git が書き出す内容(pull で取り込んだ新しい版など)を変えない</text>
+            <text class="svg_text_small" x="16" y="872">カスタマイズを書き足すのは、smudge ではなく post-merge フック(my.git の rebase)</text>
+            </svg>
+    </div>
+
+    <h3 class="sub_title">5-2. 構成表</h3>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head"><tr><th class="table_cell">もの</th><th class="table_cell">内容</th></tr></thead>
+            <tbody>
+<tr><td class="table_cell">my.git</td><td class="table_cell"><span class="inline_code">.git/my.git</span> に置く git リポジトリ。作業ツリーはプロジェクトのルート(<span class="inline_code">core.worktree</span>)。除外リスト(<span class="inline_code">info/exclude</span>)で、対象ファイル以外を管理の対象外にする <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">my.git の Remote ブランチ</td><td class="table_cell">本体の .git の対象ファイルの版を順にコミットする</td></tr>
+<tr><td class="table_cell">my.git の Local ブランチ</td><td class="table_cell">Remote ブランチから枝分かれし、自分用のカスタマイズをコミットする。カスタマイズの追加は、my.git での普通の <span class="inline_code">git commit</span></td></tr>
+<tr><td class="table_cell">作業ツリーの対象ファイル</td><td class="table_cell">my.git のカレントブランチの内容(普段は Local ブランチ)。VS Code が読むのはこのファイル</td></tr>
+<tr><td class="table_cell">本体の .git が使う内容</td><td class="table_cell">本体の .git の clean フィルターの出力(下の表)。本体の .git の比較(<span class="inline_code">git status</span>、<span class="inline_code">git diff</span>)と記録(<span class="inline_code">git add</span>、<span class="inline_code">git commit</span>)に使われる</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="sub_title">5-3. シーケンス図: コミット</h3>
+    <p class="paragraph">1は、自分用のカスタマイズを my.git の Local ブランチにコミットするときの流れです。コミットするまでは my.git に未コミットの変更があるので、clean は受け取った作業ツリーの内容(Base + コミット済みのカスタマイズ + 未コミットの編集)を変えずに出力します。本体の .git のインデックスは Base なので、本体の .git からは、未コミットの編集だけでなくコミット済みのカスタマイズも modified の差分に見えます <span class="tag_tested">▲ 試験済</span>。my.git でコミットすると、reference-transaction フックが本体の .git で clean の処理を改めて適用させ、clean の出力が Base に戻ります。</p>
+    <p class="paragraph">2は、チームと共有する変更をコミットするときの流れです。my.git の Remote ブランチにコミットした変更 S は、clean の出力を通して本体の .git にステージされます。Local ブランチを rebase した後も、Base が「R1 + S」になるので、S はステージされたままです。本体の .git のコミットの前に、pre-commit フックが my.git の状態(未コミットの変更、rebase の途中、Remote ブランチの先端とマージベースの一致)を確かめます。</p>
+    <div class="figure_box">
+        <svg class="diagram" viewBox="0 0 760 1226" role="img" aria-label="自分用のカスタマイズをコミットするときと、チームと共有する変更をコミットするときの、本体の .git、作業ツリーの対象ファイル、my.git のやり取り">
+            <defs><marker id="arrowHeadSeqCommit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg_arrow_head" d="M 0 0 L 10 5 L 0 10 Z"/></marker></defs>
+            <rect class="svg_box_common" x="6" y="10" width="140" height="52" rx="8"/>
+            <text class="svg_text" x="76" y="42" text-anchor="middle">利用者</text>
+            <rect class="svg_box_main" x="166" y="10" width="140" height="52" rx="8"/>
+            <text class="svg_text" x="236" y="42" text-anchor="middle">本体の .git</text>
+            <rect class="svg_box_common" x="390" y="10" width="140" height="52" rx="8"/>
+            <text class="svg_text" x="460" y="32" text-anchor="middle">作業ツリーの</text>
+            <text class="svg_text" x="460" y="52" text-anchor="middle">対象ファイル</text>
+            <rect class="svg_box_policy" x="610" y="10" width="140" height="52" rx="8"/>
+            <text class="svg_text" x="680" y="42" text-anchor="middle">my.git</text>
+            <path class="svg_line" d="M 76 62 L 76 1140" stroke-dasharray="4 4"/>
+            <path class="svg_line" d="M 236 62 L 236 1140" stroke-dasharray="4 4"/>
+            <path class="svg_line" d="M 460 62 L 460 1140" stroke-dasharray="4 4"/>
+            <path class="svg_line" d="M 680 62 L 680 1140" stroke-dasharray="4 4"/>
+            <rect fill="#ffffff" x="10" y="84" width="740" height="30"/>
+            <path class="svg_line" d="M 10 84 L 750 84"/>
+            <text class="svg_title" x="16" y="106">1. 自分用のカスタマイズをコミットする</text>
+            <path class="svg_arrow" d="M 76 144 L 456 144" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="84" y="137">編集する</text>
+            <rect class="svg_code_box" x="340" y="148" width="112" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="347" y="162">R1 + L + 編集</text>
+            <path class="svg_arrow" d="M 76 190 L 232 190" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="84" y="183">git status</text>
+            <path class="svg_arrow" d="M 236 230 L 276 230 L 276 246 L 240 246" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="284" y="242">clean: 作業ツリーの R1 + L + 編集 を出力。modified</text>
+            <path class="svg_arrow" d="M 76 296 L 676 296" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="84" y="289">git commit(Local ブランチ)</text>
+            <path class="svg_arrow" d="M 680 336 L 720 336 L 720 352 L 684 352" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="672" y="348" text-anchor="end">Local の先端が変わる</text>
+            <path class="svg_arrow" d="M 680 402 L 240 402" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="244" y="395">reference-transaction フック: git add --renormalize</text>
+            <path class="svg_arrow" d="M 236 442 L 276 442 L 276 458 L 240 458" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="284" y="454">clean: Base = R1 を出力。status は空</text>
+            <rect fill="#ffffff" x="10" y="496" width="740" height="30"/>
+            <path class="svg_line" d="M 10 496 L 750 496"/>
+            <text class="svg_title" x="16" y="518">2. チームと共有する変更をコミットする</text>
+            <path class="svg_arrow" d="M 680 556 L 464 556" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="468" y="549">checkout Remote</text>
+            <rect class="svg_code_box" x="422" y="560" width="30" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="429" y="574">R1</text>
+            <path class="svg_arrow" d="M 76 602 L 456 602" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="84" y="595">編集する</text>
+            <rect class="svg_code_box" x="390" y="606" width="62" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="397" y="620">R1 + S</text>
+            <path class="svg_arrow" d="M 76 648 L 676 648" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="84" y="641">git commit(Remote ブランチ)</text>
+            <path class="svg_arrow" d="M 680 694 L 240 694" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="244" y="687">reference-transaction フック: git add --renormalize</text>
+            <path class="svg_arrow" d="M 236 734 L 276 734 L 276 750 L 240 750" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="284" y="746">clean: Remote の先端 R1 + S を出力。S がステージ</text>
+            <path class="svg_arrow" d="M 680 800 L 464 800" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="468" y="793">checkout Local</text>
+            <rect class="svg_code_box" x="390" y="804" width="62" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="397" y="818">R1 + L</text>
+            <path class="svg_arrow" d="M 680 846 L 464 846" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="468" y="839">rebase Remote</text>
+            <rect class="svg_code_box" x="358" y="850" width="94" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="365" y="864">R1 + S + L</text>
+            <path class="svg_arrow" d="M 680 892 L 240 892" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="244" y="885">reference-transaction フック: git add --renormalize</text>
+            <path class="svg_arrow" d="M 236 932 L 276 932 L 276 948 L 240 948" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="284" y="944">clean: Base = R1 + S を出力。S がステージのまま</text>
+            <path class="svg_arrow" d="M 76 998 L 232 998" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="84" y="991">git commit</text>
+            <path class="svg_arrow" d="M 236 1044 L 676 1044" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="244" y="1037">pre-commit フック: my.git の状態を確かめる</text>
+            <path class="svg_arrow" d="M 236 1084 L 276 1084 L 276 1100 L 240 1100" marker-end="url(#arrowHeadSeqCommit)"/>
+            <text class="svg_text_small" x="284" y="1096">S をコミット(push すればチームと共有)</text>
+            <text class="svg_text_small" x="16" y="1166">R1: 本体の .git の HEAD の版 / L: 自分用のカスタマイズ(Local ブランチのコミット) / 編集: 未コミットの編集</text>
+            <text class="svg_text_small" x="16" y="1188">S: チームと共有する変更(Remote ブランチのコミット)</text>
+            <text class="svg_text_small" x="16" y="1210">作業ツリーの対象ファイルの列の左の枠: 矢印の操作の後のファイルの内容</text>
+            </svg>
+    </div>
+
+    <p class="paragraph">チームと共有する変更をコミットする手順は次のとおりです。図の 2 は、この手順の流れです。</p>
+    <ol class="check_list">
+        <li class="check_item">my.git の Remote ブランチに切り替え、対象ファイルを編集してコミットする。本体の .git に、その変更がステージされる(本体の .git のコミットは、次の rebase まで pre-commit フックで止まる)。</li>
+        <li class="check_item">my.git の Local ブランチに切り替え、Remote ブランチの上に rebase する。作業ツリーの対象ファイルが「共有する変更 + 自分用のカスタマイズ」になり、変更はステージされたまま残る。</li>
+        <li class="check_item">本体の .git でコミットする。</li>
+    </ol>
+
+    <h3 class="sub_title">5-4. シーケンス図: pull</h3>
+    <p class="paragraph">本体の .git で pull し、対象ファイルが変わったときの流れです。pull の直後は smudge が変換しないので、作業ツリーの対象ファイルは新しい版 R2 だけになり、カスタマイズは一時的に消えます。その後、post-merge フックが my.git で Remote ブランチに R2 をコミットし、Local ブランチを rebase して「R2 + カスタマイズ」に戻します。my.git のブランチの先端が変わるたびに、reference-transaction フックが本体の .git で clean の処理を改めて適用させます <span class="tag_tested">▲ 試験済</span>。</p>
+    <div class="figure_box">
+        <svg class="diagram" viewBox="0 0 760 758" role="img" aria-label="本体の .git で pull したときの、本体の .git、作業ツリーの対象ファイル、my.git のやり取り">
+            <defs><marker id="arrowHeadSeq" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path class="svg_arrow_head" d="M 0 0 L 10 5 L 0 10 Z"/></marker><marker id="arrowHeadSeqGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path fill="#6b7686" d="M 0 0 L 10 5 L 0 10 Z"/></marker></defs>
+            <rect class="svg_box_common" x="6" y="10" width="140" height="52" rx="8"/>
+            <text class="svg_text" x="76" y="42" text-anchor="middle">利用者</text>
+            <rect class="svg_box_main" x="166" y="10" width="140" height="52" rx="8"/>
+            <text class="svg_text" x="236" y="42" text-anchor="middle">本体の .git</text>
+            <rect class="svg_box_common" x="390" y="10" width="140" height="52" rx="8"/>
+            <text class="svg_text" x="460" y="32" text-anchor="middle">作業ツリーの</text>
+            <text class="svg_text" x="460" y="52" text-anchor="middle">対象ファイル</text>
+            <rect class="svg_box_policy" x="610" y="10" width="140" height="52" rx="8"/>
+            <text class="svg_text" x="680" y="42" text-anchor="middle">my.git</text>
+            <path class="svg_line" d="M 76 62 L 76 694" stroke-dasharray="4 4"/>
+            <path class="svg_line" d="M 236 62 L 236 694" stroke-dasharray="4 4"/>
+            <path class="svg_line" d="M 460 62 L 460 694" stroke-dasharray="4 4"/>
+            <path class="svg_line" d="M 680 62 L 680 694" stroke-dasharray="4 4"/>
+            <path class="svg_arrow" d="M 76 100 L 232 100" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="84" y="93">git pull</text>
+            <path class="svg_arrow" d="M 236 146 L 456 146" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="244" y="139">smudge(cat)で新しい版 R2 を書き出す</text>
+            <rect class="svg_code_box" x="422" y="150" width="30" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="429" y="164">R2</text>
+            <path class="svg_arrow" d="M 236 192 L 676 192" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="244" y="185">post-merge フック(対象ファイルが変わったとき)</text>
+            <path class="svg_arrow" d="M 680 238 L 464 238" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="468" y="231">checkout -f Remote</text>
+            <rect class="svg_code_box" x="422" y="242" width="30" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="429" y="256">R1</text>
+            <path class="svg_arrow" d="M 680 284 L 464 284" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="468" y="277">本体の HEAD の版を書く</text>
+            <rect class="svg_code_box" x="422" y="288" width="30" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="429" y="302">R2</text>
+            <path class="svg_arrow" d="M 680 324 L 720 324 L 720 340 L 684 340" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="672" y="336" text-anchor="end">commit: Remote = R2</text>
+            <path class="svg_arrow" d="M 680 390 L 240 390" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="244" y="383">reference-transaction フック: git add --renormalize</text>
+            <path class="svg_arrow" d="M 236 430 L 276 430 L 276 446 L 240 446" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="284" y="442">clean: Remote の先端 R2 を出力(HEAD と同じ)</text>
+            <path class="svg_arrow" d="M 680 496 L 464 496" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="468" y="489">checkout Local</text>
+            <rect class="svg_code_box" x="390" y="500" width="62" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="397" y="514">R1 + L</text>
+            <path class="svg_arrow" d="M 680 542 L 464 542" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="468" y="535">rebase Remote</text>
+            <rect class="svg_code_box" x="390" y="546" width="62" height="20" rx="4"/>
+            <text class="svg_text_code_figure" x="397" y="560">R2 + L</text>
+            <path class="svg_arrow" d="M 680 588 L 240 588" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="244" y="581">reference-transaction フック: git add --renormalize</text>
+            <path class="svg_arrow" d="M 236 628 L 276 628 L 276 644 L 240 644" marker-end="url(#arrowHeadSeq)"/>
+            <text class="svg_text_small" x="284" y="640">clean: Base = R2 を出力。status は空</text>
+            <text class="svg_text_small" x="16" y="720">R1: pull の前の版 / R2: pull で取り込んだ新しい版 / L: 自分用のカスタマイズ(Local ブランチのコミット)</text>
+            <text class="svg_text_small" x="16" y="742">作業ツリーの対象ファイルの列の左の枠: 矢印の操作の後のファイルの内容</text>
+            </svg>
+    </div>
+
+    <p class="note">rebase が衝突で止まった場合は、Local ブランチの先端が変わらないので、最後の reference-transaction フックは動きません。5-12 の「完了できなかったときのガイド」を参照してください。my.git の checkout は HEAD だけを変え、Remote ブランチと Local ブランチの先端を変えないので、このスクリプトのフックは何もしません。</p>
+
+    <h3 class="sub_title">5-5. my.git によって影響を受ける git コマンド</h3>
+    <p class="paragraph">本体の .git のコマンドは、対象ファイルを読むときに clean フィルターを、書き出すときに smudge フィルターを通ります。my.git のコマンドは、作業ツリーの対象ファイルを書き換えるほか、ブランチの先端を変えると reference-transaction フックを動かします。▲ 試験済の行は、git 2.43(Linux)で、対象ファイルが1つ、my.git の Local ブランチにカスタマイズのコミットが1つある状態で試した結果です。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head"><tr><th class="table_cell">実行する .git</th><th class="table_cell">コマンド</th><th class="table_cell">影響</th></tr></thead>
+            <tbody>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git status</span>、<span class="inline_code">git diff</span>(my.git に未コミットの変更がない)</td><td class="table_cell">作業ツリーの実際の内容ではなく、clean の出力(Base、または my.git の Remote ブランチの先端)をインデックスと比べる。インデックスも reference-transaction フックで clean の出力に合わせてあるので、差分は出ない。自分用のカスタマイズは差分に出ない <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git status</span>、<span class="inline_code">git diff</span>(my.git に未コミットの変更がある)</td><td class="table_cell">clean が作業ツリーの内容を変えずに出力するので、作業ツリーの実際の内容をインデックス(普段は Base)と比べる。未コミットの編集だけでなく、コミット済みのカスタマイズも差分に出る <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git diff --cached</span></td><td class="table_cell">HEAD とインデックスを比べる。my.git の Remote ブランチの先端がマージベースと一致しないときは、その差分(チームと共有する変更など)が出る。このとき <span class="inline_code">git diff</span> は空 <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git add</span>、<span class="inline_code">git add -A</span>、<span class="inline_code">git commit -a</span>(my.git に未コミットの変更がない)</td><td class="table_cell">対象ファイルは clean の出力が記録される。自分用のカスタマイズはコミットされない <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git add</span>(my.git に未コミットの変更がある)</td><td class="table_cell">作業ツリーの実際の内容(カスタマイズと未コミットの編集を含む)がステージされる <span class="tag_tested">▲ 試験済</span>。コミットは pre-commit フックで止まる <span class="tag_tested">▲ 試験済</span>。my.git でコミットすると、reference-transaction フックがインデックスを clean の出力に戻す</td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git commit</span></td><td class="table_cell">pre-commit フックが my.git の状態を確かめ、コミットを止めることがある(5-12 のガイド) <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git pull</span>、<span class="inline_code">git merge</span>(マージで取り込む)</td><td class="table_cell">smudge(cat)が新しい版をそのまま書き出し、post-merge フックが my.git の Remote ブランチにコミットして Local ブランチを rebase する。my.git に未コミットの変更があると止まる。衝突で止まったマージでは post-merge フックが動かない <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git pull --rebase</span>、<span class="inline_code">git rebase</span></td><td class="table_cell">post-merge フックが動かない。作業ツリーの対象ファイルは新しい版だけになり(カスタマイズが消える)、my.git に未コミットの変更として見える。本体の .git の status は空のままで、コミットは pre-commit フックで止まる <span class="tag_tested">▲ 試験済</span>。本体のリポジトリのルートで <span class="inline_code">.git/hooks/post-merge</span> を手で実行すると、pull と同じ状態に戻った <span class="tag_tested">▲ 試験済</span>。<span class="inline_code">git rebase</span> 単独は試していないが、同じ仕組みで同じ結果になると考えられる <span class="tag_guess">△ 推測</span></td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git switch</span>、<span class="inline_code">git checkout __BranchName__</span>(対象ファイルの内容が違うブランチへ)</td><td class="table_cell">post-merge フックが動かない。作業ツリーの対象ファイルはそのブランチの版だけになり(カスタマイズが消える)、my.git に未コミットの変更として見える <span class="tag_tested">▲ 試験済</span>。元のブランチに戻った後、my.git で <span class="inline_code">git checkout -- __TargetFile__</span> を実行すると戻った <span class="tag_tested">▲ 試験済</span>。my.git の Remote ブランチは1本なので、対象ファイルの内容が違う複数のブランチでの作業には対応していない</td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git stash</span></td><td class="table_cell">my.git に未コミットの変更がなければ、対象ファイルは変わらない <span class="tag_tested">▲ 試験済</span>。未コミットの変更があると、stash は clean の出力(受け取った内容そのまま)を退避し、作業ツリーの対象ファイルを Base に戻す。コミット済みのカスタマイズも作業ツリーから一時的に消え、<span class="inline_code">git stash pop</span> で戻った <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git restore</span>、<span class="inline_code">git checkout -- __TargetFile__</span>、<span class="inline_code">git reset --hard</span></td><td class="table_cell">my.git に未コミットの変更がなければ、作業ツリーの対象ファイルは変わらない(カスタマイズは残る) <span class="tag_tested">▲ 試験済</span>。未コミットの変更があると、作業ツリーの対象ファイルが Base で上書きされ、未コミットの編集とカスタマイズが消えると考えられる <span class="tag_guess">△ 推測</span>。確かめるには、対象ファイルを編集した状態で本体の .git で <span class="inline_code">git restore __TargetFile__</span> を実行し、作業ツリーのファイルを見る。カスタマイズだけなら、my.git で <span class="inline_code">git checkout -- __TargetFile__</span> で戻せる</td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git clone</span></td><td class="table_cell">clone したリポジトリにはフィルターの設定とフックがない <span class="tag_tested">▲ 試験済</span>。導入し直す</td></tr>
+<tr><td class="table_cell">本体の .git</td><td class="table_cell"><span class="inline_code">git log</span>、<span class="inline_code">git show</span>、<span class="inline_code">git fetch</span>、<span class="inline_code">git push</span></td><td class="table_cell">影響しない。作業ツリーと clean フィルターを使わないため <span class="tag_guess">△ 推測</span>。確かめるには、導入前後で出力を比べる</td></tr>
+<tr><td class="table_cell">my.git</td><td class="table_cell"><span class="inline_code">git commit</span>、<span class="inline_code">git rebase</span>、<span class="inline_code">git reset</span>、<span class="inline_code">git branch -f</span>(Remote ブランチか Local ブランチの先端を変える操作)</td><td class="table_cell">reference-transaction フックが、本体の .git で <span class="inline_code">git add --renormalize</span> を実行する。本体の .git の見え方が clean の出力に合わせて変わる <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">my.git</td><td class="table_cell"><span class="inline_code">git checkout Remote</span>、<span class="inline_code">git checkout Local</span></td><td class="table_cell">作業ツリーの対象ファイルが、そのブランチの内容に変わる。Remote ブランチにすると、VS Code が読むファイルからもカスタマイズが消える。本体の .git の status は変わらない <span class="tag_tested">▲ 試験済</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="sub_title">5-6. 制限: rebase による 4-way マージの形であること</h3>
+    <p class="paragraph">my.git の Local ブランチは、常に「my.git の Remote ブランチから枝分かれし、その上に自分のコミットを一列に積んだ形」でなければなりません。補足の「時系列どおりの 4-way マージ」のように、Remote ブランチを Local ブランチにマージする(マージコミットを作る)形は使えません。</p>
+    <ul class="check_list">
+        <li class="check_item">本体の .git が使う内容は、Local ブランチと Remote ブランチのマージベース(Base)です。作業ツリーのファイルが「Base + 自分のコミット」である前提で、この仕組みは成り立っています。</li>
+        <li class="check_item">本体の .git で pull した後の処理は、Local ブランチを rebase します。rebase は既定ではマージコミットを再適用しないので <span class="tag_memory">○ 記憶</span>、Local ブランチにマージコミットがあると、その内容が失われるおそれがあります <span class="tag_guess">△ 推測</span>。</li>
+    </ul>
+
+    <h3 class="sub_title">5-7. 導入の手順</h3>
+    <ol class="check_list">
+        <li class="check_item">my.git を作る: <span class="inline_code">.git/my.git</span> を作り、作業ツリーをプロジェクトのルートにし、除外リストで対象を対象ファイルだけにする。Remote ブランチを作って本体の .git の HEAD の版をコミットし、そこから Local ブランチを作る。</li>
+        <li class="check_item">my.git の reference-transaction フックを置く。</li>
+        <li class="check_item">本体の .git を設定する: <span class="inline_code">.git/info/attributes</span> で対象ファイルにフィルターを割り当て、clean と smudge を設定し、<span class="inline_code">required</span> を <span class="inline_code">true</span> にする。</li>
+        <li class="check_item">本体の .git の post-merge フックと pre-commit フックを置く。</li>
+        <li class="check_item">最初の状態をそろえる: 本体の .git で <span class="inline_code">git add --renormalize</span> を対象ファイルに実行する。</li>
+    </ol>
+    <pre class="code_block">git config  filter.__FilterName__.clean  "__CleanScriptPath__"
+git config  filter.__FilterName__.smudge  cat
+git config  filter.__FilterName__.required  true</pre>
+    <p class="note">フックや設定は <span class="inline_code">.git</span> の中にあるので、clone し直すたびに導入し直します。reference-transaction フックは git 2.28 以降にあります <span class="tag_memory">○ 記憶</span>。</p>
+
+    <h3 class="sub_title">5-8. フィルターの前提: 受け取った内容だけで結果が決まる</h3>
+    <p class="paragraph">clean と smudge は、git から標準入力で渡された内容だけを変換し、ディスク上のファイルなどほかのものを読むべきではない、とされています <span class="tag_docs">● 確認済</span>。つまり、入力した内容が同じなら、ほかの要因で出力が変わることがない、という前提です。この章の clean フィルターは、my.git の状態によって出力が変わるので、この前提を満たしていません。そのため、5-10 の詳細仕様のとおり、my.git のブランチの先端が変わるたびに、本体の .git で clean の処理を改めて適用させます。</p>
+    <p class="paragraph">git がこの前提に頼っているのは、作業ツリーのファイルが変わったかを調べるたびに clean の処理を改めて適用しないためです。git は、ファイルの更新日時や大きさなどの情報(cached stat information)をインデックスに記録しておき、それが一致すれば clean の処理を改めて適用せずに「前回と同じ結果」とみなします。一致しなければ、中身を見ずにファイルが modified だと判断します <span class="tag_docs">● 確認済</span>。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head">
+                <tr>
+                    <th class="table_cell">起きたこと</th>
+                    <th class="table_cell">git の判断</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="table_cell">ファイルは変わらず、clean が読むほかのもの(外のファイルなど)だけが変わった</td>
+                    <td class="table_cell">clean の処理を改めて適用せず、modified にならない。前提を満たさない clean では、変化を見落とす</td>
+                </tr>
+                <tr>
+                    <td class="table_cell">git 以外(手作業やほかのプログラム)がファイルを書き換え、cached stat information が一致しなくなった</td>
+                    <td class="table_cell"><span class="inline_code">git status</span> は、clean の結果がインデックスと同じでも modified と表示する(<span class="inline_code">git diff</span> は空)。<span class="inline_code">git add</span> でインデックスの cached stat information を更新すると表示が消える</td>
+                </tr>
+                <tr>
+                    <td class="table_cell"><span class="inline_code">git checkout</span> や <span class="inline_code">git pull</span> で git がファイルを書き出した</td>
+                    <td class="table_cell">書き出したときの cached stat information をインデックスに記録するので、modified にならない</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="note">表の1行目と2行目は、git 2.43 で実際に試した結果です。</p>
+
+    <h3 class="sub_title">5-9. 詳細仕様: 本体の .git の clean フィルター</h3>
+    <p class="paragraph">clean フィルターは失敗せず、my.git の状態に応じて出力を変えます <span class="tag_tested">▲ 試験済</span>。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head"><tr><th class="table_cell">my.git の状態</th><th class="table_cell">clean の出力</th><th class="table_cell">本体の .git の見え方</th></tr></thead>
+            <tbody>
+<tr><td class="table_cell">未コミットの変更がある(作業ツリーのファイルが my.git の HEAD と違う)</td><td class="table_cell">受け取った作業ツリーのファイルの内容をそのまま</td><td class="table_cell">作業ツリーのファイルの内容が、本体の .git のインデックスとの差分で modified に見える(コミット済みのカスタマイズと未コミットの編集を含む)</td></tr>
+<tr><td class="table_cell">my.git の Remote ブランチの先端がマージベースと一致しない</td><td class="table_cell">my.git の Remote ブランチの先端の内容</td><td class="table_cell">my.git の Remote ブランチの先端と本体の .git の HEAD の差分が、ステージされた状態で見える</td></tr>
+<tr><td class="table_cell">どちらでもない</td><td class="table_cell">Base(マージベース)</td><td class="table_cell">Base と本体の .git の HEAD の差分が、ステージされた状態で見える(普段は差分なし)</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <ul class="check_list">
+        <li class="check_item">「未コミットの変更がある」は、my.git の <span class="inline_code">git status</span> ではなく、my.git の HEAD と作業ツリーの比較(<span class="inline_code">git diff --quiet HEAD</span>)で判定する。my.git のコミット中にフックが動く時点では my.git のインデックスが確定しておらず、<span class="inline_code">git status</span> では誤判定した <span class="tag_tested">▲ 試験済</span>。</li>
+        <li class="check_item"><span class="inline_code">required</span> を <span class="inline_code">true</span> にするのは、clean フィルターの処理自体が壊れたときの保険。これがないと、失敗したときに git が変換前の内容を使い、自分用のカスタマイズが本体の .git にステージされた <span class="tag_tested">▲ 試験済</span>。</li>
+        <li class="check_item"><span class="inline_code">required</span> を <span class="inline_code">true</span> にすると smudge がないことも失敗扱いになり、本体の .git の pull で対象ファイルが消えた。smudge に <span class="inline_code">cat</span> を設定すると起きなかった <span class="tag_tested">▲ 試験済</span>。</li>
+    </ul>
+
+    <h3 class="sub_title">5-10. 詳細仕様: フック</h3>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head"><tr><th class="table_cell">フック</th><th class="table_cell">動くとき</th><th class="table_cell">処理</th></tr></thead>
+            <tbody>
+<tr><td class="table_cell">my.git の reference-transaction</td><td class="table_cell">my.git の Remote ブランチか Local ブランチの先端が変わったとき(committed の段階)</td><td class="table_cell">本体の .git で <span class="inline_code">git add --renormalize</span> を対象ファイルに実行する。git の環境変数(<span class="inline_code">GIT_DIR</span> など)を外してから実行する(外さないと my.git に対して実行される <span class="tag_tested">▲ 試験済</span>)。my.git の rebase が衝突で止まっている間は、<span class="inline_code">refs/heads/Local</span> が書き換わらないので動かない <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git の post-merge</td><td class="table_cell">本体の .git の pull(マージ)の後。衝突で止まったマージでは動かない <span class="tag_docs">● 確認済</span></td><td class="table_cell">pull で対象ファイルが変わったときだけ、my.git の Remote ブランチに新しい版をコミットし、Local ブランチを Remote ブランチの上に rebase する。rebase が衝突で止まったら、その旨を表示する</td></tr>
+<tr><td class="table_cell">本体の .git の pre-commit</td><td class="table_cell">本体の .git のコミットの前</td><td class="table_cell">次のどれかに当てはまったら止める: my.git に未コミットの変更がある / my.git の rebase が途中 / my.git の Remote ブランチの先端がマージベースと一致しない</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="note">普通の <span class="inline_code">git add</span> は、cached stat information が一致すると clean の処理を改めて適用しないので、<span class="inline_code">--renormalize</span> を付ける <span class="tag_tested">▲ 試験済</span>。</p>
+
+    <h3 class="sub_title">5-11. 動作確認の結果</h3>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head"><tr><th class="table_cell">試したこと</th><th class="table_cell">結果</th></tr></thead>
+            <tbody>
+<tr><td class="table_cell">my.git の Local ブランチにコミット</td><td class="table_cell">本体の .git は変化なし <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">リモート側が対象ファイルを変更し、本体の .git で pull</td><td class="table_cell">作業ツリーのファイルは「新しい版 + 自分用のカスタマイズ」になり、本体の .git の status は空 <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">リモート側がほかのファイルだけを変更し、本体の .git で pull</td><td class="table_cell">my.git には何もしない <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">my.git に未コミットの変更がある状態で、本体の .git で pull とコミット</td><td class="table_cell">pull は git 自身の保護で止まり、コミットは pre-commit フックで止まった。本体の .git の status は動いた <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">共有する変更を my.git の Remote ブランチにコミットし、Local ブランチは未 rebase</td><td class="table_cell">本体の .git のコミットと pull は止まった。my.git で rebase すると、本体の .git でコミットできた <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git の pull の後、my.git の rebase が衝突で停止</td><td class="table_cell">停止中は本体の .git のコミットが止まり、my.git で解決して rebase を続けると元に戻った <span class="tag_tested">▲ 試験済</span></td></tr>
+<tr><td class="table_cell">本体の .git のマージで対象ファイルが衝突</td><td class="table_cell">5-12 のガイドの手順で解決できた <span class="tag_tested">▲ 試験済</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h3 class="sub_title">5-12. 完了できなかったときのガイド</h3>
+    <p class="paragraph">状況ごとに、表示される内容と原因、対処を書きます。表示される内容は、git 2.43(Linux、ロケールの設定なし)で実際に動かして表示されたものです <span class="tag_tested">▲ 試験済</span>。git 自身のメッセージは、git のバージョンや言語の設定(日本語のロケールでは翻訳される)で変わります。ERROR: から始まるメッセージは、このスクリプトのフックが出す英語の固定の文で、変わりません。pull の表示のうち、From などの取得の行は省きました。</p>
+
+    <p class="case_title">本体の .git の pull が止まった(my.git に未コミットの変更がある)</p>
+    <pre class="code_block">$ git pull origin main
+Updating d47a2ba..355250f
+error: Your local changes to the following files would be overwritten by merge:
+	.vscode/settings.json
+Please commit your changes or stash them before you merge.
+Aborting</pre>
+    <ul class="check_list">
+        <li class="check_item">原因: my.git に未コミットの変更があるので、clean は受け取った内容をそのまま出力し、本体の .git からは対象ファイルが modified に見える。git は、modified のファイルを pull で上書きしない</li>
+        <li class="check_item">対処: my.git の Local ブランチにコミットする(不要なら my.git で <span class="inline_code">git checkout -- __TargetFile__</span> で取り消す)。その後、pull し直す</li>
+    </ul>
+    <p class="case_title">本体の .git の pull が止まった(my.git の Remote ブランチに、本体の .git にまだコミットしていない変更がある)</p>
+    <pre class="code_block">$ git status --short
+M  .vscode/settings.json
+$ git pull origin main
+error: Your local changes to the following files would be overwritten by merge:
+	.vscode/settings.json
+Please commit your changes or stash them before you merge.
+Aborting</pre>
+    <ul class="check_list">
+        <li class="check_item">原因: clean の出力に共有する変更が含まれ、本体の .git にステージされている。git は、ステージされた変更があるファイルを pull で上書きしない。pull の前の <span class="inline_code">git status --short</span> で、1文字目が M の行(ステージされている)として見える</li>
+        <li class="check_item">対処: 5-3 の共有する変更の手順の 2 と 3(Local ブランチの rebase と、本体の .git でのコミット)を済ませる。その後、pull し直す</li>
+    </ul>
+    <p class="note">この表示は、1つ目の状況と同じです。どちらの状況かは、本体の .git の <span class="inline_code">git status --short</span> で見分けます。1文字目が M ならこの状況、2文字目が M なら1つ目の状況です。</p>
+    <p class="case_title">本体の .git の pull の後に、my.git の rebase が止まった</p>
+    <pre class="code_block">$ git pull origin main
+Updating ff7e62b..5afc140
+Fast-forward
+ .vscode/settings.json | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+Auto-merging .vscode/settings.json
+CONFLICT (content): Merge conflict in .vscode/settings.json
+error: could not apply 702af48... L1
+hint: Resolve all conflicts manually, mark them as resolved with
+hint: &quot;git add/rm &lt;conflicted_files&gt;&quot;, then run &quot;git rebase --continue&quot;.
+hint: You can instead skip this commit: run &quot;git rebase --skip&quot;.
+hint: To abort and get back to the state before &quot;git rebase&quot;, run &quot;git rebase --abort&quot;.
+Could not apply 702af48... L1
+ERROR: my.git rebase stopped on conflicts. Resolve them in the target files, then run:
+    git --git-dir=.git/my.git add  __TargetFile__
+    git --git-dir=.git/my.git rebase --continue
+ERROR: In the conflict markers, the upper side (HEAD) is the remote update and the lower side is your commit.</pre>
+    <ul class="check_list">
+        <li class="check_item">原因: リモートの更新と自分用のカスタマイズが同じ行を変えている。Fast-forward までが本体の .git の pull の表示で、CONFLICT から後は post-merge フックの中の my.git の rebase の表示。pull 自体は終わっている(終了ステータスは 0)</li>
+        <li class="check_item">対処: 作業ツリーの対象ファイルの衝突を解決し、<span class="inline_code">git --git-dir=.git/my.git add __TargetFile__</span> と <span class="inline_code">git --git-dir=.git/my.git rebase --continue</span> を実行する。衝突マーカーの上側(HEAD、ours)がリモートの更新、下側(theirs)が自分のコミット <span class="tag_docs">● 確認済</span></li>
+    </ul>
+    <p class="case_title">本体の .git のコミットが止まった(my.git に未コミットの変更がある)</p>
+    <pre class="code_block">$ git commit -m test
+ERROR: my.git has uncommitted changes. Commit or discard them in my.git.</pre>
+    <ul class="check_list">
+        <li class="check_item">原因: my.git に未コミットの変更がある。my.git の rebase が衝突で止まっている間も、作業ツリーの対象ファイルが my.git の HEAD と違うので、この表示になる</li>
+        <li class="check_item">対処: 先に <span class="inline_code">git --git-dir=.git/my.git status</span> で rebase の途中かを確かめる。rebase の途中なら、1つ前の状況の対処をする。そうでなければ、my.git でコミットするか取り消してから、本体の .git でコミットし直す</li>
+    </ul>
+    <p class="case_title">本体の .git のコミットが止まった(my.git の rebase が途中)</p>
+    <pre class="code_block">$ git commit -m test
+ERROR: my.git rebase is in progress. Resolve conflicts and run: git --git-dir=.git/my.git rebase --continue</pre>
+    <ul class="check_list">
+        <li class="check_item">原因: my.git の rebase が途中で、作業ツリーの対象ファイルが my.git の HEAD と同じ。たとえば、衝突をリモートの更新側だけにして解決し、rebase --continue をまだ実行していない</li>
+        <li class="check_item">対処: my.git で <span class="inline_code">git rebase --continue</span> を実行してから、本体の .git でコミットし直す</li>
+    </ul>
+    <p class="note">pre-commit フックは未コミットの変更を先に確かめるので、衝突マーカーが残っている間や、カスタマイズを残して解決した後は、1つ前の状況の表示になります <span class="tag_tested">▲ 試験済</span>。</p>
+    <p class="case_title">本体の .git のコミットが止まった(Local ブランチの rebase がまだ)</p>
+    <pre class="code_block">$ git status --short
+M  .vscode/settings.json
+$ git commit -m shared
+ERROR: rebase Local onto Remote in my.git first: git --git-dir=.git/my.git rebase Remote</pre>
+    <ul class="check_list">
+        <li class="check_item">原因: my.git の Remote ブランチにコミットした変更が、Local ブランチにまだ入っていない(Remote ブランチの先端がマージベースと一致しない)</li>
+        <li class="check_item">対処: my.git で <span class="inline_code">git rebase Remote</span> を実行してから、本体の .git でコミットし直す</li>
+    </ul>
+    <p class="case_title">本体の .git のマージで対象ファイルが衝突した</p>
+    <pre class="code_block">$ git pull origin main
+Auto-merging .vscode/settings.json
+CONFLICT (content): Merge conflict in .vscode/settings.json
+Automatic merge failed; fix conflicts and then commit the result.
+$ git status --short
+UU .vscode/settings.json</pre>
+    <ul class="check_list">
+        <li class="check_item">原因: 本体の .git のマージの衝突。衝突で止まったマージでは post-merge フックは動かない</li>
+        <li class="check_item">対処: (1) my.git の Remote ブランチに切り替え(<span class="inline_code">git --git-dir=.git/my.git checkout -f Remote</span>)、衝突を解決した内容をコミットする。(2) my.git の Local ブランチに切り替えて rebase する。(3) 本体の .git で <span class="inline_code">git add __TargetFile__</span> を実行して解決済みにし、マージのコミットをする。<span class="inline_code">git add --renormalize</span> では解決済みにならない(実行しても UU のまま) <span class="tag_tested">▲ 試験済</span></li>
+    </ul>
+    <p class="case_title">本体の .git に想定外のステージが残っている</p>
+    <pre class="code_block">$ git status --short
+M  .vscode/settings.json</pre>
+    <ul class="check_list">
+        <li class="check_item">原因: my.git のフックの中の本体の .git の操作が失敗した</li>
+        <li class="check_item">対処: 本体の .git で <span class="inline_code">git add --renormalize __TargetFile__</span> を実行する</li>
+    </ul>
+    <p class="note">この状況は再現していません。上の表示は、ステージされた変更がある場合の <span class="inline_code">git status --short</span> の形式です(Local ブランチの rebase がまだの状況で表示されたもの)。</p>
+
+</section>
+
+<section class="section">
+    <h2 class="section_title">補足. rebase による 4-way マージの仕組み</h2>
+    <p class="paragraph">リモートのリポジトリで管理されているファイル(例: <span class="inline_code">.vscode/settings.json</span>)に、自分だけの変更を加えたまま使い続けたいことがあります。このとき、自分の変更を git でバージョン管理しておき、リモートでファイルが更新されたら、自分の変更を rebase で再適用すると、両方の変更を合わせたファイルが得られます。</p>
+
+    <h3 class="sub_title">2本のブランチと4つの状態</h3>
+    <p class="paragraph">自分の変更をリモートのリポジトリに入れないように、リモートのリポジトリとは別の、自分用の git リポジトリ(別の <span class="inline_code">.git</span> フォルダー)を使います。そこに2本のブランチを作ります。Remote ブランチにはリモートのファイルの版を順にコミットし、Local ブランチには Remote ブランチから分かれて自分の変更(ローカル)をコミットします。</p>
+    <p class="paragraph">開始時点の Remote ブランチが Base、Local ブランチが Local です。その後、リモートの更新が Remote ブランチに、自分の変更が Local ブランチに、それぞれコミットとして追加されます。自分の変更の追加は、普通の <span class="inline_code">git commit</span> です。両方または Remote ブランチに追加された後で、Local ブランチを Remote ブランチの上に rebase します。この rebase が 4-way マージです(後で、時系列どおりの 4-way マージとの比較があります)。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head">
+                <tr>
+                    <th class="table_cell">名前</th>
+                    <th class="table_cell">中身</th>
+                    <th class="table_cell">コミット</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="table_cell">Base</td>
+                    <td class="table_cell">開始時点の Remote ブランチ。Remote ブランチと Local ブランチのマージベース(merge base: 2つのブランチに共通する枝分かれが始まるコミット)</td>
+                    <td class="table_cell">R1</td>
+                </tr>
+                <tr>
+                    <td class="table_cell">Local</td>
+                    <td class="table_cell">開始時点の Local ブランチ</td>
+                    <td class="table_cell">R1 → L1</td>
+                </tr>
+                <tr>
+                    <td class="table_cell">Remote</td>
+                    <td class="table_cell">Base に、リモートの更新をコミットとして追加した Remote ブランチ</td>
+                    <td class="table_cell">R1 → R2</td>
+                </tr>
+                <tr>
+                    <td class="table_cell">Merged</td>
+                    <td class="table_cell">Local に自分の変更のコミットを追加し、Remote の上に rebase した Local ブランチ</td>
+                    <td class="table_cell">R1 → R2 → L1' → L2'</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="figure_box">
+        <svg class="diagram" viewBox="0 0 760 320" role="img" aria-label="開始時点、更新後、rebase 後の3つのコミット履歴">
+            <path class="svg_line" d="M 253 20 L 253 230"/><path class="svg_line" d="M 506 20 L 506 230"/>
+            <text class="svg_title" x="15" y="36">1. 開始時点</text>
+            <text class="svg_text_small" x="15" y="58">Base と Local</text>
+            <text class="svg_title" x="268" y="36">2. 両方に追加</text>
+            <text class="svg_text_small" x="268" y="58">Remote と、L2 を追加した L</text>
+            <text class="svg_title" x="521" y="36">3. rebase 後</text>
+            <text class="svg_text_small" x="521" y="58">Merged</text>
+            <path class="svg_line" d="M 40 118 L 70 190 L 95 190"/>
+            <circle class="svg_commit_upstream" cx="35" cy="100" r="20"/><text class="svg_text" x="35" y="105" text-anchor="middle">R1</text>
+            <circle class="svg_commit_mine" cx="95" cy="190" r="20"/><text class="svg_text" x="95" y="195" text-anchor="middle">L1</text>
+            <path class="svg_line" d="M 288 100 L 363 100"/>
+            <path class="svg_line" d="M 293 118 L 323 190 L 423 190"/>
+            <circle class="svg_commit_upstream" cx="288" cy="100" r="20"/><text class="svg_text" x="288" y="105" text-anchor="middle">R1</text>
+            <circle class="svg_commit_upstream" cx="363" cy="100" r="20"/><text class="svg_text" x="363" y="105" text-anchor="middle">R2</text>
+            <circle class="svg_commit_mine" cx="348" cy="190" r="20"/><text class="svg_text" x="348" y="195" text-anchor="middle">L1</text>
+            <circle class="svg_commit_mine" cx="423" cy="190" r="20"/><text class="svg_text" x="423" y="195" text-anchor="middle">L2</text>
+            <path class="svg_line" d="M 541 100 L 616 100"/>
+            <path class="svg_line" d="M 621 118 L 646 190 L 731 190"/>
+            <circle class="svg_commit_upstream" cx="541" cy="100" r="20"/><text class="svg_text" x="541" y="105" text-anchor="middle">R1</text>
+            <circle class="svg_commit_upstream" cx="616" cy="100" r="20"/><text class="svg_text" x="616" y="105" text-anchor="middle">R2</text>
+            <circle class="svg_commit_mine" cx="666" cy="190" r="20"/><text class="svg_text" x="666" y="195" text-anchor="middle">L1'</text>
+            <circle class="svg_commit_mine" cx="731" cy="190" r="20"/><text class="svg_text" x="731" y="195" text-anchor="middle">L2'</text>
+            <text class="svg_text_small" x="15" y="262">上の段: Remote ブランチ / 下の段: Local ブランチ</text>
+            <text class="svg_text_small" x="15" y="284">2: リモートの更新 R2 を Remote ブランチに、自分の変更 L2 を Local ブランチに、それぞれコミットとして追加</text>
+            <text class="svg_text_small" x="15" y="306">3: Local ブランチを R2 の上に rebase(これが 4-way マージ)</text>
+            </svg>
+    </div>
+    <p class="paragraph">rebase は、自分のコミットを古い順に1つずつ、Remote ブランチの先端の上に再適用します <span class="tag_memory">○ 記憶</span>。</p>
+    <div class="table_box">
+        <table class="table">
+            <thead class="table_head">
+                <tr>
+                    <th class="table_cell">再適用するコミット</th>
+                    <th class="table_cell">適用する変更</th>
+                    <th class="table_cell">再適用先</th>
+                    <th class="table_cell">結果</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="table_cell">L1</td>
+                    <td class="table_cell">R1 から L1 への差分</td>
+                    <td class="table_cell">R2</td>
+                    <td class="table_cell">L1'</td>
+                </tr>
+                <tr>
+                    <td class="table_cell">L2</td>
+                    <td class="table_cell">L1 から L2 への差分</td>
+                    <td class="table_cell">L1'</td>
+                    <td class="table_cell">L2'</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <p class="paragraph">git の内部では、git rebase を、再適用するコミットごとの 3-way マージで行います。L1 の再適用なら、R1 をマージベース、R2 と L1 を両側とします <span class="tag_memory">○ 記憶</span>。リモート側と自分が同じ行を変えていると、ここで衝突として止まります。自分用のリポジトリで衝突を解決して rebase を続けると、Merged ができます。Merged の先端のコミットの内容が、リモートの更新と自分の変更を合わせたファイルです。</p>
+    <p class="paragraph">rebase した後は、両方のブランチとも Base が R2 になります。そのため、次にリモートが更新されたときは、今回の Remote が次の Base に、今回の Merged が次の Local になります。</p>
+    <h3 class="sub_title">マージとの関係</h3>
+    <p class="paragraph">時系列どおりに考えると、4-way マージは rebase ではなく、R2 を Local ブランチの L2 にマージして、マージコミット L3 を作る操作です。L3 は L2 と R2 の2つを親に持ち、Merged に当たります。</p>
+    <div class="figure_box">
+        <svg class="diagram" viewBox="0 0 760 300" role="img" aria-label="マージで L3 を作る履歴と、rebase で L1' と L2' を作る履歴の比較">
+            <path class="svg_line" d="M 380 20 L 380 230"/>
+            <text class="svg_title" x="15" y="36">時系列どおりの 4-way マージ</text>
+            <text class="svg_title" x="395" y="36">rebase による 4-way マージ</text>
+            <path class="svg_line" d="M 40 100 L 130 100"/>
+            <path class="svg_line" d="M 46 118 L 75 190 L 310 190"/>
+            <path class="svg_line" d="M 146 112 L 294 180"/>
+            <circle class="svg_commit_upstream" cx="40" cy="100" r="20"/><text class="svg_text" x="40" y="105" text-anchor="middle">R1</text>
+            <circle class="svg_commit_upstream" cx="130" cy="100" r="20"/><text class="svg_text" x="130" y="105" text-anchor="middle">R2</text>
+            <circle class="svg_commit_mine" cx="110" cy="190" r="20"/><text class="svg_text" x="110" y="195" text-anchor="middle">L1</text>
+            <circle class="svg_commit_mine" cx="200" cy="190" r="20"/><text class="svg_text" x="200" y="195" text-anchor="middle">L2</text>
+            <circle class="svg_commit_mine" cx="310" cy="190" r="20"/><text class="svg_text" x="310" y="195" text-anchor="middle">L3</text>
+            <text class="svg_text_small" x="240" y="232">L3: L2 と R2 のマージ</text>
+            <path class="svg_line" d="M 420 100 L 510 100"/>
+            <path class="svg_line" d="M 515 118 L 545 190 L 670 190"/>
+            <circle class="svg_commit_upstream" cx="420" cy="100" r="20"/><text class="svg_text" x="420" y="105" text-anchor="middle">R1</text>
+            <circle class="svg_commit_upstream" cx="510" cy="100" r="20"/><text class="svg_text" x="510" y="105" text-anchor="middle">R2</text>
+            <circle class="svg_commit_mine" cx="580" cy="190" r="20"/><text class="svg_text" x="580" y="195" text-anchor="middle">L1'</text>
+            <circle class="svg_commit_mine" cx="670" cy="190" r="20"/><text class="svg_text" x="670" y="195" text-anchor="middle">L2'</text>
+            <text class="svg_text_small" x="15" y="262">上の段: Remote ブランチ / 下の段: Local ブランチ</text>
+            <text class="svg_text_small" x="15" y="284">左: Local ブランチに R2 から線が合流し、履歴が分かれて合わさる形になる</text>
+            </svg>
+    </div>
+    <p class="paragraph">マージの形では、L1 と L2 の変更は古いリモートの版 R1 から枝分かれしたままで、その後のリモートの更新はマージコミットとして Local ブランチに合流します。リモートが更新されるたびにマージコミットが増え、履歴が分かれては合わさる形になります。そのため、自分の変更だけの差分を後から追いにくくなります。</p>
+    
+    <h3 class="sub_title">4-way マージという用語</h3>
+    <p class="paragraph">「4-way マージ」は定まった用語ではありません。Wikipedia の「Merge (version control)」の記事には出てきません <span class="tag_docs">● 確認済</span>。マージの衝突を解決するツールの文脈では、BASE、LOCAL、REMOTE、MERGED の4つを並べて扱うことを 4-way と呼ぶ例があります <span class="tag_docs">● 確認済</span>。この補足では、4つを上の表のようにブランチの状態として定義しています。</p>
+
+    <h3 class="sub_title">rebase 中の ours と theirs</h3>
+    <p class="paragraph">rebase を始めるときのカレントブランチ(current branch)は Local ブランチですが、衝突したときに git が ours と表示するのは R2 から始まる再適用済みの側、theirs と表示するのは再適用中の Local ブランチのコミットです。git は R2 の上に Local ブランチのコミットを1つずつ再適用するため、通常のマージとは向きが逆になります。git のドキュメントに「the sides are swapped」と書かれています <span class="tag_docs">● 確認済</span>。git 2.43 で衝突させて試し、ours が R2 の内容、theirs が L1 の内容になることも確かめました。</p>
+</section>
+
+<section class="section">
+    <h2 class="section_title">参照</h2>
+    <p class="note">code.visualstudio.com/docs/configure/settings<br>
+    code.visualstudio.com/docs/editing/workspaces/multi-root-workspaces<br>
+    en.wikipedia.org/wiki/Merge_(version_control)<br>
+    github.com/yousseb/meld/issues/33<br>
+    discourse.gnome.org/t/suggesting-a-new-feature-fourdiff-a-new-way-to-resolve-merge-conflicts/24647<br>
+    git-scm.com/docs/git-rebase<br>
+    git-scm.com/docs/git-merge-base<br>
+    git-scm.com/docs/gitglossary<br>
+    git-scm.com/docs/racy-git<br>
+    git-scm.com/docs/githooks<br>
+    git-scm.com/docs/gitattributes</p>
+</section>
+
+</main>
+</body>
+</html>

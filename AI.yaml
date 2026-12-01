@@ -1,6 +1,8 @@
 #keyword: AI.yaml, artificial intelligence, AI, ML, Machine Learning, 機械学習, ビッグデータ
 プロンプト: #keyword: prompt, Chat GPT  #ref: https://chat.openai.com/chat
-    質問: ____
+    質問:  #// 以下を現在の作業メモに書きます
+        chat: |
+            ____
     ChatGPT の機能:
         準備:
             役割、制限、前提、目的: ____  #// 何食べたい？何でも。はダメ
@@ -24,11 +26,60 @@
         返信時:  #// Claude で返信するときに添付ファイルを付けます
             添付できないので、次のように入力します。
             「次の質問で使うファイルを添付します。少し待って下さい」
+        セキュリティ チェック:
+            #ref: ${typrm_files}/ref/VMWare/Docker_image_for_AI.html
     情報源:
         「____」が示されている小学校の教科書はありますか？出版社名　学年も
     4コマ漫画: #keyword: 4コマ漫画, 画像生成 4コマ漫画 4コママンガ
         Chat: ChatGPT4o「〜する4コマ漫画を生成してください。日本語で。」  #// 約1分かかります
     保存: #keyword: save AI answer,  save AI  #ref: ${typrm_files}/ref/SoftwareDesign/StateSourcing_vs_EventSourcing.html
+        HTML+SVG 形式: #keyword: AI HTML SVG  #// 表示が簡単です。多少の編集もできます。Mermaid より遅いです。
+            編集:
+                描かせます:
+                    新プロンプト候補:  #search: coding rule  >> HTML+SVG コーディング ルール
+                    追加プロンプト:
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        回答は、body部分だけでいいです。
+                    ファイルを作ります:
+                        一時的な HTML ファイルを開きます:  #ref: ${steps}/!Temp1.html
+                        コピーボタン（出力された HTML の右上）:
+                        貼り付けて保存します:  #ref: ${steps}/!Temp1.html
+                    表示します:
+                        エクスプローラーからファイルを開きます:
+                （必要なら）修正します:
+                    ビューを調整します: |
+                        <svg viewBox="0 0 600 200"
+                    編集箇所を探します:
+                        ブラウザーの開発者ツールの要素を探すツールで探せます
+                    数式から描いたグラフが正しいことを確認します:  #keyword: 数式 グラフ プロット
+                        GeoGebra: #keyword:  #// ジオジェブラ  #ref: https://www.geogebra.org/graphing
+                iPhone で資料の壁打ち:
+                    HTML+SVG の図を出力させます:
+                    WorkingCopy の場合:
+                        ファイルに保存します:
+                            Claude アプリ >> 図を表示 >> …（右上） >> HTML として保存 >> "ファイル" に保存 >>  MyPrivate ref（例）>> 別名で保存 >>（上書きするならファイルをタップ）>> 保存（右上）
+                        内容を表示します:
+                            WorkingCopy アプリ >>（ファイル名）
+                            #// リロードは自動的に行われます
+                    ファイル アプリ の場合:
+                        ファイルに保存します:
+                            Claude アプリ >> 図を表示 >> …（右上） >> HTML として保存 >> "ファイル" に保存 >> ダウンロード（例）>> 保存（右上）
+                        内容を表示します:
+                            ファイル アプリ >>（Claude アプリに表示されているファイル名）
+                            #// すでに開いてあるときは、開き直してください
+                        閉じます:
+                            ピンチ イン
+                        アプリの切り替えで真っ白になるとき:
+                            不明
+                            他のアプリをすべて閉じてもダメ
+                            すぐに戻るときは真っ白になりませんが
+            表示:  #// AI クラウドの中にあるファイル（アーティファクト）を開きます
+                _: 会話の URL と、アーティファクト名をメモします
+                サンプル:  #ref: https://claude.ai/chat/b5bdb4a9-299c-49a4-be10-ca8b4e6f80d2  >> （アーティファクト）Copilot and claude code screen guide
+            保存:  #ref: ${typrm_files}/ref/SoftwareDesign/StateSourcing_vs_EventSourcing.html
+            資料の仕上げ: #search:
+        Markdown の表: #keyword: AI save table  #search: save AI markdown
+            #snip: ____ の表を markdown で書いてください。ただし、縦線 | は縦に揃うようにしてください。表を作ったら都度、列ごとの表記統一を確認してください。
         Mermaid 形式: #keyword: AI Mermaid  #// AI が出力する時間が早いです。多少の編集もできます
             #// 文章の流れをフローチャートにするような図しか描けません
             #// 必ずボックスが作られるので、表現力が限られます
@@ -49,7 +100,7 @@
             TB での左右入れ替え:
                 修正前:
                     flowchart TB
-                    
+
                     subgraph A[タイトル]
                     direction TB
                     A0[...]
@@ -57,7 +108,7 @@
                     A0-->A1
                 修正後:  #// 上に透明な項目を追加します
                     flowchart TB
-                    
+
                     subgraph A[<br/>]
                     direction TB
                     title[タイトル]:::title
@@ -66,55 +117,15 @@
                     title~~~A0-->A1
 
                     classDef title fill:none,stroke:none,font-size:20pt;
-        HTML+SVG 形式: #keyword: AI HTML SVG  #// 表示が簡単です。多少の編集もできます。Mermaid より遅いです。
-            描かせます:
-                新プロンプト: |
-                    iPhoneのファイルアプリで表示するHTML+SVGを作成してください。2カラムなどの横並びレイアウトが含まれる場合、初期表示で全体が画面に収まるよう initial-scale=0.5 を設定し、はみ出る可能性があるセクションには overflow-x: auto を追加してください。
-                    コードは pre で囲んでください。
-                    大文字だけに変えた単語の表示や、それをするCSSの text-transform: uppercase; は禁止です。
-                    01など0から始まる数字の表現は禁止。0章から始めるのも禁止。
-                    背景を明るくして、イメージの全体をブラウザーの幅に合わせるようにしてください。CSS は class で指定してください。@media は使わないでください。文字を大きく太くしてください。
-                プロンプト:
-                    ____ のイメージを HTML+SVG で描いてください。ただし、背景を明るくして、イメージの全体をブラウザーの幅に合わせるようにしてください。CSS は class で指定してください。@media は使わないでください。文字を大きく太くしてください。
-                追加プロンプト:
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    回答は、body部分だけでいいです。
-                ファイルを作ります:
-                    一時的な HTML ファイルを開きます:  #ref: ${steps}/!Temp1.html
-                    コピーボタン（出力された HTML の右上）:
-                    貼り付けて保存します:  #ref: ${steps}/!Temp1.html
-                表示します:
-                    エクスプローラーからファイルを開きます:
-            （必要なら）修正します:
-                ビューを調整します: |
-                    <svg viewBox="0 0 600 200"
-                編集箇所を探します:
-                    ブラウザーの開発者ツールの要素を探すツールで探せます
-                数式から描いたグラフが正しいことを確認します:  #keyword: 数式 グラフ プロット
-                    GeoGebra: #keyword:  #// ジオジェブラ  #ref: https://www.geogebra.org/graphing
-            iPhone で資料の壁打ち:
-                HTML+SVG の図を出力させます:
-                WorkingCopy の場合:
-                    ファイルに保存します:
-                        Claude アプリ >> 図を表示 >> …（右上） >> HTML として保存 >> "ファイル" に保存 >>  MyPrivate ref（例）>> 別名で保存 >>（上書きするならファイルをタップ）>> 保存（右上）
-                    内容を表示します:
-                        WorkingCopy アプリ >>（ファイル名）
-                        #// リロードは自動的に行われます
-                ファイル アプリ の場合:
-                    ファイルに保存します:
-                        Claude アプリ >> 図を表示 >> …（右上） >> HTML として保存 >> "ファイル" に保存 >> ダウンロード（例）>> 保存（右上）
-                    内容を表示します:
-                        ファイル アプリ >>（Claude アプリに表示されているファイル名）
-                        #// すでに開いてあるときは、開き直してください
-                    閉じます:
-                        ピンチ イン
-                    アプリの切り替えで真っ白になるとき:
-                        不明
-                        他のアプリをすべて閉じてもダメ
-                        すぐに戻るときは真っ白になりませんが
-            保存します:  #ref: ${typrm_files}/ref/SoftwareDesign/StateSourcing_vs_EventSourcing.html
-        Markdown の表: #keyword: AI save table  #search: save AI markdown
-            #snip: ____ の表を markdowm で書いてください。ただし、縦線 | は縦に揃うようにしてください。表を作ったら都度、列ごとの表記統一を確認してください。
+        資料の仕上げ: #keyword:
+            改めて、わかりにくい表現がないか、不自然な表現がないか、チェックしてください。
+            こちらから指示したことに理由がない場合は指示を疑ってください。
+            正式な用語があれば、それに置き換えてください。
+            章の構成を整理してください。
+            先頭に目次を追加してください。
+            内容をどこで確認したかの区分を書く場合、説明は末尾に、区分のタグは薄い色で目立たなくしてください。
+            ファイル名を見直してください。
+            実際の編集は合意を得てからしてください。
         パワポ形式:  #search: AI save PowerPoint
         ChatGPT の会話の概要の保存:  #// Markdown
             （関連）>> 図解の保存:  #search: AI HTML SVG
@@ -357,14 +368,7 @@
                     -   Defensive applications（1-8-1, 約95%）
                     -   Policy and safety considerations（1-8-2, 約97%）
     記事を書く:
-        プロンプト2: |  #keyword: 記事を書く AI YAML
-            以下の URL の記事と、添付した YAML の情報を参考に、
-            技術系ブログの記事を書いてください。
-            https://japan.cnet.com/article/35243180/
-    
-            自動入力: デジタルアドレスをご使用いただくことで、自動的に住所が入力できます。
-            デジタルアドレスから分かること:  #//❗取扱注意
-                住所: 第三者にデジタルアドレスを知られた場合、該当する住所が知られることがあり
+        #search: 記事を書く AI YAML
     メール作成: | #focus: __
         {条件}を満たして、{相手からの返信}と{前提条件}参考にしながらメールの本文を書いてください。
         続いて入力されるテキストを{主旨}と解釈してください。
@@ -396,6 +400,10 @@ text-to-image:  #// テキストから画像を生成する
     #search: Midjourney
 image-to-image:  #// 画像から画像を生成する。絵柄を変える
     #search: Stable Diffusion
+AI と数学:
+    記事:
+        AIが数学の難問を解く現状について数学者が「建設的に関わっていく方法が見いだせない」と語る - GIGAZINE
+            https://gigazine.net/news/20261019-front-lines-debate-ai-future-math/
 プログラミング支援: #keyword: AI programming,  AI coding
     #↓ AI
     GitHub Copilot: #keyword:  #ref: https://github.com/features/copilot
@@ -407,6 +415,7 @@ image-to-image:  #// 画像から画像を生成する。絵柄を変える
             日本語化:
                 .github/pull_request_template.mdに日本語でコメントを残すように指示を書いておきます  #ref: https://x.com/st_1t/status/1897928346496880641
         GitHub Copilot:  #// GPT, Claude と連携し、チャットだけでなくコードの編集もシームレスにできる（コードを入力しなくて済む）
+            比較 >> Claude Code と Copilot + Claude:  #ref: ${GitHub}/structured-documents/ref/AI/Copilot_and_Claude_Code_feature_comparison.html
             手順:
                 初期設定:
                     Completions を無効にします: #keyword: Copilot Completions
@@ -521,6 +530,11 @@ image-to-image:  #// 画像から画像を生成する。絵柄を変える
         Amazon Lookout for Vision:  #// 画像認識による欠陥検出
         他多数:
     #↓ 手法
+    ループ エンジニアリング: #keyword:
+        プロンプト エンジニアリング: AI への指示文を磨きます。ただし指示はお願いにすぎず、守らせる力はありません。
+        コンテキスト エンジニアリング: 指示と一緒に、判断に必要な情報(背景、関連するコード、作業の履歴など)を選んで渡します。
+        ハーネス エンジニアリング: AI が働く環境の側で制約をかけ、守らせる仕組みを作ります。使えるツール、読み書きできるファイル、禁止する操作、自動の検証などがこれにあたります。ただし、作業を始めるのはまだ人間です。
+        ループ エンジニアリング: AI が、実行 → 確認 → 修正を、人間の入力なしに繰り返せるように設計します。人間の役割は、1ステップごとの指示から、全体の設計と監督に移ります。
     バイブコーディング: #keyword: vibe coding
         方針:
             段階的かつドキュメント中心のアプローチ:  #ref: https://x.com/mah_lab/status/1936239215517561152
@@ -545,32 +559,40 @@ image-to-image:  #// 画像から画像を生成する。絵柄を変える
                 files.txt: #keyword: vibe coding files.txt,  vibe coding find
                     AI にファイルの位置を知らせます。
                     prompts.txt に作り方が書いてあります。
-            bash スクリプト の書式指定: #keyword: my bash AI coding rule,  coding rule,  bash bashlib prompt style  #// 以下を AI に指定します  #ref: ${GitHub}/MyPrivateCode/bash/git-rebase-develop-wip/ai-prompt/bash_coding_rule_for_AI.md
-                設定箇所:
-                    Claude: （アカウント アイコン：左下）>> 設定 >> 一般（左）>> Claudeへの指示
-                        #// 入力したらすぐ閉じることができ、次の質問から指示に従います。新しい会話を始める必要はありません
-                    ChatGPT:
-                        5,000文字超え:
-                            登録:
-                                新規プロジェクトを作ります:
-                                    プロジェクト（の）＋（左のメニュー）>> プロジェクト名＝ bash
-                                指示内容のファイルをアップロードします:
-                                    ファイルをブラウザーへドラッグ＆ドロップ
-                                指示を開きます:
-                                    …（右上）>> プロジェクト設定 >> 指示
-                                指示を貼り付けます: |  #// 以下の内容をコピペします
-                                    Bashコードの生成、修正、レビューでは、プロジェクトに登録された
-                                    bash_coding_rule_for_AI.md を必ず規範として使用してください。
-                                    回答前に、依頼内容に関係する規則を確認してください。
-                                    規約と依頼が矛盾する場合は、規約を優先し、該当箇所を示してください。
-                                保存する ボタン（右下）:
-                            開始:
-                                ChatGPT >> プロジェクト（左）>> bash
-                        5,000文字以内:  #// Plusプランでは最大5,000文字
-                            （アカウント アイコン：左下）>> パーソナライズ >> カスタム指示
-                指示内容:
-                    #ref: ${GitHub}/MyPrivateCode/bash/git-rebase-develop-wip/ai-prompt/bash_coding_rule_for_AI.md
-                    #ref: ${GitHub}/MyPrivateCode/bash/option/option_template.sh  #keyword: option_tepmlate.sh
+            bash スクリプト の書式指定:  #search: my bash AI coding rule
+        AI への指示: #keyword: my bash AI coding rule,  coding rule,  bash bashlib prompt style  #snippet-depth: 3  #ref: ${GitHub}/MyPrivateCode/bash/git-rebase-develop-wip/ai-prompt/coding_rule_for_AI.md
+            場所:
+                暫定:  #ref: ${GitHub}/MyPrivateCode/bash/git-rebase-develop-wip/ai-prompt/coding_rule_for_AI.md
+                公開:  #search: publish ref
+                    #ref: ${GitHub}/structured-documents/ref/AI/coding_rule_for_AI.md
+                    #ref: https://takakiriy.github.io/structured-documents/ref/AI/coding_rule_for_AI.html
+                    #ref: https://github.com/Takakiriy/structured-documents/
+            設定箇所: #keyword: AI 毎回の指示,  AI 事前の指示
+                Claude: #keyword: Claude への指示,  Claude 毎回の指示
+                    （アカウント アイコン：左下）>> 設定 >> 一般（左）>> Claudeへの指示
+                    #// 入力したらすぐ閉じることができ、次の質問から指示に従います。新しい会話を始める必要はありません
+                ChatGPT:
+                    5,000文字超え:
+                        登録:
+                            新規プロジェクトを作ります:
+                                プロジェクト（の）＋（左のメニュー）>> プロジェクト名＝ bash
+                            指示内容のファイルをアップロードします:
+                                ファイルをブラウザーへドラッグ＆ドロップ
+                            指示を開きます:
+                                …（右上）>> プロジェクト設定 >> 指示
+                            指示を貼り付けます: |  #// 以下の内容をコピペします
+                                Bashコードの生成、修正、レビューでは、プロジェクトに登録された
+                                coding_rule_for_AI.md を必ず規範として使用してください。
+                                回答前に、依頼内容に関係する規則を確認してください。
+                                規約と依頼が矛盾する場合は、規約を優先し、該当箇所を示してください。
+                            保存する ボタン（右下）:
+                        開始:
+                            ChatGPT >> プロジェクト（左）>> bash
+                    5,000文字以内:  #// Plusプランでは最大5,000文字
+                        （アカウント アイコン：左下）>> パーソナライズ >> カスタム指示
+            指示内容:
+                #ref: ${GitHub}/MyPrivateCode/bash/git-rebase-develop-wip/ai-prompt/coding_rule_for_AI.md
+                #ref: ${GitHub}/MyPrivateCode/bash/option/option_template.sh  #keyword: option_tepmlate.sh
     AIを使って効果的にプログラミングを行う方法とは？:  #ref: https://gigazine.net/news/20250110-programming-with-llms/
         検索
         自動入力
@@ -643,15 +665,29 @@ image-to-image:  #// 画像から画像を生成する。絵柄を変える
             Civital:  #ref: https://civitai.com/models
     Anthropic: #keyword:  #// アンスロピック
         Claude: #keyword:  #// クロード、ブラウザー版  #ref: https://claude.ai/  #// cloude ではない
+            #↓ 構成
             モデル:
                 Fable, Sonnet, Opus, Haiku: #keyword: Claude Fable Sonnet Opus Haiku
                 使用量（工数）:
                     現在の残り:
                         Claude >>（アカウント アイコン：左下）>> 設定 >> 使用量
-            過去の会話を検索します: #keyword: search AI chat log,  AI 会話 履歴 history
+            添付:
+                ファイル:
+                    会話の中に添付ファイルとして存在し、ダウンロードすると利用者の端末(パソコンやスマートフォンのストレージ)に保存されます。
+                アーティファクト:
+                    _: claude.ai 上(アーティファクトのギャラリー)に、公開されたページとして存在します。
+                    保存します: （サイド パネル）>>（タイトル）>> エクスポート >> HTML（など）
+                    サイド パネル の表示切り替え: サイド パネル を表示（右上）
+                    ファイルを開きます: （サイド パネル）>> 関連する Artifacts（やや下）>>（タイトル）
+                    ファイルを閉じます: ×（タイトルの右）
+            VSCode: #keyword: VSCode Claude Code
+                テキストとコンテキスト, 会話とプロジェクト: #keyword:
+                    #ref: ${typrm_files}/ref/AI/Claude_Code_context_window.html
+            #↓ 手順
+            過去の会話を検索します: #keyword: search AI chat log,  AI history,  AI 会話 履歴 history
                 内容の検索:
                     #// 以下のような質問をします
-                    ____ について会話した、過去１か月の間のチャットを見つけて。
+                    ____ について会話した、過去（１か月の間）のチャットを見つけて。
                 タイトル検索: ブラウザー版 >> チャット（左上）
             会話を消します:
                 https://claude.ai/chat/ >> A＼（Open Menu：左上）>>（会話）>>（タイトル：↑）>> Delete
@@ -660,6 +696,8 @@ image-to-image:  #// 画像から画像を生成する。絵柄を変える
             領収書: #keyword: Claude 領収書
                 https://claude.ai/  >>（ログイン）>>（アカウント名：左下）>> Settings >> Billing（請求：左）>>
                 （Invoices：右下）>> View >> 請求書をダウンロード
+            毎回の指示: #search: AI 毎回の指示
+            その他 >> プロンプト: #search: prompt
         Claude for Desktop: #keyword:  #// mac, Windows アプリケーション版
             インストール Claude for mac: #keyword:
                 #ref: https://claude.ai/download
@@ -741,6 +779,9 @@ image-to-image:  #// 画像から画像を生成する。絵柄を変える
                     マイ プラン:
                         https://chat.openai.com/chat  >>（アカウント名：左下）>> My Plan
                     領収書: #keyword: ChatGPT 領収書
+                        2026-09:
+                            https://chat.openai.com/ >>（アカウント：左下）>> 設定 >> 請求 >>
+                            （日付）>> 請求書をダウンロード
                         2026-05:
                             https://chat.openai.com/ >>（アカウント：左下）>> 設定 >> 請求 >>
                             表示する >> 請求書をダウンロード

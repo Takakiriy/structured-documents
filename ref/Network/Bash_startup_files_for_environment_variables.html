@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>環境変数を書く bash の起動ファイル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 落ち着いた技術メモ。用語、届く範囲、書く場所の順に読み進め、根拠と確かめ方を後に置く
+IDEA: 起動ファイルの表と、プロセスの親子関係の鎖を見比べる設定ノート
+PICTURE: プロセスを箱、起動を ── で結んだ鎖。ログイン シェル の箱だけ色を付ける
+COLOUR and TYPE: 白または濃い灰の地、ログイン シェル は琥珀、強調は黄と青。BIZ UDGothic、Arial、Iosevka
+LAYOUT: 1段組み。図とコードと表は画面幅に合わせて縮小し、入りきらなければ横スクロール
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#16191d);--ink:light-dark(#1b1f24,#e9ebee);--muted:light-dark(#5a6470,#a7b0ba);
+--line:light-dark(#d5dbe1,#3a424c);--box:light-dark(#f2f4f7,#232930);--code:light-dark(#f6f7f9,#1e2328);
+--login:light-dark(#fff0d1,#4a3a14);--loginLine:light-dark(#c27c00,#f0b54a);
+--hl:light-dark(#ffe27a,#6e5b10);--tap:light-dark(#b9defc,#1f4e74);--ul:light-dark(#c2417f,#ff8fc0);
+--fig:light-dark(#e8f5ec,#16291e);--yes:light-dark(#1d6b3a,#7fd69b);--no:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,"BIZ UDGothic",sans-serif;overflow-x:clip}
+.page{max-width:980px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.25;margin:0 0 .6em;text-wrap:balance}
+h2{font-size:22px;line-height:1.35;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--line)}
+h3{font-size:19px;margin:1.8em 0 .4em}
+h4{font-size:16px;margin:1em 0 .4em}
+p{margin:.6em 0}
+.lead{color:var(--muted)}
+nav.toc{border:1px solid var(--line);border-radius:10px;padding:.4em 1.2em .8em;margin:0 0 1.2em;background:var(--box)}
+nav.toc .tocTitle{font-size:17px;font-weight:700;margin:.4em 0 .2em}
+nav.toc ul{margin:.2em 0;padding-left:1.3em}
+nav.toc>ul{padding-left:1em}
+nav.toc a{color:inherit}
+code,pre{font-family:Iosevka,"BIZ UDGothic",monospace}
+code{background:var(--code);padding:.05em .3em;border-radius:4px;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:.8em 1em;margin:.5em 0;font-size:.875em;line-height:1.6;white-space:pre}
+.fit{overflow-x:auto}
+.cap{text-align:center;color:var(--muted);font-size:14px;margin:.4em 0 1.6em}
+.note{font-size:14px;color:var(--muted)}
+.src{font-size:11px;color:var(--muted);opacity:.7;margin-left:.4em;white-space:nowrap;font-weight:400}
+ul.plain,ol.plain{margin:.4em 0;padding-left:1.6em}
+.memo{margin:.8em 0;padding:.5em .9em;border:1px dashed var(--line);border-radius:8px;font-size:15px}
+/* 親から子への継承の図 */
+.copyFig{display:block;max-width:100%;height:auto;font-family:Arial,"BIZ UDGothic",sans-serif}
+.svgBox{fill:var(--box);stroke:var(--line)}
+.svgLogin{fill:var(--login);stroke:var(--loginLine);stroke-width:2}
+.svgText{fill:var(--ink);font-size:15px;font-weight:700}
+.svgSub{fill:var(--muted);font-size:13px}
+.svgNote{fill:var(--muted);font-size:13px}
+.svgTitle{fill:var(--ink);font-size:15px;font-weight:700}
+.svgBad{fill:var(--no);font-size:13px;font-weight:700}
+.svgLine{stroke:var(--muted);stroke-width:1.5}
+.svgNet{stroke:var(--no);stroke-width:1.5;stroke-dasharray:5 4}
+.svgSep{stroke:var(--line);stroke-dasharray:3 4}
+.svgArrowHead{fill:var(--muted)}
+.svgFile{fill:var(--fig);stroke:var(--yes);stroke-width:1.5}
+pre .add{background:var(--fig);box-shadow:inset 3px 0 0 var(--yes)}
+.svgLink{text-decoration:underline}
+.svgInit{fill:var(--box);stroke:var(--no);stroke-width:2}
+.svgRead{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+/* 判定の図 */
+.tree{font-size:.875em;width:max-content;min-width:100%}
+.node{border:1px solid var(--line);background:var(--box);border-radius:8px;padding:.45em .8em}
+.node b{display:block}
+.node small{display:block;color:var(--muted)}
+.node.login{background:var(--login);border:2px solid var(--loginLine)}
+.branches{display:flex;gap:1.2em;margin-top:.6em;padding-left:1.2em;border-left:2px solid var(--line)}
+.branch{display:flex;flex-direction:column;gap:.5em}
+.cond{color:var(--muted);font-size:.95em}
+.leaves{display:flex;gap:.8em}
+/* 表 */
+table{border-collapse:collapse;width:100%;font-size:.875em}
+th,td{border-bottom:1px solid var(--line);padding:.5em .6em;text-align:left;vertical-align:top}
+th{background:var(--box)}
+thead tr.over th{font-weight:400;color:var(--muted);border-bottom:0}
+td.nw{white-space:nowrap}
+/* 注釈・定義 */
+dl.notes{margin:.4em 0}
+dl.notes dt{font-weight:700;margin-top:.6em}
+dl.notes dd{margin:.1em 0 0 1.5em}
+/* 起動ケース */
+.route{border:1px solid var(--line);border-radius:10px;padding:2px 14px 10px;margin:.6em 0 1.2em}
+.route h3{margin:.8em 0 .2em}
+.case{padding:.6em 0 .8em;border-top:1px dashed var(--line)}
+.kind{display:inline-block;font-size:13px;font-weight:700;padding:.05em .6em;border-radius:999px;border:1.5px solid currentColor;margin-right:.4em}
+.kind.yes{color:var(--yes)}.kind.no{color:var(--no)}.kind.lost{color:var(--muted)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:.4em;font-size:.875em;padding:.6em .8em;margin:.2em 0 .5em;border:1px solid var(--line);border-radius:8px;background:var(--fig)}
+.chain .p:not(.login){background:var(--bg)}
+.p{border:1px solid var(--line);background:var(--box);border-radius:6px;padding:.25em .6em;white-space:nowrap;font-family:Iosevka,"BIZ UDGothic",monospace;font-size:1em}
+.p.win{border-style:dashed}
+.p.login{background:var(--login);border:2px solid var(--loginLine);font-weight:700}
+.p small{font-family:Arial,"BIZ UDGothic",sans-serif;font-weight:400;color:var(--muted)}
+.c{color:var(--muted);white-space:nowrap}
+.p.env{border-style:dotted;background:transparent;font-family:Arial,"BIZ UDGothic",sans-serif}
+.cl{font-size:.8em;color:var(--no);padding:0 .3em}
+a.plink{color:inherit;text-decoration:none}
+a.plink .p.login{text-decoration:underline dotted;text-underline-offset:3px}
+.nologin{flex-basis:100%;font-size:.9em;color:var(--no)}
+.seg{display:inline-flex;align-items:center;gap:.4em;flex-wrap:nowrap}
+.pam{display:inline-block;margin-left:.5em;padding:0 .4em;border:1px dashed var(--yes);border-radius:4px;color:var(--yes);font-size:.8em;font-family:Arial,"BIZ UDGothic",sans-serif}
+.fork{display:flex;flex-direction:column;gap:.3em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;align-items:center}
+.legend .p,.legend .kind,.legend .c{margin-right:.4em}
+.legend2{margin-top:.5em}
+.legendList{flex-direction:column;align-items:flex-start;gap:4px}
+.legendList b{display:inline-block;min-width:9em;margin-right:.6em}
+.lbl{font-size:15px;font-weight:bold;color:var(--ink);margin:.8em 0 0}
+.where{margin:.5em 0 0;padding:.4em .8em;border-left:4px solid var(--loginLine);background:var(--box);border-radius:0 6px 6px 0;font-size:15px}
+/* 本文と図・コードの対応の強調 */
+[data-k]{cursor:pointer;border-radius:3px}
+body.init .q,body.on .q{text-decoration:underline dashed var(--ul) 1.5px;text-underline-offset:4px}
+.hl{background:var(--hl)}
+.tp{background:var(--tap)}
+text .hl,tspan.hl,text.hl{stroke:var(--hl);stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
+text .tp,tspan.tp,text.tp{stroke:var(--tap);stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
+</style>
+</head>
+<body class="init">
+<div class="page">
+
+<h1>環境変数を書く bash の起動ファイル</h1>
+
+<nav class="toc">
+<p class="tocTitle">目次</p>
+<ul><li><a href="#kinds">1. bash の種類</a>
+<ul><li><a href="#kinds-table">1.1 bash の種類の一覧</a></li><li><a href="#kinds-login">1.2 「ログインする」との違い</a></li><li><a href="#kinds-sh">1.3 sh として起動される場合</a></li><li><a href="#kinds-env">1.4 環境変数の初期化と継承、ログイン シェル の役割</a></li></ul></li><li><a href="#symptom">2. 症状の例</a>
+<ul><li><a href="#kinds-symptom">2.1 VS Code では値が出るのに、wsl では出ない</a></li><li><a href="#kinds-tty">2.2 Git Bash から wsl 経由で docker exec -it を実行すると「the input device is not a TTY」になる</a></li></ul></li><li><a href="#reach-nondesc">3. ログイン シェル の子孫ではない bash とは</a></li><li><a href="#place">4. 環境変数を書く場所</a>
+<ul><li><a href="#reach-copy">4.1 親から子への継承</a></li><li><a href="#place-files">4.2 ~/.bash_profile と ~/.bashrc の分担</a></li><li><a href="#place-sample">4.3 ~/.bash_profile と ~/.bashrc の例</a></li><li><a href="#place-sh">4.4 sh が読む起動ファイルと書ける構文</a></li><li><a href="#place-machine">4.5 マシン全体で共通にする値（https_proxy など）</a>
+<ul><li><a href="#machine-wslenv">4.5.1 WSL: Windows の環境変数と WSLENV</a></li><li><a href="#machine-autoproxy">4.5.2 WSL: Windows の「プロキシ」の設定を使う（autoProxy）</a></li><li><a href="#machine-linux">4.5.3 Linux: /etc/environment と /etc/profile.d</a></li><li><a href="#machine-auth">4.5.4 認証付きのプロキシの扱い</a></li><li><a href="#machine-tools">4.5.5 環境変数ではなく、ツール自身の設定で指定するもの</a></li></ul></li><li><a href="#place-user">4.6 ログイン シェル の子孫ではない bash に ~/.bash_profile を読ませる</a>
+<ul><li><a href="#reach-prep">4.6.1 準備: ~/.bash_profile_loader を作り、~/.bash_profile に refined self-unsetting BASH_ENV を追加する</a></li><li><a href="#reach-wsl">4.6.2 wsl にコマンドを付けて実行する場合</a></li><li><a href="#reach-ssh">4.6.3 ssh で リモート コマンド を実行する場合</a></li><li><a href="#reach-ansible">4.6.4 Ansible で実行する場合</a></li><li><a href="#reach-refined">4.6.5 refined self-unsetting BASH_ENV</a></li></ul></li><li><a href="#place-svc">4.7 systemd のサービスと cron は別の系統にする</a></li><li><a href="#place-timing">4.8 変更が反映される時期</a></li><li><a href="#files">4.9 起動ファイルの一覧</a>
+<ul><li><a href="#files-notes">4.9.1 注釈</a></li></ul></li></ul></li><li><a href="#routes">5. 起動ケースごとのプロセスの構成</a>
+<ul><li><a href="#r-desk">5.1 デスクトップのターミナル アプリ</a>
+<ul><li><a href="#r-desk-wt">5.1.1 Windows Terminal（WSL のプロファイル）で開いてから実行</a></li><li><a href="#r-desk-mac">5.1.2 macOS のターミナルで開いてから実行</a></li><li><a href="#r-desk-gnome">5.1.3 GNOME Terminal で開いてから実行</a></li></ul></li><li><a href="#r-vscode">5.2 VS Code のリモート開発</a>
+<ul><li><a href="#r-vscode-term">5.2.1 VS Code のリモート開発（WSL 拡張機能、Remote - SSH）でフォルダーを開いてから実行</a></li></ul></li><li><a href="#r-ssh">5.3 ssh</a>
+<ul><li><a href="#r-ssh-login">5.3.1 ssh でログインしてから実行</a></li><li><a href="#r-ssh-cmd">5.3.2 ssh で リモート コマンド を実行</a></li><li><a href="#r-ansible">5.3.3 Ansible の shell モジュールで実行</a></li></ul></li><li><a href="#r-wsl">5.4 WSL</a>
+<ul><li><a href="#r-wsl-login">5.4.1 wsl（コマンド無し）で開いてから実行</a></li><li><a href="#r-wsl-cmd">5.4.2 wsl にコマンドを付けて実行（-d __Distro__ を付けても同じ）</a></li></ul></li><li><a href="#r-git">5.5 Git Bash（Windows）</a>
+<ul><li><a href="#r-git-login">5.5.1 Git Bash を開いてから実行</a></li><li><a href="#r-git-cmd">5.5.2 Git Bash の bash にコマンドを付けて実行</a></li><li><a href="#r-git-winpty">5.5.3 関連情報: Git Bash からターミナルが要るコマンドを実行する（winpty）</a></li></ul></li><li><a href="#r-tmux">5.6 tmux</a>
+<ul><li><a href="#r-tmux-pane">5.6.1 ログイン シェル から起動した tmux の中で実行</a></li></ul></li><li><a href="#r-user">5.7 ユーザーの切り替え</a>
+<ul><li><a href="#r-user-su">5.7.1 su - で切り替えてから実行</a></li><li><a href="#r-user-sudo">5.7.2 sudo で実行</a></li></ul></li><li><a href="#r-sched">5.8 定期実行・サービス</a>
+<ul><li><a href="#r-sched-cron">5.8.1 cron で実行</a></li><li><a href="#r-sched-systemd">5.8.2 systemd のサービス・タイマーで実行</a></li></ul></li><li><a href="#r-container">5.9 コンテナ</a>
+<ul><li><a href="#r-container-run">5.9.1 コンテナの中で実行</a></li></ul></li><li><a href="#r-console">5.10 テキストのコンソール</a>
+<ul><li><a href="#r-console-login">5.10.1 テキストのコンソール（仮想コンソール、シリアル コンソール）でログインしてから実行</a></li></ul></li><li><a href="#r-envi">5.11 環境変数を消して起動</a>
+<ul><li><a href="#r-envi-run">5.11.1 env -i で実行</a></li></ul></li></ul></li><li><a href="#check">6. bash の種類の判定と、ログイン シェル の有無の確かめ方</a>
+<ul><li><a href="#judge-flow">6.1 判定の流れ</a></li><li><a href="#check-tree">6.2 親子関係を見る</a></li><li><a href="#check-environ">6.3 動いているプロセスの環境変数を見る</a></li></ul></li><li><a href="#sources">7. 確認の区分</a></li></ul>
+</nav>
+
+<p class="lead">環境変数の定義を ~/.bash_profile などの起動ファイルに書いても、プロセスの起動のしかたによっては定義されません。どの起動ファイルが読まれ、値がどのプロセスから継承されるのかを、確かめるコマンドと一緒にまとめました。本文中の破線の下線が付いた文字列にカーソルを合わせるかタップすると、図・表・コードの同じ文字列が強調されます。内容をどこで確認したかの区分は、薄い文字で記述の後に付け、区分の意味は<a href="#sources">確認の区分</a>に書きました。</p>
+
+<h2 id="kinds">1. bash の種類</h2>
+<p>環境変数の定義をどの起動ファイル（startup files。<span class="q" data-k="bp">~/.bash_profile</span>、<span class="q" data-k="rc">~/.bashrc</span> など）に書くかは、その値を使う bash が次の 4種類のどれとして起動されるかと、その bash の祖先に ログイン シェル がいるか（<a href="#reach-nondesc">3章</a>）で決まります。</p>
+
+<h3 id="kinds-table">1.1 bash の種類の一覧</h3>
+<p>次の表は、bash の 4種類と、それぞれが主に読む起動ファイルを示したものです。</p>
+<div class="fit">
+<table>
+<thead><tr><th>名前</th><th>説明</th><th>起動される場面の例</th><th>主に読む起動ファイル</th></tr></thead>
+<tbody>
+<tr><td class="nw"><b>対話的ログイン シェル</b></td><td>ログインなどで起動され、人がコマンドを入力して操作する bash</td><td>ssh でのログイン、コンソールでのログイン、<span class="t" data-k="a305eb7">su -</span>、wsl（コマンド無し）</td><td><code><span class="t" data-k="bp">~/.bash_profile</span></code></td></tr>
+<tr><td class="nw"><b>非対話的ログイン シェル</b><br><small>（まれ）</small></td><td>ログイン シェル として起動されたが、人が操作しない bash</td><td><code><span class="t" data-k="aa5576e">bash -l</span> -c '__Command__'</code> など</td><td><code><span class="t" data-k="bp">~/.bash_profile</span></code></td></tr>
+<tr><td class="nw"><b>対話的非ログイン シェル</b></td><td>ログイン シェル ではなく、人がコマンドを入力して操作する bash</td><td>ターミナルの新しいタブやウィンドウ（GNOME Terminal など）、VS Code の統合ターミナル、ターミナルで bash と入力して起動した bash</td><td><code><span class="t" data-k="rc">~/.bashrc</span></code></td></tr>
+<tr><td class="nw"><b>非対話的非ログイン シェル</b></td><td>ログイン シェル ではなく、渡されたスクリプトやコマンドを実行して終わる bash</td><td>bash __Script__.sh、ssh での リモート コマンド の実行、wsl にコマンドを付けた実行、cron</td><td>読まない（<code><span class="t" data-k="benv">$BASH_ENV</span></code> のファイルだけ）</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　bash の 4種類と、主に読む起動ファイルの表</p>
+<p>4種類は、次の 2つの判断の組み合わせです。</p>
+<dl class="notes">
+<dt>対話的とは</dt><dd>人がターミナルからコマンドを入力して操作する状態のことで、インタラクティブとも言います。bash は、スクリプトのファイル名も <code>-c</code> も付けずに起動され、標準入力と標準エラー出力がターミナルにつながっているとき（または <code>-i</code> 付きのとき）に対話的になります。<span class="src">ドキュメント</span></dd>
+<dt>ログイン シェル とは</dt><dd>argv[0] の先頭を "-" にして起動された bash（例: "<span class="q" data-k="login">-bash</span>"）か、<code>-l</code>（<code>--login</code>）を付けて起動された bash です。<span class="src">ドキュメント</span> 普通は、login と <code><span class="q" data-k="a305eb7">su -</span></code> が ログイン シェル を起動します。<span class="src">ドキュメント</span> sshd と wsl.exe も、実行するコマンドを付けずに起動したときは ログイン シェル を起動します。<span class="src">ssh: 推測、wsl: 利用者の報告</span> コマンドを付けたときは、非ログイン シェル を起動します。ログイン シェル は、<code>/etc/profile</code> と <span class="q" data-k="bp">~/.bash_profile</span> などを読みます。<span class="src">ドキュメント</span><br><br>ログイン シェル は、空の環境変数から始まるのではありません。起動したプログラム（login、sshd、<code><span class="q" data-k="a305eb7">su -</span></code> など）が環境変数を初期化し、HOME、USER、SHELL、PATH などの最低限の値を設定した状態から始まります。<span class="src">ドキュメント</span> ログイン シェル 自身は初期化せず、その上に /etc/profile と ~/.bash_profile などで export した変数を加えます。<br><br>そのため、初期化されていない環境変数を継承した ログイン シェル（ログイン シェル の中で <code><span class="q" data-k="aa5576e">bash -l</span></code> を実行したときなど）では、PATH のような変数が重複することがあります（<a href="#kinds-env">環境変数の初期化と継承、ログイン シェル の役割</a>）。</dd>
+</dl>
+<p>bash が自分の種類を判定する仕組みは<a href="#judge-flow">判定の流れ</a>に、読む起動ファイルの全体と順番は<a href="#files">起動ファイルの一覧</a>に、環境変数がどこから継承されるかは<a href="#reach-copy">親から子への継承</a>にあります。</p>
+
+<h3 id="kinds-login">1.2 「ログインする」との違い</h3>
+<p>日常的に「ログインする」と呼ぶ操作でも、bash が ログイン シェル として起動されるとは限りません。「ログインする」はユーザーの認証やセッションの開始を指すことが多く、ログイン シェル かどうかは、その後に bash を起動するプログラムが "-" や <code>-l</code> を付けるかどうかだけで決まります。
+</p>
+<ul class="plain">
+<li><b>ssh での リモート コマンド の実行</b>: パスワードや鍵で認証し、sshd が PAM のセッションも開始しますが、bash は <code>-c</code> で起動され、ログイン シェル にはなりません。</li>
+<li><b>デスクトップにログインして GNOME Terminal を開く</b>: デスクトップへのログインでは ログイン シェル が使われることがありますが、ターミナルの bash は非ログイン シェル です。<span class="src">推測</span></li>
+<li><b>VS Code のリモート開発で接続する</b>: 接続の最初に 1回だけ ログイン シェル が通りますが、統合ターミナルの bash は非ログイン シェル です。<span class="src">利用者の報告</span></li>
+<li><b>wsl（コマンド無し）や Git Bash を開く</b>: 認証はしませんが、bash は ログイン シェル として起動されます。</li>
+</ul>
+<p>そのため、この資料の「ログイン シェル」は、「ログインした」という操作ではなく、bash の起動のされ方を指します。</p>
+
+<h3 id="kinds-sh">1.3 sh として起動される場合</h3>
+<p>bash のほかに、/bin/sh として起動されるシェルもあります。cron のジョブ、Ansible の shell モジュール、<code>#!/bin/sh</code> で始まるスクリプトなどが使います。環境変数は bash でも sh でも同じように親から子へ継承されますが、読む起動ファイルと、起動ファイルに書ける構文が違います（<a href="#place-sh">sh が読む起動ファイルと書ける構文</a>）。/bin/sh の正体は、システムによって違います。</p>
+<div class="fit">
+<table>
+<thead><tr><th>システム</th><th>/bin/sh の正体</th></tr></thead>
+<tbody>
+<tr><td class="nw">Red Hat 系（Rocky Linux など）</td><td>bash（sh として起動され、起動ファイルを読んだ後に POSIX モードで動く）<span class="src">利用者の報告</span></td></tr>
+<tr><td class="nw">Debian 系（Ubuntu など）</td><td>dash（bash とは別の、POSIX の sh に近い小さいシェル）<span class="src">ドキュメント</span></td></tr>
+<tr><td class="nw">macOS</td><td>bash を sh として動かすもの（設定で dash や zsh にも変えられる）<span class="src">利用者の報告</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　システムごとの /bin/sh の正体の表</p>
+<p>自分のシステムの /bin/sh の正体は、<code>readlink -f  /bin/sh</code> で確かめられます。</p>
+
+<h3 id="kinds-env">1.4 環境変数の初期化と継承、ログイン シェル の役割</h3>
+<p>次の図は、環境変数がどこで初期化され、どのように継承されるかと、その中で ログイン シェル が何をするかを示したものです。</p>
+<div class="fit"><svg class="copyFig" viewBox="0 0 900 420" role="img" aria-label="環境変数の初期化と継承、ログイン シェル">
+  <text class="svgTitle" x="315" y="24">ssh や wsl でログインした場合</text>
+  <rect class="svgInit" x="315" y="64" width="270" height="58" rx="8"/>
+  <text class="svgText" x="327" y="87">sshd（ssh）、/init（wsl）</text>
+  <text class="svgSub" x="327" y="108">環境変数を初期化する</text>
+  <rect class="svgLogin" x="315" y="172" width="270" height="58" rx="8"/>
+  <text class="svgText" x="327" y="195">-bash（ログイン シェル）</text>
+  <text class="svgSub" x="327" y="216">~/.bash_profile で export した変数を加える</text>
+  <rect class="svgBox" x="315" y="280" width="270" height="76" rx="8"/>
+  <text class="svgText" x="327" y="303">bash __Script__.sh</text>
+  <text class="svgSub" x="327" y="324">スクリプトの実行</text>
+  <text class="svgSub" x="327" y="344">~/.bash_profile は読まない</text>
+  <line class="svgLine" x1="345" y1="122" x2="345" y2="170" marker-end="url(#arr)"/>
+  <text class="svgNote" x="355" y="152">継承</text>
+  <line class="svgLine" x1="345" y1="230" x2="345" y2="278" marker-end="url(#arr)"/>
+  <text class="svgNote" x="355" y="260">継承</text>
+  <text class="svgTitle" x="20" y="24">Git Bash を開いた場合</text>
+  <rect class="svgInit" x="20" y="64" width="270" height="58" rx="8"/>
+  <text class="svgText" x="32" y="87">Windows のログオン</text>
+  <text class="svgSub" x="32" y="108">Windows の環境変数から初期化する</text>
+  <rect class="svgLogin" x="20" y="172" width="270" height="58" rx="8"/>
+  <text class="svgText" x="32" y="195">bash --login -i（ログイン シェル）</text>
+  <text class="svgSub" x="32" y="216">~/.bash_profile で export した変数を加える</text>
+  <rect class="svgBox" x="20" y="280" width="270" height="76" rx="8"/>
+  <text class="svgText" x="32" y="303">bash __Script__.sh</text>
+  <text class="svgSub" x="32" y="324">スクリプトの実行</text>
+  <text class="svgSub" x="32" y="344">~/.bash_profile は読まない</text>
+  <line class="svgLine" x1="50" y1="122" x2="50" y2="170" marker-end="url(#arr)"/>
+  <text class="svgNote" x="60" y="152">継承（エクスプローラー、git-bash.exe 経由）</text>
+  <line class="svgLine" x1="50" y1="230" x2="50" y2="278" marker-end="url(#arr)"/>
+  <text class="svgNote" x="60" y="260">継承</text>
+  <text class="svgTitle" x="610" y="24">ssh や wsl にコマンドを付けて</text>
+  <text class="svgTitle" x="610" y="44">実行した場合</text>
+  <rect class="svgInit" x="610" y="64" width="270" height="58" rx="8"/>
+  <text class="svgText" x="622" y="87">sshd（ssh）、/init（wsl）</text>
+  <text class="svgSub" x="622" y="108">環境変数を初期化する</text>
+  <rect class="svgBox" x="610" y="172" width="270" height="58" rx="8"/>
+  <text class="svgText" x="622" y="195">bash -c（非ログイン シェル）</text>
+  <text class="svgSub" x="622" y="216">~/.bash_profile は読まない</text>
+  <rect class="svgBox" x="610" y="280" width="270" height="76" rx="8"/>
+  <text class="svgText" x="622" y="303">bash __Script__.sh</text>
+  <text class="svgSub" x="622" y="324">スクリプトの実行</text>
+  <text class="svgSub" x="622" y="344">~/.bash_profile は読まない</text>
+  <line class="svgLine" x1="640" y1="122" x2="640" y2="170" marker-end="url(#arr)"/>
+  <text class="svgNote" x="650" y="152">継承</text>
+  <line class="svgLine" x1="640" y1="230" x2="640" y2="278" marker-end="url(#arr)"/>
+  <text class="svgNote" x="650" y="260">継承</text>
+  <line class="svgSep" x1="20" y1="366" x2="880" y2="366"/>
+  <rect class="svgInit" x="20" y="384" width="28" height="18" rx="4"/><text class="svgNote" x="56" y="398">環境変数を初期化するプログラム</text>
+  <rect class="svgLogin" x="290" y="384" width="28" height="18" rx="4"/><text class="svgNote" x="326" y="398">ログイン シェル（~/.bash_profile を読む）</text>
+  <line class="svgLine" x1="600" y1="393" x2="636" y2="393" marker-end="url(#arr)"/><text class="svgNote" x="644" y="398">継承（親の環境変数のコピーを子に渡す）</text>
+</svg></div>
+<p class="cap">図　環境変数の初期化と継承、ログイン シェル の役割の図</p>
+<ul class="plain">
+<li><b>初期化</b>: sshd、login、<code><span class="q" data-k="a305eb7">su -</span></code>、WSL の /init、Windows のログオンの処理などは、自分が継承した環境変数を消去し、必要なものだけで新しく作ってから、子プロセスを起動します。<code><span class="q" data-k="a305eb7">su -</span></code> は、TERM などを除くすべての環境変数を消去し、HOME、SHELL、USER、LOGNAME、PATH を初期化します。<span class="src">ドキュメント</span> ここで作られた環境変数が、その後に起動されるプロセスの環境変数の始まり（初期環境）になります。Windows では、ログオンの処理が Windows の環境変数（システム環境変数とユーザー環境変数）から初期化し、エクスプローラーなどがそれを継承すると記憶しています。<span class="src">記憶（未確認）</span></li>
+<li><b>継承</b>: 子プロセスは、親プロセスの環境変数を継承します。実装としては、fork(2) で親の環境変数のコピーが作られ、execve(2) で新しいプログラムに渡されます。<span class="src">ドキュメント</span> コピーなので、子プロセスで変えた値は親には戻りません。エクスプローラーや git-bash.exe のように初期化しないプログラムは、継承した環境変数をそのまま子に渡します（git-bash.exe は PATH の形だけを変えます。<a href="#r-git-login">Git Bash を開いてから実行</a>）。</li>
+<li><b>ログイン シェル</b>: argv[0] の先頭が "-" か、<code>-l</code> を付けて起動された bash です（<a href="#kinds-table">ログイン シェル とは</a>）。継承した環境変数に、~/.bash_profile の中で export した変数を加えます。ログイン シェル かどうかは起動のされ方で決まり、親子の位置では決まりません。初期化されていない環境変数を継承した ログイン シェル（ログイン シェル の中で <code>bash -l</code> を実行したときなど）では、<code>export PATH="…:${PATH}"</code> のように前の値に追加する変数は、同じ値が重複します。<span class="src">ドキュメント</span> <code>export PYENV_ROOT="…"</code> のように値を代入するだけの変数は、同じ値で上書きされるので、変わりません。</li>
+<li><b>ログイン シェル を通らない bash</b>: ssh や wsl にコマンドを付けた実行のように、初期化するプログラムが ログイン シェル ではない bash を起動すると、~/.bash_profile の変数は加えられません（<a href="#reach-nondesc">3章</a>）。この資料では、その場合に ~/.bash_profile を読ませる方法を、<a href="#place-user">ログイン シェル の子孫ではない bash に ~/.bash_profile を読ませる</a>に書いています。</li>
+</ul>
+<p>次の図は、ssh でログインしたときに、環境変数がどの順に設定されるかを示したものです。ログイン シェル が始まる時点で、初期化した値はもう設定されています。</p>
+<div class="fit"><pre>sshd が初期化する（継承した環境変数を消して、最低限の値を設定する）
+    HOME、USER、LOGNAME、PATH（ビルド時の既定値）、MAIL、SSH_CONNECTION、SSH_TTY など
+        │
+PAM（pam_env）が加える
+    /etc/environment の内容（https_proxy など）
+        │
+ログイン シェル（-bash）が始まる   ← この時点で、上の値はもう設定されている
+        │
+/etc/profile が加える・変える
+    PATH の追加、/etc/profile.d/*.sh の内容など
+        │
+~/.bash_profile が加える・変える
+    PYENV_ROOT、PATH の追加など</pre></div>
+<p class="cap">図　ssh でログインしたときに環境変数が設定される順の図</p>
+<p class="note">sshd が設定する環境変数は、ssh の マニュアル（ssh(1) の ENVIRONMENT）にあるものです。<span class="src">ドキュメント</span> ログイン シェル が起動された時点の環境変数は、ログイン シェル で <code>cat /proc/$$/environ | tr '\0' '\n'</code> を実行すると確かめられます。~/.bash_profile で加えた変数は含まれません。値に認証情報が含まれることがあるので、表示を人に渡すときは値を伏せてください。</p>
+<p>次の表は、起動するプログラムごとに、ログイン シェル が始まる時点で設定されている主な環境変数をまとめたものです。</p>
+<div class="fit">
+<table>
+<thead><tr><th>起動するプログラム</th><th>設定される主な環境変数</th></tr></thead>
+<tbody>
+<tr><td class="nw">login（コンソールでのログイン）</td><td>HOME、USER、SHELL、PATH、LOGNAME、MAIL（パスワード ファイル の値から設定）。TERM はターミナルの種類で初期化し、ほかの変数は <code>-p</code> を付けたときだけ残す。PAM が設定した変数は残す<span class="src">ドキュメント（login(1)）</span></td></tr>
+<tr><td class="nw">sshd（ssh でのログイン）</td><td>HOME、USER、LOGNAME、PATH（ビルド時の既定値）、MAIL、SSH_CONNECTION、SSH_TTY、TZ など<span class="src">ドキュメント（ssh(1) の ENVIRONMENT）</span></td></tr>
+<tr><td class="nw"><code><span class="t" data-k="a305eb7">su -</span></code></td><td>TERM などを除くすべての環境変数を消し、HOME、SHELL、USER、LOGNAME、PATH を設定する<span class="src">ドキュメント（su(1)）</span></td></tr>
+<tr><td class="nw">PAM の pam_env（上の 3つで動く）</td><td>設定ファイル /etc/environment の内容<span class="src">ドキュメント</span></td></tr>
+<tr><td class="nw">WSL の /init</td><td>PATH（設定ファイル /etc/wsl.conf の appendWindowsPath が既定の true なら、Windows の PATH を加える）<span class="src">ドキュメント</span>。WSL_DISTRO_NAME、WSL_INTEROP、WSLENV に挙げた変数<span class="src">利用者の報告</span>。HOME、USER、SHELL<span class="src">記憶（未確認）</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　起動するプログラムごとに設定される環境変数の表</p>
+
+
+
+<h2 id="symptom">2. 症状の例</h2>
+<p>実際に起きた症状の例です。それぞれ、仕組みの説明と、対処法へのリンクを付けています。</p>
+
+<h3 id="kinds-symptom">2.1 VS Code では値が出るのに、wsl では出ない</h3>
+<p>次の図は、環境変数の定義を 起動ファイル <code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> だけに書いたとき、VS Code の統合ターミナルでは値が出て、<code><span class="q" data-k="afb6a6b">wsl</span></code> を使う 2つの起動のしかたでは出ない仕組みを示したものです。</p>
+<div class="fit"><svg class="copyFig" viewBox="0 0 900 650" role="img" aria-label="VS Code の統合ターミナルと wsl で、読む起動ファイルが違う仕組み">
+  <rect class="svgBox" x="20" y="10" width="860" height="58" rx="8"/>
+  <text class="svgText" x="32" y="33">ログイン シェル の定義</text>
+  <text class="svgSub" x="32" y="54">argv[0] の先頭が "-"（例: "<tspan class="t" data-k="aa685ee">-bash</tspan>"）、または -l（--login）を付けて起動された <tspan class="t" data-k="ad574d4">bash</tspan></text>
+  <text class="svgTitle" x="314" y="98">VS Code の外</text>
+  <path class="svgLine" fill="none" d="M314,116 L314,108 L880,108 L880,116"/>
+  <text class="svgTitle" x="20" y="134">VS Code の統合ターミナル</text>
+  <text class="svgTitle" x="314" y="134"><tspan class="t" data-k="afb6a6b">wsl</tspan>（コマンド無し）で開いたシェル</text>
+  <text class="svgTitle" x="608" y="134">Git Bash のスクリプトから</text>
+  <text class="svgTitle" x="608" y="154"><tspan class="t" data-k="afb6a6b">wsl</tspan> にコマンドを付けて実行</text>
+  <rect class="svgBox" x="20" y="168" width="272" height="58" rx="8"/>
+  <text class="svgText" x="32" y="191">① VS Code Server が起動</text>
+  <text class="svgSub" x="32" y="212">"-" も -l も付けない</text>
+  <rect class="svgBox" x="314" y="168" width="272" height="58" rx="8"/>
+  <text class="svgText" x="326" y="191">① /init が起動</text>
+  <text class="svgSub" x="326" y="212">ログイン シェル として（"<tspan class="t" data-k="aa685ee">-bash</tspan>" か -l）</text>
+  <rect class="svgBox" x="608" y="168" width="272" height="58" rx="8"/>
+  <text class="svgText" x="620" y="191">① /init が <tspan class="t" data-k="a05a9d1">bash -c</tspan> で起動</text>
+  <text class="svgSub" x="620" y="212">"-" も -l も付けない</text>
+  <line class="svgLine" x1="50" y1="226" x2="50" y2="254" marker-end="url(#arr)"/>
+  <text class="svgNote" x="60" y="246">定義と照らす</text>
+  <line class="svgLine" x1="344" y1="226" x2="344" y2="254" marker-end="url(#arr)"/>
+  <text class="svgNote" x="354" y="246">定義と照らす</text>
+  <line class="svgLine" x1="638" y1="226" x2="638" y2="254" marker-end="url(#arr)"/>
+  <text class="svgNote" x="648" y="246">定義と照らす</text>
+  <rect class="svgBox" x="20" y="256" width="272" height="58" rx="8"/>
+  <text class="svgText" x="32" y="279">② 非ログイン シェル（対話的）</text>
+  <text class="svgSub" x="32" y="300">定義に当てはまらない</text>
+  <rect class="svgLogin" x="314" y="256" width="272" height="58" rx="8"/>
+  <text class="svgText" x="326" y="279">② ログイン シェル</text>
+  <text class="svgSub" x="326" y="300">定義に当てはまる</text>
+  <rect class="svgBox" x="608" y="256" width="272" height="58" rx="8"/>
+  <text class="svgText" x="620" y="279">② 非ログイン シェル（非対話的）</text>
+  <text class="svgSub" x="620" y="300">定義に当てはまらない</text>
+  <line class="svgLine" x1="50" y1="314" x2="50" y2="342" marker-end="url(#arr)"/>
+  <text class="svgNote" x="60" y="334">読む</text>
+  <line class="svgLine" x1="344" y1="314" x2="344" y2="342" marker-end="url(#arr)"/>
+  <text class="svgNote" x="354" y="334">読む</text>
+  <line class="svgLine" x1="638" y1="314" x2="638" y2="342" marker-end="url(#arr)"/>
+  <text class="svgNote" x="648" y="334">読む</text>
+  <rect class="svgFile" x="20" y="344" width="272" height="58" rx="8"/>
+  <text class="svgText" x="32" y="367">③ <tspan class="t" data-k="ab8cb70">~/.bashrc</tspan></text>
+  <text class="svgSub" x="32" y="388">export https_proxy=… が書いてある</text>
+  <rect class="svgBox" x="20" y="420" width="272" height="100" rx="8" stroke-dasharray="5 4"/>
+  <text class="svgText" x="32" y="443"><tspan class="t" data-k="ae2251a">~/.bash_profile</tspan></text>
+  <text class="svgBad" x="32" y="464">ターミナルを開いたときは読まない</text>
+  <text class="svgSub" x="32" y="486">継承元（VS Code Server の起動時の</text>
+  <text class="svgSub" x="32" y="506">ログイン シェル）が読んだ値を持つ</text>
+  <rect class="svgFile" x="314" y="344" width="272" height="40" rx="8"/>
+  <text class="svgText" x="326" y="367">③ <tspan class="t" data-k="a23c25d">/etc/profile</tspan></text>
+  <rect class="svgFile" x="314" y="392" width="272" height="58" rx="8"/>
+  <text class="svgText" x="326" y="415">③ <tspan class="t" data-k="ae2251a">~/.bash_profile</tspan></text>
+  <text class="svgSub" x="326" y="436"><tspan class="t" data-k="ab8cb70">~/.bashrc</tspan> を読む行が無い</text>
+  <rect class="svgBox" x="314" y="468" width="272" height="58" rx="8" stroke-dasharray="5 4"/>
+  <text class="svgText" x="326" y="491"><tspan class="t" data-k="ab8cb70">~/.bashrc</tspan></text>
+  <text class="svgBad" x="326" y="512">読まない</text>
+  <rect class="svgBox" x="608" y="344" width="272" height="58" rx="8" stroke-dasharray="5 4"/>
+  <text class="svgText" x="620" y="367"><tspan class="t" data-k="ae2251a">~/.bash_profile</tspan></text>
+  <text class="svgBad" x="620" y="388">読まない</text>
+  <rect class="svgBox" x="608" y="420" width="272" height="100" rx="8" stroke-dasharray="5 4"/>
+  <text class="svgText" x="620" y="443"><tspan class="t" data-k="ab8cb70">~/.bashrc</tspan></text>
+  <text class="svgBad" x="620" y="464">読まない</text>
+  <text class="svgSub" x="620" y="486">ssh なら条件によっては読む</text>
+  <text class="svgSub" x="620" y="506">（SSH_SOURCE_BASHRC）</text>
+  <line class="svgLine" x1="50" y1="520" x2="50" y2="552" marker-end="url(#arr)"/>
+  <line class="svgLine" x1="344" y1="526" x2="344" y2="552" marker-end="url(#arr)"/>
+  <line class="svgLine" x1="638" y1="520" x2="638" y2="552" marker-end="url(#arr)"/>
+  <text class="svgTitle" x="32" y="576">④ 値が出る</text>
+  <text class="svgBad" x="326" y="576">④ 値が出ない</text>
+  <text class="svgBad" x="620" y="576">④ 値が出ない</text>
+  <line class="svgSep" x1="20" y1="600" x2="880" y2="600"/>
+  <rect class="svgLogin" x="20" y="618" width="28" height="18" rx="4"/><text class="svgNote" x="56" y="632">ログイン シェル</text>
+  <rect class="svgFile" x="220" y="618" width="28" height="18" rx="4"/><text class="svgNote" x="256" y="632">読む起動ファイル</text>
+  <rect class="svgBox" x="420" y="618" width="28" height="18" rx="4" stroke-dasharray="5 4"/><text class="svgNote" x="456" y="632">読まない起動ファイル</text>
+</svg></div>
+<p class="cap">図　VS Code の統合ターミナルと wsl で、読む起動ファイルが違う仕組みの図</p>
+<p>3つの bash は、<a href="#kinds-table">ログイン シェル の定義</a>に当てはまるかどうかと、対話的かどうかが違うので、読む起動ファイルが違います。<span class="src">ドキュメント</span></p>
+<ul class="plain">
+<li><b>VS Code の統合ターミナル</b>: bash は "-" も <code>-l</code> も付けずに起動されるので、対話的非ログイン シェル になり、<code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> を読みます。<span class="src">記憶（未確認）</span> ターミナルを開いたときに 起動ファイル ~/.bash_profile は読みませんが、継承元の VS Code Server が、起動時に ログイン シェル を通して ~/.bash_profile の値を持っているので、その値を継承します。<span class="src">利用者の報告</span></li>
+<li><b>wsl（コマンド無し）で開いたシェル</b>: bash は ログイン シェル なので、<code><span class="q" data-k="a23c25d">/etc/profile</span></code> と <code><span class="q" data-k="ae2251a">~/.bash_profile</span></code> を読み、<code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> は自分からは読みません。<span class="src">ログイン シェル になること: 利用者の報告、読むファイル: ドキュメント</span> そのため、<code><span class="q" data-k="ae2251a">~/.bash_profile</span></code> に <code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> を読む行が無いと、<code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> の定義は使われません。</li>
+<li><b>Git Bash のスクリプトから wsl にコマンドを付けて実行</b>: /init が環境変数を初期化した後、bash を <code><span class="q" data-k="a05a9d1">bash -c</span></code> で起動するので、非対話的非ログイン シェル になり、<code><span class="q" data-k="ae2251a">~/.bash_profile</span></code> も <code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> も読みません。<span class="src">bash -c で起動すること: 記憶（未確認）、読むファイル: ドキュメント</span> Git Bash 側で設定した環境変数も、初期化で消えるので届きません（<a href="#kinds-env">環境変数の初期化と継承、ログイン シェル の役割</a>）。そのため、定義を <code><span class="q" data-k="ae2251a">~/.bash_profile</span></code> に移しても値は出ません。</li>
+</ul>
+<p class="lbl">対処法</p>
+<ul class="plain">
+<li>wsl（コマンド無し）で開いたシェルで値が出ない場合：環境変数の定義を ~/.bash_profile に移します（<a href="#place-sample">~/.bash_profile と ~/.bashrc の例</a>）。</li>
+<li>Git Bash のスクリプトから wsl にコマンドを付けて実行して値が出ない場合：環境変数の定義を ~/.bash_profile に移したうえで、BASH_ENV と WSLENV で ~/.bash_profile を読ませます（<a href="#reach-wsl">wsl にコマンドを付けて実行する場合</a>）。</li>
+</ul>
+<p class="note">VS Code の統合ターミナルが ログイン シェル かどうかは、統合ターミナルで <code>echo "$0"; shopt login_shell</code> を実行すると確かめられます。<code><span class="q" data-k="ad574d4">bash</span></code> と <code>login_shell off</code> が出れば、非ログイン シェル です。<code><span class="q" data-k="afb6a6b">wsl</span></code> が argv[0] に "-" を付けるのか <code>-l</code> を付けるのかは確かめていません。<span class="src">推測</span> <code><span class="q" data-k="afb6a6b">wsl</span></code> で開いたシェルで <code>echo "$0"</code> を実行し、<code><span class="q" data-k="aa685ee">-bash</span></code> が出れば "-" を付けています。</p>
+
+<h3 id="kinds-tty">2.2 Git Bash から wsl 経由で docker exec -it を実行すると「the input device is not a TTY」になる</h3>
+<p>この症状は環境変数とは関係なく、Git Bash の画面（mintty）が原因です。mintty から起動された Windows のコンソール プログラム（wsl.exe など）の標準入力は、ターミナルではなくパイプになるので、<code>docker exec -it</code> のようにターミナルを求めるコマンドが失敗します。<span class="src">利用者の報告</span> Windows Terminal や VS Code の統合ターミナルで Git Bash を開くか、<code>winpty</code> を付けると直ります（<a href="#r-git-winpty">Git Bash からターミナルが要るコマンドを実行する（winpty）</a>）。</p>
+
+<h2 id="reach-nondesc">3. ログイン シェル の子孫ではない bash とは</h2>
+<p>ログイン シェル の子孫ではない bash の親は、sshd、WSL の /init、systemd、crond のように、シェルではないプログラムです。これらのプログラムは 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span> を読まないので、<span class="q" data-k="bp">~/.bash_profile</span> に書いた値はその bash に届きません。値を届けるには、親のプログラムに値を渡す設定をします。次の表は、主な親のプログラムと、値を渡す設定です。</p>
+<div class="fit">
+<table>
+<thead><tr><th>親のプログラム</th><th>その子として起動される bash の例</th><th>値を渡す設定</th></tr></thead>
+<tbody>
+<tr><td class="nw">sshd</td><td>ssh での リモート コマンド の実行、Ansible</td><td>リモートの <span class="t" data-k="env">/etc/environment</span>（PAM が読む）、ユーザーごとの値は、Ansible は playbook の BASH_ENV（<a href="#reach-ansible">Ansible で実行する場合</a>）、ssh は bash の -l（--login）オプション（<a href="#reach-ssh">ssh で リモート コマンド を実行する場合</a>）</td></tr>
+<tr><td class="nw">WSL の /init</td><td>wsl にコマンドを付けた実行</td><td>Windows の環境変数と WSLENV（<a href="#machine-wslenv">Windows の環境変数と WSLENV</a>）、ユーザーごとの値は Windows の環境変数 BASH_ENV（<a href="#reach-wsl">wsl にコマンドを付けて実行する場合</a>）</td></tr>
+<tr><td class="nw">systemd</td><td>systemd のサービス</td><td>ユニット ファイル の Environment=（<a href="#place-svc">systemd のサービスと cron は別の系統にする</a>）</td></tr>
+<tr><td class="nw">crond</td><td>cron のジョブ</td><td>crontab の変数の行（<a href="#place-svc">systemd のサービスと cron は別の系統にする</a>）</td></tr>
+<tr><td class="nw">systemd --user</td><td>GNOME Terminal の bash</td><td><code>~/.config/environment.d</code>（<a href="#r-desk-gnome">GNOME Terminal で開いてから実行</a>）</td></tr>
+<tr><td class="nw">containerd-shim</td><td>コンテナの中のコマンド</td><td><code>docker run -e</code> など（<a href="#r-container-run">コンテナの中で実行</a>）</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　子孫ではない bash の親のプログラムと、値を渡す設定の表</p>
+<p class="note">この区別は、<a href="#kinds">bash の種類</a>（4種類）とは別の観点で、bash 自身がどう起動されたかではなく、その親が何かによります。どのケースでどの親になるかは、<a href="#routes">起動ケースごとのプロセスの構成</a>の図にあります。</p>
+
+<h2 id="place">4. 環境変数を書く場所</h2>
+<p>環境変数をどこに書くかは、値の種類（ユーザーごとか、マシン全体で共通か）と、その値を使う bash の祖先に ログイン シェル がいるかどうかで決まります。ユーザーごとの値は 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>（Debian 系は ~/.profile）に、https_proxy のようなマシン全体の値はマシン全体の設定に書き、systemd のサービスと cron はそれぞれの設定に書きます。</p>
+
+<h3 id="reach-copy">4.1 親から子への継承</h3>
+<p>次の図は、環境変数が親プロセスから子プロセスに継承される様子を示したものです。</p>
+<div class="fit"><svg class="copyFig" viewBox="0 0 900 330" role="img" aria-label="環境変数が親から子に継承される様子">
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="svgArrowHead" d="M0,0 L10,5 L0,10 z"/></marker></defs>
+  <text class="svgTitle" x="20" y="24">子孫には届く</text>
+  <rect class="svgLogin" x="20" y="40" width="330" height="62" rx="8"/>
+  <text class="svgText" x="34" y="64">-bash（対話的ログイン シェル）</text>
+  <text class="svgSub" x="34" y="88"><tspan class="t" data-k="bp">~/.bash_profile</tspan> を読む → https_proxy=X</text>
+  <line class="svgLine" x1="110" y1="102" x2="110" y2="160" marker-end="url(#arr)"/>
+  <line class="svgLine" x1="260" y1="102" x2="260" y2="160" marker-end="url(#arr)"/>
+  <text class="svgNote" x="118" y="136">継承</text>
+  <text class="svgNote" x="268" y="136">継承</text>
+  <rect class="svgBox" x="20" y="162" width="170" height="80" rx="8"/>
+  <text class="svgText" x="32" y="186">bash（ターミナル）</text>
+  <text class="svgSub" x="32" y="210">https_proxy=X</text>
+  <rect class="svgBox" x="200" y="162" width="150" height="80" rx="8"/>
+  <text class="svgText" x="212" y="186">スクリプトの実行</text>
+  <text class="svgSub" x="212" y="208">bash __Script__.sh</text>
+  <text class="svgSub" x="212" y="228">https_proxy=X</text>
+  <text class="svgNote" x="20" y="272">子を起動した後に親で export https_proxy=Y としても、</text>
+  <text class="svgNote" x="20" y="294">起動済みの子は X のまま</text>
+  <line class="svgSep" x1="400" y1="20" x2="400" y2="310"/>
+  <text class="svgTitle" x="430" y="24">子孫でなければ届かない（ssh で リモート コマンド を実行した例）</text>
+  <text class="svgSub" x="430" y="54">ローカル</text>
+  <rect class="svgLogin" x="430" y="64" width="190" height="50" rx="8"/>
+  <text class="svgText" x="442" y="88">-bash</text>
+  <text class="svgSub" x="442" y="106">https_proxy=X</text>
+  <line class="svgLine" x1="620" y1="89" x2="680" y2="89" marker-end="url(#arr)"/>
+  <rect class="svgBox" x="682" y="64" width="190" height="50" rx="8"/>
+  <text class="svgText" x="694" y="88">ssh '__Command__'</text>
+  <text class="svgSub" x="694" y="106">https_proxy=X</text>
+  <line class="svgNet" x1="777" y1="114" x2="777" y2="190" marker-end="url(#arr)"/>
+  <text class="svgNote" x="600" y="148">ネットワーク: 環境変数は</text>
+  <text class="svgNote" x="600" y="168">SendEnv・AcceptEnv 以外は渡らない</text>
+  <text class="svgSub" x="430" y="186">リモート</text>
+  <rect class="svgBox" x="430" y="196" width="190" height="50" rx="8"/>
+  <text class="svgText" x="442" y="226">sshd</text>
+  <line class="svgLine" x1="620" y1="221" x2="680" y2="221" marker-end="url(#arr)"/>
+  <rect class="svgBox" x="682" y="196" width="190" height="50" rx="8"/>
+  <text class="svgText" x="694" y="220">bash -c '__Command__'</text>
+  <text class="svgBad" x="694" y="238">https_proxy は無い</text>
+  <text class="svgNote" x="430" y="280">リモートの bash の親はローカルの ssh ではなく、リモートの sshd</text>
+</svg></div>
+<p class="cap">図　環境変数が親から子に継承される様子の図</p>
+<p>環境変数は、プロセスを起動するときに、親の値のコピーが子に渡されます。そのため、対話的ログイン シェル が読む 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span> に書いた値は、その対話的ログイン シェル の子孫として起動された bash にだけ届きます。ここでいう親子関係は、プロセスを起動したプロセスとの関係で、コマンドを実行した手元のプロセスとの関係ではありません。たとえば、ローカルで <code>ssh __UserName__@__Host__ '__Command__'</code> を実行しても、リモートで動く bash の親はリモートの sshd なので、ローカルの環境変数は、ssh の 設定 SendEnv と sshd の 設定 AcceptEnv で許可したもの以外は届きません。同じように、PowerShell から実行する <code>wsl -d __Distro__  printenv  https_proxy</code> の bash の親は WSL の /init で、Windows 側の値は 環境変数 WSLENV に挙げたものしか届きません。また、子孫であっても、子を起動した後に親で変えた値は届きません。</p>
+<p class="memo"><b>注意メモ</b>: 起動するプログラムによっては、子に渡す前に環境変数を消します。sudo（設定 env_reset で多くを消す）や env -i（すべて消す）などです。sshd、login、<code>su -</code> は環境変数を初期化します（<a href="#kinds-env">環境変数の初期化と継承、ログイン シェル の役割</a>）。値が届かないときは、親子関係の途中にこうしたプログラムがないかも確かめてください。</p>
+
+<h3 id="place-files">4.2 ~/.bash_profile と ~/.bashrc の分担</h3>
+<p>次の表は、書く場所ごとに、書く内容とその理由をまとめたものです。</p>
+<div class="fit">
+<table>
+<thead><tr><th>書く場所</th><th>書く内容</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td class="nw"><code><span class="t" data-k="bp">~/.bash_profile</span></code><br><small>Debian 系は <span class="t" data-k="a07ef97">~/.profile</span></small></td><td>export するユーザーごとの環境変数（PATH に足すフォルダー、EDITOR、LANG など）。先頭に refined self-unsetting BASH_ENV を足す（<a href="#place-sample">例</a>）</td><td>子プロセスに継承されるので、ログイン シェル が 1回読めば足りる。何度も読まれないので、PATH="...:${PATH}" のように足していく書き方をそのまま書ける。ログイン シェル の子孫ではない bash（wsl、Ansible）には、BASH_ENV で ~/.bash_profile_loader を読ませ、そこからこのファイルを読み込む（<a href="#place-user">ログイン シェル の子孫ではない bash に ~/.bash_profile を読ませる</a>）</td></tr>
+<tr><td class="nw"><code><span class="t" data-k="rc">~/.bashrc</span></code></td><td>エイリアス、関数、shopt・set -o などのシェルのオプション、PS1、補完、PROMPT_COMMAND を使うフック（direnv など）</td><td>子プロセスに継承されないので、bash を起動するたびに設定し直す必要がある。sshd から起動された非対話的な bash（<span class="q" data-k="n7">※7</span>）や、BASH_ENV で読まれた ~/.bash_profile からも読まれるので、echo などで何かを出力すると、scp、sftp、rsync が失敗し、<code>wsl __Command__</code> の出力や Ansible のタスクの stdout にも混ざる。出力する処理は <code>if [[ "$-" == *i* ]]; then</code> 〜 <code>fi</code> の中に書く</td></tr>
+<tr><td class="nw"><code>~/.bash_profile</code> の中</td><td><code><span class="t" data-k="rc">~/.bashrc</span></code> を読み込む行（Red Hat 系は既定のファイルにある。Debian 系は <span class="t" data-k="a07ef97">~/.profile</span> の中にある）</td><td>ログイン シェル は <code><span class="t" data-k="rc">~/.bashrc</span></code> を自分では読まない</td></tr>
+<tr><td class="nw"><code>~/.bash_profile_loader</code></td><td>BASH_ENV が指すファイル。<a href="#reach-refined">refined self-unsetting BASH_ENV</a> と、~/.bash_profile（Debian 系は <span class="t" data-k="a07ef97">~/.profile</span>）を読み込む行だけを書く</td><td>BASH_ENV を使う WSL のディストリビューションや Ansible の接続先にだけ作る。作っていない環境では、BASH_ENV は無視される（<a href="#place-user">4.6</a>）</td></tr>
+<tr><td class="nw"><code><span class="t" data-k="env">/etc/environment</span></code></td><td>マシン全体で共通にする環境変数（<a href="#place-machine">マシン全体で共通にする値</a>）</td><td>シェルではなく PAM（pam_env）が読むので、ssh で リモート コマンド を実行したときにも効く。変数=値 の形だけで、シェルの構文は使えない</td></tr>
+<tr><td class="nw">起動元ごとの場所</td><td>祖先に ログイン シェル がいないケースで必要な環境変数</td><td><a href="#place-user">ログイン シェル の子孫ではない bash に ~/.bash_profile を読ませる</a>、<a href="#place-svc">systemd のサービスと cron は別の系統にする</a>を参照</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　書く場所ごとの起動ファイルの分担の表</p>
+<p class="memo"><b>注意メモ</b>: 起動ファイル <span class="q" data-k="rc">~/.bashrc</span> の出力で scp や sftp が失敗していないかは、ローカルで <code>ssh  __UserName__@__Host__  /usr/bin/true</code> を実行すると分かります。何かが表示されたら、その出力を対話的なときだけにします。<span class="src">ドキュメント</span></p>
+<p>環境変数を書く場所には、一般的な習慣、pyenv の README、この資料の 3つの方針があります。この資料は、一般的な習慣の場所に書き、届かない場面を 環境変数 BASH_ENV で補います。次の表は、それぞれの方針で、値が届かない場面と 2回実行される場面を比べたものです。</p>
+<div class="fit">
+<table>
+<thead><tr><th>方針</th><th>書く場所</th><th>届かない場面</th><th>2回実行される場面</th></tr></thead>
+<tbody>
+<tr><td class="nw">一般的な習慣</td><td><code>~/.bash_profile</code>（Debian 系は <code><span class="t" data-k="a07ef97">~/.profile</span></code>）</td><td>ログイン シェル の子孫ではない bash（ssh の リモート コマンド、<code>wsl __Command__</code>）</td><td>無い</td></tr>
+<tr><td class="nw">pyenv の README</td><td><code><span class="t" data-k="rc">~/.bashrc</span></code> とプロファイル ファイル の両方</td><td>少ない</td><td>ログイン シェル（プロファイル ファイル が <code><span class="t" data-k="rc">~/.bashrc</span></code> を読み込むので、両方が実行される）。そのため、PATH の行は「定義済みなら飛ばす」書き方になっている</td></tr>
+<tr><td class="nw">この資料</td><td>一般的な習慣と同じ</td><td>無い（wsl と Ansible は BASH_ENV で補う。ssh はコマンドに -l（--login）オプションを付ける）</td><td>無い</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　環境変数を書く場所の方針を比べた表</p>
+<p>根本の原因は、bash には zsh の <code><span class="q" data-k="a40a5d1">~/.zshenv</span></code> のような「すべての bash が読む起動ファイル」が無いことです。一般的な習慣は「環境変数は子に継承されるので、ログイン時に 1回設定すれば足りる」という考え方で、ログイン シェル の子孫ではない bash を想定していません。Debian 系の習慣は、<a href="https://wiki.debian.org/EnvironmentVariables">Debian の Wiki</a> のとおり環境変数を 起動ファイル <code><span class="q" data-k="a07ef97">~/.profile</span></code> に書くものです。<span class="src">ドキュメント</span> <code><span class="q" data-k="a07ef97">~/.profile</span></code> が選ばれるのは、デスクトップへのログインでディスプレイ マネージャー も読むことがあるためです。<span class="src">ドキュメント</span></p>
+<p>zsh（macOS の既定のシェル）の場合は、次の表のファイルに書きます。zsh には、対話的でないシェルも含めて毎回読む <code><span class="q" data-k="a40a5d1">~/.zshenv</span></code> があり、bash では標準に無い「非対話的なシェルでも読む起動ファイル」の役割を持っています。<span class="src">ドキュメント</span></p>
+<div class="fit">
+<table>
+<thead><tr><th>zsh のファイル</th><th>読まれるとき</th><th>bash での対応</th></tr></thead>
+<tbody>
+<tr><td class="nw"><code><span class="t" data-k="a40a5d1">~/.zshenv</span></code></td><td>すべての zsh（対話的でないもの、ssh での リモート コマンド の実行も含む）</td><td>標準には無い（この資料では、BASH_ENV で ~/.bash_profile_loader を読ませ、そこから <code>~/.bash_profile</code> を読み込んで、同じ役割を持たせる）</td></tr>
+<tr><td class="nw"><code>~/.zprofile</code></td><td>ログイン シェル</td><td><span class="t" data-k="bp">~/.bash_profile</span></td></tr>
+<tr><td class="nw"><code>~/.zshrc</code></td><td>対話的なシェル</td><td><span class="t" data-k="rc">~/.bashrc</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　zsh の起動ファイルと bash の対応の表</p>
+<p class="note">~/.zshenv にも、出力する処理は書きません。ディストリビューションによっては、~/.zshenv の後に読まれる /etc/zprofile が 環境変数 PATH を設定し直すので、PATH の追加は ~/.zprofile に書くほうが確実です。<span class="src">利用者の報告</span></p>
+
+<h3 id="place-sample">4.3 ~/.bash_profile と ~/.bashrc の例</h3>
+<p>Red Hat 系の場合の例です。環境変数 https_proxy のようにマシン全体で共通にする値は、ここには書きません（<a href="#place-machine">マシン全体で共通にする値</a>）。起動ファイル <span class="q" data-k="bp">~/.bash_profile</span> は useradd -m が作る既定のものに、refined self-unsetting BASH_ENV と環境変数を書き足します。</p>
+<p>ファイルが無ければ、既定のファイルをコピーしてから開きます。</p>
+<div class="fit"><pre>cp -n  /etc/skel/.bash_profile  ~/
+nano  <span class="t" data-k="bp">~/.bash_profile</span></pre></div>
+<p>既定の <span class="q" data-k="bp">~/.bash_profile</span> は次の内容です。CentOS の bash パッケージの古い版の dot-bash_profile にも、<code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> を読み込む行があります。<span class="src">ドキュメント</span> お使いの環境の既定の内容は、<code>cat  /etc/skel/.bash_profile</code> で確かめられます。</p>
+<div class="fit"><pre># .bash_profile
+
+# Get the aliases and functions
+if [ -f <span class="t" data-k="ab8cb70">~/.bashrc</span> ]; then
+	. <span class="t" data-k="ab8cb70">~/.bashrc</span>
+fi
+
+# User specific environment and startup programs</pre></div>
+<p>この既定の内容に、色を付けた 2つの部分を書き足して保存します。次の例は、保存した後の <span class="q" data-k="bp">~/.bash_profile</span> です。</p>
+<div class="fit"><pre># .bash_profile
+
+<span class="add">#// refined self-unsetting BASH_ENV: Unset BASH_ENV only when it points to <span class="t" data-k="a93b5ac">~/.bash_profile_loader</span>, so that descendant non-interactive bash does not read it again
+if [[ "${BASH_ENV/#\~/${HOME}}" -ef <span class="t" data-k="a93b5ac">~/.bash_profile_loader</span> ]]; then  #// replace leading "~" with HOME
+    unset BASH_ENV
+fi</span>
+
+# Get the aliases and functions
+if [ -f <span class="t" data-k="ab8cb70">~/.bashrc</span> ]; then
+	. <span class="t" data-k="ab8cb70">~/.bashrc</span>
+fi
+
+# User specific environment and startup programs
+<span class="add">#// ユーザーごとの環境変数。ログイン シェル が 1回読み、子孫に継承される。ログイン シェル の子孫ではない bash には BASH_ENV で読ませる
+#// Per-user environment variables. Read once by a login shell and inherited. Non-descendant bash reads them via BASH_ENV
+export EDITOR=vim
+export PYENV_ROOT="$HOME/.pyenv"
+command -v pyenv >/dev/null || export PATH="$PYENV_ROOT/bin:$PATH"
+<span class="t" data-k="a5d8f81">eval "$(pyenv init -)"</span></span></pre></div>
+<ul class="plain">
+<li><b>refined self-unsetting BASH_ENV</b>: ファイル ~/.bash_profile_loader と同じコードです。~/.bash_profile_loader は、ログイン シェル を通らない実行（<code>wsl -d __Distro__  pyenv versions</code> など）で ~/.bash_profile を読ませるために、<b>BASH_ENV</b> で指すファイルです。このコードは、BASH_ENV が ~/.bash_profile_loader を指すときだけ BASH_ENV を消し、子孫の bash に ~/.bash_profile を読み直させません。最初に実行される位置（先頭のコメントの下）に書きます。~/.bash_profile_loader を挟む理由は <a href="#place-user">ログイン シェル の子孫ではない bash に ~/.bash_profile を読ませる</a>に、仕組みは <a href="#reach-refined">refined self-unsetting BASH_ENV</a> に、既存のファイルにコマンドで追加する手順は<a href="#reach-prep">準備</a>にあります。</li>
+<li><b>環境変数</b>: 既定のファイルの区切りどおり、末尾の「User specific environment and startup programs」の下に書きます。インストーラーが末尾に書き足す行とも、同じ区切りの中に並びます。<code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> の中で、ここで 環境変数 PATH に足したコマンド（<code><span class="q" data-k="a5d8f81">eval "$(pyenv init -)"</span></code> など）を使う場合だけは、<code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> を読み込む行より前に書きます。ここに書くと <code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> を読んだ後で設定されるので、<code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> の中ではまだ見つからないためです。</li>
+</ul>
+<p>pyenv の 3行は、pyenv の README の bash の手順と同じ行です。<span class="src">ドキュメント</span> README は <span class="q" data-k="rc">~/.bashrc</span> にも同じ行を書くよう指示しています。この構成では、PATH は子に継承されるので、<span class="q" data-k="rc">~/.bashrc</span> には書きません。ただし、<code>pyenv init -</code> が定義するシェルの関数（<code>pyenv shell</code> などで使う）は子に継承されません。統合ターミナルなどの非ログイン シェル で <code>pyenv shell</code> を使う場合は、<span class="q" data-k="rc">~/.bashrc</span> にも <code><span class="q" data-k="a5d8f81">eval "$(pyenv init -)"</span></code> を書きます。この場合は、上の書く位置の説明のとおり、<span class="q" data-k="bp">~/.bash_profile</span> の環境変数を <code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> を読み込む行より前に移します。ログイン シェル で ~/.bashrc を読む時点で、PATH に ~/.pyenv/bin が無いと、pyenv が見つからないためです。<span class="src">記憶（未確認）</span> README の行は 2023年10月時点のミラーで確かめたもので、現在の本家の README とは書き方が違う可能性があります。<b>BASH_ENV</b> を ~/.bash_profile_loader ではなく ~/.bash_profile に直接向けると、<code>pyenv init</code> で無限ループになることがあります（<a href="#reach-loop">無限ループの注意メモ</a>）。</p>
+<p><code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> には、たとえば次のようなシェルごとの設定を書きます。</p>
+<div class="fit"><pre>nano  <span class="t" data-k="ab8cb70">~/.bashrc</span></pre></div>
+<p>ファイルの末尾に次の内容を書いて保存します。</p>
+<div class="fit"><pre>#// direnv が PATH にある場合だけ、カレント フォルダー の .envrc を読み込むフックを設定する
+#// Set the direnv hook only when direnv is found in PATH
+if command -v direnv  > /dev/null; then
+    eval "$( direnv  hook bash )"
+fi</pre></div>
+<p><b>Debian 系の場合</b>: <a href="https://wiki.debian.org/EnvironmentVariables">Debian の Wiki</a> のとおり、環境変数は 起動ファイル <code><span class="q" data-k="a07ef97">~/.profile</span></code> に書きます。<span class="src">ドキュメント</span> <span class="q" data-k="bp">~/.bash_profile</span> は作りません。作ると <code><span class="q" data-k="a07ef97">~/.profile</span></code> が読まれなくなるためです（注釈の <span class="q" data-k="n3">※3</span>）。初期状態の <code><span class="q" data-k="a07ef97">~/.profile</span></code> は、中で <code><span class="q" data-k="ab8cb70">~/.bashrc</span></code> を読み込みます。<span class="src">記憶（未確認）</span> <b>BASH_ENV</b> のファイル（~/.bash_profile_loader）は、~/.bash_profile が無ければ <code><span class="q" data-k="a07ef97">~/.profile</span></code> を読み込むので、Red Hat 系と同じ値の BASH_ENV が使えます（<a href="#reach-refined">refined self-unsetting BASH_ENV</a>）。</p>
+<div class="fit"><pre>nano  <span class="t" data-k="a07ef97">~/.profile</span></pre></div>
+<p>ファイルの先頭に refined self-unsetting BASH_ENV を、末尾に上の例の「ユーザーごとの環境変数」の部分を書いて保存します。<code><span class="q" data-k="a07ef97">~/.profile</span></code> は sh（dash）も読むことがあるので、ここだけは <code>[[ ]]</code> を使わない POSIX の sh の構文の版で書きます（<a href="#place-sh">sh が読む起動ファイルと書ける構文</a>）。</p>
+<div class="fit"><pre><span class="add">#// refined self-unsetting BASH_ENV (POSIX version because sh also reads <span class="t" data-k="a07ef97">~/.profile</span>): Unset BASH_ENV only when it points to <span class="t" data-k="a93b5ac">~/.bash_profile_loader</span>, so that descendant non-interactive bash does not read it again
+if [ "${BASH_ENV}" = "<span class="t" data-k="a93b5ac">~/.bash_profile_loader</span>" ]  ||  [ "${BASH_ENV}" = "${HOME}/.bash_profile_loader" ]; then
+    unset BASH_ENV
+fi</span></pre></div>
+<p>POSIX の版は文字列で比べるので、<b>BASH_ENV</b> の値が <code><span class="q" data-k="a93b5ac">~/.bash_profile_loader</span></code> か、ホーム フォルダー から始まるフル パス のときだけ一致します。上の例の pyenv の 3行は、sh でも使える構文です。</p>
+
+<h3 id="place-sh">4.4 sh が読む起動ファイルと書ける構文</h3>
+<p>次の表は、bash として起動された場合と、sh として起動された場合（bash が sh として起動された場合と dash）で、読む起動ファイルを比べたものです。</p>
+<div class="fit">
+<table>
+<thead><tr><th>起動のしかた</th><th>bash として起動</th><th>sh として起動（bash、dash）</th></tr></thead>
+<tbody>
+<tr><td class="nw">ログイン シェル</td><td><code><span class="t" data-k="a23c25d">/etc/profile</span></code>、<span class="t" data-k="bp">~/.bash_profile</span> などの最初の 1つ</td><td><code><span class="t" data-k="a23c25d">/etc/profile</span></code>、<code><span class="t" data-k="a07ef97">~/.profile</span></code> だけ（<code><span class="t" data-k="bp">~/.bash_profile</span></code> は読まない）</td></tr>
+<tr><td class="nw">対話的非ログイン シェル</td><td><span class="t" data-k="rc">~/.bashrc</span></td><td>環境変数 ENV に書かれたファイルだけ（<code><span class="t" data-k="rc">~/.bashrc</span></code> は読まない）</td></tr>
+<tr><td class="nw">非対話的なシェル</td><td><span class="t" data-k="benv">$BASH_ENV</span> のファイル</td><td>何も読まない（BASH_ENV も読まない）</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　bash と sh で読む起動ファイルを比べた表</p>
+<p>bash を sh として起動した場合は、bash のマニュアルのとおりです。<span class="src">ドキュメント</span> dash も、ログイン シェル では 起動ファイル /etc/profile と .profile を読み、対話的なときは ENV のファイルを読みます。<span class="src">ドキュメント</span> 次の表は、sh が使われる主な場面です。</p>
+<div class="fit">
+<table>
+<thead><tr><th>場面</th><th>使われるシェル</th></tr></thead>
+<tbody>
+<tr><td class="nw">cron のジョブ</td><td>既定は /bin/sh（crontab の <code>SHELL=</code> で変えられる）</td></tr>
+<tr><td class="nw">Ansible の shell モジュール</td><td>既定は /bin/sh（<code>executable</code> で変えられる）</td></tr>
+<tr><td class="nw"><code>#!/bin/sh</code> で始まるスクリプト</td><td>/bin/sh</td></tr>
+<tr><td class="nw">Dockerfile の RUN、make のレシピ、Python の <code>os.system()</code>、C の <code>system()</code></td><td><code>/bin/sh -c</code></td></tr>
+<tr><td class="nw">デスクトップへのログイン（ディスプレイ マネージャー）</td><td><span class="t" data-k="a07ef97">~/.profile</span> を sh で読むことがある</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　sh が使われる主な場面の表</p>
+<p class="note">この表は、それぞれのツールの仕様についての記憶に基づきます。<span class="src">記憶（未確認）</span></p>
+<p class="memo"><b>注意メモ</b>: sh も読むファイル（<code><span class="q" data-k="a07ef97">~/.profile</span></code>、<code><span class="q" data-k="a23c25d">/etc/profile</span></code>、<code>/etc/profile.d/*.sh</code>）には、POSIX の sh の構文だけを書いてください。dash などの sh では、<code>[[ ]]</code>、配列、<code>source</code> などの bash だけの構文はエラーになります。<code>[ ]</code> や <code>.</code> を使います。起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>、<span class="q" data-k="rc">~/.bashrc</span> は bash だけが読むので、bash の構文を書いてかまいません。sh で実行されるコマンドに値を届けるには、BASH_ENV ではなく、親から継承する（crontab の変数、Ansible の environment など）か、bash を指定して実行します（cron は <code>SHELL=/bin/bash</code>、Ansible は <code>executable: /bin/bash</code>）。</p>
+
+<h3 id="place-machine">4.5 マシン全体で共通にする値（https_proxy など）</h3>
+<p>プロキシの設定値は、ユーザーではなく、そのマシンがつながっているネットワークで決まります。そのため、https_proxy はユーザーごとに分けず、マシン全体で共通にするのが自然です。WSL では、Git Bash や Windows 側のアプリ（git、curl.exe、pip、VS Code の拡張機能など）と同じプロキシを使うことが主な目的になります。</p>
+
+<h4 id="machine-wslenv">4.5.1 WSL: Windows の環境変数と WSLENV</h4>
+<p>Git Bash や Windows のアプリ（git、curl.exe、pip、VS Code の拡張機能など）のために、Windows のユーザー環境変数に https_proxy、http_proxy、no_proxy を設定済みなら、その値を WSL にも渡します。Windows のユーザー環境変数に、WSL に渡す変数の名前を並べた 環境変数 WSLENV を 1つ追加するだけです。wsl.exe が起動する Linux のプロセスには、ログイン シェル を通るかどうかに関係なく WSLENV に挙げた値が渡るので、wsl（コマンド無し）でも wsl にコマンドを付けた実行でも届きます。</p>
+<p>WSLENV の値は次のとおりです。区切りはコロンです。<code>/u</code> は、Windows から WSL を起動するときだけ値を渡すという指定です。<span class="src">記憶（未確認）</span></p>
+<div class="fit"><pre>https_proxy/u:http_proxy/u:no_proxy/u</pre></div>
+<p>Linux のツールのほとんど（curl、wget、pip など）は、小文字の名前（https_proxy、http_proxy、no_proxy）を読むので、この値は小文字の名前だけにしています。curl は、小文字と大文字の両方を読み（小文字が優先）、http の通信では小文字の http_proxy しか読みません。<span class="src">ドキュメント</span> wget は小文字だけを読みます。<span class="src">利用者の報告</span> 大文字の名前（環境変数 HTTPS_PROXY など）しか読まないツールを使う場合だけ、大文字の名前も WSLENV に加え、<code>printenv | grep -i proxy</code> で作られたかを確かめます。</p>
+<p><b>no_proxy の書き方</b>: no_proxy には標準の決まりが無く、ツールによって解釈が違います。<span class="src">利用者の報告</span></p>
+<ul class="plain">
+<li>区切りはカンマです。Windows の「プロキシ」の設定の例外のリスト（セミコロン区切り）とは書き方が違います。</li>
+<li>先頭の "."（例: <code>.example.com</code>）の扱いが違います。curl は "." を取り除いて後方一致で比べますが、wget は取り除かずに比べるので、<code>example.com</code> 自体には一致しません。両方に効かせるには、<code>example.com,.example.com</code> のように両方を書きます。</li>
+<li>CIDR（例: <code>10.0.0.0/8</code>）が使えるかは、ツールと版によります。確実に効かせるには、IP アドレスを 1つずつ書きます。</li>
+<li><code>localhost</code> と <code>127.0.0.1</code> は必ず入れます。</li>
+</ul>
+<p><b>環境変数のウィンドウで設定する場合</b>:</p>
+<ol class="plain">
+<li>スタート メニュー の検索で「環境変数」と入力し、「環境変数を編集」（アカウントの環境変数を編集）を開きます。「環境変数」のウィンドウが開きます。</li>
+<li>上半分の「__UserName__ のユーザー環境変数」の「新規」をクリックします。下半分のシステム環境変数ではなく、上のユーザー環境変数に作ります。</li>
+<li>変数名に <code><span class="q" data-k="a8e530e">WSLENV</span></code>、変数値に上の値を入力して「OK」をクリックします。</li>
+<li>「環境変数」のウィンドウも「OK」で閉じます。ここで閉じないと、設定が保存されません。</li>
+</ol>
+<p><b>PowerShell で設定する場合</b>:</p>
+<div class="fit"><pre>[Environment]::SetEnvironmentVariable('<span class="t" data-k="a8e530e">WSLENV</span>', 'https_proxy/u:http_proxy/u:no_proxy/u', 'User')   #// 'User' は Windows のユーザー環境変数に保存する指定</pre></div>
+<p>どちらの場合も、すでに起動しているプロセス（PowerShell、Windows Terminal、VS Code など）には反映されません。新しく開いた PowerShell で確かめます。</p>
+<div class="fit"><pre>wsl -d __Distro__  printenv  https_proxy   #// Windows 側と同じ値が表示されれば成功。__Distro__ は wsl -l で表示される名前</pre></div>
+<p class="note">VS Code の WSL 拡張機能で使う場合は、VS Code をすべて閉じてから <code>wsl --shutdown</code> を実行し、VS Code Server を起動し直します。no_proxy は、Windows の「プロキシ」の設定（セミコロン区切り）ではなく、Linux のツールと同じカンマ区切りで書きます。<span class="src">記憶（未確認）</span> ユーザー環境変数は、その Windows ユーザーが起動するプロセスにだけ渡ります。Windows のサービス（SYSTEM などで動く）やほかのユーザーにも渡すにはシステム環境変数に書きますが、管理者の権限が必要で、すべてのユーザーに見えます。<span class="src">記憶（未確認）</span> wsl.exe はユーザーが起動するので、WSLENV はユーザー環境変数で足ります。値は Windows のレジストリに平文で保存され、WSL の中の systemd のサービスや cron には届きません（<a href="#place-svc">systemd のサービスと cron は別の系統にする</a>）。</p>
+
+<h4 id="machine-autoproxy">4.5.2 WSL: Windows の「プロキシ」の設定を使う（autoProxy）</h4>
+<p>Windows の「設定」アプリの「ネットワークとインターネット」の「プロキシ」で設定した値を、WSL2 が Linux の環境変数（HTTP_PROXY、HTTPS_PROXY、NO_PROXY と、その小文字）に設定する機能です。Windows の環境変数ではなく、Windows の「プロキシ」の設定を使います。Windows 11 22H2 以降で使え、既定では無効です。<span class="src">ドキュメント</span> 仕様が安定していないので、この資料では <a href="#machine-wslenv">Windows の環境変数と WSLENV</a> を優先します。</p>
+<ul class="plain">
+<li>HTTPS_PROXY と https_proxy が作られず、http_proxy などだけが作られるという報告があります。<span class="src">利用者の報告</span></li>
+<li>NO_PROXY が Windows の形式のまま設定され、Linux のツールで効かないことがあるという報告があります。<span class="src">利用者の報告</span></li>
+<li>環境変数を設定する仕組みなので、環境変数が作られなければ、Linux のツールはプロキシを使いません。</li>
+</ul>
+<p>使う場合は、Windows 側のユーザーのフォルダーの <code><span class="q" data-k="a758acc">.wslconfig</span></code>（WSL の中の <code>~/.wslconfig</code> ではない）を開きます。</p>
+<div class="fit"><pre>notepad  "$env:USERPROFILE\<span class="t" data-k="a758acc">.wslconfig</span>"</pre></div>
+<p>次の内容を書いて保存します。この設定は、その Windows ユーザーのすべての WSL のディストリビューションに効きます。</p>
+<div class="fit"><pre>[wsl2]
+autoProxy=true</pre></div>
+<p>WSL を止めてから、作られた環境変数を確かめます。値に認証情報が含まれるときは、表示を他の人に見せないでください。</p>
+<div class="fit"><pre>wsl --shutdown
+wsl -d __Distro__  bash -c 'printenv | grep -i proxy'   #// https_proxy があるか、no_proxy の形式が合っているかを見る</pre></div>
+<p class="note">Windows の環境変数と WSLENV で https_proxy などを渡す場合は、値の出どころが 2つにならないよう、autoProxy を使わないでください。</p>
+
+<h4 id="machine-linux">4.5.3 Linux: /etc/environment と /etc/profile.d</h4>
+<p>Linux のマシンでは、次の場所に書きます。値を読むかどうかは、その起動で PAM が動くか、ログイン シェル が通るかで決まります。</p>
+<div class="fit">
+<table>
+<thead><tr><th>書く場所</th><th>値が届く起動ケース</th><th>仕組み</th></tr></thead>
+<tbody>
+<tr><td class="nw"><code><span class="t" data-k="env">/etc/environment</span></code></td><td>ssh でのログイン、ssh での リモート コマンド の実行（Ansible を含む）、コンソールでのログイン、su -</td><td>sshd・login・su が開く PAM のセッションで、pam_env が読む。シェルの種類には関係ない</td></tr>
+<tr><td class="nw"><code>/etc/profile.d/proxy.sh</code></td><td>ログイン シェル と、その子孫（wsl（コマンド無し）を含む）</td><td>/etc/profile が読み込む。sh も読むので、POSIX の sh の構文で書く（<a href="#place-sh">sh が読む起動ファイルと書ける構文</a>）。WSL は PAM を通らないので <code><span class="t" data-k="a497a97">/etc/environment</span></code> が読まれず、こちらが必要になる<span class="src">利用者の報告</span></td></tr>
+<tr><td class="nw"><code>/etc/dnf/dnf.conf</code> の <code>proxy=</code></td><td>dnf</td><td>sudo で環境変数が消えても、dnf 自身が読む</td></tr>
+<tr><td class="nw">sudoers の <code>env_keep</code></td><td>sudo で実行するコマンド</td><td>sudo の env_reset で消える値を残す</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　Linux でマシン全体の値を書く場所の表</p>
+<p>設定ファイル /etc/environment を編集する例です。</p>
+<div class="fit"><pre>sudo  nano  <span class="t" data-k="a497a97">/etc/environment</span></pre></div>
+<p>次の行を追加して保存します。<code><span class="q" data-k="a497a97">/etc/environment</span></code> は 変数=値 の形だけで、シェルの構文は使えません。</p>
+<div class="fit"><pre>https_proxy=__ProxyURL__</pre></div>
+<p>確かめるコマンド（ローカル）です。<code><span class="q" data-k="a497a97">/etc/environment</span></code> は接続のたびに読まれるので、新しく接続して確かめます。</p>
+<div class="fit"><pre>ssh  __UserName__@__Host__  'printenv https_proxy'   #// 値が表示されれば成功</pre></div>
+
+<h4 id="machine-auth">4.5.4 認証付きのプロキシの扱い</h4>
+<p>プロキシの URL にユーザー名とパスワードを含む場合は、値が漏れやすい場所を次の表のように避けます。</p>
+<div class="fit">
+<table>
+<thead><tr><th>場所</th><th>漏れ方</th><th>対策</th></tr></thead>
+<tbody>
+<tr><td class="nw"><code>/etc/environment</code>、<code>/etc/profile.d</code></td><td>ほかのユーザーも読める権限（644）になっていることが多い<span class="src">記憶（未確認）</span></td><td>マシン全体の設定には書かない。ユーザーごとに <span class="q" data-k="bp">~/.bash_profile</span> に書き、<code>chmod 600  ~/.bash_profile</code> で自分だけが読めるようにする</td></tr>
+<tr><td class="nw">Windows のユーザー環境変数</td><td>レジストリに平文で保存される。レジストリを書き出したファイルや、環境変数を記録するツールのログに残る</td><td>レジストリの書き出しやログを他の人に渡すときは、値を伏せる</td></tr>
+<tr><td class="nw">ps、/proc の environ の表示</td><td>コマンド ライン や環境変数の値が、ほかのプロセスの分も表示される</td><td>表示を他の人に渡すときは、値を伏せる（<a href="#check">bash の種類の判定と、ログイン シェル の有無の確かめ方</a>）</td></tr>
+<tr><td class="nw">Ansible のログ</td><td>environment で渡した値が、タスクの結果のログに残ることがある</td><td>そのタスクに <code>no_log: true</code> を付ける<span class="src">記憶（未確認）</span></td></tr>
+<tr><td class="nw">Docker のイメージ</td><td>Dockerfile の ENV や、ARG で宣言した値は、イメージや docker history に残る</td><td><code>docker build --build-arg</code> で渡し、Dockerfile では ARG を宣言しない（<a href="#machine-tools">環境変数ではなく、ツール自身の設定で指定するもの</a>）<span class="src">ドキュメント</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　認証情報が漏れやすい場所と対策の表</p>
+
+<h4 id="machine-tools">4.5.5 環境変数ではなく、ツール自身の設定で指定するもの</h4>
+<p>次のツールは、環境変数のほかに、ツール自身の設定ファイルでもプロキシを指定できます。sudo で環境変数が消える場合や、サービスとして動く場合は、こちらのほうが確実に効きます。</p>
+<div class="fit">
+<table>
+<thead><tr><th>ツール</th><th>設定の場所</th><th>例</th></tr></thead>
+<tbody>
+<tr><td class="nw">git</td><td>~/.gitconfig（<code>git config --global</code>）</td><td><code>git config --global  http.proxy  __ProxyURL__</code><span class="src">記憶（未確認）</span></td></tr>
+<tr><td class="nw">pip</td><td>~/.config/pip/pip.conf（<code>pip config</code>）</td><td><code>pip config set  global.proxy  __ProxyURL__</code><span class="src">記憶（未確認）</span></td></tr>
+<tr><td class="nw">npm</td><td>~/.npmrc（<code>npm config</code>）</td><td><code>npm config set  https-proxy  __ProxyURL__</code><span class="src">記憶（未確認）</span></td></tr>
+<tr><td class="nw">apt</td><td>/etc/apt/apt.conf.d/ の新しいファイル</td><td><code>Acquire::https::Proxy "__ProxyURL__";</code><span class="src">記憶（未確認）</span></td></tr>
+<tr><td class="nw">dnf</td><td>/etc/dnf/dnf.conf</td><td><code>proxy=__ProxyURL__</code><span class="src">記憶（未確認）</span></td></tr>
+<tr><td class="nw">Docker のデーモン</td><td>/etc/docker/daemon.json の <code>proxies</code>、または docker.service のドロップインの Environment=</td><td>イメージの pull や push に使われる。daemon.json の設定が環境変数より優先され、変えたら <code>sudo  systemctl restart  docker</code> で起動し直す<span class="src">ドキュメント</span></td></tr>
+<tr><td class="nw">Docker の CLI</td><td>~/.docker/config.json の <code>proxies</code></td><td>これから作るコンテナとビルドに、HTTP_PROXY と http_proxy などの両方が設定される<span class="src">ドキュメント</span></td></tr>
+<tr><td class="nw">docker build</td><td><code>--build-arg HTTP_PROXY=__ProxyURL__</code></td><td>プロキシの ARG は宣言しなくても使え、Dockerfile で ARG を宣言しなければ、ビルドのキャッシュと docker history から除かれる<span class="src">ドキュメント</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　ツール自身の設定でプロキシを指定する場所の表</p>
+<p class="note">Docker Desktop は daemon.json のプロキシの設定を使わず、Docker Desktop の設定画面の値を使います。<span class="src">ドキュメント</span></p>
+
+<h3 id="place-user">4.6 ログイン シェル の子孫ではない bash に ~/.bash_profile を読ませる</h3>
+<p>ユーザーごとの環境変数は 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span> に書きます（<a href="#place-files">~/.bash_profile と ~/.bashrc の分担</a>）。ログイン シェル の子孫ではない bash（wsl にコマンドを付けた実行、ssh での リモート コマンド の実行、Ansible）には、BASH_ENV で ファイル ~/.bash_profile_loader を読ませ、そこから <span class="q" data-k="bp">~/.bash_profile</span> を読み込むか、-l（--login）オプションで ログイン シェル にします。次の図は、起動ケースごとに、どの経路で <span class="q" data-k="bp">~/.bash_profile</span> が読まれるかを示したものです。</p>
+<div class="fit"><svg class="copyFig" viewBox="0 0 900 618" role="img" aria-label="起動ケースごとに ~/.bash_profile が読まれる経路">
+  <text class="svgTitle" x="20" y="24">ファイルの中身（左から順に実行される）</text>
+  <text class="svgText" x="20" y="65">~/.bash_profile_loader</text>
+  <a href="#reach-refined">
+  <rect class="svgBox" x="240" y="42" width="300" height="36" rx="8"/>
+  <text class="svgText svgLink" x="252" y="65">refined self-unsetting BASH_ENV</text>
+  </a>
+  <line class="svgLine" x1="540" y1="60" x2="560" y2="60"/>
+  <rect class="svgBox" x="560" y="42" width="200" height="36" rx="8"/>
+  <text class="svgText" x="572" y="65">. <tspan class="t" data-k="bp">~/.bash_profile</tspan></text>
+  <text class="svgText" x="20" y="117"><tspan class="t" data-k="bp">~/.bash_profile</tspan></text>
+  <a href="#reach-refined">
+  <rect class="svgBox" x="240" y="94" width="300" height="36" rx="8"/>
+  <text class="svgText svgLink" x="252" y="117">refined self-unsetting BASH_ENV</text>
+  </a>
+  <line class="svgLine" x1="540" y1="112" x2="560" y2="112"/>
+  <rect class="svgBox" x="560" y="94" width="150" height="36" rx="8"/>
+  <text class="svgText" x="572" y="117">. ~/.bashrc</text>
+  <line class="svgLine" x1="710" y1="112" x2="730" y2="112"/>
+  <rect class="svgFile" x="730" y="94" width="150" height="36" rx="8"/>
+  <text class="svgText" x="742" y="117">環境変数</text>
+  <text class="svgText" x="20" y="169">~/.bashrc</text>
+  <rect class="svgBox" x="240" y="146" width="300" height="36" rx="8"/>
+  <text class="svgText" x="252" y="169">対話的なシェルの設定</text>
+  <line class="svgSep" x1="20" y1="202" x2="880" y2="202"/>
+  <text class="svgTitle" x="20" y="232">起動ケースごとの経路（<tspan class="t" data-k="bp">~/.bash_profile</tspan> を読ませる方法）</text>
+  <text class="svgSub" x="20" y="275">ログイン シェル</text>
+  <rect class="svgBox" x="240" y="248" width="140" height="44" rx="8"/>
+  <text class="svgText" x="252" y="275">sshd、/init など</text>
+  <line class="svgLine" x1="380" y1="270" x2="400" y2="270"/>
+  <rect class="svgLogin" x="400" y="248" width="160" height="44" rx="8"/>
+  <text class="svgText" x="412" y="275">-bash</text>
+  <line class="svgRead" x1="560" y1="270" x2="598" y2="270" marker-end="url(#arr)"/>
+  <rect class="svgFile" x="600" y="248" width="280" height="44" rx="8"/>
+  <text class="svgText" x="612" y="268"><tspan class="t" data-k="bp">~/.bash_profile</tspan></text>
+  <text class="svgSub" x="612" y="286">ログイン シェル として読む</text>
+  <text class="svgSub" x="20" y="341"><tspan class="t" data-k="afb6a6b">wsl</tspan> にコマンドを付けた実行</text>
+  <rect class="svgBox" x="240" y="314" width="140" height="44" rx="8"/>
+  <text class="svgText" x="252" y="341">/init</text>
+  <line class="svgLine" x1="380" y1="336" x2="400" y2="336"/>
+  <rect class="svgBox" x="400" y="314" width="160" height="44" rx="8"/>
+  <text class="svgText" x="412" y="334">bash -c</text>
+  <text class="svgSub" x="412" y="352">BASH_ENV: Windows</text>
+  <line class="svgRead" x1="560" y1="336" x2="598" y2="336" marker-end="url(#arr)"/>
+  <rect class="svgFile" x="600" y="314" width="280" height="44" rx="8"/>
+  <text class="svgText" x="612" y="334">~/.bash_profile_loader</text>
+  <text class="svgSub" x="612" y="352">→ <tspan class="t" data-k="bp">~/.bash_profile</tspan> を読み込む</text>
+  <text class="svgSub" x="20" y="407">ssh の リモート コマンド</text>
+  <rect class="svgBox" x="240" y="380" width="140" height="44" rx="8"/>
+  <text class="svgText" x="252" y="407">sshd ── bash -c</text>
+  <line class="svgLine" x1="380" y1="402" x2="400" y2="402"/>
+  <rect class="svgLogin" x="400" y="380" width="160" height="44" rx="8"/>
+  <text class="svgText" x="412" y="407">bash -l -c</text>
+  <line class="svgRead" x1="560" y1="402" x2="598" y2="402" marker-end="url(#arr)"/>
+  <rect class="svgFile" x="600" y="380" width="280" height="44" rx="8"/>
+  <text class="svgText" x="612" y="400"><tspan class="t" data-k="bp">~/.bash_profile</tspan></text>
+  <text class="svgSub" x="612" y="418">-l オプションを付ける</text>
+  <text class="svgSub" x="20" y="473">Ansible の shell モジュール</text>
+  <rect class="svgBox" x="240" y="446" width="140" height="44" rx="8"/>
+  <text class="svgText" x="252" y="466">python3</text>
+  <text class="svgSub" x="252" y="484">（モジュール）</text>
+  <line class="svgLine" x1="380" y1="468" x2="400" y2="468"/>
+  <rect class="svgBox" x="400" y="446" width="160" height="44" rx="8"/>
+  <text class="svgText" x="412" y="466">bash -c</text>
+  <text class="svgSub" x="412" y="484">BASH_ENV: playbook</text>
+  <line class="svgRead" x1="560" y1="468" x2="598" y2="468" marker-end="url(#arr)"/>
+  <rect class="svgFile" x="600" y="446" width="280" height="44" rx="8"/>
+  <text class="svgText" x="612" y="466">~/.bash_profile_loader</text>
+  <text class="svgSub" x="612" y="484">→ <tspan class="t" data-k="bp">~/.bash_profile</tspan> を読み込む</text>
+  <text class="svgSub" x="20" y="539">その中で実行したスクリプト</text>
+  <rect class="svgBox" x="240" y="512" width="320" height="44" rx="8"/>
+  <text class="svgText" x="252" y="539">bash __Script__.sh（スクリプトの実行）</text>
+  <text class="svgNote" x="600" y="530">何も読まない（BASH_ENV は消えている）</text>
+  <text class="svgNote" x="600" y="550">環境変数は親の値を継承する</text>
+  <line class="svgSep" x1="20" y1="574" x2="880" y2="574"/>
+  <rect class="svgBox" x="20" y="588" width="28" height="18" rx="4"/><text class="svgNote" x="56" y="602">プロセス、ファイル</text>
+  <rect class="svgLogin" x="190" y="588" width="28" height="18" rx="4"/><text class="svgNote" x="226" y="602">ログイン シェル</text>
+  <rect class="svgFile" x="340" y="588" width="28" height="18" rx="4"/><text class="svgNote" x="376" y="602">環境変数、BASH_ENV のファイル</text>
+  <line class="svgLine" x1="620" y1="597" x2="650" y2="597"/><text class="svgNote" x="656" y="602">起動、続けて実行</text>
+  <line class="svgRead" x1="800" y1="597" x2="830" y2="597" marker-end="url(#arr)"/><text class="svgNote" x="836" y="602">読む</text>
+</svg></div>
+<p class="cap">図　起動ケースごとに ~/.bash_profile が読まれる経路の図</p>
+<p>次の表は、使い方ごとに、することと書く場所をまとめたものです。</p>
+<div class="fit">
+<table>
+<thead><tr><th>使い方</th><th>すること</th><th>書く場所</th></tr></thead>
+<tbody>
+<tr><td class="nw"><span class="t" data-k="afb6a6b">wsl</span> コマンド（<a href="#reach-wsl">詳細</a>）</td><td>ユーザー環境変数 BASH_ENV（値は <code>~/.bash_profile_loader</code>）を新規に作成し、WSLENV に <code>BASH_ENV/u</code> を加える</td><td>Windows のユーザー環境変数（2つとも）</td></tr>
+<tr><td class="nw">ssh コマンド（<a href="#reach-ssh">詳細</a>）</td><td>リモートで実行する bash に -l（--login）オプションを付ける</td><td>コマンド（<code>ssh … 'bash -l -c "…"'</code>）</td></tr>
+<tr><td class="nw">Ansible（<a href="#reach-ansible">詳細</a>）</td><td><code>BASH_ENV: ~/.bash_profile_loader</code> と <code>executable: /bin/bash</code> を書く</td><td>playbook の environment と module_defaults</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　使い方ごとに ~/.bash_profile を読ませる方法の表</p>
+<p class="note">環境変数 WSLENV は「WSL に渡す変数の名前の一覧」なので、渡す値（BASH_ENV=~/.bash_profile_loader）は別に作成します。</p>
+<p>BASH_ENV を使う wsl と Ansible では、BASH_ENV が指す ~/.bash_profile_loader を、値を受け取る側（WSL のディストリビューション、Ansible の接続先）に作っておきます（<a href="#reach-prep">準備</a>）。BASH_ENV を ~/.bash_profile に直接向けず、専用のファイルを挟む理由は次の 2つです。</p>
+<ul class="plain">
+<li><b>使わない環境で何も起きない</b>: Windows の環境変数は すべての WSL のディストリビューションに渡り、Ansible の playbook は複数のホストに使われます。~/.bash_profile_loader を作っていないディストリビューションやホストでは、存在しないファイルを指す BASH_ENV が無視されるので、何も起きません。<span class="src">実際に動かして確認</span></li>
+<li><b>ループしない</b>: BASH_ENV を ~/.bash_profile に直接向けると、~/.bash_profile で pyenv などの bash のスクリプトを起動したときに、無限ループになることがあります（<a href="#reach-loop">無限ループの注意メモ</a>）。~/.bash_profile_loader は、~/.bash_profile を読む前に BASH_ENV を消します。</li>
+</ul>
+<p>あわせて、<span class="q" data-k="bp">~/.bash_profile</span> の先頭にも同じ refined self-unsetting BASH_ENV を書きます（<a href="#reach-prep">準備</a>）。<code><span class="q" data-k="afb6a6b">wsl</span></code>（コマンド無し）などの ログイン シェル は ~/.bash_profile_loader を読まないので、これが無いと、その ログイン シェル から起動したスクリプトが、起動のたびに ~/.bash_profile を読み直します。-l（--login）オプションを付ける ssh では BASH_ENV を使わないので、どちらも無くても動きます。</p>
+<p class="note">ssh での接続では PAM も動きますが、pam_env が読むのは 設定ファイル <span class="q" data-k="env">/etc/environment</span> などのシステムのファイルで、<span class="q" data-k="bp">~/.bash_profile</span> は読みません。ユーザーごとのファイル ~/.pam_environment は、pam_env 1.4.0 から既定では読まれなくなりました。<span class="src">利用者の報告</span></p>
+
+<h4 id="reach-prep">4.6.1 準備: ~/.bash_profile_loader を作り、~/.bash_profile に refined self-unsetting BASH_ENV を追加する</h4>
+<p>wsl と Ansible で 環境変数 BASH_ENV を使う前に、値を受け取る側（WSL のディストリビューション、Ansible の接続先）で、次の手順を実行します。ssh で <code>-l</code> を付ける方法では、この準備は要りません。</p>
+<p class="lbl">手順1: ファイル ~/.bash_profile_loader を作る</p>
+<p>エディターで新しいファイルを開きます。</p>
+<div class="fit"><pre>nano  <span class="t" data-k="loader">~/.bash_profile_loader</span></pre></div>
+<p>次の内容を貼り付けて保存します。色を付けた部分が refined self-unsetting BASH_ENV です。その後で、ログイン シェル と同じ順（<span class="q" data-k="n1">※1</span>）で 起動ファイル ~/.bash_profile、~/.bash_login、~/.profile のうち最初に見つかった 1つを読み込むので、Red Hat 系でも Debian 系でも同じファイルが使えます。</p>
+<div class="fit"><pre><span class="add">#// refined self-unsetting BASH_ENV: Unset BASH_ENV only when it points to <span class="t" data-k="loader">~/.bash_profile_loader</span>, so that descendant non-interactive bash does not read it again
+if [[ "<span class="t" data-k="rbenv">${BASH_ENV/#\~/${HOME}}</span>" <span class="t" data-k="ef">-ef</span> <span class="t" data-k="loader">~/.bash_profile_loader</span> ]]; <span class="t" data-k="a0e5243">then</span>  #// replace leading "~" with HOME
+    <span class="t" data-k="unset">unset BASH_ENV</span>
+fi</span>
+
+#// Load the first one found, in the same order as a login shell (per-user environment variables)
+if [ -f ~/.bash_profile ]; <span class="t" data-k="a0e5243">then</span>
+    . ~/.bash_profile
+elif [ -f ~/.bash_login ]; <span class="t" data-k="a0e5243">then</span>
+    . ~/.bash_login
+elif [ -f ~/.profile ]; <span class="t" data-k="a0e5243">then</span>
+    . ~/.profile
+fi</pre></div>
+<p class="note">改行は LF で保存します。Windows のエディター（メモ帳など）で保存して改行が CRLF になると、行末に残る CR のために <code>fi</code> や <code><span class="q" data-k="a0e5243">then</span></code> が予約語として認識されず、<code>syntax error near unexpected token `elif'</code> のような構文エラーになります。この作業環境の bash 5.2.21 で、改行を CRLF に変えたファイルでこのエラーが出ることを確かめました。<span class="src">実際に動かして確認</span></p>
+<p class="lbl">手順2: ~/.bash_profile の先頭に refined self-unsetting BASH_ENV を追加する</p>
+<p>エディターで追加する場合は、<a href="#place-sample">~/.bash_profile と ~/.bashrc の例</a>の色を付けた部分を、先頭のコメントの下に書きます。コマンドで追加する場合は、次のとおりです。</p>
+<p><b>Red Hat 系</b>: 既定の ~/.bash_profile（1行目が <code><span class="q" data-k="a5c33e3"># .bash_profile</span></code>）の 1行目の後に挿入します。先に、元に戻せるように控えを作ります。</p>
+<div class="fit"><pre>cp  <span class="t" data-k="bp">~/.bash_profile</span>  ~/.bash_profile.bak   #// 元に戻すときは、この控えを <span class="t" data-k="bp">~/.bash_profile</span> にコピーし直す</pre></div>
+<p>次のコマンドで挿入します。<code><span class="q" data-k="a23bc22">1r /dev/stdin</span></code> は、1行目の後に標準入力の内容を挿入する sed の指定です。挿入する内容の先頭の空行は、1行目のコメントとの間を空けるためです。</p>
+<div class="fit"><pre>sed -i '<span class="t" data-k="a23bc22">1r /dev/stdin</span>'  <span class="t" data-k="bp">~/.bash_profile</span>  &lt;&lt;<span class="t" data-k="accde5a">'_HERE_DOCUMENT'</span>   #// Insert the here-document after line 1 (<span class="t" data-k="a5c33e3"># .bash_profile</span>)
+
+#// refined self-unsetting BASH_ENV: Unset BASH_ENV only when it points to ~/.bash_profile_loader, so that descendant non-interactive bash does not read it again
+if [[ "${BASH_ENV/#\~/${HOME}}" -ef ~/.bash_profile_loader ]]; <span class="t" data-k="a0e5243">then</span>  #// replace leading "~" with HOME
+    unset BASH_ENV
+fi
+_HERE_DOCUMENT</pre></div>
+<p>挿入されたことを確かめます。</p>
+<div class="fit"><pre>head -n 8  <span class="t" data-k="bp">~/.bash_profile</span>                                  #// 1行目のコメントと空行の後に、コードが入っていれば成功
+grep -c  'refined self-unsetting BASH_ENV'  <span class="t" data-k="bp">~/.bash_profile</span>   #// 1 なら成功。2 以上なら、2回実行して重複している</pre></div>
+<p class="note">このコマンドは 1回だけ実行します。2回実行すると、同じコードが 2つ入ります。ヒア ドキュメント のラベルを <code><span class="q" data-k="accde5a">'_HERE_DOCUMENT'</span></code> のように引用符で囲んでいるので、<code><span class="q" data-k="a3b77f7">${BASH_ENV}</span></code> などは展開されず、そのまま書き込まれます。この作業環境の GNU sed 4.9 と bash 5.2.21 で、既定の ~/.bash_profile と同じ内容のファイルに挿入できることを確かめました。<span class="src">実際に動かして確認</span></p>
+<p><b>Debian 系</b>: ~/.profile に、POSIX の sh の構文の版を挿入します（~/.profile は sh も読むため）。初期状態の ~/.profile は 1行目がコメントなので、Red Hat 系と同じく 1行目の後に挿入します。<span class="src">記憶（未確認）</span> 先に <code>head -n 1  ~/.profile</code> で 1行目がコメントであることを確かめ、控えを作ります。</p>
+<div class="fit"><pre>cp  ~/.profile  ~/.profile.bak   #// 元に戻すときは、この控えを ~/.profile にコピーし直す</pre></div>
+<p>次のコマンドで挿入します。</p>
+<div class="fit"><pre>sed -i '<span class="t" data-k="a23bc22">1r /dev/stdin</span>'  ~/.profile  &lt;&lt;<span class="t" data-k="accde5a">'_HERE_DOCUMENT'</span>   #// Insert the here-document after line 1 (a comment line)
+
+#// refined self-unsetting BASH_ENV (POSIX version because sh also reads ~/.profile): Unset BASH_ENV only when it points to ~/.bash_profile_loader, so that descendant non-interactive bash does not read it again
+if [ "<span class="t" data-k="a3b77f7">${BASH_ENV}</span>" = "~/.bash_profile_loader" ]  ||  [ "<span class="t" data-k="a3b77f7">${BASH_ENV}</span>" = "${HOME}/.bash_profile_loader" ]; <span class="t" data-k="a0e5243">then</span>
+    unset BASH_ENV
+fi
+_HERE_DOCUMENT</pre></div>
+<p>挿入されたことを確かめます。</p>
+<div class="fit"><pre>grep -c  'refined self-unsetting BASH_ENV'  ~/.profile   #// 1 なら成功。2 以上なら、2回実行して重複している</pre></div>
+<p class="lbl">手順3: 確かめる</p>
+<p>BASH_ENV を設定した非対話的な bash で、~/.bash_profile の環境変数が見え、BASH_ENV が消えていれば成功です。</p>
+<div class="fit"><pre>BASH_ENV=<span class="t" data-k="loader">~/.bash_profile_loader</span>  bash -c 'echo "[<span class="t" data-k="a3b77f7">${BASH_ENV}</span>] ${PYENV_ROOT}"'   #// [] の後に ~/.pyenv のパスが表示されれば成功</pre></div>
+
+<h4 id="reach-wsl">4.6.2 wsl にコマンドを付けて実行する場合</h4>
+<p>先に、WSL の中で<a href="#reach-prep">準備</a>をします。</p>
+<p>次に、Windows のユーザー環境変数 BASH_ENV を新規に作成し、WSLENV に加えます。非対話的な bash は、コマンドを実行する前に、BASH_ENV の値を展開したファイルを読みます。<span class="src">ドキュメント</span> 値の <code>~</code> は WSL 側のホーム フォルダー に展開されます。<span class="src">利用者の報告</span></p>
+<p><b>環境変数のウィンドウで設定する場合</b>: <a href="#machine-wslenv">Windows の環境変数と WSLENV</a>と同じウィンドウで、ユーザー環境変数に変数名 <code><span class="q" data-k="afc9951">BASH_ENV</span></code>、変数値 <code><span class="q" data-k="a93b5ac">~/.bash_profile_loader</span></code> を新規に作ります。WSLENV の変数値の末尾には <code>:BASH_ENV/u</code> を加えます（例: <code><span class="q" data-k="a79d24a">https_proxy/u:http_proxy/u:no_proxy/u:BASH_ENV/u</span></code>）。</p>
+<p><b>PowerShell で設定する場合</b>:</p>
+<div class="fit"><pre>[Environment]::SetEnvironmentVariable('<span class="t" data-k="afc9951">BASH_ENV</span>', '<span class="t" data-k="a93b5ac">~/.bash_profile_loader</span>', 'User')   #// refined self-unsetting <span class="t" data-k="afc9951">BASH_ENV</span> の条件に合うよう、~ か フル パス で書く
+[Environment]::SetEnvironmentVariable('WSLENV', '<span class="t" data-k="a79d24a">https_proxy/u:http_proxy/u:no_proxy/u:BASH_ENV/u</span>', 'User')   #// WSL に渡す変数の名前を並べる</pre></div>
+<p>新しく開いた PowerShell で確かめます。</p>
+<div class="fit"><pre>wsl -d __Distro__  printenv  PATH   #// ~/.pyenv/bin が 1つだけ含まれれば成功。__Distro__ は wsl -l で表示される名前
+wsl -d __Distro__  bash -c 'echo "[${<span class="t" data-k="afc9951">BASH_ENV</span>}]"'   #// [] と表示されれば、<span class="t" data-k="afc9951">BASH_ENV</span> は消えていて、子孫は読み直さない</pre></div>
+<p>Windows の環境変数を変えられない場合は、<code><span class="q" data-k="a228490">--shell-type login</span></code> オプションを付けて、コマンドを ログイン シェル として実行します。</p>
+<div class="fit"><pre>wsl -d __Distro__  <span class="t" data-k="a228490">--shell-type login</span>  pyenv versions</pre></div>
+<p class="note"><code>--shell-type</code> は wsl.exe のヘルプに載っているオプションで、使えるかどうかは WSL の版によります。<span class="src">ドキュメント</span></p>
+<p class="memo"><b>注意メモ</b>: Windows のユーザー環境変数の BASH_ENV は、ほかの WSL のディストリビューションや、Git Bash など Windows で動く bash にも渡ります。~/.bash_profile_loader を作っていなければ、BASH_ENV は無視されます。Git Bash でも同じ値で 起動ファイル ~/.bash_profile を読ませたい場合は、Git Bash 側（%USERPROFILE%）にも ~/.bash_profile_loader を作ります。<span class="src">推測</span> ただし、Git Bash から wsl を実行する場合は、Git Bash 側の ~/.bash_profile に refined self-unsetting BASH_ENV を書かないでください。書くと Git Bash の ログイン シェル が BASH_ENV を消すので、その Git Bash から起動した wsl.exe に BASH_ENV が渡らなくなります。<span class="src">推測</span> また、~/.bash_profile で何かを出力すると、<code>wsl __Command__</code> の出力に混ざります。</p>
+
+<h4 id="reach-ssh">4.6.3 ssh で リモート コマンド を実行する場合</h4>
+<p>リモートで実行する bash に -l（--login）オプションを付け、ログイン シェル にします。<code>bash -c "__Command__"</code> の形で実行しているなら <code>-l</code> を付けるだけで、コマンドだけの形なら <code>bash -l -c "…"</code> で包みます。root の権限も、<a href="#reach-prep">準備</a>も要りません。ローカルで次のコマンドを実行します。</p>
+<div class="fit"><pre>ssh  __UserName__@__Host__  'bash -l -c "pyenv versions"'   #// pyenv が動けば成功</pre></div>
+<p>次の図は、このコマンドで、リモートに起動されるプロセスを示したものです。</p>
+<div class="fit"><pre>sshd ── <span class="t" data-k="a05a9d1">bash -c</span> 'bash -l -c "pyenv versions"'（ユーザーのシェル。<span class="t" data-k="bp">~/.bash_profile</span> は読まない）
+          └─ bash -l -c "pyenv versions"（ログイン シェル。<span class="t" data-k="bp">~/.bash_profile</span> を読む）
+               └─ pyenv versions</pre></div>
+<p class="cap">図　bash -l -c で リモート コマンド を実行したときのプロセスの図</p>
+<p>外側の bash（sshd が起動するユーザーのシェル）は非ログインのままで、<code>-l</code> が効くのは内側の bash だけです。そのため、二重引用符の中の <code>$</code> は、<span class="q" data-k="bp">~/.bash_profile</span> を読む前の外側の bash が展開します。<span class="q" data-k="bp">~/.bash_profile</span> で定義した変数をコマンドの中で使う場合は、ヒア ドキュメント でコマンドを標準入力から渡します。</p>
+<div class="fit"><pre>#// 誤り: $PYENV_ROOT は、<span class="t" data-k="bp">~/.bash_profile</span> を読む前の外側の bash で展開され、空になる
+ssh  __UserName__@__Host__  'bash -l -c "echo $PYENV_ROOT"'
+
+#// 正しい: 標準入力からコマンドを渡すので、ログイン シェル が <span class="t" data-k="bp">~/.bash_profile</span> を読んだ後に展開される
+ssh  __UserName__@__Host__  bash -l  &lt;&lt;'_HERE_DOCUMENT'
+echo "$PYENV_ROOT"
+_HERE_DOCUMENT</pre></div>
+<p class="note">この 2つの書き方の違いは、この作業環境の bash 5.2.21 で、ssh の代わりに <code><span class="q" data-k="a05a9d1">bash -c</span></code> を使って確かめました。<span class="src">実際に動かして確認</span></p>
+<p class="memo"><b>注意メモ</b>: ローカル（Git Bash など）の Windows の環境変数や起動ファイルで 環境変数 BASH_ENV を定義しても、リモートには届きません。ssh がリモートに渡す環境変数は、ローカルの ssh の設定 SendEnv（または SetEnv）とリモートの sshd_config の設定 AcceptEnv の両方で許可したものだけです（<a href="#reach-copy">親から子への継承</a>）。リモートの sshd_config で <code>AcceptEnv BASH_ENV</code> を許可するのは勧めません。接続する側がリモートの bash に実行させるファイルを決められるようになり、ForceCommand や authorized_keys の <code>command=</code> で制限したアカウント（sftp だけのユーザー、Git のサーバーの git ユーザーなど）で、その制限を回り込めてしまいます。<span class="src">推測</span></p>
+
+<h4 id="reach-ansible">4.6.4 Ansible で実行する場合</h4>
+<p>先に、リモートで<a href="#reach-prep">準備</a>をします。ファイル ~/.bash_profile_loader を作っていないホストでは、BASH_ENV は無視され、何も起きません。</p>
+<p>playbook の キーワード <code><span class="q" data-k="ae900e4">environment</span></code> で BASH_ENV を渡し、shell モジュールのシェルを bash にします。root の権限は要らず、影響はその playbook の中に限られるので、この方法を勧めます。次の図は、BASH_ENV が渡る流れを示したものです。</p>
+<div class="fit"><pre>ansible ── ssh ── sshd ── bash -c（ユーザーのシェル）── /bin/sh -c ── python3（モジュール）── bash -c '__Command__'
+                                                                      ↑ <span class="t" data-k="ae900e4">environment</span> の BASH_ENV が渡る     ↑ <span class="t" data-k="a718eba">executable: /bin/bash</span>
+                                                                                                           → BASH_ENV の ~/.bash_profile_loader を読む
+                                                                                                           → <span class="t" data-k="bp">~/.bash_profile</span> を読み込む</pre></div>
+<p class="cap">図　Ansible の shell モジュールで BASH_ENV が渡る流れの図</p>
+<p>playbook の <code><span class="q" data-k="ae900e4">environment</span></code> に書いた値は、リモートでモジュール（python3）を起動するときに渡り、shell モジュールはその値を継承したシェルでコマンドを実行します。<span class="src">記憶（未確認）</span> shell モジュールの既定のシェルは /bin/sh で、sh として起動された bash や dash は BASH_ENV を読まないので（<span class="q" data-k="n4">※4</span>）、<code><span class="q" data-k="a718eba">executable: /bin/bash</span></code> を指定します。playbook のプレイに、次のように書きます。<span class="src">記憶（未確認）</span></p>
+<div class="fit"><pre>- hosts: all
+  <span class="t" data-k="ae900e4">environment</span>:
+    BASH_ENV: ~/.bash_profile_loader   #// refined self-unsetting BASH_ENV の条件に合うよう、~ か フル パス で書く
+  module_defaults:
+    ansible.builtin.shell:
+      <span class="t" data-k="a718eba">executable: /bin/bash</span>             #// sh として起動されると BASH_ENV を読まないので、bash を指定する
+  tasks:
+    - ansible.builtin.shell: printenv PATH   #// ~/.pyenv/bin などが含まれれば成功
+      register: result
+    - ansible.builtin.debug: var=result.stdout</pre></div>
+<ul class="plain">
+<li>効くのは、shell モジュールのように、シェルでコマンドを実行するモジュールだけです。command モジュールや、python で動くほかのモジュールは、起動ファイルを読みません。</li>
+<li>become（sudo）で切り替えると、<code>~</code> は切り替え先のユーザーのホーム フォルダー に展開され、そのユーザーの ~/.bash_profile_loader が読まれると考えられます。<span class="src">推測</span></li>
+<li>起動ファイル <span class="q" data-k="bp">~/.bash_profile</span> で何かを出力すると、タスクの stdout に混ざります。</li>
+</ul>
+<p class="memo"><b>注意メモ</b>: リモートの sshd_config に <code><span class="q" data-k="a46a5ca">SetEnv BASH_ENV=~/.bash_profile_loader</span></code> を書く方法もあり、command モジュールを含むすべてのモジュールに効きます。<span class="src">推測</span> ただし、~/.bash_profile_loader を作ったユーザーでは、すべての ssh 接続（scp、sftp、rsync、git の転送を含む）で <span class="q" data-k="bp">~/.bash_profile</span> が実行されるようになります。次のようなユーザーや自動処理があると、問題が起きます。</p>
+<ul class="plain">
+<li><span class="q" data-k="bp">~/.bash_profile</span> で何かを出力するユーザー（scp、sftp、rsync、git の転送が失敗する）</li>
+<li><span class="q" data-k="bp">~/.bash_profile</span> でログイン用の処理（ssh-agent の起動、入力待ちなど）をしているユーザー</li>
+<li>重い初期化（pyenv、nvm など）をしているユーザー（Ansible が遅くなる）</li>
+<li>ssh を使う既存の自動処理（バックアップの rsync、監視、Git のサーバー、CI のエージェント）</li>
+</ul>
+<p>この方法を使う場合は、Match で Ansible 用のユーザーに限ります。sshd_config の設定 SetEnv を Match の中で使えるか、SetEnv が使える OpenSSH の版（7.8 以降）かは、<code>man sshd_config</code> で確かめてください。<span class="src">記憶（未確認）</span></p>
+<div class="fit"><pre>Match User __AnsibleUser__   #// Ansible の接続に使うユーザーだけに効かせる
+    <span class="t" data-k="a46a5ca">SetEnv BASH_ENV=~/.bash_profile_loader</span></pre></div>
+
+<h4 id="reach-refined">4.6.5 refined self-unsetting BASH_ENV</h4>
+<p><b>目的</b>: 環境変数 <b>BASH_ENV</b> は、wsl や Ansible から起動される bash に 起動ファイル ~/.bash_profile を読ませるために設定します。ところが BASH_ENV も環境変数なので、消さないと子孫に継承され、その bash から起動されるスクリプトなどの非対話的な bash も、起動のたびに ~/.bash_profile を読み直します。子孫は ~/.bash_profile で定義した環境変数を親から継承しているので、読み直す必要はありません。読み直すと、次のことが起きます。</p>
+<ul class="plain">
+<li>環境変数 PATH に同じフォルダーが足されていく</li>
+<li><code>pyenv init</code> などの重い処理が、スクリプトを起動するたびに実行される</li>
+<li>~/.bash_profile が pyenv などの bash のスクリプトを起動すると、無限ループになる（<a href="#reach-loop">無限ループの注意メモ</a>）</li>
+</ul>
+<p>このコードは、最初に読まれた時点で <b>BASH_ENV</b> を消し、BASH_ENV が 1回だけ使われるようにします。消すのは BASH_ENV が ファイル ~/.bash_profile_loader を指すときだけにして、ほかのツールが自分の目的で設定した BASH_ENV は消しません。</p>
+<p>~/.bash_profile_loader と ~/.bash_profile（Debian 系は ~/.profile）の先頭に書く、同じコードです。<b>BASH_ENV</b> が ~/.bash_profile_loader を指すときだけ BASH_ENV を消し、子孫の非対話的な bash に読み直させません。「self-unsetting BASH_ENV」で検索すると見つかる、条件判定の無い unset を改良したものとして、この資料で付けた名前です。~/.bash_profile_loader では、消した後で ~/.bash_profile を読み込みます。次の図は、BASH_ENV が自分を指す場合と、ほかのツールが別のファイルを指定した場合の動きを比べたものです。</p>
+<div class="fit"><svg class="copyFig" viewBox="0 0 900 400" role="img" aria-label="refined self-unsetting BASH_ENV の動き">
+  <text class="svgTitle" x="20" y="24">BASH_ENV が自分を指す（wsl __Command__）</text>
+  <rect class="svgBox" x="20" y="40" width="400" height="56" rx="8"/>
+  <text class="svgText" x="34" y="64">/init ── <tspan class="t" data-k="a05a9d1">bash -c</tspan> '__Command__'</text>
+  <text class="svgSub" x="34" y="86">BASH_ENV=<tspan class="t" data-k="loader">~/.bash_profile_loader</tspan></text>
+  <line class="svgLine" x1="220" y1="96" x2="220" y2="122" marker-end="url(#arr)"/>
+  <rect class="svgFile" x="20" y="124" width="400" height="56" rx="8"/>
+  <text class="svgText" x="34" y="148"><tspan class="t" data-k="loader">~/.bash_profile_loader</tspan> を読む</text>
+  <text class="svgSub" x="34" y="170"><tspan class="t" data-k="ef">-ef</tspan>: BASH_ENV が <tspan class="t" data-k="loader">~/.bash_profile_loader</tspan> を指す</text>
+  <line class="svgLine" x1="220" y1="180" x2="220" y2="206" marker-end="url(#arr)"/>
+  <rect class="svgBox" x="20" y="208" width="400" height="56" rx="8"/>
+  <text class="svgText" x="34" y="232">一致 → <tspan class="t" data-k="unset">unset BASH_ENV</tspan></text>
+  <text class="svgSub" x="34" y="254">続けて <tspan class="t" data-k="ae2251a">~/.bash_profile</tspan> を読み込む</text>
+  <line class="svgLine" x1="220" y1="264" x2="220" y2="290" marker-end="url(#arr)"/>
+  <rect class="svgBox" x="20" y="292" width="400" height="56" rx="8"/>
+  <text class="svgText" x="34" y="316">子孫: bash __Script__.sh（スクリプトの実行）</text>
+  <text class="svgSub" x="34" y="338">BASH_ENV が無い → 読み直さない（PATH は継承する）</text>
+  <line class="svgSep" x1="450" y1="20" x2="450" y2="360"/>
+  <text class="svgTitle" x="480" y="24">ほかのツールが別のファイルを指定した</text>
+  <rect class="svgBox" x="480" y="40" width="400" height="56" rx="8"/>
+  <text class="svgText" x="494" y="64">ツール ── <tspan class="t" data-k="a05a9d1">bash -c</tspan> '<tspan class="t" data-k="a4d4d27">. ~/.bash_profile_loader</tspan>; …'</text>
+  <text class="svgSub" x="494" y="86">BASH_ENV=/path/other.sh（other.sh は先に読まれる）</text>
+  <line class="svgLine" x1="680" y1="96" x2="680" y2="122" marker-end="url(#arr)"/>
+  <rect class="svgFile" x="480" y="124" width="400" height="56" rx="8"/>
+  <text class="svgText" x="494" y="148"><tspan class="t" data-k="loader">~/.bash_profile_loader</tspan> を読む</text>
+  <text class="svgSub" x="494" y="170"><tspan class="t" data-k="ef">-ef</tspan>: BASH_ENV は別のファイル</text>
+  <line class="svgLine" x1="680" y1="180" x2="680" y2="206" marker-end="url(#arr)"/>
+  <rect class="svgBox" x="480" y="208" width="400" height="56" rx="8"/>
+  <text class="svgText" x="494" y="232">不一致 → BASH_ENV を残す</text>
+  <text class="svgSub" x="494" y="254">続けて <tspan class="t" data-k="ae2251a">~/.bash_profile</tspan> を読み込む</text>
+  <line class="svgLine" x1="680" y1="264" x2="680" y2="290" marker-end="url(#arr)"/>
+  <rect class="svgBox" x="480" y="292" width="400" height="56" rx="8"/>
+  <text class="svgText" x="494" y="316">子孫: bash __Script__.sh（スクリプトの実行）</text>
+  <text class="svgSub" x="494" y="338">other.sh を読む（ツールの意図どおり）</text>
+  <text class="svgBad" x="480" y="384">条件判定の無い unset では、子孫が other.sh を読まなくなる</text>
+</svg></div>
+<p class="cap">図　<b>BASH_ENV</b> が自分を指す場合と別のファイルを指す場合の動きの図</p>
+<p>refined self-unsetting BASH_ENV のコードは次のとおりです。~/.bash_profile_loader と ~/.bash_profile（Debian 系は ~/.profile の POSIX の版）の先頭に書きます（<a href="#reach-prep">準備</a>）。</p>
+<div class="fit"><pre><span class="add">#// refined self-unsetting BASH_ENV: Unset BASH_ENV only when it points to <span class="t" data-k="loader">~/.bash_profile_loader</span>, so that descendant non-interactive bash does not read it again
+if [[ "<span class="t" data-k="rbenv">${BASH_ENV/#\~/${HOME}}</span>" <span class="t" data-k="ef">-ef</span> <span class="t" data-k="loader">~/.bash_profile_loader</span> ]]; then  #// replace leading "~" with HOME
+    <span class="t" data-k="unset">unset BASH_ENV</span>
+fi</span></pre></div>
+<ul class="plain">
+<li><code><span class="q" data-k="loader">~/.bash_profile_loader</span></code>: 比べる相手のファイルです。同じコードを ~/.bash_profile_loader と ~/.bash_profile の両方に書けるよう、読んでいるファイル（<code>${BASH_SOURCE[0]}</code>）ではなく、このファイルに固定しています。<b>BASH_ENV</b> に別の名前のファイルを使う場合は、両方のこの名前を書き換えます。</li>
+<li><code><span class="q" data-k="rbenv">${BASH_ENV/#\~/${HOME}}</span></code>: 変数 <b>BASH_ENV</b> の中身は、bash が展開する前の文字列のまま残っています。<span class="src">実際に動かして確認</span> 先頭の <code>~</code> だけを HOME の値に置き換えて、bash が開いたファイルと同じパスにします。</li>
+<li><code><span class="q" data-k="ef">-ef</span></code>: 2つのパスが同じファイル（同じデバイスの同じ i ノード）を指すかを判定します。<span class="src">記憶（未確認）</span> 文字列を比べないので、<code>..</code> を含むパス、シンボリック リンク、相対パスでも一致します。<b>BASH_ENV</b> が空のときや、存在しないファイルを指すときは偽になり、何もしません。</li>
+<li><code><span class="q" data-k="unset">unset BASH_ENV</span></code>: 変数を消すので、この後に起動される子孫には <b>BASH_ENV</b> が渡りません。~/.bash_profile を読み込んで、その中で子孫（<code>pyenv init</code> などのコマンド）を起動するより前に消すため、最初に実行される位置に書きます。</li>
+</ul>
+<p class="note">この作業環境の bash 5.2.21 で、~/.bash_profile_loader と ~/.bash_profile の両方に refined self-unsetting BASH_ENV を書いて、次のことを確かめました。<span class="src">実際に動かして確認</span></p>
+<ul class="plain">
+<li>wsl にコマンドを付けた実行と同じ形（<b>BASH_ENV</b> を設定した <code><span class="q" data-k="a05a9d1">bash -c</span></code>）では、~/.bash_profile が 1回だけ読まれ、子のスクリプトには BASH_ENV が渡らない</li>
+<li>ログイン シェル（<code>bash -l -i</code>）では、~/.bash_profile の refined self-unsetting BASH_ENV で <b>BASH_ENV</b> が消える</li>
+<li>~/.bash_profile_loader が無いときは、何も読まれない</li>
+<li>Debian 系の構成（~/.bash_profile が無く、~/.profile に POSIX の版）でも同じ。dash で ~/.profile を読んでもエラーにならない</li>
+</ul>
+<p>次の表は、比べる相手のファイルを <b>BASH_ENV</b> に指定し、値の書き方を変えて試した結果です。試したときは、比べる相手を <code><span class="q" data-k="ae2251a">~/.bash_profile</span></code> にしました。この作業環境の bash 5.2.21 で、<code>env -i</code> で環境を空にして試しました。WSL の Rocky Linux 8（bash 4.4）と Git Bash では試していません。<span class="src">実際に動かして確認</span></p>
+<div class="fit">
+<table>
+<thead><tr><th><b>BASH_ENV</b> の値</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td class="nw"><code><span class="t" data-k="ae2251a">~/.bash_profile</span></code></td><td>消えた</td></tr>
+<tr><td class="nw"><code>/tmp/bt/.bash_profile</code>（フル パス）</td><td>消えた</td></tr>
+<tr><td class="nw"><code>/tmp/bt/sub/../.bash_profile</code></td><td>消えた</td></tr>
+<tr><td class="nw"><code>/tmp/bt/sub/link_profile</code>（シンボリック リンク）</td><td>消えた</td></tr>
+<tr><td class="nw"><code>../.bash_profile</code>（相対パス）</td><td>消えた。このコードより前に cd しない場合だけ一致する</td></tr>
+<tr><td class="nw"><code>/tmp/bt/other.sh</code>（別のファイル）</td><td>残った。<code>bash -l -c</code> でも other.sh が読まれた</td></tr>
+<tr><td class="nw"><code>${HOME}/.bash_profile</code></td><td>残った（下の制限を参照）</td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　<b>BASH_ENV</b> の値ごとに消えたかどうかを試した結果の表</p>
+<p><b>条件判定の無い unset との違い</b>: 条件を付けずに unset すると、~/.bash_profile_loader を <b>BASH_ENV</b> 以外の経路で読んだとき（スクリプトから <code><span class="q" data-k="a4d4d27">. ~/.bash_profile_loader</span></code> で読み込んだときなど）にも、ほかのツールが BASH_ENV に指定した値を消してしまいます。たとえば CircleCI は、ステップの間で環境変数を引き継ぐために BASH_ENV を使います。<span class="src">利用者の報告</span></p>
+<p><b>制限</b>: <code>${HOME}</code> のように変数を含む値には対応していません。bash は <b>BASH_ENV</b> の値の変数も展開しますが、同じ展開をこのコードで再現するには eval が必要です。<span class="src">ドキュメント</span> eval を使うと、値にあるコマンド置換 がもう一度実行されてしまいます。BASH_ENV の値は、<code>~</code> で始まるパスか フル パス で書きます。</p>
+<p class="memo"><b>注意メモ</b>: この方法は、<b>BASH_ENV</b> のファイルを孫の bash にも読ませたい使い方には向きません。bug-bash の メーリング リスト にも、非対話的なシェルで継承した変数を消すと、そのシェルがさらに起動するシェルで困る、という指摘があります。<span class="src">利用者の報告</span> sh として起動された bash は BASH_ENV を読まないので、この方法も効きません（<span class="q" data-k="n4">※4</span>）。</p>
+<p class="memo" id="reach-loop"><b>注意メモ（無限ループ）</b>: <b>BASH_ENV</b> を、BASH_ENV を消すコードの無いファイル（たとえば ~/.bash_profile そのもの）に向けると、BASH_ENV が消えずに子孫に継承されます。その状態でそのファイルが pyenv などの bash のスクリプトを起動すると、そのスクリプトの bash がまた同じファイルを読み、同じスクリプトを起動する、という無限ループになります。pyenv の issue #264 と同じ仕組みです。<span class="src">利用者の報告</span> 次のような警告が表示されたら、このループを疑います。</p>
+<div class="fit"><pre>/bin/sh: warning: shell level (1000) too high, resetting to 1</pre></div>
+<p>ループを止めるには、今のシェルで <b>BASH_ENV</b> を消してから、設定を直します。</p>
+<div class="fit"><pre><span class="t" data-k="unset">unset BASH_ENV</span>   #// このシェルと、ここから起動する子孫で BASH_ENV を無くす
+nano  <span class="t" data-k="ae2251a">~/.bash_profile</span></pre></div>
+<p>WSL を開けなくなった場合は、PowerShell で起動ファイルを読まない bash を開きます。</p>
+<div class="fit"><pre>wsl -d __Distro__  --exec bash --noprofile --norc   #// <span class="t" data-k="ae2251a">~/.bash_profile</span> と ~/.bashrc を読まずに対話的な bash を開く</pre></div>
+<p>直し方は、<b>BASH_ENV</b> の値を <code><span class="q" data-k="loader">~/.bash_profile_loader</span></code> に変え、<a href="#reach-prep">準備</a>のとおり ~/.bash_profile_loader を作ることです。~/.bash_profile_loader は、~/.bash_profile を読む前に BASH_ENV を消すので、~/.bash_profile で pyenv などを起動してもループしません。直した後は、<code>source ~/.bash_profile</code> を実行してもループしません。~/.bash_profile の先頭の refined self-unsetting BASH_ENV で BASH_ENV が消えるからです。<span class="src">推測</span> この作業環境の bash 5.2.21 で、pyenv の代わりの bash のスクリプトを使い、BASH_ENV を消すコードの無いファイルに向けるとループすることを確かめました。<span class="src">実際に動かして確認</span></p>
+
+<h3 id="place-svc">4.7 systemd のサービスと cron は別の系統にする</h3>
+<p>systemd のサービスと cron のジョブは、ターミナルのセッションとは別の系統で起動されます。親は systemd や crond で、<span class="q" data-k="bp">~/.bash_profile</span> も Windows の環境変数も届きません。ターミナルの設定と共通にしようとすると、BASH_ENV などの仕組みが増えて動きが分かりにくくなるので、そのサービスやジョブのための値として、それぞれの設定に書きます。</p>
+<div class="fit">
+<table>
+<thead><tr><th>起動ケース</th><th>書く場所</th><th>例</th></tr></thead>
+<tbody>
+<tr><td class="nw">systemd のサービス</td><td>ユニット ファイル の <code>Environment=</code> または <code>EnvironmentFile=</code>（<code>sudo  systemctl edit  __Service__</code> で開くドロップインに書く）</td><td><code>[Service]</code> の下に <code>Environment=https_proxy=__ProxyURL__</code></td></tr>
+<tr><td class="nw">cron</td><td>crontab の先頭の変数の行（<code>crontab -e</code> で開く）</td><td><code>https_proxy=__ProxyURL__</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　systemd のサービスと cron で値を書く場所の表</p>
+<p>systemd の Environment= と crontab の変数の行は、<code>$HOME</code> などの変数を展開しないので、値をそのまま書きます。<span class="src">記憶（未確認）</span> 設定を変えたら、systemd のサービスは <code>sudo  systemctl restart  __Service__</code> で起動し直します。確かめ方は、<a href="#r-sched-systemd">systemd のサービス・タイマーで実行</a>と<a href="#r-sched-cron">cron で実行</a>にあります。</p>
+
+<h3 id="place-timing">4.8 変更が反映される時期</h3>
+<p>環境変数は起動したときに継承されるので、書いた場所を変えても、すでに動いているプロセスには反映されません。次の表は、書いた場所ごとに、何をすれば反映されるかをまとめたものです。</p>
+<div class="fit">
+<table>
+<thead><tr><th>書いた場所</th><th>反映されるとき</th></tr></thead>
+<tbody>
+<tr><td class="nw"><span class="t" data-k="bp">~/.bash_profile</span>、<code>/etc/profile.d</code></td><td>次の ログイン シェル（ssh で接続し直す、新しいタブを開く（Windows Terminal、macOS のターミナル）、<code>wsl</code> で開き直す）。開いているシェルで使うには <code>. ~/.bash_profile</code> を実行する。<code>wsl __Command__</code> と Ansible では、BASH_ENV で毎回読むので、次の実行から反映される</td></tr>
+<tr><td class="nw"><span class="t" data-k="rc">~/.bashrc</span></td><td>次に起動する bash</td></tr>
+<tr><td class="nw"><span class="t" data-k="env">/etc/environment</span></td><td>次の PAM のセッション（ssh で新しく接続する、ログインし直す）。Ansible の ControlPersist で接続を使い回している間は反映されない</td></tr>
+<tr><td class="nw">Windows のユーザー環境変数（WSLENV、BASH_ENV を含む）</td><td>設定した後に起動するプロセス。すでに開いている PowerShell、Windows Terminal、VS Code は開き直す。VS Code Server は、VS Code をすべて閉じて <code>wsl --shutdown</code> を実行した後</td></tr>
+<tr><td class="nw"><code>.wslconfig</code>（autoProxy）</td><td><code>wsl --shutdown</code> を実行した後</td></tr>
+<tr><td class="nw">VS Code Server（WSL・SSH）が読む <span class="t" data-k="bp">~/.bash_profile</span></td><td>VS Code Server を起動し直した後（WSL は <code>wsl --shutdown</code>、SSH はリモートの VS Code Server を止める）</td></tr>
+<tr><td class="nw"><code>~/.config/environment.d</code></td><td>デスクトップからログアウトして入り直した後</td></tr>
+<tr><td class="nw">systemd の Environment=</td><td><code>sudo  systemctl restart  __Service__</code> の後。<code>systemctl edit</code> を使わずにファイルを直接直した場合は、先に <code>sudo  systemctl daemon-reload</code> を実行する<span class="src">記憶（未確認）</span></td></tr>
+<tr><td class="nw">crontab の変数の行</td><td>次のジョブの実行</td></tr>
+<tr><td class="nw">sudoers の env_keep</td><td>次の sudo</td></tr>
+<tr><td class="nw">Docker の daemon.json</td><td><code>sudo  systemctl restart  docker</code> の後<span class="src">ドキュメント</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　書いた場所ごとに変更が反映される時期の表</p>
+<p>反映されたかどうかは、新しく起動したプロセスで <code>printenv</code> を実行するか、すでに動いているプロセスの環境変数を <a href="#check-environ">/proc の environ</a> で見ると確かめられます。</p>
+
+<h3 id="files">4.9 起動ファイルの一覧</h3>
+<p>次の凡例は、この後の表の記号の意味です。</p>
+<div class="legend legendList">
+  <span><b>①②③…</b>その列で読まれる順番</span>
+  <span><b>② の中</b>② のファイルの中から読み込まれる</span>
+  <span><b>同じ番号が複数の行</b>そのうち 1つだけがその順番で読まれる</span>
+  <span><b>×</b>読まれない</span>
+  <span><b>△</b>条件付きで読まれる（条件は注釈を参照）</span>
+  <span><b>- (継承済)</b>祖先の ログイン シェル から継承済み（注釈の「継承済」を参照）</span>
+  <span><b>(※1) など</b>注釈の番号（カーソルを合わせるかタップすると、表と注釈の同じ番号が強調される）</span>
+  <span><b>🌟</b>主に編集するファイル</span>
+</div>
+<p>次の表は、起動のしかたごとに bash が読む起動ファイルと、その順番を示したものです。</p>
+<div class="fit">
+<table>
+<thead>
+<tr class="over"><th></th><th>ssh でのログイン、wsl（コマンド無し）など</th><th>ターミナルの新しいタブ、VS Code の統合ターミナルなど</th><th>スクリプト、cron など</th><th>Ansible の違いは <a href="#r-ansible">5.3.3</a></th></tr>
+<tr><th>ファイル名</th><th>対話的ログイン シェル</th><th>対話的非ログイン シェル</th><th>非対話的非ログイン シェル</th><th>ssh での リモート コマンド の実行</th></tr>
+</thead>
+<tbody>
+<tr><td class="nw"><code><span class="t" data-k="env">/etc/environment</span></code></td><td>① PAM 経由 <span class="t" data-k="n8">(※8)</span></td><td>- (継承済)</td><td>- (継承済)</td><td>① PAM 経由 <span class="t" data-k="n5">(※5)</span></td></tr>
+<tr><td class="nw"><code>/etc/profile</code></td><td>②</td><td>- (継承済)</td><td>- (継承済)</td><td>×</td></tr>
+<tr><td class="nw"><code>/etc/profile.d/*.sh</code></td><td>② の中</td><td>- (継承済)、△ ② の中 <span class="t" data-k="n6">(※6)</span></td><td>- (継承済)</td><td>×</td></tr>
+<tr><td class="nw"><code>/etc/bash.bashrc</code></td><td>△ ② の中 <span class="t" data-k="n2">(※2)</span></td><td>△ ① <span class="t" data-k="n2">(※2)</span></td><td>×</td><td>×</td></tr>
+<tr><td class="nw"><code><span class="t" data-k="bp">~/.bash_profile</span></code> 🌟</td><td>③ <span class="t" data-k="n1">(※1)</span></td><td>- (継承済)</td><td>- (継承済)、△ ① <span class="t" data-k="n9">(※9)</span></td><td>×</td></tr>
+<tr><td class="nw"><code>~/.bash_login</code></td><td>③ <span class="t" data-k="n1">(※1)</span></td><td>- (継承済)</td><td>- (継承済)</td><td>×</td></tr>
+<tr><td class="nw"><code>~/.profile</code></td><td>③ <span class="t" data-k="n1">(※1)</span></td><td>- (継承済)</td><td>- (継承済)</td><td>×</td></tr>
+<tr><td class="nw"><code><span class="t" data-k="rc">~/.bashrc</span></code> 🌟</td><td>△ ③ の中 <span class="t" data-k="n3">(※3)</span></td><td>②</td><td>×</td><td>△ <span class="t" data-k="n7">(※7)</span></td></tr>
+<tr><td class="nw"><code>/etc/bashrc</code></td><td>△ ③ の中 <span class="t" data-k="n6">(※6)</span></td><td>△ ② の中 <span class="t" data-k="n6">(※6)</span></td><td>×</td><td>×</td></tr>
+<tr><td class="nw"><code><span class="t" data-k="benv">$BASH_ENV</span></code></td><td>×</td><td>×</td><td>△ ① <span class="t" data-k="n4">(※4)</span></td><td>△ ① <span class="t" data-k="n4">(※4)</span></td></tr>
+</tbody>
+</table>
+</div>
+<p class="cap">表　起動のしかたごとに読まれる起動ファイルの表</p>
+
+<h4 id="files-notes">4.9.1 注釈</h4>
+<dl class="notes">
+<dt><span class="q" data-k="n1">(※1)</span></dt><dd>この 3つのうち、最初に見つかったファイルのみを読み込みます（優先順: .bash_profile → .bash_login → .profile）。<span class="src">ドキュメント</span></dd>
+<dt><span class="q" data-k="n2">(※2)</span></dt><dd>Debian/Ubuntu 系のみ。対話的非ログイン シェル では bash 自身が読みます（Debian の bash は SYS_BASHRC 付きでビルドされている）。ログイン シェル では 起動ファイル /etc/profile の中から読み込みます。Red Hat 系には無く、代わりに 起動ファイル /etc/bashrc（<span class="q" data-k="n6">※6</span>）があります。<span class="src">記憶（未確認）</span></dd>
+<dt><span class="q" data-k="n3">(※3)</span></dt><dd>ログイン シェル は 起動ファイル <span class="q" data-k="rc">~/.bashrc</span> を直接は読みません。<span class="src">ドキュメント</span> 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>（Red Hat 系の初期状態）または ~/.profile（Debian 系の初期状態）が source した場合のみ。<span class="q" data-k="bp">~/.bash_profile</span> があると ~/.profile は読まれないので、Debian 系で <span class="q" data-k="bp">~/.bash_profile</span> を作ると <span class="q" data-k="rc">~/.bashrc</span> も読まれなくなります。</dd>
+<dt><span class="q" data-k="n4">(※4)</span></dt><dd><span class="q" data-k="benv">$BASH_ENV</span> の環境変数が設定されていて、非対話的な bash として起動された場合のみ読みます（通常は未設定）。sh という名前で起動された非対話的な bash（/bin/sh、sh -c）は、起動ファイルを読みません。<span class="src">ドキュメント</span> dash も読みません。Ansible の shell モジュールの既定は /bin/sh（Debian 系は dash、Red Hat 系は sh モードの bash）なので、executable: /bin/bash を指定し、environment で 環境変数 BASH_ENV を渡したときだけ読みます。<span class="src">記憶（未確認）</span></dd>
+<dt><span class="q" data-k="n5">(※5)</span></dt><dd>sshd が PAM を使う（sshd_config の UsePAM yes）とき、接続のたびに pam_env が読みます。become（sudo）で切り替えた先にも残るかどうかは、sudo の 設定 env_reset と PAM の設定によります。<span class="src">記憶（未確認）</span></dd>
+<dt><span class="q" data-k="n6">(※6)</span></dt><dd>Red Hat 系のみ。<span class="q" data-k="rc">~/.bashrc</span>（初期状態）が /etc/bashrc を source し、/etc/bashrc は非ログイン シェル のときだけ /etc/profile.d/*.sh を読み込みます。<span class="src">記憶（未確認）</span></dd>
+<dt><span class="q" data-k="n7">(※7)</span></dt><dd>sshd などのリモート シェル のデーモンから起動された非対話的な bash は、<span class="q" data-k="rc">~/.bashrc</span> を読みます。<span class="src">ドキュメント</span> 入れ子の bash（環境変数 SHLVL が 2 以上）では読みません。<span class="src">利用者の報告</span> ただし、ssh での動きは bash のビルド時の設定（SSH_SOURCE_BASHRC）で変わり、Debian 系と Red Hat 系では有効です。Ubuntu の <span class="q" data-k="rc">~/.bashrc</span> は先頭で「非対話的なら return」するので、実質的には何も設定されません。<span class="src">記憶（未確認）</span></dd>
+<dt><span class="q" data-k="n8">(※8)</span></dt><dd>wsl（コマンド無し）はこの列と同じ順に読みますが、PAM を通らないので 設定ファイル <span class="q" data-k="env">/etc/environment</span> は読まれないと考えられます。<span class="src">推測</span></dd>
+<dt><span class="q" data-k="n9">(※9)</span></dt><dd>BASH_ENV に ファイル ~/.bash_profile_loader を指定したとき（wsl にコマンドを付けた実行、Ansible）に、その中から読み込まれます（<a href="#place-user">ログイン シェル の子孫ではない bash に ~/.bash_profile を読ませる</a>）。</dd>
+<dt>継承済</dt><dd>そのファイルは読みませんが、祖先の ログイン シェル（ssh でログインしたときの bash、VS Code Server の起動時の ログイン シェル など）が読んだ値を継承しています。継承するのは export した環境変数だけで、エイリアス・関数・export していない変数は継承しません。祖先に ログイン シェル が無い場合（systemd のサービス、cron など）は継承しません。また、起動した後に祖先で変えた値も継承しません（VS Code Server は、起動した時点の値を持ち続けます）。どのケースで祖先に ログイン シェル がいるかは、<a href="#routes">起動ケースごとのプロセスの構成</a>にあります。</dd>
+</dl>
+
+<h2 id="routes">5. 起動ケースごとのプロセスの構成</h2>
+<p>bash が起動されるケースを、ターミナル アプリや ssh などの使い方ごとにまとめ、それぞれのケースで祖先に ログイン シェル がいるかと、環境変数を渡す場所を示します。同じ使い方でも、ログインしてから実行するか、コマンドを直接渡すかでケースが分かれます。次の凡例は、この後の図の記号の意味です。</p>
+<div class="legend">
+  <span><span class="p">名前</span>プロセス</span>
+  <span id="legend-login"><span class="p login">-bash</span><code>~/.bash_profile</code> を読む ログイン シェル</span>
+  <span><span class="p win">名前</span>Windows 側のプロセス</span>
+  <span><span class="c">──</span>プロセスの親子関係（左のプロセスが右のプロセスを起動した）</span>
+  <span><span class="p env">Windows の環境変数</span>Windows のシステム環境変数とユーザー環境変数</span>
+  <span><span class="p">名前<span class="pam">PAM: …</span></span>そのプロセスが開く PAM のセッションで読まれる設定（pam_env など）</span>
+  <span><span class="c">──<small class="cl">説明</small>──</span>その間で渡る環境変数（書いていなければ、親の値がそのまま渡る）</span>
+</div>
+<p class="note">各ケースの「確かめるコマンド」で、親子関係と値を表示できます。表示の読み方は<a href="#check">bash の種類の判定と、ログイン シェル の有無の確かめ方</a>にあります。値の例には 環境変数 https_proxy を使っていますが、export したほかの環境変数でも同じです。</p>
+
+<div class="route">
+<h3 id="r-desk">5.1 デスクトップのターミナル アプリ</h3>
+  <div class="case">
+    <h4 id="r-desk-wt">5.1.1 Windows Terminal（WSL のプロファイル）で開いてから実行</h4>
+    <div class="fit"><div class="chain"><span class="p env">Windows の環境変数</span><span class="seg"><span class="c">──<small class="cl">すべて</small>──</span><span class="p win">Windows Terminal</span></span><span class="seg"><span class="c">──</span><span class="p win">wsl.exe</span></span><span class="seg"><span class="c">──<small class="cl">WSLENV に挙げたものと PATH だけ</small>──</span><span class="p"><span class="t" data-k="init">/init</span> <small>（WSL の起動処理）</small></span></span><span class="seg"><span class="c">──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span></span></a></span><span class="seg"><span class="c">──</span><span class="p"><span class="t" data-k="ps">ps -ef --forest</span></span></span></div></div>
+    <p class="lbl">その構成にする操作</p>
+    <p>Windows Terminal で、WSL のディストリビューションのプロファイルのタブを開きます。</p>
+    <p class="where">環境変数を渡す場所: ユーザーごとの値は 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>。環境変数 https_proxy は <a href="#machine-wslenv">Windows の環境変数と WSLENV</a>（または <a href="#machine-autoproxy">autoProxy</a>）</p>
+    <p class="lbl">確かめるコマンド（開いたシェル）</p>
+    <div class="fit"><pre><span class="t" data-k="ps">ps -ef --forest</span>
+printenv  https_proxy</pre></div>
+  </div>
+  <div class="case">
+    <h4 id="r-desk-mac">5.1.2 macOS のターミナルで開いてから実行</h4>
+    <div class="fit"><div class="chain"><span class="p">Terminal</span><span class="seg"><span class="c">──</span><span class="p">login</span></span><span class="seg"><span class="c">──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span> <small>（既定は -zsh）</small></span></a></span></div></div>
+    <p class="lbl">その構成にする操作</p>
+    <p>ターミナルで新しいウィンドウかタブを開きます。タブを開くたびに ログイン シェル が起動します。<span class="src">記憶（未確認）</span></p>
+    <p class="where">環境変数を渡す場所: 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>（zsh の場合は ~/.zprofile）</p>
+    <p class="lbl">確かめるコマンド（開いたシェル）</p>
+    <div class="fit"><pre>echo  "$0"                                            #// 先頭に - があれば ログイン シェル
+ps -o pid,ppid,command  -p "$$"  -p "${PPID}"          #// macOS の ps には --forest が無いので、自分と親だけを表示する
+printenv  https_proxy</pre></div>
+    <p class="note">macOS の既定のシェルは zsh です。zsh は bash の起動ファイルを読まず、~/.zshenv（すべて）、~/.zprofile（ログイン シェル）、~/.zshrc（対話的）を読みます（<a href="#place-files">~/.bash_profile と ~/.bashrc の分担</a>の zsh の表）。<span class="src">ドキュメント</span></p>
+  </div>
+  <div class="case">
+    <h4 id="r-desk-gnome">5.1.3 GNOME Terminal で開いてから実行</h4>
+    <div class="fit"><div class="chain"><span class="p">systemd --user</span><span class="seg"><span class="c">──<small class="cl">systemd --user の環境変数</small>──</span><span class="p">gnome-terminal-server</span></span><span class="seg"><span class="c">──</span><span class="p">bash <small>（対話的非ログイン シェル）</small></span></span><span class="seg"><span class="c">──</span><span class="p"><span class="t" data-k="ps">ps -ef --forest</span></span></span><a class="nologin" href="#reach-nondesc">※ ログイン シェル は起動されません</a></div></div>
+    <p class="lbl">その構成にする操作</p>
+    <p>Rocky Linux などの GNOME のデスクトップで、ターミナルを開きます。</p>
+    <p class="where">環境変数を渡す場所: <code>~/.config/environment.d/__Name__.conf</code>（systemd --user の環境変数。ファイル名は .conf で終える。<code>https_proxy=__ProxyURL__</code> の形で書く）<span class="src">記憶（未確認）</span></p>
+    <p class="lbl">確かめるコマンド（開いたシェル）</p>
+    <div class="fit"><pre><span class="t" data-k="ps">ps -ef --forest</span>   #// 親が gnome-terminal-server で、その上に -bash が無い
+echo  "$0"         #// "bash"（先頭に - が無い）なら非ログイン シェル
+printenv  https_proxy</pre></div>
+    <p class="note">ターミナルの bash は、デスクトップにログインしたときのシェルの子孫ではありません。起動ファイル <span class="q" data-k="bp">~/.bash_profile</span> の値が見えることがあるのは、デスクトップのログイン時に ログイン シェル が読んだ値を、gnome-session が systemd --user に取り込ませるためだと考えられます。<span class="src">推測</span> <code>~/.config/environment.d</code> と <span class="q" data-k="bp">~/.bash_profile</span> のどちらに書いても、値を変えたら、デスクトップからログアウトして入り直すまで反映されません。</p>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-vscode">5.2 VS Code のリモート開発</h3>
+  <div class="case">
+    <h4 id="r-vscode-term">5.2.1 VS Code のリモート開発（WSL 拡張機能、Remote - SSH）でフォルダーを開いてから実行</h4>
+    <p class="lbl">WSL の場合</p>
+    <div class="fit"><div class="chain"><span class="p env">Windows の環境変数</span><span class="seg"><span class="c">──<small class="cl">すべて</small>──</span><span class="p win">VS Code</span></span><span class="seg"><span class="c">──</span><span class="p win">wsl.exe</span></span><span class="seg"><span class="c">──<small class="cl">WSLENV に挙げたものと PATH だけ</small>──</span><span class="p"><span class="t" data-k="init">/init</span> <small>（WSL の起動処理）</small></span></span><span class="seg"><span class="c">──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login">ログイン シェル <small>（起動時に 1回）</small></span></a></span><span class="seg"><span class="c">──</span><span class="p">VS Code Server</span></span><span class="seg"><span class="c">──</span><span class="fork"><span class="p">bash <small>（統合ターミナル）</small></span><span class="p">タスク・デバッグ</span><span class="p">拡張機能</span></span></span></div></div>
+    <p class="lbl">Remote - SSH の場合</p>
+    <div class="fit"><div class="chain"><span class="p env">Windows の環境変数</span><span class="seg"><span class="c">──<small class="cl">すべて</small>──</span><span class="p win">VS Code</span></span><span class="seg"><span class="c">──</span><span class="p win">ssh</span></span><span class="seg"><span class="c">──<small class="cl">渡らない</small>──</span><span class="p">sshd<span class="pam">PAM: /etc/environment</span></span></span><span class="seg"><span class="c">──<small class="cl">作り直す</small>──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login">ログイン シェル <small>（起動時に 1回）</small></span></a></span><span class="seg"><span class="c">──</span><span class="p">VS Code Server</span></span><span class="seg"><span class="c">──</span><span class="p">bash <small>（統合ターミナル）</small></span></span></div></div>
+    <p class="lbl">その構成にする操作</p>
+    <p>VS Code でリモートのフォルダーを開き、統合ターミナルを開きます。</p>
+    <p class="where">環境変数を渡す場所: ユーザーごとの値は 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>（変更は VS Code Server を起動し直した後に反映）。エイリアスなど、子に継承されない設定は 起動ファイル <span class="q" data-k="rc">~/.bashrc</span>。拡張機能だけに渡す値は <code>~/.vscode-server/server-env-setup</code>。環境変数 https_proxy は WSL なら <a href="#machine-wslenv">Windows の環境変数と WSLENV</a>、SSH ならリモートの <a href="#machine-linux">/etc/environment</a>。<span class="src">server-env-setup: ドキュメント</span></p>
+    <p class="lbl">確かめるコマンド（統合ターミナル）</p>
+    <div class="fit"><pre><span class="t" data-k="ps">ps -ef --forest</span>   #// ログイン シェル は VS Code Server を起動した後に終わっていて、表示されないことがある
+echo  "$0"         #// "bash"（先頭に - が無い）なら、統合ターミナル自身は非ログイン シェル
+printenv  https_proxy</pre></div>
+<p class="note">VS Code Server の起動時に ログイン シェル を通る動きは、WSL で開く場合について報告されています。<span class="src">利用者の報告</span> Remote - SSH でも同じ動きになると考えられます。<span class="src">推測</span> WSL の場合は、VS Code のウィンドウをすべて閉じて PowerShell で <code>wsl --shutdown</code> を実行すると、VS Code Server が止まります。</p>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-ssh">5.3 ssh</h3>
+  <div class="case">
+    <h4 id="r-ssh-login">5.3.1 ssh でログインしてから実行</h4>
+    <div class="fit"><div class="chain"><span class="p">ssh <small>（ローカル）</small></span><span class="seg"><span class="c">──<small class="cl">SendEnv・AcceptEnv で許可したものだけ</small>──</span><span class="p">sshd</span></span><span class="seg"><span class="c">──</span><span class="p">sshd <small>（接続ごと）</small><span class="pam">PAM: <span class="t" data-k="env">/etc/environment</span></span></span></span><span class="seg"><span class="c">──<small class="cl">作り直す</small>──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span></span></a></span><span class="seg"><span class="c">──</span><span class="p"><span class="t" data-k="ps">ps -ef --forest</span></span></span></div></div>
+    <p class="lbl">その構成にする操作（ローカル）</p>
+    <div class="fit"><pre>ssh  __UserName__@__Host__</pre></div>
+    <p class="where">環境変数を渡す場所: ユーザーごとの値はリモートの 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>。環境変数 https_proxy はリモートの <a href="#machine-linux">/etc/environment</a></p>
+    <p class="lbl">確かめるコマンド（リモートのシェル）</p>
+    <div class="fit"><pre><span class="t" data-k="ps">ps -ef --forest</span>
+printenv  https_proxy   #// https_proxy を <span class="t" data-k="env">/etc/environment</span> に書いていれば表示される</pre></div>
+    <p class="note"><b>sshd の影響</b>: sshd は、接続ごとに環境変数を新しく作ってから ログイン シェル を起動します。ローカルの環境変数は、ローカルの ssh の 設定 SendEnv と、リモートの sshd_config の 設定 AcceptEnv の両方で許可したもの（初期設定では LANG や LC_* など）しか渡りません。sshd が設定する主な値は USER・HOME・SHELL・PATH・SSH_CONNECTION などで、PAM を使う場合は 設定ファイル <span class="q" data-k="env">/etc/environment</span> も加わります（<span class="q" data-k="n5">※5</span>）。このほか、sshd_config の 設定 SetEnv や、PermitUserEnvironment yes のときの ~/.ssh/environment でも値を足せます。<span class="src">記憶（未確認）</span> リモートの設定は <code>sudo  sshd -T  |  grep -i -E  'acceptenv|setenv|permituserenvironment|usepam'</code> で確認できます。</p>
+  </div>
+  <div class="case">
+    <h4 id="r-ssh-cmd">5.3.2 ssh で リモート コマンド を実行</h4>
+    <div class="fit"><div class="chain"><span class="p">ssh <small>（ローカル）</small></span><span class="seg"><span class="c">──<small class="cl">SendEnv・AcceptEnv で許可したものだけ</small>──</span><span class="p">sshd</span></span><span class="seg"><span class="c">──</span><span class="p">sshd <small>（接続ごと）</small><span class="pam">PAM: /etc/environment</span></span></span><span class="seg"><span class="c">──<small class="cl">作り直す</small>──</span><span class="p"><span class="t" data-k="bashc">bash -c</span> '__Command__'</span></span><a class="nologin" href="#reach-nondesc">※ ログイン シェル は起動されません</a></div></div>
+    <p class="where">環境変数を渡す場所: 環境変数 https_proxy はリモートの <a href="#machine-linux">/etc/environment</a>。ユーザーごとの値は、リモートで実行する bash に -l（--login）オプションを付ける（<a href="#reach-ssh">ssh で リモート コマンド を実行する場合</a>）</p>
+    <p class="lbl">その構成にする操作と確かめるコマンド（ローカルの bash）</p>
+    <div class="fit"><pre>ssh  __UserName__@__Host__  '<span class="t" data-k="ps">ps -ef --forest</span>; printenv https_proxy'</pre></div>
+    <p class="note">bash のビルド設定によっては 起動ファイル <span class="q" data-k="rc">~/.bashrc</span> も読まれます（<span class="q" data-k="n7">※7</span>）。</p>
+    <p class="note"><b>sshd の影響</b>: ログインしてから実行する場合と同じく、sshd が新しく作った環境変数で起動します（ローカルの環境変数は ssh の設定 SendEnv・AcceptEnv で許可したものだけ）。sshd は、ユーザーの ログイン シェル（/etc/passwd に登録されたシェル）に -c を付けてコマンドを渡します。そのため、/etc/passwd のシェルが bash でなければ、この資料の bash の動きにはなりません。<span class="src">記憶（未確認）</span></p>
+  </div>
+  <div class="case">
+    <h4 id="r-ansible">5.3.3 Ansible の shell モジュールで実行</h4>
+    <div class="fit"><div class="chain"><span class="p">ansible <small>（コントロール ノード）</small></span><span class="seg"><span class="c">──</span><span class="p">ssh</span></span><span class="seg"><span class="c">──<small class="cl">SendEnv・AcceptEnv で許可したものだけ</small>──</span><span class="p">sshd</span></span><span class="seg"><span class="c">──</span><span class="p">sshd <small>（接続ごと）</small><span class="pam">PAM: /etc/environment</span></span></span><span class="seg"><span class="c">──<small class="cl">作り直す</small>──</span><span class="p">bash -c</span></span><span class="seg"><span class="c">──</span><span class="p">/bin/sh -c <small>（python3 のモジュール）</small></span></span><span class="seg"><span class="c">──</span><span class="p">/bin/sh -c '__Command__'</span></span><a class="nologin" href="#reach-nondesc">※ ログイン シェル は起動されません</a></div></div>
+    <p class="where">環境変数を渡す場所: playbook の キーワード <code><span class="q" data-k="ae900e4">environment</span></code>。ユーザーごとの値は、environment の 環境変数 BASH_ENV と executable（<a href="#reach-ansible">Ansible で実行する場合</a>）。環境変数 https_proxy はリモートの <a href="#machine-linux">/etc/environment</a> でも届く（PAM が読む）</p>
+    <p class="lbl">その構成にする操作と確かめるコマンド（コントロール ノード）</p>
+    <div class="fit"><pre>ansible  __Host__  -m shell  -a 'ps -o pid,ppid,args --forest -u "$(id -un)"'   #// __Host__ は inventory のホスト名
+ansible  __Host__  -m shell  -a 'printenv https_proxy'</pre></div>
+    <p class="note">リモートで環境変数が作られる仕組み（sshd、PAM、ユーザーのシェルを -c 付きで起動すること）は、<a href="#r-ssh-cmd">ssh で リモート コマンド を実行</a>と同じです。違いは次のとおりです。<span class="src">記憶（未確認）</span></p>
+    <div class="fit">
+    <table>
+    <thead><tr><th>項目</th><th>ssh で リモート コマンド を実行</th><th>Ansible の内部の ssh</th></tr></thead>
+    <tbody>
+    <tr><td class="nw">最後にコマンドを実行するシェル</td><td>ユーザーの ログイン シェル（bash など）</td><td>既定では /bin/sh（Debian 系は dash）。BASH_ENV は読まれない（<span class="t" data-k="n4">(※4)</span>）。executable: /bin/bash で変えられる</td></tr>
+    <tr><td class="nw">値を渡す手段</td><td>コマンドの中で <code>VAR=value __Command__</code> と書く</td><td>playbook の <span class="t" data-k="ae900e4">environment</span> で指定すると、Ansible がコマンドの前に付けて渡す</td></tr>
+    <tr><td class="nw">ユーザーの切り替え</td><td>自分で sudo を付けない限り無い</td><td>become を使うと sudo が入り、env_reset で値が消えることがある（<span class="t" data-k="n5">(※5)</span>）</td></tr>
+    <tr><td class="nw">接続の使い回し</td><td>コマンドごとに新しく接続する</td><td>ControlPersist で接続を使い回す。PAM のセッションも使い回されるので、/etc/environment を変えても、その接続が切れるまで反映されないことがある</td></tr>
+    </tbody>
+    </table>
+    </div>
+    <p class="cap">表　ssh と Ansible の内部の ssh の違いの表</p>
+    <p class="note">接続の使い回しで値が古いままに見えるときは、ローカルで <code>ssh -O exit  __Host__</code> を実行して接続を切ってから確かめます。</p>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-wsl">5.4 WSL</h3>
+  <div class="case">
+    <h4 id="r-wsl-login">5.4.1 wsl（コマンド無し）で開いてから実行</h4>
+    <div class="fit"><div class="chain"><span class="p env">Windows の環境変数</span><span class="seg"><span class="c">──<small class="cl">すべて</small>──</span><span class="p win">PowerShell</span></span><span class="seg"><span class="c">──</span><span class="p win">wsl.exe</span></span><span class="seg"><span class="c">──<small class="cl">WSLENV に挙げたものと PATH だけ</small>──</span><span class="p"><span class="t" data-k="init">/init</span> <small>（WSL の起動処理）</small></span></span><span class="seg"><span class="c">──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span></span></a></span><span class="seg"><span class="c">──</span><span class="p"><span class="t" data-k="ps">ps -ef --forest</span></span></span></div></div>
+    <p class="lbl">その構成にする操作（PowerShell）</p>
+    <div class="fit"><pre>wsl -d __Distro__   #// __Distro__ は wsl -l で表示される名前</pre></div>
+    <p class="where">環境変数を渡す場所: ユーザーごとの値は 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>。環境変数 https_proxy は <a href="#machine-wslenv">Windows の環境変数と WSLENV</a>（または <a href="#machine-autoproxy">autoProxy</a>）（設定ファイル <span class="q" data-k="env">/etc/environment</span> は読まれない、<span class="q" data-k="n8">※8</span>）</p>
+    <p class="lbl">確かめるコマンド（開いたシェル）</p>
+    <div class="fit"><pre><span class="t" data-k="ps">ps -ef --forest</span>
+printenv  https_proxy</pre></div>
+  </div>
+  <div class="case">
+    <h4 id="r-wsl-cmd">5.4.2 wsl にコマンドを付けて実行（-d __Distro__ を付けても同じ）</h4>
+    <div class="fit"><div class="chain"><span class="p env">Windows の環境変数</span><span class="seg"><span class="c">──<small class="cl">すべて</small>──</span><span class="p win">PowerShell</span></span><span class="seg"><span class="c">──</span><span class="p win">wsl.exe</span></span><span class="seg"><span class="c">──<small class="cl">WSLENV に挙げたものと PATH だけ</small>──</span><span class="p"><span class="t" data-k="init">/init</span> <small>（WSL の起動処理）</small></span></span><span class="seg"><span class="c">──</span><span class="p"><span class="t" data-k="bashc">bash -c</span> '__Command__'</span></span><a class="nologin" href="#reach-nondesc">※ ログイン シェル は起動されません</a></div></div>
+    <p class="where">環境変数を渡す場所: 環境変数 https_proxy は <a href="#machine-wslenv">Windows の環境変数と WSLENV</a>（または <a href="#machine-autoproxy">autoProxy</a>）。ユーザーごとの値は <a href="#reach-wsl">wsl にコマンドを付けて実行する場合</a></p>
+    <p class="lbl">その構成にする操作と確かめるコマンド（PowerShell）</p>
+    <div class="fit"><pre>wsl -d __Distro__  <span class="t" data-k="ps">ps -ef --forest</span>     #// ps 自身より上に -bash が無い
+wsl -d __Distro__  printenv  https_proxy   #// WSLENV に挙げていなければ、何も表示されない</pre></div>
+    <p class="note">wsl.exe がコマンドを既定のシェルに <span class="q" data-k="bashc">bash -c</span> の形で渡すことは、実際の結果と合います。<span class="src">推測</span></p>
+    <p class="note">Git Bash の画面から、ターミナルが要るコマンド（<code>docker exec -it</code> など）を wsl で実行する場合は、winpty を付けます（<a href="#r-git-winpty">関連情報: Git Bash からターミナルが要るコマンドを実行する（winpty）</a>）。</p>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-git">5.5 Git Bash（Windows）</h3>
+  <div class="case">
+    <h4 id="r-git-login">5.5.1 Git Bash を開いてから実行</h4>
+    <div class="fit"><div class="chain"><span class="p env">Windows の環境変数</span><span class="seg"><span class="c">──<small class="cl">すべて</small>──</span><span class="p win">エクスプローラー（スタート メニュー）</span></span><span class="seg"><span class="c">──</span><span class="p win">git-bash.exe</span></span><span class="seg"><span class="c">──<small class="cl">すべて（PATH は /c/... の形）</small>──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login win">bash --login -i</span></a></span></div></div>
+    <p class="lbl">その構成にする操作</p>
+    <p>スタート メニュー から Git Bash を開きます。</p>
+    <p class="where">環境変数を渡す場所: 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>（Windows の %USERPROFILE%\.bash_profile）。Git Bash 以外の Windows のアプリにも渡すなら、Windows のユーザー環境変数</p>
+    <p class="lbl">確かめるコマンド（開いたシェル）</p>
+    <div class="fit"><pre>shopt -q login_shell  &amp;&amp;  echo  "login shell"   #// Git Bash は --login 付きで起動するので、ログイン シェル になる
+printenv  https_proxy</pre></div>
+    <p class="note">Git Bash の ps には --forest が無いので、親子関係は <code>ps</code> の PPID の列で確かめます。起動ファイル ~/.bashrc だけがあって ~/.bash_profile が無いと、Git for Windows は ~/.bashrc を読み込む ~/.bash_profile を自動で作ります。<span class="src">記憶（未確認）</span></p>
+  </div>
+  <div class="case">
+    <h4 id="r-git-cmd">5.5.2 Git Bash の bash にコマンドを付けて実行</h4>
+    <div class="fit"><div class="chain"><span class="p env">Windows の環境変数</span><span class="seg"><span class="c">──<small class="cl">すべて</small>──</span><span class="p win">PowerShell</span></span><span class="seg"><span class="c">──<small class="cl">すべて</small>──</span><span class="p win"><span class="t" data-k="bashc">bash -c</span> '__Command__'</span></span><a class="nologin" href="#reach-nondesc">※ ログイン シェル は起動されません</a></div></div>
+    <p class="where">環境変数を渡す場所: Windows のユーザー環境変数。または <code>bash.exe -l -c '__Command__'</code> で ログイン シェル にして 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span> を読ませる。Windows の環境変数 BASH_ENV を設定しても、Git Bash 側に ファイル ~/.bash_profile_loader を作らなければ無視される（<a href="#reach-wsl">wsl にコマンドを付けて実行する場合</a>の注意メモ）</p>
+    <p class="lbl">その構成にする操作と確かめるコマンド（PowerShell）</p>
+    <div class="fit"><pre>&amp;  'C:\Program Files\Git\bin\bash.exe'  -c 'printenv https_proxy'   #// Windows 側に値があれば、それが表示される</pre></div>
+  </div>
+  <div class="case">
+    <h4 id="r-git-winpty">5.5.3 関連情報: Git Bash からターミナルが要るコマンドを実行する（winpty）</h4>
+    <div class="fit"><div class="chain"><span class="p win">git-bash.exe</span><span class="seg"><span class="c">──</span><span class="p win">mintty</span></span><span class="seg"><span class="c">──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login win">bash --login -i</span></a></span><span class="seg"><span class="c">──</span><span class="p win">wsl.exe</span></span><span class="seg"><span class="c">──<small class="cl">標準入力はターミナルではなくパイプ</small>──</span><span class="p"><span class="t" data-k="a12f23a">docker exec -it</span> __Container__ bash</span></span></div></div>
+    <p>この節は環境変数の話ではありませんが、Git Bash から <code>wsl …</code> を実行するときに起きやすい問題なので、関連情報として載せます。</p>
+    <p class="lbl">症状</p>
+    <div class="fit"><pre>the input device is not a TTY.  If you are using mintty, try prefixing the command with 'winpty'</pre></div>
+    <p>Git Bash の画面（mintty）は Windows のコンソールではないので、mintty から起動された Windows のコンソール プログラム（wsl.exe、docker.exe、python.exe など）の標準入力は、ターミナルではなくパイプになります。wsl.exe の標準入力がターミナルでないと、Linux 側のコマンドにもターミナルが渡らないので、<code><span class="q" data-k="a12f23a">docker exec -it</span></code> のようにターミナルを求めるコマンドが失敗します。<span class="src">利用者の報告</span></p>
+    <p class="lbl">直し方1: Windows Terminal や VS Code の統合ターミナルで Git Bash を開く</p>
+    <p>Windows Terminal や VS Code の統合ターミナルで Git Bash を開くと、mintty を使わないので、winpty を付けなくてもターミナルが渡ります。<span class="src">利用者の報告</span> 出力をパイプやリダイレクトに渡すコマンドも、そのまま実行できます。Windows Terminal では、コマンド ラインが <code>"C:\Program Files\Git\bin\bash.exe" -li</code> のプロファイルを作ります。<span class="src">ドキュメント</span> この Git Bash から実行した wsl コマンドでも、Windows の環境変数 BASH_ENV と WSLENV を設定してあれば、PowerShell から実行するときと同じく 起動ファイル ~/.bash_profile が読まれます（<a href="#reach-wsl">wsl にコマンドを付けて実行する場合</a>）。<span class="src">利用者の報告</span></p>
+    <p class="lbl">直し方2: Git Bash の画面（mintty）で winpty を付ける</p>
+    <div class="fit"><pre>winpty wsl -d __Distro__  <span class="t" data-k="a12f23a">docker exec -it</span> __Container__  bash   #// winpty が Windows のコンソールを用意し、その上で wsl.exe を起動する</pre></div>
+    <ul class="plain">
+    <li>ターミナルが要らないコマンドの出力をパイプやリダイレクトに渡すとき（<code>wsl … ls | grep …</code> など）は、winpty を付けません。winpty は標準出力もターミナルであることを求めるので、付けると「stdout is not a tty」で失敗します。<span class="src">利用者の報告</span></li>
+    <li>ターミナルが要るコマンドの出力を渡したいときは、<code>-t</code> を外します（例: <code>wsl -d __Distro__  docker exec -i __Container__  cat /etc/os-release | grep …</code>）。mintty からは、標準入力がターミナルで標準出力がパイプ、という組み合わせを作れないためです。ただし <code>-t</code> を外すとターミナルが無くなるので、プロンプトを見ながら入力するような対話的な入力はできなくなり、Ctrl+C も効かなくなります。<code>-t</code> を外すのは、入力しない（結果を受け取るだけの）コマンドに限ります。</li>
+    </ul>
+    <p class="note">VS Code の統合ターミナルから実行すると成功し、Git Bash の画面から実行すると失敗し、winpty を付けると成功しました。<span class="src">利用者の報告</span> git-bash.exe と bash の間に mintty が入ることは記憶に基づきます。<span class="src">記憶（未確認）</span></p>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-tmux">5.6 tmux</h3>
+  <div class="case">
+    <h4 id="r-tmux-pane">5.6.1 ログイン シェル から起動した tmux の中で実行</h4>
+    <p>tmux は、ターミナルの中で <code><span class="q" data-k="a96714c">tmux</span></code> と入力して起動するコマンドで、1つのターミナルの中に複数のシェル（ペイン）を並べます。<span class="src">ドキュメント</span> 一般的なターミナル アプリ（Windows Terminal、VS Code の統合ターミナルなど）は tmux を使わないので、自分で tmux を起動したときだけ、この節が関係します。<span class="src">記憶（未確認）</span></p>
+    <div class="fit"><div class="chain"><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span></span></a><span class="seg"><span class="c">──</span><span class="p"><span class="t" data-k="a96714c">tmux</span> <small>（サーバー）</small></span></span><span class="seg"><span class="c">──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login">-bash <small>（各ペイン）</small></span></a></span><span class="seg"><span class="c">──</span><span class="p"><span class="t" data-k="ps">ps -ef --forest</span></span></span></div></div>
+    <p class="lbl">その構成にする操作</p>
+    <div class="fit"><pre><span class="t" data-k="a96714c">tmux</span></pre></div>
+    <p class="where">環境変数を渡す場所: 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span>。各ペインの bash は ログイン シェル なので、tmux サーバー を起動したシェルの値を継承したうえで、~/.bash_profile をもう一度読みます。tmux の default-command の既定（空文字列）は、default-shell を ログイン シェル として起動する指定だからです。<span class="src">ドキュメント</span> そのため、~/.bash_profile で 環境変数 PATH に足すフォルダーは、ペインの中では 2つ並びます。</p>
+    <p class="lbl">確かめるコマンド（ペインの中）</p>
+    <div class="fit"><pre><span class="t" data-k="ps">ps -ef --forest</span>
+shopt -q login_shell  &amp;&amp;  echo  "login shell"   #// 各ペインは ログイン シェル なので表示される
+printenv  https_proxy</pre></div>
+    <p class="note">tmux サーバー は最初の起動時の環境を持ち続けるので、後から変えた値は、サーバーを起動し直すまで新しいペインに反映されないことがあります。<span class="src">推測</span></p>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-user">5.7 ユーザーの切り替え</h3>
+  <div class="case">
+    <h4 id="r-user-su">5.7.1 su - で切り替えてから実行</h4>
+    <div class="fit"><div class="chain"><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span></span></a><span class="seg"><span class="c">──</span><span class="p">su - __UserName__<span class="pam">PAM: /etc/environment</span></span></span><span class="seg"><span class="c">──<small class="cl">ほとんど消す</small>──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span> <small>（切り替え先）</small></span></a></span><span class="seg"><span class="c">──</span><span class="p"><span class="t" data-k="ps">ps -ef --forest</span></span></span></div></div>
+    <p class="lbl">その構成にする操作</p>
+    <div class="fit"><pre>su -  __UserName__</pre></div>
+    <p class="where">環境変数を渡す場所: 切り替え先のユーザーの 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span></p>
+    <p class="lbl">確かめるコマンド（切り替え先のシェル）</p>
+    <div class="fit"><pre><span class="t" data-k="ps">ps -ef --forest</span>
+printenv  https_proxy</pre></div>
+  </div>
+  <div class="case">
+    <h4 id="r-user-sudo">5.7.2 sudo で実行</h4>
+    <div class="fit"><div class="chain"><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span></span></a><span class="seg"><span class="c">──</span><span class="p">sudo __Command__<span class="pam">PAM（設定による）</span></span></span><span class="seg"><span class="c">──<small class="cl">env_reset で消す</small>──</span><span class="p">__Command__ <small>（env_reset で https_proxy などが消える）</small></span></span></div></div>
+    <p class="where">環境変数を渡す場所: sudoers の <code>Defaults env_keep += "https_proxy"</code>（<code>sudo visudo</code> で編集する）<span class="src">記憶（未確認）</span></p>
+    <p class="lbl">その構成にする操作と確かめるコマンド</p>
+    <div class="fit"><pre>sudo  printenv  https_proxy   #// 何も表示されなければ消えている</pre></div>
+    <p class="note">Red Hat 系も Debian 系も、初期設定の env_reset ではプロキシの変数を残さないと考えられます。<span class="src">記憶（未確認）</span> 今の設定で残す変数は、<code>sudo  sudo -V</code> の「Environment variables to preserve」で確かめられます。sudo の設定 env_keep の書き方は <code>man sudoers</code> の env_keep にあります。</p>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-sched">5.8 定期実行・サービス</h3>
+  <div class="case">
+    <h4 id="r-sched-cron">5.8.1 cron で実行</h4>
+    <div class="fit"><div class="chain"><span class="p">crond</span><span class="seg"><span class="c">──</span><span class="p">crond <small>（実行ごと）</small><span class="pam">PAM（cronie の場合）</span></span></span><span class="seg"><span class="c">──<small class="cl">crontab の設定と最小限だけ</small>──</span><span class="p">/bin/sh -c '__Command__'</span></span><a class="nologin" href="#reach-nondesc">※ ログイン シェル は起動されません</a></div></div>
+    <p class="lbl">その構成にする操作</p>
+    <div class="fit"><pre>crontab -e</pre></div>
+    <p>開いたエディターで、次の行を追加して保存します。1分以内に結果のファイルができます。</p>
+    <div class="fit"><pre>* * * * * ps -ef --forest > "${HOME}/cron_process_tree.txt"; printenv https_proxy >> "${HOME}/cron_process_tree.txt"</pre></div>
+    <p class="where">環境変数を渡す場所: <a href="#place-svc">systemd のサービスと cron は別の系統にする</a>（crontab の先頭の変数の行）</p>
+    <p class="lbl">確かめるコマンド</p>
+    <div class="fit"><pre>cat  ~/cron_process_tree.txt
+crontab -e   #// 確認が終わったら、追加した行を消す</pre></div>
+    <p class="note">crond が動いている必要があります。WSL では、<code>/etc/wsl.conf</code> の <code>systemd=true</code> と crond のサービスが必要です。<span class="src">推測</span></p>
+  </div>
+  <div class="case">
+    <h4 id="r-sched-systemd">5.8.2 systemd のサービス・タイマーで実行</h4>
+    <div class="fit"><div class="chain"><span class="p">systemd</span><span class="seg"><span class="c">──<small class="cl">ユニットの設定だけ</small>──</span><span class="p">__ServiceCommand__</span></span><a class="nologin" href="#reach-nondesc">※ ログイン シェル は起動されません</a></div></div>
+    <p class="where">環境変数を渡す場所: <a href="#place-svc">systemd のサービスと cron は別の系統にする</a>（ユニット ファイル の <code>Environment=</code>）</p>
+    <p class="lbl">その構成にする操作と確かめるコマンド</p>
+    <div class="fit"><pre>sudo  systemd-run --wait <span class="t" data-k="a0f80e9">--pipe</span>  <span class="t" data-k="ps">ps -ef --forest</span>   #// 一時的なサービスとして ps を実行し、結果をターミナルに表示する</pre></div>
+    <p class="note"><code><span class="q" data-k="a0f80e9">--pipe</span></code> が使えるかは systemd の版によります。<span class="src">記憶（未確認）</span></p>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-container">5.9 コンテナ</h3>
+  <div class="case">
+    <h4 id="r-container-run">5.9.1 コンテナの中で実行</h4>
+    <div class="fit"><div class="chain"><span class="p">dockerd/containerd</span><span class="seg"><span class="c">──</span><span class="p">containerd-shim</span></span><span class="seg"><span class="c">──<small class="cl"><span class="t" data-k="a047dbf">docker run -e</span> などで指定したものだけ</small>──</span><span class="p">__EntrypointCommand__</span></span><a class="nologin" href="#reach-nondesc">※ ログイン シェル は起動されません</a></div></div>
+    <p class="where">環境変数を渡す場所: <code><span class="q" data-k="a047dbf">docker run -e</span></code>、または Dockerfile の <code>ENV</code></p>
+    <p class="lbl">その構成にする操作と確かめるコマンド</p>
+    <div class="fit"><pre>docker run --rm  __Image__  ps -ef   #// __Image__ は ps が入っているイメージ。コンテナの中からは親のプロセスが見えない</pre></div>
+    <p class="note">Dockerfile の ENV に書いた値はイメージの中に残ります。プロキシの認証情報などを書くと、そのイメージを渡した相手にも見えます。</p>
+    <p class="note">ビルドのときだけプロキシが必要なら、<code>docker build  --build-arg HTTP_PROXY=__ProxyURL__  .</code> のように渡します。プロキシの ARG は Dockerfile で宣言しなくても使え、宣言しなければビルドのキャッシュと docker history から除かれます。<span class="src">ドキュメント</span> ~/.docker/config.json の <code>proxies</code> に書く方法もあります（<a href="#machine-tools">環境変数ではなく、ツール自身の設定で指定するもの</a>）。</p>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-console">5.10 テキストのコンソール</h3>
+  <div class="case">
+    <h4 id="r-console-login">5.10.1 テキストのコンソール（仮想コンソール、シリアル コンソール）でログインしてから実行</h4>
+    <p class="note">GUI を使わない、文字だけの画面でのログインです。たとえば、Linux で Ctrl+Alt+F3 などで切り替える画面や、仮想マシンの管理画面のコンソールです。デスクトップのターミナル アプリと違い、getty と login がユーザー名とパスワードで認証し、PAM のセッションを開いてから ログイン シェル を起動します。<span class="src">記憶（未確認）</span></p>
+    <div class="fit"><div class="chain"><span class="p">systemd</span><span class="seg"><span class="c">──</span><span class="p">agetty</span></span><span class="seg"><span class="c">──</span><span class="p">login<span class="pam">PAM: /etc/environment</span></span></span><span class="seg"><span class="c">──<small class="cl">作り直す</small>──</span><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span></span></a></span><span class="seg"><span class="c">──</span><span class="p"><span class="t" data-k="ps">ps -ef --forest</span></span></span></div></div>
+    <p class="where">環境変数を渡す場所: 起動ファイル <span class="q" data-k="bp">~/.bash_profile</span></p>
+    <p class="lbl">確かめるコマンド（ログインしたシェル）</p>
+    <div class="fit"><pre><span class="t" data-k="ps">ps -ef --forest</span>
+printenv  https_proxy</pre></div>
+  </div>
+</div>
+
+<div class="route">
+<h3 id="r-envi">5.11 環境変数を消して起動</h3>
+  <div class="case">
+    <h4 id="r-envi-run">5.11.1 env -i で実行</h4>
+    <div class="fit"><div class="chain"><a class="plink" href="#legend-login" title="凡例: ~/.bash_profile を読む ログイン シェル"><span class="p login"><span class="t" data-k="login">-bash</span></span></a><span class="seg"><span class="c">──</span><span class="p">env -i __Command__</span></span><span class="seg"><span class="c">──<small class="cl">すべて消す</small>──</span><span class="p">__Command__ <small>（すべての環境変数を消してから起動する）</small></span></span></div></div>
+    <p class="where">環境変数を渡す場所: <code>env -i  https_proxy=__ProxyURL__  __Command__</code> のように、起動するときに指定する</p>
+    <p class="lbl">その構成にする操作と確かめるコマンド</p>
+    <div class="fit"><pre>env -i  printenv  https_proxy   #// 何も表示されない</pre></div>
+  </div>
+</div>
+
+<h2 id="check">6. bash の種類の判定と、ログイン シェル の有無の確かめ方</h2>
+<h3 id="judge-flow">6.1 判定の流れ</h3>
+<p>次の図は、bash が起動時に自分を 4種類のどれと判断するかを示したものです。</p>
+<div class="fit"><div class="tree">
+  <div class="node"><b>bash の起動</b></div>
+  <div class="branches">
+    <div class="branch">
+      <div class="cond">argv[0] の先頭が "-"（例: "<span class="t" data-k="login">-bash</span>"）、または -l / --login オプション付き → ログイン シェル</div>
+      <div class="leaves">
+        <div class="node login"><b>対話的ログイン シェル</b><small>ターミナルから操作する</small><small>例: ssh でのログイン、wsl（コマンド無し）、su -、コンソールでのログイン</small></div>
+        <div class="node login"><b>非対話的ログイン シェル</b><small>人が操作しない（まれ）</small><small>例: bash -l -c '__Command__'</small></div>
+      </div>
+    </div>
+    <div class="branch">
+      <div class="cond">それ以外 → 非ログイン シェル</div>
+      <div class="leaves">
+        <div class="node"><b>対話的非ログイン シェル</b><small>ターミナルから操作する</small><small>例: VS Code の統合ターミナル、ターミナルで bash と入力して起動した bash</small></div>
+        <div class="node"><b>非対話的非ログイン シェル</b><small>スクリプトの実行など</small><small>例: bash __Script__.sh、<span class="t" data-k="bashc">bash -c</span> '__Command__'、Ansible の shell モジュール</small></div>
+      </div>
+    </div>
+  </div>
+</div></div>
+<p class="cap">図　bash が自分の種類を判定する流れの図</p>
+<p><b>判定の条件</b>: <a href="#kinds-table">bash の種類の一覧</a>の「ログイン シェル とは」と「対話的とは」にあります。</p>
+<p><b>確かめ方</b>: <code>echo "$0"</code> の結果が "<span class="q" data-k="login">-bash</span>" か、<code>shopt -q login_shell</code> が成功すれば ログイン シェル です。対話的かどうかは、<code>echo "$-"</code> の結果に <code>i</code> が含まれるかで分かります。</p>
+<p><b>自分で ログイン シェル を起動する</b>: "<span class="q" data-k="login">-bash</span>" の "-" は、起動する側のプログラムが argv[0] に付ける印です。ターミナルで <code>-bash</code> と入力しても、<code>-bash</code> という名前のコマンドを探すだけで、ログイン シェル にはなりません。自分で ログイン シェル を起動するときは、<code>bash -l</code>（または <code>bash --login</code>）を使います。argv[0] に "-" を付けて起動すると ログイン シェル になることは、<code>exec -a -bash  bash -c "shopt login_shell"</code> を実行して <code>login_shell on</code> と表示されることで確かめられます。この作業環境の bash 5.2.21 で確かめました。<span class="src">実際に動かして確認</span></p>
+
+<h3 id="check-tree">6.2 親子関係を見る</h3>
+<p>実際に起動されたプロセスの親子関係を表示し、祖先に ログイン シェル がいたかを確かめる方法です。そのケースで <span class="q" data-k="ps">ps -ef --forest</span> を実行すると、すべてのプロセスが親子関係の木の形で表示されます。子のプロセスは、親の下に字下げされ、<code>\_</code> を付けて表示されます。</p>
+<p><span class="q" data-k="ps">ps -ef --forest</span> 自身の行を見つけ、字下げを左へたどって上の行に進むと、祖先のプロセスが分かります。その中に <span class="q" data-k="login">-bash</span> があれば、祖先に ログイン シェル がいます。次の図は、ssh でログインした場合と、ssh で リモート コマンド を実行した場合の表示の例です。</p>
+<div class="fit"><pre>#// ssh でログインしたシェルで実行した場合
+UID   PID  PPID  ...  CMD
+root  800     1  ...  sshd: /usr/sbin/sshd -D
+root  900   800  ...   \_ sshd: user [priv]
+user  905   900  ...       \_ sshd: user@pts/0
+user  906   905  ...           \_ <span class="t" data-k="login">-bash</span>
+user  950   906  ...               \_ <span class="t" data-k="ps">ps -ef --forest</span>
+
+#// ローカルから ssh  __UserName__@__Host__  '<span class="t" data-k="ps">ps -ef --forest</span>' を実行した場合
+UID   PID  PPID  ...  CMD
+root  800     1  ...  sshd: /usr/sbin/sshd -D
+root  960   800  ...   \_ sshd: user [priv]
+user  965   960  ...       \_ sshd: user@notty
+user  966   965  ...           \_ <span class="t" data-k="ps">ps -ef --forest</span></pre></div>
+<p class="cap">図　ps -ef --forest の表示の例の図（PID や sshd の表示は環境によって違う）</p>
+<p>上の例では、ssh でログインしたときだけ <span class="q" data-k="ps">ps -ef --forest</span> の祖先に <span class="q" data-k="login">-bash</span> があります。コマンドを付けたときは、<span class="q" data-k="bashc">bash -c</span> の行が表示されないことがあります。bash は、<span class="q" data-k="bashc">bash -c</span> で受け取ったコマンドが 1つだけなら、自分をそのコマンドに置き換えて（exec して）実行するからです。<span class="src">記憶（未確認）</span> WSL では、sshd の代わりに <span class="q" data-k="init">/init</span>（WSL の起動処理）が何段か表示されます。<span class="src">推測</span></p>
+<p>VS Code のリモート開発のように、ログイン シェル が子孫を起動した後に終わる構成では、<span class="q" data-k="ps">ps -ef --forest</span> に ログイン シェル が表示されません。その場合は、<span class="q" data-k="bp">~/.bash_profile</span> にだけ書いた環境変数が見えるかどうかで、ログイン シェル から継承したかを判断します。</p>
+<p class="note">ps の表示には、ほかのプロセスの コマンド ライン も含まれます。コマンド ライン にプロキシの認証情報などを渡しているプロセスがあると、その値も表示されます。表示を他の人に渡すときは、値を伏せてください。</p>
+
+<h3 id="check-environ">6.3 動いているプロセスの環境変数を見る</h3>
+<p>systemd のサービスや VS Code Server のように、すでに動いているプロセスの環境変数は、/proc の environ で見られます。environ は、そのプロセスが起動したときの環境変数です。<span class="src">記憶（未確認）</span> 先にプロセスの ID を調べてメモします。</p>
+<div class="fit"><pre>pgrep -a  __ProcessName__   #// __ProcessName__ は例えば sshd、node（VS Code Server）。行の先頭の数字が ID。メモする</pre></div>
+<p>メモした ID の environ を、1行に 1つの変数の形で表示します。値に認証情報が含まれることがあるので、プロキシの変数は値を伏せて表示します。</p>
+<div class="fit"><pre>sudo  cat  /proc/__PID__/environ  |  tr '\0' '\n'  |  grep -i  proxy  |  sed -E  's/=.*/=****/'   #// __PID__ はメモした ID。ほかのユーザーのプロセスには sudo が必要</pre></div>
+<p>変数の名前が表示されれば、そのプロセスに値が届いています。</p>
+
+<h2 id="sources">7. 確認の区分</h2>
+<p>記述の後に薄い文字で付けた区分の意味は、次のとおりです。</p>
+<dl class="notes">
+<dt>ドキュメント</dt><dd>公式のドキュメントやマニュアル（bash のマニュアル、wsl.exe のヘルプ、VS Code のドキュメントなど）で確認した内容です。</dd>
+<dt>利用者の報告</dt><dd>Web の記事や Q&amp;A での利用者の報告に基づく内容です。公式のドキュメントでは確認していません。</dd>
+<dt>記憶（未確認）</dt><dd>この資料を作った AI の知識に基づく内容で、ドキュメントでも実際の動作でも確認していません。</dd>
+<dt>実際に動かして確認</dt><dd>この資料を作った作業環境の bash 5.2.21 で試した内容です。試した条件は、それぞれの記述に書いています。WSL の Rocky Linux 8（bash 4.4）や Git Bash では、結果が違う可能性があります。</dd>
+<dt>推測</dt><dd>確認した事実や実際の結果から推し量った内容です。</dd>
+</dl>
+<p>「ドキュメント」の区分で参照した主なドキュメントは次のとおりです。</p>
+<ul class="plain">
+<li><a href="https://www.gnu.org/s/bash/manual/html_node/Bash-Startup-Files.html">Bash Reference Manual: Bash Startup Files</a></li>
+<li><a href="https://man7.org/linux/man-pages/man1/login.1.html">login(1)（util-linux）</a></li>
+<li><a href="https://man7.org/linux/man-pages/man1/ssh.1.html">ssh(1)（ENVIRONMENT）</a></li>
+<li><a href="https://devblogs.microsoft.com/commandline/automatically-configuring-wsl/">Microsoft: Automatically Configuring WSL（appendWindowsPath）</a></li>
+<li><a href="https://www.gnu.org/s/bash/manual/html_node/Invoking-Bash.html">Bash Reference Manual: Invoking Bash</a>、<a href="https://www.gnu.org/software/bash/manual/html_node/Bash-Variables.html">Bash Variables</a>、<a href="https://www.gnu.org/software/bash/manual/html_node/Bash-Conditional-Expressions.html">Bash Conditional Expressions</a></li>
+<li><a href="https://wiki.debian.org/EnvironmentVariables">Debian Wiki: EnvironmentVariables</a>（Quick guide、Using graphical display manager）</li>
+<li><a href="https://gitea.com/The-Judge/pyenv/src/">pyenv の README（2023年10月時点のミラー）</a></li>
+<li><a href="https://git.stg.centos.org/rpms/bash/blob/74e8be6449b12a275fbfa1c83694361eaa4aabaa/f/dot-bash_profile">CentOS の bash パッケージの dot-bash_profile</a></li>
+<li><a href="https://code.visualstudio.com/docs/remote/wsl">VS Code: Developing in WSL</a></li>
+<li>wsl.exe のヘルプ（<code>wsl --help</code>）</li>
+<li><a href="https://zsh.sourceforge.io/Doc/Release/Files.html">zsh: Files</a></li>
+<li><a href="https://everything.curl.dev/usingcurl/proxies/env">Everything curl: Proxy environment variables</a></li>
+<li><a href="https://docs.docker.com/engine/daemon/proxy/">Docker: Daemon proxy configuration</a>、<a href="https://docs.docker.com/engine/cli/proxy/">Docker: Use a proxy server with the Docker CLI</a>、<a href="https://docs.docker.com/build/building/variables/">Docker: Build variables</a></li>
+<li>OpenSSH FAQ 2.9（scp や sftp が、シェルの初期化の出力で失敗する）</li>
+<li><a href="https://man7.org/linux/man-pages/man1/dash.1.html">dash(1)</a>、<a href="https://wiki.ubuntu.com/DashAsBinSh">Ubuntu Wiki: DashAsBinSh</a></li>
+</ul>
+<p>「利用者の報告」の区分で参照した主なページは次のとおりです。</p>
+<ul class="plain">
+<li><a href="https://pypi.org/project/wslenv/">wslenv（PyPI）: WSL の中で設定される環境変数</a></li>
+<li><a href="https://lists.archlinux.org/archives/list/pacman-dev@lists.archlinux.org/thread/3QYRZYE2SAJ2ZBCPTZBDXLAULU6UMWNL">pacman-dev: set bash env variables before running scripts</a>（sshd から起動された bash が 環境変数 SHLVL を見て 起動ファイル ~/.bashrc を読むこと）</li>
+<li><a href="https://lists.gnu.org/archive/html/bug-bash/2008-08/msg00037.html">bug-bash 2008-08: 継承した変数を消すことの問題</a></li>
+<li><a href="https://github.com/yyuu/pyenv/issues/264">pyenv issue #264</a></li>
+<li><a href="https://discuss.circleci.com/t/unable-to-override-environment-variables-using-bash-env-and-ubuntu-machine-image/49422">CircleCI Discuss: BASH_ENV を使った環境変数の引き継ぎ</a></li>
+</ul>
+<p class="note">区分の無い記述も、多くはこの資料を作った AI の知識に基づきます。設定を変える前には、各ケースの「確かめるコマンド」で実際の動きを確かめてください。</p>
+
+</div>
+<script>
+{
+    //// 本文と図・表・コードの同じ文字列を、ホバー（マウス）とタップ（トグル）で強調する
+    //// 対応は同じ節（見出しから次の見出しまで）の中だけで取る
+    const heads = [...document.querySelectorAll('h2, h3, h4')];
+    const sectionOf = e => {
+        let sec = -1;
+        for (let i = 0; i < heads.length; i++) {
+            if (heads[i].compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) { sec = i; } else { break; }
+        }
+        return sec;
+    };
+    const all = [...document.querySelectorAll('[data-k]')];
+    for (const e of all) { e.dataset.g = sectionOf(e) + '|' + e.dataset.k; }
+    const hasT = new Set(all.filter(e => e.classList.contains('t')).map(e => e.dataset.g));
+    const hasQ = new Set(all.filter(e => e.classList.contains('q')).map(e => e.dataset.g));
+    const refs = all.filter(e => (e.classList.contains('q') && hasT.has(e.dataset.g)) || (e.classList.contains('t') && hasQ.has(e.dataset.g)));
+    for (const e of all) { if (!refs.includes(e)) { e.classList.remove('q'); delete e.dataset.k; } }
+    let hoverKey = null, tapKey = null;
+    const render = () => {
+        const active = tapKey || hoverKey;
+        if (active) { document.body.classList.remove('init'); }
+        document.body.classList.toggle('on', !!active);
+        for (const e of refs) {
+            e.classList.toggle('tp', tapKey !== null && e.dataset.g === tapKey);
+            e.classList.toggle('hl', tapKey === null && hoverKey !== null && e.dataset.g === hoverKey);
+        }
+    };
+    for (const e of refs) {
+        e.addEventListener('pointerenter', ev => { if (ev.pointerType === 'mouse') { hoverKey = e.dataset.g; render(); } });
+        e.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') { hoverKey = null; render(); } });
+        e.addEventListener('click', ev => {
+            ev.stopPropagation();
+            if (tapKey !== null) { tapKey = null; } else { tapKey = e.dataset.g; }
+            render();
+        });
+    }
+    document.addEventListener('click', () => { if (tapKey !== null) { tapKey = null; render(); } });
+
+    //// 図・コード・表を画面幅に合わせて縮小する（文字は 33% まで）。入りきらなければ横スクロール
+    const fitAll = () => {
+        for (const f of document.querySelectorAll('.fit')) {
+            f.style.fontSize = '';
+            const base = parseFloat(getComputedStyle(f).fontSize);
+            const ratio = f.clientWidth / f.scrollWidth;
+            if (ratio < 1) { f.style.fontSize = (Math.max(0.33, ratio) * base) + 'px'; }
+        }
+    };
+    window.addEventListener('resize', fitAll);
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitAll); }
+    fitAll();
+}
+</script>
+</body>
+</html>

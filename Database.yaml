@@ -589,7 +589,7 @@ MySQL:  #keyword: #ref: http://www.mysql.com/
             Database Client 製, 旧 Weijan Chen (cweijan) 製: #keyword: VSCode Database Client  #ref: https://marketplace.visualstudio.com/items?itemName=cweijan.vscode-mysql-client2
                 対応:
                     DB: MySQL, MariaDB, PostgreSQL, SQLite, SQL Server, Oracle, DuckDB, ClickHouse, JDBC
-                    その他: SH, Docker, Redis, ElasticSearch, MongoDB, S3, FTP, Kafka, RabbiMQ, Loki, Redshift, Snowflake, Neo4j, Zookeeper
+                    その他: SH, Docker, Redis, ElasticSearch, MongoDB, S3, FTP, Kafka, RabbitMQ, Loki, Redshift, Snowflake, Neo4j, Zookeeper
                     #search: Elasticsearch VSCode extension
                 料金:  #ref: https://database-client.com/#/plan
                     無料版: 最大 3接続
@@ -962,6 +962,13 @@ MySQL:  #keyword: #ref: http://www.mysql.com/
                     基本: 参照できません。シェルから実行するときに、シェルの機能で環境変数が使えます
                     シェルから実行時:  #search: MySQL shell redirect to the file
                     シークレットを扱う場合:  #search: input password
+                ヒストリーの抑制: #keyword: MySQL CLI history
+                    ファイルへ保存しない: #keyword: MYSQL_HISTFILE  #// ログインしてヒストリー機能は使えますが、ファイルに保存しないため、ログアウトするとヒストリーは消えます
+                        MYSQL_HISTFILE=/dev/null  mysql ____
+                        #// デフォルトは、~/.mysql_history
+                    ヒストリーに登録しない: #keyword: MySQL CLI --histignore  #// ログインして（全てまたは一部パターンの）コマンドをヒストリー機能のメモリー内に登録しないようにします
+                        mysql ____ --histignore='*'
+                        #// 追加しなくても ~/.mysql_history ファイルは更新されます
             ログイン、root ユーザー: #keyword: MySQL login  #ref: ${programming}/検索技術、DB/SQL/MySQL.svg#mysql_command
                 パスワードを指定します:
                 関連: #search: start MySQL command
@@ -1109,10 +1116,33 @@ MySQL:  #keyword: #ref: http://www.mysql.com/
                 __OutputFieldNameCSV__: |
                     - *
                     - id, name
+                    - -1, 1    #keyword: SELECT -1  #// EXISTS 句のサブクエリで SELECT を使う場合、__OutputFieldNameCSV__ は使わないことを表すのが -1 や 1 です
+                        #// 一般に 1 が使われるようですが、1列目と勘違いするため -1 を推奨します
                 WHERE:
                     単体: WHERE __FieldName__ = __Value__;
                     And 条件: WHERE __FieldName1__ = __Value1__ AND __FieldName2__ = __Value2__;
                     Or 条件:  WHERE __FieldName1__ = __Value1__ OR __FieldName2__ = __Value2__;
+                    含まない, WHERE NOT EXISTS: #keyword: SQL SELECT WHERE NOT EXISTS
+                        状況: |
+                            > SELECT * FROM __T1__;
+                                | id | v1 |
+                                +----+----+
+                                | a1 | b1 |
+                                | a2 | b2 |
+                                | a3 | b3 |
+                                | a4 | b4 |
+                            > SELECT * FROM __T2__;
+                                | id | v2 |
+                                +----+----+
+                                | a1 | c1 |
+                                | a3 | c3 |
+                            のとき、T2 の id に無い T1 の id、つまり a2 と a4 を表示するには？
+                        SQL:  #focus: __T1__, __T2__
+                            SELECT * FROM __T1__  WHERE NOT EXISTS ( SELECT -1 FROM __T2__  WHERE __T2__.id = __T1__.id );
+                            #search: SELECT -1
+                        トラブルシューティング:
+                            NOT EXISTS を付けても変わらない場合:
+                                NOT EXISTS の中の WHERE の条件が常に偽、つまり、id などの指定が正しいかチェックしてください
                 バイナリ (MySQL): #search: MySQL select binary
                 ORDER BY, ソート:
                     - ORDER BY field1  #// field1 カラムで昇順
@@ -3007,7 +3037,20 @@ SQLAlchemy: #keyword:  #// Python 用、汎用 SQL DB API。sqlarchemy ではな
             sqlalchemy.create_engine メソッド に echo = True を渡すと標準出力にログが表示されます。SQL 文も表示されます。
         実行する（した）SQL を表示します:
             str(__ReturnOfQueryMethod__)
-        エラー, NoForeignKeysError:
+        エラー >> SQLAlchemy 1.3 → 2.0 >> anon_1: #keyword: SQLAlchemy 1.4 anon_1
+            ログ: |  #focus: max_id
+                __init__.exception_handler WARNING: handle exception: ex=(MySQLdb._exceptions.OperationalError) (1054, "Unknown column 'anon_1.max_id' in 'order clause'")
+            対処: #keyword: SQLAlchemy selected_columns
+                変更前: subquery = subquery.order_by(subquery.c.max_id.desc())
+                変更後: subquery = subquery.order_by(subquery.selected_columns.max_id.desc())
+            移植内容:
+                1.4 で「SELECT 文は暗黙に FROM 句として扱わない」という変更が入りました。
+                Select.c は参照のたびに匿名のサブクエリを内部で作ってその列を返すようになりました。その匿名サブクエリの名前が anon_1 です。
+                -- SQLAlchemy 1.3.24
+                    ... GROUP BY operation_history.req_id ORDER BY max_id DESC LIMIT %s, %s
+                -- SQLAlchemy 2.0.58
+                    ... GROUP BY operation_history.req_id ORDER BY anon_1.max_id DESC LIMIT %s, %s
+        エラー >> NoForeignKeysError:
             ログ: |
                 sqlalchemy.exc.NoForeignKeysError: Could not determine join condition between parent/child tables on relationship __ParentTableClass__.__ChildColumnName__ - there are no foreign keys linking these tables.  Ensure that referencing columns are associated with a ForeignKey or ForeignKeyConstraint, or specify a 'primaryjoin' expression.
             対処:
@@ -3259,6 +3302,22 @@ Flyway: #keyword: Flyway, .sql file  #// マイグレーション。データベ
             Linux:
                 公式情報: wget など  https://flywaydb.org/documentation/usage/commandline/
         補足: データの操作は Flyway の管理外にしたほうがよいかもしれません
+    構成:
+        MySQL 接続ドライバー: #keyword: Flyway MySQL driver
+            allowPublicKeyRetrieval: #keyword:  #// サーバーから公開鍵を自動で取り寄せる動作
+                書式:
+                    コマンド: /flyway/flyway  -url="jdbc:mysql://__MySQL_Host__/__Database__?allowPublicKeyRetrieval=true"
+                    docker-compose: |
+                        services:
+                            flyway:
+                                environment:
+                                    MYSQL_OPTIONS:  "?allowPublicKeyRetrieval=true"
+                true: 中間者攻撃のリスクがあります  #search: 中間者攻撃 リスク
+                false: serverRsaPublicKeyFile の指定が必要です
+                MySQL Connector/J: 既定は true  #keyword:  #// flyway 8.1 まで
+                MariaDB Connector/J: 既定は false  #keyword:   #// flyway 全バージョン
+            serverRsaPublicKeyFile: #keyword:
+                サーバーの公開鍵。デプロイ時に配置します
     ファイル (Flyway): #glossary:
         flyway.conf:
             サンプル: #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/multi_vm_ansible/branch_MySQL_Flyway/flyway.conf
@@ -3617,6 +3676,13 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
         https://agency-star.co.jp/column/elasticsearchとは？基礎と使い方をわかりやすく解説！デ/
     手順、サンプル、インストール: #keyword: ElasticSearch steps
         インストール:
+            （バージョン）:
+                X-Pack 同梱版:
+                    Zip: elasticsearch-__Version__.zip  #// 6.3.0 以降は X-Pack 同梱。それより前は同梱しない。6.3〜6.7ではライセンスが必要
+                    Docker: docker.elastic.co/elasticsearch/elasticsearch:__Version__
+                オープンソース版:  #// X-Pack のコードが含まれていない
+                    Zip: elasticsearch-oss-__Version__.zip
+                    Docker: docker.elastic.co/elasticsearch/elasticsearch-oss:__Version__
             プロジェクト:
                 クラスター環境: #ref: ${GitHub}/MyPrivateCode/ansible_vagrant/multi_vm_ansible/branch_ElasticSearch_cluster
             基本 >> Docker:  #// for Windows  #keyword: ElasticSearch Docker
@@ -3769,6 +3835,11 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
                 Versions: ____
                 Download ボタン:
                 RPM などのボタン:
+            認証: #keyword: ElasticSearch 認証  #// X-Pack による認証
+                API で:  #// _security API
+                    PUT /_security/user/__UserName__
+                    PUT /_security/role/__RoleName__
+                CLI で:
             kuromoji プラグイン >> Docker:  #keyword: kuromoji  #// 日本語解析プラグインをイストールします。日本語で検索できるようになります
                 公式:
                     https://www.elastic.co/guide/en/elasticsearch/plugins/current/analysis-kuromoji.html#analysis-kuromoji
@@ -4589,31 +4660,34 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
             - sudo /usr/share/elasticsearch/bin/elasticsearch-plugin  install  __PlugInName__  #// 更新するときは remove と install をします
             - sudo /usr/share/elasticsearch/bin/elasticsearch-plugin  remove  __PlugInName__
     API: #keyword: ElasticSearch API
-        http://localhost:9200/__IndexName__/?pretty
-        http://localhost:9200/__IndexName__/_settings?pretty
-        http://localhost:9200/__IndexName__/_mapping?pretty
-        http://localhost:9200/__IndexName__/_count
-        http://localhost:9200/__IndexName__/_search?pretty
-        http://localhost:9200/__IndexName__/_doc?pretty
-        http://localhost:9200/__IndexName__/_doc/__ID__
-        http://localhost:9200/__IndexName__/_bulk?pretty
-        http://localhost:9200/_bulk?pretty
-        http://localhost:9200/_cat/count?v=true
-        http://localhost:9200/_all/_search?pretty
-        http://localhost:9200/_cat/indices?v&pretty
-        http://localhost:9200/_template/
-        http://localhost:9200/_template/__TemplateName__
-        http://localhost:9200/_analyze?pretty
-        http://localhost:9200/_cat/nodes?v=true
-        http://localhost:9200/_nodes/plugins?pretty
-        http://localhost:9200/_cluster/health
-        http://localhost:9200/_cluster/health/?level=shards&pretty
-        http://localhost:9200/_cluster/settings?pretty
-        http://localhost:9200/_cat/shards
-        http://localhost:9200/_flush/synced?pretty
-        http://localhost:9200/_snapshot?pretty
-        http://localhost:9200/_ml/set_upgrade_mode?enabled=true&pretty
-        http://localhost:9200/_shutdown
+        権限:
+            なしでも可能
+        カタログ:
+            http://localhost:9200/__IndexName__/?pretty
+            http://localhost:9200/__IndexName__/_settings?pretty
+            http://localhost:9200/__IndexName__/_mapping?pretty
+            http://localhost:9200/__IndexName__/_count
+            http://localhost:9200/__IndexName__/_search?pretty
+            http://localhost:9200/__IndexName__/_doc?pretty
+            http://localhost:9200/__IndexName__/_doc/__ID__
+            http://localhost:9200/__IndexName__/_bulk?pretty
+            http://localhost:9200/_bulk?pretty
+            http://localhost:9200/_cat/count?v=true
+            http://localhost:9200/_all/_search?pretty
+            http://localhost:9200/_cat/indices?v&pretty
+            http://localhost:9200/_template/
+            http://localhost:9200/_template/__TemplateName__
+            http://localhost:9200/_analyze?pretty
+            http://localhost:9200/_cat/nodes?v=true
+            http://localhost:9200/_nodes/plugins?pretty
+            http://localhost:9200/_cluster/health
+            http://localhost:9200/_cluster/health/?level=shards&pretty
+            http://localhost:9200/_cluster/settings?pretty
+            http://localhost:9200/_cat/shards
+            http://localhost:9200/_flush/synced?pretty
+            http://localhost:9200/_snapshot?pretty
+            http://localhost:9200/_ml/set_upgrade_mode?enabled=true&pretty
+            http://localhost:9200/_shutdown
     構成, 概念:
         クラスター:  #//🌟 #keyword: ElasticSearch cluster  #// クラスター、サーバー、ノードの生存確認
             クラスター:
@@ -5922,85 +5996,164 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
                 - https://qiita.com/satto_sann/items/8a63761bbfd6542bb9a2
                 - https://blog.imind.jp/entry/2019/03/08/185935
             手順, インストール:
-                インストール:
-                    pip install elasticsearch
-                追加:  #// ドキュメントを追加します。RDB 用語で言うとレコードの追加
-                    ドキュメントの作成:  #// １つのドキュメントを追加します
-                        参考: https://qiita.com/satto_sann/items/8a63761bbfd6542bb9a2#ドキュメントの作成
-                        サンプル Python: |
-                            from elasticsearch import Elasticsearch
-                            student = {
-                                "name": "Taro",
-                                "age": 36,
-                                "email": "taro@example.com"
+                elasticsearch-sample プロジェクト の場合:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/elasticsearch-sample/python/README.md
+                    #keyword: elasticsearch-sample Python
+                    手順:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/elasticsearch-sample/python/README.md
+                    コード:
+                        main:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/elasticsearch-sample/python/elasticsearch_sample/main.py#main()
+                            #focus: client, indices, helpers, store
+                            _: client = create_client()  #// client はライブラリの Elasticsearch オブジェクト
+                            create_client:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/elasticsearch-sample/python/elasticsearch_sample/client.py#def create_client
+                                # from elasticsearch import Elasticsearch
+                                # def create_client() -> Elasticsearch:
+                                #     url = os.environ.get( "ELASTICSEARCH_URL", "http://localhost:9200" )
+                                #     user = os.environ.get( "ELASTICSEARCH_USER", "elastic" )
+                                #     password = os.environ.get( "ELASTICSEARCH_PASSWORD", "" )
+                                #     options[ "basic_auth" ] = ( user, password )
+                                #
+                                _:    return Elasticsearch( url, **options )
+                            # store = DocumentStore( client, arguments.index )
+                            DocumentStore:  #// store は client と index を持つラッパー
+                                # class DocumentStore:
+                                #     def __init__( self, client: Elasticsearch, index: str = "documents" ) -> None:
+                                #         self.client = client
+                                #         self.index = index
+                            # store.recreate()
+                            recreate:
+                                # class DocumentStore:
+                                #     def recreate( self ) -> None:
+                                _:        self.client.indices.create(
+                                #             index = self.index,
+                                #             mappings = MAPPINGS,
+                                #             settings = SETTINGS,
+                                MAPPINGS:
+                                    # MAPPINGS: dict = {
+                                    #     "properties": {
+                                    #         #// 組み込みの cjk 解析器は日本語を 2 文字ずつの組に分ける。
+                                    #         #// 形態素解析には kuromoji プラグインの導入が必要
+                                    #         "title": { "type": "text", "analyzer": "cjk" },
+                                    #         "body": { "type": "text", "analyzer": "cjk" },
+                                    #         "tags": { "type": "keyword" },
+                                    #         "createdAt": { "type": "date" },
+                                SETTINGS:
+                                    # SETTINGS: dict = {
+                                    #     "number_of_shards": 1,
+                                    #     "number_of_replicas": 0,
+                            # store.add_all( DOCUMENTS )
+                            DOCUMENTS:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/elasticsearch-sample/python/elasticsearch_sample/documents.py
+                                # DOCUMENTS: list[ dict ] = [
+                                #     {
+                                #         "id": "1",
+                                #         "title": "全文検索の仕組み",
+                                #         "body": "転置索引は、単語からその単語を含む文書の一覧を引けるようにしたものです。",
+                                #         "tags": [ "検索", "基礎" ],
+                                #         "createdAt": "2026-01-15",
+                            add_all:
+                                # from elasticsearch import Elasticsearch, helpers
+                                # class DocumentStore:
+                                #     def add_all( self, documents: Iterable[ dict ] ) -> int:
+                                #         actions = [
+                                #             { "_index": self.index, "_id": document[ "id" ], "_source": document }
+                                #             for document in documents
+                                #         ]
+                                _:        succeeded, _ = helpers.bulk( self.client, actions )
+                                __:       self.client.indices.refresh( index = self.index )
+                            # store.search( arguments.keyword )
+                            search:
+                                # class DocumentStore:
+                                #     def search( self, keyword: str, size: int = 10 ) -> list[ dict[ str, Any ] ]:
+                                _:        response = self.client.search(
+                                #             index = self.index,
+                                #             query = {
+                                #                 "multi_match": {
+                                #                     "query": keyword,
+                                #                     "fields": [ "title^2", "body" ],
+                                #                     "operator": "and",
+                                #                 }
+                                #             },
+                                #             size = size,
+                                #         )
+                                #         return [ hit[ "_source" ] for hit in response[ "hits" ][ "hits" ] ]
+                手動の場合:
+                    インストール:
+                        pip install elasticsearch
+                    追加:  #// ドキュメントを追加します。RDB 用語で言うとレコードの追加
+                        ドキュメントの作成:  #// １つのドキュメントを追加します
+                            参考: https://qiita.com/satto_sann/items/8a63761bbfd6542bb9a2#ドキュメントの作成
+                            サンプル Python: |
+                                from elasticsearch import Elasticsearch
+                                student = {
+                                    "name": "Taro",
+                                    "age": 36,
+                                    "email": "taro@example.com"
+                                }
+
+                                es.create(index='students', id=1, body=student)
+                        バルクインサート:  #// 複数のドキュメントを追加します
+                            参考: https://qiita.com/satto_sann/items/8a63761bbfd6542bb9a2#バルクインサート
+                            サンプル Python: |
+                                from elasticsearch import Elasticsearch, helpers # bulkを使うために追加
+                                es = Elasticsearch("http://localhost:9200")
+                                def gendata():
+                                    students = [
+                                        {
+                                            "name": "Jiro",
+                                            "age": 25,
+                                            "email": "jiro@example.com"
+                                        },
+                                        {
+                                            "name": "Saburo",
+                                            "age": 20,
+                                            "email": "saburo@example.com"
+                                        }
+                                    ]
+
+                                    # bulkで扱えるデータ構造に変換します
+                                    for student in students:
+                                        yield {
+                                            "_op_type": "create",
+                                            "_index": "students",
+                                            "_source": student
+                                        }
+
+                                helpers.bulk(es, gendata())
+                    更新: |
+                        student = {
+                            "doc": {
+                                "age": 40  #// age のみ更新
                             }
-
-                            es.create(index='students', id=1, body=student)
-                    バルクインサート:  #// 複数のドキュメントを追加します
-                        参考: https://qiita.com/satto_sann/items/8a63761bbfd6542bb9a2#バルクインサート
-                        サンプル Python: |
-                            from elasticsearch import Elasticsearch, helpers # bulkを使うために追加
-                            es = Elasticsearch("http://localhost:9200")
-                            def gendata():
-                                students = [
-                                    {
-                                        "name": "Jiro",
-                                        "age": 25,
-                                        "email": "jiro@example.com"
-                                    },
-                                    {
-                                        "name": "Saburo",
-                                        "age": 20,
-                                        "email": "saburo@example.com"
-                                    }
-                                ]
-
-                                # bulkで扱えるデータ構造に変換します
-                                for student in students:
-                                    yield {
-                                        "_op_type": "create",
-                                        "_index": "students",
-                                        "_source": student
-                                    }
-
-                            helpers.bulk(es, gendata())
-                更新: |
-                    student = {
-                        "doc": {
-                            "age": 40  #// age のみ更新
                         }
-                    }
 
-                    es.update(index="students", id=1, body=student)
-                削除: |
-                    es.delete(index="students", id=1)
-                検索:
-                    IDを指定してドキュメントを検索します:
-                        参考: https://qiita.com/satto_sann/items/8a63761bbfd6542bb9a2#idを使って検索
-                        サンプル Python: |
-                            print(es.get_source(index="students", id=1))
-                    条件に合うドキュメントを検索します:
-                        参考: https://qiita.com/satto_sann/items/8a63761bbfd6542bb9a2#ドキュメントの検索
-                        サンプル Python: |
-                            # ageの値が20より大きいドキュメントを検索するためのクエリ
-                            query = {
-                                "query": {
-                                    "range": {
-                                        "age": {
-                                            "gt": 20
+                        es.update(index="students", id=1, body=student)
+                    削除: |
+                        es.delete(index="students", id=1)
+                    検索:
+                        IDを指定してドキュメントを検索します:
+                            参考: https://qiita.com/satto_sann/items/8a63761bbfd6542bb9a2#idを使って検索
+                            サンプル Python: |
+                                print(es.get_source(index="students", id=1))
+                        条件に合うドキュメントを検索します:
+                            参考: https://qiita.com/satto_sann/items/8a63761bbfd6542bb9a2#ドキュメントの検索
+                            サンプル Python: |
+                                # ageの値が20より大きいドキュメントを検索するためのクエリ
+                                query = {
+                                    "query": {
+                                        "range": {
+                                            "age": {
+                                                "gt": 20
+                                            }
                                         }
                                     }
                                 }
-                            }
 
-                            result = es.search(index="students", body=query, size=3)
-                            for document in result["hits"]["hits"]:
-                                print(document["_source"])
-                    ドキュメント数: |
-                        print(es.count(index="students"))
-                    存在の有無: |
-                        es.exists(index="students", id=1)
-                    ElasticSearch DSL: #search: ElasticSearch DSL
+                                result = es.search(index="students", body=query, size=3)
+                                for document in result["hits"]["hits"]:
+                                    print(document["_source"])
+                        ドキュメント数: |
+                            print(es.count(index="students"))
+                        存在の有無: |
+                            es.exists(index="students", id=1)
+                        ElasticSearch DSL: #search: ElasticSearch DSL
                 （言語共通）:  #search: ElasticSearch steps
             ElasticSearch DSL: #keyword: ElasticSearch DSL,  elasticsearch-dsl  #ref: https://elasticsearch-dsl.readthedocs.io/en/latest/#search-example
                 概要: 文字列をメソッドなどに置き換えます
@@ -6079,6 +6232,65 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
                         s = s.query(q)
         for Go言語: #keyword: ElasticSearch for Go language
             サンプル:  #search: install ElasticSearch Go
+            Elastic 公式版: #keyword: ElasticSearch Go library  #ref: https://github.com/elastic/go-elasticsearch
+                参考: #// 公式のGo言語ElasticSearchクライアントについて  https://qiita.com/shiei_kawa/items/d992f7fdd4c75906ea0b
+                手順, インストール:
+                    elasticsearch-sample プロジェクト の場合:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/elasticsearch-sample/go/README.md
+                        #keyword: elasticsearch-sample Go
+                        手順:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/elasticsearch-sample/go/README.md
+                        コード:
+                            #focus: typedClient.  elasticsearch
+                            main:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/elasticsearch-sample/go/main.go#main()
+                                # func main() {
+                                #     if err := run(); err != nil {
+                                run:
+                                    # func run() error {
+                                    #     typedClient, lowLevelClient, err := client.New(client.LoadConfig())
+                                    client.New:
+                                        # import (
+                                        #     "github.com/elastic/go-elasticsearch/v8"  // elasticsearch が使えるようになります
+                                        # func New(config Config) (*elasticsearch.TypedClient, *elasticsearch.Client, error) {
+                                        #     typedClient, err := elasticsearch.NewTypedClient(elasticsearchConfig)
+                                        #     lowLevelClient, err := elasticsearch.NewClient(elasticsearchConfig)
+                                        _:    return typedClient, lowLevelClient, nil
+                                    #     documentStore := store.New(typedClient, lowLevelClient, *index)
+                                    store.New:
+                                        # func New(typedClient *elasticsearch.TypedClient, lowLevelClient *elasticsearch.Client, index string) *Store {
+                                        #     return &Store{typedClient: typedClient, lowLevelClient: lowLevelClient, index: index}
+                                    #     case "setup":
+                                    #         return runSetup(ctx, documentStore)
+                                    runSetup:
+                                        # func runSetup(ctx context.Context, documentStore *store.Store) error {
+                                        #     if err := documentStore.Recreate(ctx); err != nil {
+                                        Recreate:
+                                        #     count, err := documentStore.AddAll(ctx, documents.Samples)
+                                        AddAll:  #focus: esutil, indexer, typedClient
+                                            # import (
+                                            #     "github.com/elastic/go-elasticsearch/v8/esutil"
+                                            # func (s *Store) AddAll(ctx context.Context, items []documents.Document) (int, error) {
+                                            #     indexer, err := esutil.NewBulkIndexer(esutil.BulkIndexerConfig{
+                                            _:    err = indexer.Add(ctx, esutil.BulkIndexerItem{
+                                            # .       Action:     "index",
+                                            #         DocumentID: item.ID,
+                                            #         Body:       bytes.NewReader(body),
+                                            __:   if err := indexer.Close(ctx); err != nil {
+                                            #     if _, err := s.typedClient.Indices.Refresh().Index(s.index).Do(ctx); err != nil {
+                                    runSearch:
+                                        # func runSearch(ctx context.Context, documentStore *store.Store, keyword string) error {
+                                        #     results, err := documentStore.Search(ctx, keyword, 10)
+                                        Search:
+                                            # func (s *Store) Search(ctx context.Context, keyword string, size int) ([]documents.Document, error) {
+                                            _:    response, err := s.typedClient.Search().
+                                            #         Index(s.index).
+                                            #         Query(&types.Query{
+                                            #             MultiMatch: &types.MultiMatchQuery{
+                                            #                 Query:    keyword,
+                                            #                 Fields:   []string{"title^2", "body"},
+                                            #                 Operator: &searchOperator,
+                                            #     for _, hit := range response.Hits.Hits {
+                                            #         if err := json.Unmarshal(hit.Source_, &document); err != nil {
+                                        #     for _, document := range results {
+                                        #         fmt.Printf("%s  %s\n", document.ID, document.Title)
             olivere 版: #keyword: ElasticSearch olivere  #// https://pkg.go.dev/github.com/olivere/elastic   #// ElasticSearch 7 まで
                 ❗開発状況, 互換性:  #ref: ${typrm_files}/ref/Database-AI.yaml#label: ElasticSearch8 olivere
                     #ref: https://github.com/olivere/elastic?tab=readme-ov-file#releases
@@ -6198,8 +6410,6 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
                 参考:
                     pkg.go.dev:  #ref: https://pkg.go.dev/github.com/olivere/elastic
                     GitHub: #ref: https://github.com/olivere/elastic
-            Elastic 公式版:  #ref: https://github.com/elastic/go-elasticsearch
-                参考: #// 公式のGo言語ElasticSearchクライアントについて  https://qiita.com/shiei_kawa/items/d992f7fdd4c75906ea0b
     パフォーマンス, 性能:
         考察:  #ref: ${typrm_files}/ref/Database-AI.yaml#label: ElasticSearch performance
         処理時間を計測します: #search: ElasticSearch load
@@ -6496,7 +6706,37 @@ Elasticsearch 関連:
                 | -      | mdi  | __Host3__            | 10.100.100.13 | eAR- | 1.8.0_191 | 6.8.22  |
 MinIO: #keyword:
     公式: #ref: https://min.io/
-    OSS版終了:   #ref: https://qiita.com/kuma_3838/items/b9073cce25766508485a
+    OSS版終了, 移行先:   #ref: https://qiita.com/kuma_3838/items/b9073cce25766508485a
+        配布終了の概要: #keyword: MinIO 終了
+            MinIO、知らないうちに終了していた:  #ref: https://qiita.com/kuma_3838/items/b9073cce25766508485a
+            minioがdockerイメージを配布しなくなったので新しいS3互換ストレージを探す:  #ref: https://zenn.dev/appleworld/articles/e1bac60a3bd333
+            MinIO Is Done With Open Source, What Are Your Options?:  #ref: https://itsfoss.com/news/minio-moves-away-from-open-source/
+            MinIOからの移行先を検討！Ceph RGW・Garage・SeaweedFS徹底比較:  #ref: https://bsblog.casareal.co.jp/archives/14819
+        技術選定記録:
+            1. きっかけ:
+                上流 MinIO のコミュニティ版が 2026-04-25 にアーカイブされ、公式バイナリとイメージの配布が終了
+            2. 決定と、決定していないこと:
+                AIStor を第 1候補とする
+            3. 候補と、落とした理由: #glossary:
+                AIStor:
+                    - 無償でも Free Tier ライセンスの入手が必要。メール アドレス を入力すると、ライセンスがメールで送られてきます
+                    - OSS 系へのダウングレード可否の仕組みが入ったとしても、S3 API 経由でのデータ取得は可能なため、退出不能にはならない。
+                    - Free ライセンスでは、分散配置、レプリケーション、ティアリング、バージョン指定削除、プロファイリング、性能テスト、mc support コマンド配下が使えません。
+                    #search: install MinIO AIStor Free Tier
+                PGSTY SILO:  #ref: https://github.com/pgsty/silo
+                    - 単一メンテナー体制（外部から main にマージされたコードは 4人分）。リリースが途絶えても、稼働は継続するため緊急性は低い
+                    - CVE が問題になった時点で、別フォークへ移行する
+                    - CLI — mc から mcli になります。~/.mc の設定ディレクトリと MC_* 環境変数は維持されますが、コマンド名を呼んでいるスクリプトは書き換えます。
+                Garage:
+                    - 移植コスト（データ全量コピー、権限設計の作り直し、管理操作の分離）がかかる
+                SeaweedFS:
+                    - 単一ノードの現構成に対し、master / volume / filer + filer 用メタデータ ストアという構成要素が多い
+                    - Apache-2.0 という利点に見合わない
+                    - 特に filer（ディレクトリ構造）のメタデータ ストアが、オブジェクト本体とは別の可用性設計・バックアップ・復旧手順を要求する点を重く見た
+                    - 小ファイル最適化は本件のファイル サイズ分布では加点にならず、判断材料にしていない。
+                Ceph RGW:
+                    - RADOS 上のゲートウェイであり、S3 を提供するために MON（過半数要件から実質3台）/ MGR / OSD / RGW からなる
+                        分散ストレージ クラスターの運用が前提となる
     概要: S3クラウド・ストレージ・サービスと互換性のあるオブジェクト・ストレージ・サーバー
         互換性＝AWS CLIや、AWS SDKが使える。
         1台のサーバーに保存、または 3台のサーバーに分散して（クラスターを形成して堅牢で高性能に）保存します。
@@ -6513,30 +6753,52 @@ MinIO: #keyword:
     手順: #// Windows へ試しにインストールします  #keyword: install MinIO
         公式: #ref: https://docs.min.io/docs/minio-client-quickstart-guide.html
         インストールします:
-            MinIO サーバーをインストールします:
-                minio.exe をダウンロードします:
-                    最新バージョンの場合:
-                        #ref: https://dl.min.io/server/minio/release/windows-amd64/minio.exe
-                    他のバージョンの場合:
-                        ダウンロードします:
-                            #ref: https://dl.min.io/server/minio/release/windows-amd64/archive/
-                        ダウンロードしたファイルを minio.exe に改名します:
-                            #// 例： minio.RELEASE.2019-07-31T18-57-56Z => minio.exe
-                ヘルプを表示します:
-                    (PowerShell): |
-                        & ${HOME}\Downloads\minio
-            MinIO サーバーを起動します:
-                (新しい PowerShell): |
-                    - mkdir ${HOME}\AppData\Roaming\MinIO
-                        #template: __MinIO_Folder__
-                    - & ${HOME}\Downloads\minio server ${HOME}\AppData\Roaming\MinIO --console-address ":60277"
-                        #template: __MinIO_Folder__ --console-address ":__MinIO_ConsolePort__"
-                ブラウザーで MinIO のコンソール (WebUI) を表示します:  #keyword: MinIO console
-                    URL: http://localhost:60277  #template: __MinIO_ConsolePort__
-                    Username: minioadmin         #template: __MinIO_AccessKey__
-                    Password: minioadmin         #template: __MinIO_SecretKey__
-                ログを表示します:
-                    MinIO console >> Tools >> Logs
+            docker-compose + AIStor の場合:
+                AIStor の Free ライセンス を入手します: #keyword: install MinIO AIStor Free Tier
+                    #// メール アドレス の入力が必要です。これが無いと、Python からアクセスすると Access Denied, 403 Forbidden になります
+                    #ref: https://www.min.io/pricing
+                    ライセンス合意文書:  #ref: https://www.min.io/legal/aistor-free-agreement
+                compose.yaml: |
+                    minio:
+                        image: quay.io/minio/aistor/minio
+                        command: server /data  --license /minio.license  --console-address ":9001"
+                        volumes:
+                            -   /home/user1/.minio/minio.license:/minio.license:ro
+                            -   "minio-data:/data"
+                        environment:
+                            -   "MINIO_ROOT_USER=${MINIO_ROOT_USER}"
+                            -   "MINIO_ROOT_PASSWORD=${MINIO_ROOT_PASSWORD}"
+                        ports:
+                            -   "9000:9000"
+                            -   "9001:9001"
+                .env: |
+                    MINIO_ROOT_USER=____
+                    MINIO_ROOT_PASSWORD=____
+            Windows の場合:
+                MinIO サーバーをインストールします:
+                    minio.exe をダウンロードします:
+                        最新バージョンの場合:
+                            #ref: https://dl.min.io/server/minio/release/windows-amd64/minio.exe
+                        他のバージョンの場合:
+                            ダウンロードします:
+                                #ref: https://dl.min.io/server/minio/release/windows-amd64/archive/
+                            ダウンロードしたファイルを minio.exe に改名します:
+                                #// 例： minio.RELEASE.2019-07-31T18-57-56Z => minio.exe
+                    ヘルプを表示します:
+                        (PowerShell): |
+                            & ${HOME}\Downloads\minio
+                MinIO サーバーを起動します:
+                    (新しい PowerShell): |
+                        - mkdir ${HOME}\AppData\Roaming\MinIO
+                            #template: __MinIO_Folder__
+                        - & ${HOME}\Downloads\minio server ${HOME}\AppData\Roaming\MinIO --console-address ":60277"
+                            #template: __MinIO_Folder__ --console-address ":__MinIO_ConsolePort__"
+                    ブラウザーで MinIO のコンソール (WebUI) を表示します:  #keyword: MinIO console
+                        URL: http://localhost:60277  #template: __MinIO_ConsolePort__
+                        Username: minioadmin         #template: __MinIO_AccessKey__
+                        Password: minioadmin         #template: __MinIO_SecretKey__
+                    ログを表示します:
+                        MinIO console >> Tools >> Logs
             MinIO クライアント mc.exe をインストールします:  #keyword: install mc MinIO
                 Windows:
                     mc.exe をダウンロードします:
@@ -6551,7 +6813,12 @@ MinIO: #keyword:
                         (PowerShell): |
                             & ${HOME}\Downloads\mc
                 Linux:
-                    64-bit Intel:
+                    AIStor Client:  #search: AIStor
+                        curl --progress-bar -L  https://dl.min.io/aistor/mc/release/linux-amd64/mc  -o mc
+                        chmod +x  ./mc
+                        sudo mv  ./mc  /usr/local/bin/
+                        mc --version
+                    旧 64-bit Intel:  #// 提供は停止になりました 2026-09-14
                         インストール:
                             curl https://dl.min.io/client/mc/release/linux-amd64/mc \
                                 --create-dirs \
@@ -6561,13 +6828,18 @@ MinIO: #keyword:
                             export PATH=$PATH:$HOME/minio-binaries/
                             mc --help
                 公式: #ref: https://min.io/docs/minio/linux/reference/minio-mc.html#quickstart
-            エイリアスを新規作成します:  #keyword: install mc alias set
+            エイリアスを新規作成します:  #keyword: install mc alias set  #search: MinIO alias
+                ❗注意: ~/.mc/config.json に平文(chmod 600)で保存されます  #search: MinIO alias
                 (PowerShell): |
                     & ${HOME}\Downloads\mc alias set  minioalias  http://localhost:9000  minioadmin  minioadmin
                         #template: mc alias set  __MinIO_Alias__  __MinIO_EndPoint__  __MinIO_AccessKey__  __MinIO_SecretKey__
                 （書式）:  #ref: https://min.io/docs/minio/linux/reference/minio-mc/mc-alias-set.html
-                    - mc alias set __Alias__  __EndPoint__
-                    - mc alias set __MinIO_Alias__  __EndPoint__  __AccessKey__  __SecretKey__  --api __API_Signature__
+                    サーバーと接続できる場合:  #// --api を自動設定する場合
+                        - mc alias set __MinIO_Alias__  __EndPoint__
+                    サーバーと接続しない場合:
+                        - mc alias set __MinIO_Alias__  __EndPoint__  __AccessKey__  __SecretKey__  --api __API_Signature__  --json
+                __EndPoint__:
+                    http://localhost:9000 など
                 __API_Signature__:
                     --api オプションを省略した場合: S3v4
                 （パスワードなどを環境変数に設定する場合）:
@@ -6575,32 +6847,33 @@ MinIO: #keyword:
                     #ref: https://docs.min.io/docs/minio-client-complete-guide.html >> Specify temporary host configuration through environment variable
             接続先の情報を表示します:  #keyword: MinIO mc admin info
                 (PowerShell): |
-                    & ${HOME}\Downloads\mc  admin info minioalias
-                        #template: mc  admin info __MinIO_Alias__
+                    & ${HOME}\Downloads\mc admin  info minioalias
+                        #template: mc admin  info __MinIO_Alias__
                     ●  localhost:9000
                     Uptime: 33 minutes 
                     Version: 2019-08-01T22:18:54Z
                     Storage: Used 20 KiB
-            バケットを一覧します:  #keyword: mc ls example
+            バケットを一覧します:  #keyword: mc ls __Alias__
                 (PowerShell): |
-                    & ${HOME}\Downloads\mc  ls minioalias
-                        #template: mc  ls __MinIO_Alias__
+                    & ${HOME}\Downloads\mc ls  minioalias
+                        #template: mc ls  __MinIO_Alias__
+                        #search: MinIO alias
                 （参考）インターネットにあるお試しサイト https://play.min.io/ にアクセスする場合: |
-                    & ${HOME}\Downloads\mc  ls play
+                    & ${HOME}\Downloads\mc ls  play
             バケットを新規作成します:  #keyword: mc mb example
                 (PowerShell): |
-                    & ${HOME}\Downloads\mc  mb minioalias/bucket1
-                    & ${HOME}\Downloads\mc  ls minioalias
-                        #template-at(-2): mc  mb __MinIO_Alias__/__BucketName__
-                        #template-at(-2): mc  ls __MinIO_Alias__
+                    & ${HOME}\Downloads\mc mb  minioalias/bucket1
+                    & ${HOME}\Downloads\mc ls  minioalias
+                        #template-at(-2): mc mb  __MinIO_Alias__/__BucketName__
+                        #template-at(-2): mc ls  __MinIO_Alias__
             ファイルをアップロードします:  #keyword: mc cp example
                 (PowerShell): |
                     echo a > _a.txt
                         #template: __FileName__
-                    & ${HOME}\Downloads\mc  cp _a.txt  minioalias/bucket1
-                    & ${HOME}\Downloads\mc  ls minioalias/bucket1
-                        #template-at(-2): mc  cp __FileName__  __MinIO_Alias__/__BucketName__
-                        #template-at(-2): mc  ls __MinIO_Alias__/__BucketName__
+                    & ${HOME}\Downloads\mc cp  _a.txt  minioalias/bucket1
+                    & ${HOME}\Downloads\mc ls  minioalias/bucket1
+                        #template-at(-2): mc cp  __FileName__  __MinIO_Alias__/__BucketName__
+                        #template-at(-2): mc ls  __MinIO_Alias__/__BucketName__
                     rm _a.txt
                         #template: __FileName__
             終了します:
@@ -6617,31 +6890,41 @@ MinIO: #keyword:
         ファイルをアップロードします:  #search: mc cp example
     機能:
         セキュリティ関連:  #search: MinIO IAM
+    画面: #keyword: MinIO WebUI
+        ログイン:
+            URL: http://localhost:9001/
+            Username: ____
+            Password: ____
+            #// CLI では、Username や Password は、エイリアスにまとめられます  #search: MinIO alias
+        オブジェクトを表示します:
+            MinIO WebUI >> Buckets（ボタン：左）>>（バケット名）>> Object Browser（右上）
     コマンド >> mc, MinIO クライアント:  #keyword: mc MinIO client
         インストール: #search: install mc MinIO
-        サンプル:  #// & ${HOME}\Downloads\mc  ls minioalias
+        サンプル:  #// & ${HOME}\Downloads\mc ls  minioalias
             #search: install mc MinIO
             書式: mc ls __Alias__
             (PowerShell): |
-                & ${HOME}\Downloads\mc  ls play
+                & ${HOME}\Downloads\mc ls  play
             グローバル オプション: |  #search: MinIO global option
                 mc --debug ls __Alias__
         コマンド: #keyword: mc command  #glossary: MinIO
             ls: #// バケットまたはオブジェクトを一覧します
                 (PowerShell): |  #search: mc ls example
-                    & ${HOME}\Downloads\mc  ls minioalias/bucket1
+                    & ${HOME}\Downloads\mc ls  minioalias
+                    & ${HOME}\Downloads\mc ls  minioalias/bucket1
+                関連 >> エイリアスの一覧:  #search: MinIO alias list
             cp: #// アップロード・ダウンロード・コピーをします
                 アップロードします:  #search: mc cp example
                     書式: mc cp __LocalFilePath__  __Alias__/__BucketName__
                     (PowerShell): |
-                        & ${HOME}\Downloads\mc  cp __LocalFilePath__  minioalias/bucket1
+                        & ${HOME}\Downloads\mc cp  __LocalFilePath__  minioalias/bucket1
                     フォルダーのコピー:
                         mc cp  "__Alias__/__BucketName__"  "__LocalFolderPath__"  --recursive
                         mc cp  "__LocalFolderPath__"  "__Alias__/__BucketName__"  --recursive
             mb: #// バケットを新規作成します  #search: mc mb example
                 書式: mc mb __Alias__/__NewBucketName__
                 (PowerShell): |
-                    & ${HOME}\Downloads\mc  mb minioalias/bucket1
+                    & ${HOME}\Downloads\mc mb  minioalias/bucket1
             rb: #// バケットを削除します
                 mv rb __Alias__/__NewBucketName__
             rm: #// オブジェクトを削除します  #ref: https://min.io/docs/minio/linux/reference/minio-mc/mc-rm.html#command-mc.rm
@@ -6671,10 +6954,22 @@ MinIO: #keyword:
                     シークレット キー:  #// パスワードのようなもの
                 ポリシー, IAM ポリシー:  #// アクセス制御。IAM ユーザーと関連付けられる
                     ポリシー アクション キー, 権限:  #// アカウントに対して許可または拒否の値
-        ホスト, エイリアス:
+        パス: #keyword: mc ls example,  MinIO path  #// __Alias__/__Bucket__/__ObjectPath__
+            mc ls  __Alias__
+            mc ls  __Alias__/__Bucket__
+            mc ls  __Alias__/__Bucket__/__ObjectPath__
+            #search: MinIO alias
+            #search: MinIO bucket
+            #search: MinIO object
+        ホスト, エイリアス:  #// エイリアス = 接続先 URL + アクセスキー + シークレットキー など
+            エイリアスの構成: #keyword: MinIO alias
+                接続先 URL + アクセスキー + シークレットキー + 署名方式 + パススタイル
+                ~/.mc/config.json に平文(chmod 600)で保存されます。mc alias list コマンドでもシークレットキーなどが表示されます。
+                #search: install mc alias set
             一覧: #keyword: MinIO alias list  #ref: https://min.io/docs/minio/linux/reference/minio-mc/mc-alias-list.html
                 新しいバージョンの場合:
                     mc alias list
+                    #// 既存の local は、アクセスキー等がないため、多くの場合、バケットにアクセスできません。アクセスキー等を含むエイリアスを作ってください
                 古いバージョンの場合:  #// バージョン 2019
                     ~/.mc/config.json: |  #// 下記の myminio や myS3 がエイリアス名です
                         {
@@ -6689,10 +6984,12 @@ MinIO: #keyword:
                                 },
                                 "myS3": {
                                     "url": "https://s3.amazonaws.com",
-            作成: #search: install mc alias set
-        バケット:
+            作成: #// ログインに相当します  #search: install mc alias set
+            有効期限: なし
+        バケット: #keyword: MinIO bucket
             一覧:  #search: mc ls example
-        オブジェクト:  #// ファイル
+        オブジェクト: #keyword: MinIO object  #// ファイル
+            一覧:  #search: mc ls example
             アップロードします:  #search: mc cp example
         ユーザー, ポリシー: #keyword: MinIO IAM ポリシー
             バケット ポリシー:
@@ -6765,36 +7062,60 @@ MinIO: #keyword:
                 #ref: ${typrm_files}/ref/Database-AI.yaml#label: MinIO IAM Python
     参考: MinIO とは？動作確認や機能、特徴などを解説 - OSSサポートのOpenStandia  https://openstandia.jp/oss_info/minio/
     トラブルシューティング:
-        - #// 脆弱性情報  #ref: https://cve.report/software/minio/minio
-        - #// mc コマンドを実行するとタイムアウトする  #keyword: MinIO mc time out
+        脆弱性情報:  #ref: https://cve.report/software/minio/minio
+        Drive /data returned an unexpected error:
+            手順: MinIO 起動
+            ログ: |
+                API: SYSTEM.storage
+                Time: 08:27:11 UTC 10/09/2026
+                Error: Drive /data returned an unexpected error: Drive /data: found backend type fs, expected xl or xl-single - to migrate to a supported backend visit https://docs.min.io/community/minio-object-store/operations/deployments/baremetal-migrate-fs-gateway.html, please investigate - drive will be offline (*fmt.wrapError)
+                    6: internal/logger/logonce.go:113:logger.(*logOnceType).logOnceIf()
+                    5: internal/logger/logonce.go:195:logger.LogOnceIf()
+                    4: cmd/logging.go:236:cmd.storageLogOnceIf()
+                    3: cmd/storage-rest-server.go:1126:cmd.logFatalErrs()
+                    2: cmd/local-drive-mgr.go:158:cmd.newLocalDrivesMgr.func1()
+                    1: cmd/local-drive-mgr.go:191:cmd.newLocalDrivesMgr.func2()
+                FATAL Unable to initialize backend: Drive /data: found backend type fs, expected xl or xl-single - to migrate to a supported backend visit https://docs.min.io/community/minio-object-store/operations/deployments/baremetal-migrate-fs-gateway.html
+            対処:
+                データを削除します:  #// MinIO のデータを削除していい場合
+                    Docker の MinIO の場合:
+                        docker volume ls
+                            __VolumeName__ を調べます
+                        docker volume rm  __VolumeName__
+        mc コマンドを実行するとタイムアウトする:  #keyword: MinIO mc time out
             手順: mc admin info local_minio
             エラー: メッセージなし。固まる
             対処:
                 mc --debug admin info local_minio
-        - #// mc コマンドを実行するとタイムアウトする
+        mc コマンドを実行するとタイムアウトする (NO_PROXY):
             手順: mc --debug admin info local_minio
             エラー: |
                 <p>The following error was encountered while trying to retrieve the URL: <a href="http://
                 __Host__:9000/minio/admin/v1/info">http://__Host__:9000/minio/admin/v1/info</a></p>
             対処:
                 NO_PROXY="__Host__"  mc --debug admin info local_minio
-        - #// Unable to initialize admin connection
+        Unable to initialize admin connection:
             手順: mc admin info minioalias
             エラー: |
                 mc.exe: <ERROR> Unable to initialize admin connection. No valid configuration found for 'minio' host alias.
             対処:
                 admin info コマンドに指定するエイリアス（上記 minioalias）を正しく指定してください
-        - #// S3 Requests should be sent to API port.
+        S3 Requests should be sent to API port.:
             エラー: |
                 mc.exe: <ERROR> Unable to get service status. S3 API Request made to Console port. S3 Requests should be sent to API port.
             対処:
                 mc alias set コマンドに指定するポート番号（上記9000）を正しく設定してください
-        - #// 
+        Unable to list folder:
             手順: mc ls __Alias__
             エラー: |
                 mc.exe: <ERROR> Unable to list folder. Get "https://localhost:9000/": http: server gave HTTP response to HTTPS client
             対処:
-                サーバーが起動しているか確認します   
+                サーバーが起動しているか確認します
+SeaweedFS: #keyword:  #// 小さいデータを大量に保持するのに向いている
+    小さいファイルを大量に扱うために作られたストレージです。
+    Facebook の Haystack 論文が元になっていて、多数の小ファイルを大きなボリューム ファイルに追記でまとめ、
+    メタデータをメモリ上の軽量なインデックスで引きます。結果として、ファイル数が増えてもディスク アクセスが 1回で済みます。
+    数十億ファイルを想定した設計はここから来ています。
 Hadoop: #keyword: Hadoop,  ビッグデータ  列指向
     Apache Hadoop: #keyword:  #ref: https://hadoop.apache.org/
         HDFS: #keyword:  #// 大規模な データ セット を処理する分散 ファイル システム。 Hadoop の構成要素

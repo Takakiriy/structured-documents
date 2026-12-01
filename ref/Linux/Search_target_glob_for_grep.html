@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>grep の検索対象の指定方法</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* AI-generated code */
+
+.page {
+    margin: 0;
+    padding: 1.4rem 1rem 3rem 1rem;
+    background: #f7f9fa;
+    color: #14181d;
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 100%;
+    line-height: 1.75;
+    -webkit-text-size-adjust: 100%;
+}
+
+.container {
+    max-width: 46rem;
+    margin: 0 auto;
+}
+
+.doc_title {
+    font-size: 1.5em;
+    line-height: 1.4;
+    margin: 0 0 0.4em 0;
+    border-bottom: 3px solid #0f5c63;
+    padding-bottom: 0.3em;
+}
+
+.figure {
+    margin: 0 0 2.4em 0;
+    overflow-x: auto;
+}
+
+.figure_image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.figure_caption {
+    margin: 0.5em 0 0 0;
+    font-size: 0.85em;
+    color: #14181d;
+}
+
+.toc {
+    margin: 0 0 2em 0;
+    padding: 0.8rem 1rem;
+    background: #ffffff;
+    border: 1px solid #c3ced1;
+    border-radius: 6px;
+}
+
+.toc_title {
+    margin: 0 0 0.5em 0;
+    font-weight: bold;
+    color: #0f5c63;
+}
+
+.toc_list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.toc_item {
+    min-width: 0;
+}
+
+.toc_link {
+    color: #0f5c63;
+}
+
+.table_wrap {
+    margin: 0 0 1.2em 0;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(0.33em, 2.5vw, 0.9em);
+    line-height: 1.6;
+}
+
+.table_head_cell {
+    padding: 0.35em 0.5em;
+    background: #eef3f4;
+    border: 1px solid #c3ced1;
+    text-align: left;
+    vertical-align: top;
+}
+
+.table_cell {
+    padding: 0.35em 0.5em;
+    border: 1px solid #c3ced1;
+    vertical-align: top;
+}
+
+.table_code {
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    white-space: nowrap;
+}
+
+.group_title {
+    scroll-margin-top: 0.8rem;
+    margin: 2.4em 0 0.2em 0;
+    padding: 0.15em 0 0.15em 0.6em;
+    border-left: 6px solid #0f5c63;
+    font-size: 1.3em;
+    line-height: 1.4;
+}
+
+.toc_group {
+    margin: 0 0 0.5em 0;
+}
+
+.toc_group_link {
+    font-weight: bold;
+    color: #14181d;
+}
+
+.toc_sublist {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15em;
+    margin: 0.15em 0 0 1.2em;
+    padding: 0;
+    list-style: none;
+}
+
+.chapter {
+    scroll-margin-top: 0.8rem;
+    margin: 0 0 2.2em 0;
+    border-top: 1px solid #c3ced1;
+    padding-top: 1.1em;
+}
+
+.chapter_title {
+    font-size: 1.15em;
+    line-height: 1.5;
+    margin: 0 0 0.5em 0;
+    color: #0f5c63;
+}
+
+.text {
+    margin: 0 0 1em 0;
+}
+
+.cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.card {
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #c3ced1;
+    border-radius: 6px;
+    padding: 0.6rem 0.7rem;
+}
+
+.card_head {
+    margin: 0 0 0.4em 0;
+    font-size: 0.9em;
+    font-weight: bold;
+    color: #0f5c63;
+    border-bottom: 1px solid #dde5e7;
+    padding-bottom: 0.25em;
+}
+
+.code {
+    margin: 0 0 0.5em 0;
+    padding: 0.45em 0.6em;
+    background: #eef3f4;
+    border-left: 3px solid #0f5c63;
+    border-radius: 3px;
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    font-size: clamp(0.33em, 2.7vw, 0.92em);
+    line-height: 1.6;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.code_last {
+    margin-bottom: 0;
+}
+
+.na {
+    margin: 0;
+    padding: 0.45em 0.6em;
+    background: #fbeeee;
+    border-left: 3px solid #9b2c2c;
+    border-radius: 3px;
+    color: #7d2222;
+    font-size: 0.9em;
+}
+
+.note {
+    margin: 0.4em 0 0 0;
+    font-size: 0.85em;
+    line-height: 1.7;
+}
+
+.term {
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    font-size: 0.94em;
+}
+
+.svg_head {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 17px;
+    font-weight: bold;
+    fill: #14181d;
+}
+
+.svg_title {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    fill: #0f5c63;
+}
+
+.svg_label {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 12px;
+    fill: #14181d;
+}
+
+.svg_note {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 12px;
+    fill: #3c4a4d;
+}
+
+.svg_code {
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    font-size: 12.5px;
+    fill: #14181d;
+}
+
+.svg_tree {
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    font-size: 13px;
+    fill: #14181d;
+}
+
+.svg_ok {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 12px;
+    fill: #14602c;
+}
+
+.svg_ng {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 12px;
+    fill: #9b2c2c;
+}
+
+.figure_in_chapter {
+    margin: 0 0 1.2em 0;
+}
+
+.chip_legend {
+    display: inline-block;
+    padding: 0 0.35em;
+    border: 1.8px solid #14602c;
+    border-radius: 3px;
+    background: #d6ecdd;
+    font-size: 0.9em;
+}
+
+.svg_panel {
+    fill: #ffffff;
+    stroke: #0f5c63;
+    stroke-width: 1.4;
+}
+
+.svg_rootbox {
+    fill: #eef3f4;
+    stroke: #0f5c63;
+    stroke-width: 1.4;
+}
+
+.svg_dirbox {
+    fill: #ffffff;
+    stroke: #0f5c63;
+    stroke-width: 1.2;
+}
+
+.svg_subdirbox {
+    fill: #f7f9fa;
+    stroke: #5f8b90;
+    stroke-width: 1.2;
+    stroke-dasharray: 4 3;
+}
+
+.svg_chip {
+    fill: #ffffff;
+    stroke: #7c8b8e;
+    stroke-width: 1;
+}
+
+.svg_chip_hit {
+    fill: #d6ecdd;
+    stroke: #14602c;
+    stroke-width: 1.8;
+}
+
+.svg_dirbox_excluded {
+    fill: #fbeeee;
+    stroke: #9b2c2c;
+    stroke-width: 1.2;
+    stroke-dasharray: 5 3;
+}
+
+.svg_dirname_excluded {
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    font-size: 14px;
+    font-weight: bold;
+    fill: #9b2c2c;
+}
+
+.svg_chip_gz {
+    fill: #f5ecd8;
+    stroke: #8a6d1f;
+    stroke-width: 1;
+}
+
+.svg_dirname {
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    font-size: 14px;
+    font-weight: bold;
+    fill: #0f5c63;
+}
+
+.svg_chiptext {
+    font-family: Iosevka, "Iosevka Term", "DejaVu Sans Mono", monospace;
+    font-size: 12.5px;
+    fill: #14181d;
+}
+
+.svg_codebox {
+    fill: #eef3f4;
+    stroke: #c3ced1;
+    stroke-width: 1;
+}
+
+.svg_resultbox {
+    fill: #e7f1ec;
+    stroke: #7fae95;
+    stroke-width: 1;
+}
+
+.svg_arrow {
+    stroke: #0f5c63;
+    stroke-width: 1.6;
+    fill: none;
+}
+
+.svg_marker {
+    fill: #0f5c63;
+}
+</style>
+</head>
+<body class="page">
+<div class="container">
+
+<h1 class="doc_title">grep の検索対象の指定方法</h1>
+
+<nav class="toc">
+<p class="toc_title">目次</p>
+<ul class="toc_list">
+    <li class="toc_group">
+        <a class="toc_group_link" href="#group1">glob パターンの記号</a>
+        <ul class="toc_sublist">
+            <li class="toc_item"><a class="toc_link" href="#chapter1">1. 使える記号の一覧</a></li>
+        </ul>
+    </li>
+    <li class="toc_group">
+        <a class="toc_group_link" href="#group2">対象を選ぶ</a>
+        <ul class="toc_sublist">
+            <li class="toc_item"><a class="toc_link" href="#chapter2">2. 拡張子で絞る</a></li>
+            <li class="toc_item"><a class="toc_link" href="#chapter3">3. ベース名のパターンで絞る</a></li>
+            <li class="toc_item"><a class="toc_link" href="#chapter4">4. パス全体のパターンで絞る</a></li>
+            <li class="toc_item"><a class="toc_link" href="#chapter5">5. フォルダー名のパターンで絞る</a></li>
+            <li class="toc_item"><a class="toc_link" href="#chapter6">6. 複数の条件のどれかに一致させる</a></li>
+        </ul>
+    </li>
+    <li class="toc_group">
+        <a class="toc_group_link" href="#group3">対象から除く</a>
+        <ul class="toc_sublist">
+            <li class="toc_item"><a class="toc_link" href="#chapter7">7. ファイルを除外する</a></li>
+            <li class="toc_item"><a class="toc_link" href="#chapter8">8. ディレクトリを除外する</a></li>
+            <li class="toc_item"><a class="toc_link" href="#chapter9">9. 除外条件をファイルから読む</a></li>
+        </ul>
+    </li>
+    <li class="toc_group">
+        <a class="toc_group_link" href="#group4">たどる範囲と展開の結果</a>
+        <ul class="toc_sublist">
+            <li class="toc_item"><a class="toc_link" href="#chapter10">10. 再帰的にたどる</a></li>
+            <li class="toc_item"><a class="toc_link" href="#chapter11">11. 先頭が点のファイルを対象にする</a></li>
+            <li class="toc_item"><a class="toc_link" href="#chapter12">12. 引数が展開されなかったときの動き</a></li>
+        </ul>
+    </li>
+    <li class="toc_group">
+        <a class="toc_group_link" href="#group5">圧縮ファイルを扱う</a>
+        <ul class="toc_sublist">
+            <li class="toc_item"><a class="toc_link" href="#chapter13">13. 圧縮ファイルの中を検索する</a></li>
+            <li class="toc_item"><a class="toc_link" href="#chapter14">14. 非圧縮のファイルと混ぜて検索する</a></li>
+        </ul>
+    </li>
+    <li class="toc_group">
+        <a class="toc_group_link" href="#group6">補足</a>
+        <ul class="toc_sublist">
+            <li class="toc_item"><a class="toc_link" href="#chapter15">15. 検索対象が決まる 2 つの経路</a></li>
+        </ul>
+    </li>
+</ul>
+</nav>
+<h2 class="group_title" id="group1">glob パターンの記号</h2>
+
+<section class="chapter" id="chapter1">
+<h3 class="chapter_title">1. 使える記号の一覧</h3>
+<p class="text">glob は正規表現ではなく fnmatch による照合で、記号は次の 7 種類だけです。正規表現の + や {n} のような繰り返しの指定はなく、. も普通の文字です。シェルのパス名展開、grep の --include、find の -name は、いずれもこの記号を解釈します。</p>
+<div class="table_wrap">
+<table class="table">
+<thead class="table_head">
+<tr>
+<th class="table_head_cell">記号</th>
+<th class="table_head_cell">意味</th>
+<th class="table_head_cell">例</th>
+<th class="table_head_cell">例に一致する名前</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="table_cell"><span class="table_code">*</span></td>
+<td class="table_cell">0 文字以上の任意の文字列</td>
+<td class="table_cell"><span class="table_code">*.c</span></td>
+<td class="table_cell">a.c、b.c、t1.c</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">?</span></td>
+<td class="table_cell">任意の 1 文字</td>
+<td class="table_cell"><span class="table_code">?.c</span></td>
+<td class="table_cell">a.c、b.c、x.c</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">[abc]</span></td>
+<td class="table_cell">列挙した中の 1 文字</td>
+<td class="table_cell"><span class="table_code">[ab].c</span></td>
+<td class="table_cell">a.c、b.c</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">[a-z]</span></td>
+<td class="table_cell">範囲の中の 1 文字</td>
+<td class="table_cell"><span class="table_code">file[0-9].log</span></td>
+<td class="table_cell">file1.log、file2.log</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">[!abc]</span> <span class="table_code">[^abc]</span></td>
+<td class="table_cell">列挙に無い 1 文字</td>
+<td class="table_cell"><span class="table_code">file[!0-9].log</span></td>
+<td class="table_cell">fileX.log</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">[[:digit:]]</span></td>
+<td class="table_cell">文字種。alpha、digit、alnum、lower、upper、space、punct、xdigit などが使える</td>
+<td class="table_cell"><span class="table_code">file[[:digit:]].log</span></td>
+<td class="table_cell">file1.log、file2.log</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">\</span></td>
+<td class="table_cell">次の 1 文字を記号ではなく文字として扱う</td>
+<td class="table_cell"><span class="table_code">foo\[1\].txt</span></td>
+<td class="table_cell">foo[1].txt</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip_hit" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip_hit" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip_hit" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">grep -r --include='?.c' の対象。ベース名が 1 文字と .c のものだけが残る。各章の図はこのフォルダー構成が共通で、その章の指定で検索対象になるファイルを <span class="chip_legend">塗った枠</span> で示す。</p>
+</div>
+<p class="text">次の 3 つは glob そのものの記号ではなく、シェルの設定や別の展開の機能です。使える場所が限られます。</p>
+<div class="table_wrap">
+<table class="table">
+<thead class="table_head">
+<tr>
+<th class="table_head_cell">記号</th>
+<th class="table_head_cell">意味</th>
+<th class="table_head_cell">例</th>
+<th class="table_head_cell">例に一致する名前</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="table_cell"><span class="table_code">**</span></td>
+<td class="table_cell">globstar を設定したシェルでだけ、ディレクトリをまたいで再帰する</td>
+<td class="table_cell"><span class="table_code">src/**/*.c</span></td>
+<td class="table_cell">src/a.c、src/sub/b.c</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">{c,h}</span></td>
+<td class="table_cell">glob ではなくブレース展開。シェルが引数そのものを増やす</td>
+<td class="table_cell"><span class="table_code">*.{c,h}</span></td>
+<td class="table_cell">a.c、a.h</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">!( )</span> <span class="table_code">@( )</span> <span class="table_code">+( )</span> <span class="table_code">*( )</span> <span class="table_code">?( )</span></td>
+<td class="table_cell">extglob を設定したシェルでだけ使える拡張。否定や繰り返しを表す</td>
+<td class="table_cell"><span class="table_code">!(*_test).c</span></td>
+<td class="table_cell">名前が _test.c で終わらない .c</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="text">同じ記号でも、照合する範囲と / の扱いが場所ごとに違います。</p>
+<div class="table_wrap">
+<table class="table">
+<thead class="table_head">
+<tr>
+<th class="table_head_cell">記号</th>
+<th class="table_head_cell">シェルの展開</th>
+<th class="table_head_cell">grep の --include</th>
+<th class="table_head_cell">find の -name</th>
+<th class="table_head_cell">find の -path</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="table_cell">照合する範囲</td>
+<td class="table_cell">パスを / で区切った各要素</td>
+<td class="table_cell">ベース名だけ</td>
+<td class="table_cell">ベース名だけ</td>
+<td class="table_cell">パス全体</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">*</span> と <span class="table_code">/</span></td>
+<td class="table_cell">またがない</td>
+<td class="table_cell">ベース名が対象なので関係しない</td>
+<td class="table_cell">ベース名が対象なので関係しない</td>
+<td class="table_cell">またぐ</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">**</span></td>
+<td class="table_cell">globstar を設定したときだけ再帰</td>
+<td class="table_cell">使えない</td>
+<td class="table_cell">使えない</td>
+<td class="table_cell"><span class="table_code">*</span> と同じ扱い</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">{ }</span></td>
+<td class="table_cell">シェルが展開する</td>
+<td class="table_cell">引用符の外ならシェルが展開した結果を受け取る</td>
+<td class="table_cell">引用符の外ならシェルが展開した結果を受け取る</td>
+<td class="table_cell">同じ</td>
+</tr>
+<tr>
+<td class="table_cell"><span class="table_code">!( )</span></td>
+<td class="table_cell">extglob を設定したときだけ</td>
+<td class="table_cell">使えない</td>
+<td class="table_cell">使えない</td>
+<td class="table_cell">使えない</td>
+</tr>
+<tr>
+<td class="table_cell">先頭の点</td>
+<td class="table_cell">パターンに点を書かないと一致しない</td>
+<td class="table_cell">普通の文字として一致する</td>
+<td class="table_cell">普通の文字として一致する</td>
+<td class="table_cell">普通の文字として一致する</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="note">rg の -g は .gitignore と同じ形式で、* ? [ ] ** { } が使えます。* は / をまたがず、** がディレクトリをまたぐ役目を持ちます。</p>
+</section>
+
+<h2 class="group_title" id="group2">対象を選ぶ</h2>
+
+<section class="chapter" id="chapter2">
+<h3 class="chapter_title">2. 拡張子で絞る</h3>
+<p class="text">grep は各ファイルのベース名を fnmatch で照合するため、拡張子のパターンがそのまま使えます。zgrep は照合機能を持たず、シェルが展開した結果を 1 個ずつ受け取るだけです。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip_hit" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip_hit" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip_hit" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip_hit" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip_hit" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">grep -r --include='*.c' の対象。ベース名が *.c に一致するものだけが残る。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <pre class="code code_last">grep -r  --include='*.c'  "__Pattern__"  .</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">zgrep -n  "__Pattern__"  *.c.gz  */*.c.gz  */*/*.c.gz</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar
+zgrep -n  "__Pattern__"  **/*.c.gz
+shopt -u globstar  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  -name '*.c.gz'  -exec zgrep -n  "__Pattern__"  {} +</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg -g '*.c'  "__Pattern__"</pre>
+    </div>
+</div>
+</section>
+
+<section class="chapter" id="chapter3">
+<h3 class="chapter_title">3. ベース名のパターンで絞る</h3>
+<p class="text">fnmatch もシェルの展開も同じ記号を解釈するので、<span class="term">?</span> や <span class="term">[ ]</span> による 1 文字単位の指定はどちらでも同じ書き方になります。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip_hit" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip_hit" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">grep -r --include='file[0-9].log' の対象。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <pre class="code">grep -r  --include='[Mm]akefile'  "__Pattern__"  .</pre>
+        <pre class="code code_last">grep -r  --include='file[0-9].log'  "__Pattern__"  .</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">zgrep -n  "__Pattern__"  [Mm]akefile  */[Mm]akefile  */*/[Mm]akefile</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar
+zgrep -n  "__Pattern__"  **/[Mm]akefile
+shopt -u globstar  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  -name '[Mm]akefile'  -exec zgrep -n  "__Pattern__"  {} +</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg -g '[Mm]akefile'  "__Pattern__"</pre>
+    </div>
+</div>
+<p class="note">否定は <span class="term">[!0-9]</span> または <span class="term">[^0-9]</span>、文字種は <span class="term">[[:digit:]]</span> のように書きます。</p>
+</section>
+
+<section class="chapter" id="chapter4">
+<h3 class="chapter_title">4. パス全体のパターンで絞る</h3>
+<p class="text">grep が照合するのは最後の <span class="term">/</span> より右だけなので、<span class="term">--include='src/*.c'</span> はどのファイルにも一致しません。パスで絞るなら、シェルの展開か find の -path か rg の glob を使います。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip_hit" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip_hit" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">シェルが src/**/*.c を展開したときの対象。test と .git は src の下にないので入らない。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <p class="na">不可 (ベース名しか照合しない)</p>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">zgrep -n  "__Pattern__"  src/*.gz  src/*/*.gz  src/*/*/*.gz</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar
+zgrep -n  "__Pattern__"  src/**/*.gz
+shopt -u globstar  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  -path './src/*/*.gz'  -exec zgrep -n  "__Pattern__"  {} +</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg -g 'src/**/*.c'  "__Pattern__"</pre>
+    </div>
+</div>
+</section>
+
+<section class="chapter" id="chapter5">
+<h3 class="chapter_title">5. フォルダー名のパターンで絞る</h3>
+<p class="text">grep には --include-dir に相当するオプションがなく、ディレクトリ名で指定できるのは、開始ディレクトリとして渡す引数と、たどらない名前を表す --exclude-dir だけです。ディレクトリ名のパターンは、シェルに展開させて開始ディレクトリの列にするか、find の -path に書きます。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip_hit" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip_hit" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip_hit" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip_hit" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip_hit" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip_hit" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">名前が s から始まるディレクトリを開始ディレクトリにしたときの対象。src と、その中の sub がたどられる。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <pre class="code">grep -r  "__Pattern__"  s*/  */s*/</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar
+grep -r  "__Pattern__"  **/s*/
+shopt -u globstar  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">zgrep -n  "__Pattern__"  s*/*.gz  */s*/*.gz</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar
+zgrep -n  "__Pattern__"  **/s*/*.gz
+shopt -u globstar  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  -path '*/s*/*'  -name '*.gz'  -exec zgrep -n  "__Pattern__"  {} +</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg -g '**/s*/**'  "__Pattern__"</pre>
+    </div>
+</div>
+<p class="note">-path はパス全体を照合し、その中の * は / をまたぐため、ディレクトリ名のパターンは */ と /* ではさみます。開始ディレクトリの列に src/ と src/sub/ のような入れ子が両方入ると、grep -r は src/sub/ の中を 2 回検索し、同じ行が 2 度出力されます。除外側の --exclude-dir にもパターンが使えます (--exclude-dir='*_backup')。</p>
+</section>
+
+<section class="chapter" id="chapter6">
+<h3 class="chapter_title">6. 複数の条件のどれかに一致させる</h3>
+<p class="text">grep の --include は指定するたびに候補が足されます。<span class="term">{ }</span> はシェルのブレース展開なので、bash で実行したときだけ複数のオプションに分かれます。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip_hit" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip_hit" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip_hit" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip_hit" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip_hit" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip_hit" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">grep -r --include='*.{c,h}' の対象。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <pre class="code">grep -r  --include='*.c'  --include='*.h'  "__Pattern__"  .</pre>
+        <pre class="code code_last">grep -r  --include='*.{c,h}'  "__Pattern__"  .</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">zgrep -n  "__Pattern__"  *.{c,h}.gz  */*.{c,h}.gz  */*/*.{c,h}.gz</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar
+zgrep -n  "__Pattern__"  **/*.{c,h}.gz
+shopt -u globstar  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  \( -name '*.c'  -o  -name '*.h' \)  -exec zgrep -n  "__Pattern__"  {} +</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg -g '*.c'  -g '*.h'  "__Pattern__"</pre>
+    </div>
+</div>
+</section>
+
+<h2 class="group_title" id="group3">対象から除く</h2>
+
+<section class="chapter" id="chapter7">
+<h3 class="chapter_title">7. ファイルを除外する</h3>
+<p class="text">grep は --include で選んだ集合に --exclude を後から適用します。シェル側で除外するには、拡張 glob の否定を使います。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip_hit" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip_hit" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip_hit" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip_hit" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip_hit" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip_hit" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip_hit" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip_hit" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip_hit" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip_hit" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">grep -r --exclude='*.log' の対象。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <pre class="code code_last">grep -r  --include='*.c'  --exclude='*_test.c'  "__Pattern__"  .</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">find .  -name '*.c'  -not -name '*_test.c'  -print0  |  xargs -0 zgrep -n  "__Pattern__"</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar extglob
+zgrep -n  "__Pattern__"  **/!(*_test).c
+shopt -u globstar extglob  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  -name '*.c'  -not -name '*_test.c'  -exec zgrep -n  "__Pattern__"  {} +</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg -g '*.c'  -g '!*_test.c'  "__Pattern__"</pre>
+    </div>
+</div>
+</section>
+
+<section class="chapter" id="chapter8">
+<h3 class="chapter_title">8. ディレクトリを除外する</h3>
+<p class="text">--exclude-dir もベース名で照合するため、<span class="term">--exclude-dir='./.git'</span> は効きません。また <span class="term">--exclude-dir='.*'</span> は開始ディレクトリ <span class="term">.</span> 自身にも一致し、結果が空になります。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox_excluded" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname_excluded" x="32" y="56">.git/</text>
+    <rect class="svg_chip" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <text class="svg_ng" x="180" y="56">除外してたどらない</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip_hit" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip_hit" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip_hit" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip_hit" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">grep -r --include='*.c' --exclude-dir='.git' の対象。.git はたどらないので x.c は読まれない。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <pre class="code code_last">grep -r  --include='*.c'  --exclude-dir='.git'  "__Pattern__"  .</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <p class="na">不可 (option not supported)</p>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  -name '.git'  -prune  -o  -name '*.gz'  -print0  |  xargs -0 zgrep -n  "__Pattern__"</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg -g '!build/'  "__Pattern__"</pre>
+    </div>
+</div>
+<p class="note">rg は既定で .gitignore に従い、.git ディレクトリもたどりません。</p>
+</section>
+
+<section class="chapter" id="chapter9">
+<h3 class="chapter_title">9. 除外条件をファイルから読む</h3>
+<p class="text">grep と rg は除外パターンの一覧をファイルから読み込めます。find には相当する機能がないため、ファイル一覧を作ってから grep -v で削ります。</p>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <pre class="code code_last">grep -r  --exclude-from=__ExcludeFile__  "__Pattern__"  .</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <p class="na">不可 (option not supported)</p>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  -name '*.gz'  |  grep -v -f  __ExcludeFile__  |  xargs zgrep -n  "__Pattern__"</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg --ignore-file=__ExcludeFile__  "__Pattern__"</pre>
+    </div>
+</div>
+</section>
+
+<h2 class="group_title" id="group4">たどる範囲と展開の結果</h2>
+
+<section class="chapter" id="chapter10">
+<h3 class="chapter_title">10. 再帰的にたどる</h3>
+<p class="text">zgrep は 1 個ずつファイルを展開して grep に渡す作りなので、ディレクトリをたどる処理を持ちません。再帰はシェルか find が担当します。名前で絞らなければ、たどり着いたファイルがすべて対象になります。</p>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <pre class="code code_last">grep -r  "__Pattern__"  .</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">zgrep -n  "__Pattern__"  *.gz  */*.gz  */*/*.gz</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar
+zgrep -n  "__Pattern__"  **/*.gz
+shopt -u globstar  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  -maxdepth 2  -name '*.gz'  -exec zgrep -n  "__Pattern__"  {} +</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg  "__Pattern__"</pre>
+    </div>
+</div>
+<p class="note">grep の -R はシンボリック リンクもたどります。rg は引数を省略すると現在のディレクトリを再帰します。</p>
+</section>
+
+<section class="chapter" id="chapter11">
+<h3 class="chapter_title">11. 先頭が点のファイルを対象にする</h3>
+<p class="text">grep の照合はファイル名の文字列比較なので、<span class="term">--include='*.c'</span> は <span class="term">.hidden.c</span> にも一致します。一方シェルのパス名展開は、先頭の点を明示しない限り選びません。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip_hit" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip_hit" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip_hit" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">シェルの **/*.c の対象。点で始まる .hidden.c と .git の中身は選ばれない。dotglob を設定すると加わる。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <p class="note">既定で対象になる</p>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">zgrep -n  "__Pattern__"  .*.gz  *.gz  */.*.gz  */*.gz</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar dotglob
+zgrep -n  "__Pattern__"  **/*.gz
+shopt -u globstar dotglob  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <p class="note">既定で対象になる</p>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg --hidden  "__Pattern__"</pre>
+    </div>
+</div>
+</section>
+
+<section class="chapter" id="chapter12">
+<h3 class="chapter_title">12. 引数が展開されなかったときの動き</h3>
+<p class="text">シェルのパス名展開は、一致するファイルが 1 個もないとパターンの文字列をそのまま引数として残します。その結果、存在しないファイル名として grep に渡ります。</p>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">既定の動き</p>
+        <pre class="code code_last">zgrep -n  "__Pattern__"  *.gz
+zgrep: *.gz: No such file or directory</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">引数ごと消す</p>
+        <pre class="code code_last">shopt -s nullglob
+zgrep -n  "__Pattern__"  *.gz  #// 一致が 0 件のときに引数を消すには nullglob が必須
+shopt -u nullglob  #// 設定を戻す</pre>
+    </div>
+</div>
+<p class="note">nullglob を設定すると引数が 1 個も残らないため、zgrep は標準入力を読み始めます。find を使う書き方には、この問題がありません。shopt を使わずに深さを並べる書き方 (*.gz */*.gz) でも同じで、一致が 0 件だった深さのパターンだけが引数に残ります。</p>
+</section>
+
+<h2 class="group_title" id="group5">圧縮ファイルを扱う</h2>
+
+<section class="chapter" id="chapter13">
+<h3 class="chapter_title">13. 圧縮ファイルの中を検索する</h3>
+<p class="text">zgrep は各ファイルを gzip -cdfq に通し、その出力をパイプで grep に渡します。grep 単体で読むなら、同じ展開を自分で書きます。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip_hit" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip_hit" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">zgrep -n "__Pattern__" **/*.gz の対象。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <pre class="code code_last">gzip -cdfq  __File__  |  grep -n  "__Pattern__"</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">zgrep -n  "__Pattern__"  *.gz  */*.gz  */*/*.gz</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar
+zgrep -n  "__Pattern__"  **/*.gz
+shopt -u globstar  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  -name '*.gz'  -exec zgrep -n  "__Pattern__"  {} +</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg -z  "__Pattern__"</pre>
+    </div>
+</div>
+<p class="note">xz は xzgrep、bzip2 は bzgrep、zstd は zstdgrep で、いずれも zgrep と同じ作りのラッパーです。</p>
+</section>
+
+<section class="chapter" id="chapter14">
+<h3 class="chapter_title">14. 非圧縮のファイルと混ぜて検索する</h3>
+<p class="text">zgrep が使う gzip の -f オプションは、圧縮されていない入力をそのまま出力に流します。そのため圧縮と非圧縮を同じ引数の列に混ぜられます。</p>
+<div class="figure figure_in_chapter">
+<svg class="figure_image" viewBox="0 0 600 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="対象になるファイルを示したフォルダー構成の図">
+    <rect class="svg_rootbox" x="6" y="8" width="588" height="214" rx="8"></rect>
+    <text class="svg_dirname" x="20" y="28">.</text>
+    <rect class="svg_dirbox" x="20" y="36" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="56">.git/</text>
+    <rect class="svg_chip" x="110" y="40" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="56">x.c</text>
+    <rect class="svg_dirbox" x="20" y="72" width="562" height="68" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="92">src/</text>
+    <rect class="svg_chip_hit" x="110" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="92">a.c</text>
+    <rect class="svg_chip" x="155" y="76" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="162" y="92">a.h</text>
+    <rect class="svg_chip_hit" x="200" y="76" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="207" y="92">a.c.gz</text>
+    <rect class="svg_subdirbox" x="44" y="104" width="530" height="32" rx="6"></rect>
+    <text class="svg_dirname" x="56" y="124">sub/</text>
+    <rect class="svg_chip_hit" x="124" y="109" width="37" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="131" y="125">b.c</text>
+    <rect class="svg_chip" x="169" y="109" width="52" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="176" y="125">b.txt</text>
+    <rect class="svg_chip_hit" x="229" y="109" width="60" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="236" y="125">b.c.gz</text>
+    <rect class="svg_dirbox" x="20" y="146" width="562" height="30" rx="6"></rect>
+    <text class="svg_dirname" x="32" y="166">test/</text>
+    <rect class="svg_chip_hit" x="110" y="150" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="117" y="166">t1.c</text>
+    <text class="svg_note" x="20" y="205">直下</text>
+    <rect class="svg_chip" x="64" y="190" width="44" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="71" y="206">a.md</text>
+    <rect class="svg_chip" x="116" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="123" y="206">file1.log</text>
+    <rect class="svg_chip" x="206" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="213" y="206">file2.log</text>
+    <rect class="svg_chip" x="296" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="303" y="206">fileX.log</text>
+    <rect class="svg_chip" x="386" y="190" width="82" height="22" rx="4"></rect>
+    <text class="svg_chiptext" x="393" y="206">.hidden.c</text>
+</svg>
+<p class="figure_caption">zgrep -n "__Pattern__" **/*.c **/*.c.gz の対象。シェルの展開なので点で始まる名前は入らない。</p>
+</div>
+<div class="cards">
+    <div class="card">
+        <p class="card_head">grep</p>
+        <p class="na">不可 (圧縮側を読めない)</p>
+    </div>
+    <div class="card">
+        <p class="card_head">zgrep</p>
+        <pre class="code">zgrep -n  "__Pattern__"  *.log  */*.log  *.log.*.gz  */*.log.*.gz</pre>
+        <p class="note">shopt を使う場合</p>
+        <pre class="code code_last">shopt -s globstar
+zgrep -n  "__Pattern__"  **/*.log  **/*.log.*.gz
+shopt -u globstar  #// 設定を戻す</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">find と zgrep</p>
+        <pre class="code code_last">find .  \( -name '*.log'  -o  -name '*.log.*.gz' \)  -exec zgrep -n  "__Pattern__"  {} +</pre>
+    </div>
+    <div class="card">
+        <p class="card_head">rg</p>
+        <pre class="code code_last">rg -z  "__Pattern__"</pre>
+    </div>
+</div>
+</section>
+
+<h2 class="group_title" id="group6">補足</h2>
+
+<section class="chapter" id="chapter15">
+<h3 class="chapter_title">15. 検索対象が決まる 2 つの経路</h3>
+<p class="text">ここまでの指定は、シェルがファイル名の列を作って渡す経路と、コマンドが自分でディレクトリをたどってベース名を照合する経路のどちらかに入ります。</p>
+<div class="figure">
+<svg class="figure_image" viewBox="0 0 600 726" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="検索対象が決まる 2 つの経路の図">
+    <defs>
+        <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path class="svg_marker" d="M 0 0 L 6 3 L 0 6 z"></path>
+        </marker>
+    </defs>
+
+    <text class="svg_head" x="10" y="26">検索対象が決まる 2 つの経路</text>
+
+    <rect class="svg_panel" x="10" y="44" width="580" height="196" rx="7"></rect>
+    <text class="svg_title" x="26" y="70">経路 1: シェルのパス名展開</text>
+    <rect class="svg_codebox" x="26" y="82" width="548" height="30" rx="4"></rect>
+    <text class="svg_code" x="36" y="102">grep -n  "__Pattern__"  src/**/*.c</text>
+    <path class="svg_arrow" d="M 300 116 L 300 138" marker-end="url(#arrowHead)"></path>
+    <text class="svg_label" x="312" y="133">シェルが展開してファイル名の列にする</text>
+    <rect class="svg_resultbox" x="26" y="144" width="548" height="38" rx="4"></rect>
+    <text class="svg_code" x="36" y="168">src/a.c    src/sub/b.c</text>
+    <text class="svg_note" x="26" y="203">「*」は「/」をまたがない。再帰には「**」と shopt -s globstar が要る</text>
+    <text class="svg_note" x="26" y="225">先頭が「.」のファイルは既定で選ばれない</text>
+
+    <rect class="svg_panel" x="10" y="254" width="580" height="306" rx="7"></rect>
+    <text class="svg_title" x="26" y="280">経路 2: コマンド自身がベース名で絞り込む</text>
+    <rect class="svg_codebox" x="26" y="292" width="548" height="30" rx="4"></rect>
+    <text class="svg_code" x="36" y="312">grep -r  --include='*.c'  --exclude-dir='.git'  "__Pattern__"  .</text>
+
+    <text class="svg_tree" x="30" y="346">.</text>
+    <text class="svg_note" x="180" y="346">開始ディレクトリ (引数)</text>
+    <text class="svg_tree" x="30" y="372">├ .git/</text>
+    <text class="svg_ng" x="180" y="372">除外 ─ --exclude-dir がベース名 .git と一致</text>
+    <text class="svg_tree" x="30" y="398">├ src/</text>
+    <text class="svg_note" x="180" y="398">たどる</text>
+    <text class="svg_tree" x="30" y="424">│ ├ a.c</text>
+    <text class="svg_ok" x="180" y="424">対象 ─ --include の *.c と一致</text>
+    <text class="svg_tree" x="30" y="450">│ ├ a.h</text>
+    <text class="svg_ng" x="180" y="450">除外 ─ --include に一致しない</text>
+    <text class="svg_tree" x="30" y="476">│ └ sub/b.c</text>
+    <text class="svg_ok" x="180" y="476">対象 ─ --include の *.c と一致</text>
+    <text class="svg_tree" x="30" y="502">└ a.md</text>
+    <text class="svg_ng" x="180" y="502">除外 ─ --include に一致しない</text>
+    <text class="svg_note" x="26" y="536">照合するのはベース名だけ。--include='src/*.c' はどれにも一致しない</text>
+
+    <rect class="svg_panel" x="10" y="574" width="580" height="138" rx="7"></rect>
+    <text class="svg_title" x="26" y="600">zgrep には経路 2 がない</text>
+    <text class="svg_note" x="26" y="624">--include / --exclude / --exclude-dir / -r は option not supported で停止する</text>
+    <text class="svg_note" x="26" y="646">経路 1 のシェル glob か、find の -name と -prune で代用する</text>
+    <rect class="svg_codebox" x="26" y="658" width="548" height="30" rx="4"></rect>
+    <text class="svg_code" x="36" y="678">find .  -name '*.gz'  -exec zgrep -l  "__Pattern__"  {} +</text>
+</svg>
+<p class="figure_caption">経路 1 はシェルがファイル名の列を作って渡す。経路 2 はコマンドが自分でディレクトリをたどり、ベース名を照合する。</p>
+</div>
+
+</section>
+
+</div>
+</body>
+</html>

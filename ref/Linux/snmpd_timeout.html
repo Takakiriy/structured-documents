@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=0.5">
+<title>snmpd タイムアウト調査のまとめ</title>
+<style>
+.page {
+    margin: 0;
+    padding: 40px 32px 96px 32px;
+    background: #e8edf2;
+    color: #101b28;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    font-size: 25px;
+    font-weight: 600;
+    line-height: 1.85;
+    letter-spacing: 0.01em;
+}
+
+.doc-title {
+    margin: 0 0 8px 0;
+    font-size: 54px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+
+.doc-lead {
+    margin: 0 0 20px 0;
+    padding: 0 0 28px 0;
+    border-bottom: 6px solid #101b28;
+    font-size: 27px;
+    font-weight: 600;
+    color: #46586b;
+}
+
+.chapter {
+    margin: 56px 0 0 0;
+    padding: 26px 0 0 0;
+    border-top: 3px solid #b9c6d3;
+}
+
+.chapter-mark {
+    display: inline-block;
+    margin: 0 0 10px 0;
+    padding: 6px 20px;
+    background: #101b28;
+    color: #e8edf2;
+    font-size: 23px;
+    font-weight: 800;
+    border-radius: 4px;
+}
+
+.chapter-title {
+    margin: 0 0 22px 0;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.text {
+    margin: 0 0 22px 0;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.strong {
+    font-weight: 800;
+    color: #0f6d72;
+}
+
+.alert {
+    font-weight: 800;
+    color: #a8324a;
+}
+
+.figure {
+    margin: 0 0 26px 0;
+    padding: 20px;
+    background: #f6f9fb;
+    border: 3px solid #b9c6d3;
+    border-radius: 10px;
+}
+
+.figure-image {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.figure-caption {
+    margin: 14px 0 0 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #46586b;
+}
+
+.scroll {
+    overflow-x: auto;
+    margin: 0 0 26px 0;
+    -webkit-overflow-scrolling: touch;
+}
+
+.pair {
+    display: flex;
+    gap: 22px;
+    min-width: 900px;
+}
+
+.pair-item {
+    flex: 1;
+    padding: 22px 24px;
+    background: #f6f9fb;
+    border: 3px solid #b9c6d3;
+    border-radius: 10px;
+}
+
+.pair-item-ruled {
+    flex: 1;
+    padding: 22px 24px;
+    background: #f6f9fb;
+    border: 3px solid #a8324a;
+    border-radius: 10px;
+}
+
+.pair-head {
+    margin: 0 0 12px 0;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+.pair-body {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.75;
+}
+
+.grid-table {
+    border-collapse: collapse;
+    min-width: 900px;
+    font-size: 23px;
+    font-weight: 600;
+}
+
+.grid-table th {
+    padding: 14px 18px;
+    background: #101b28;
+    color: #e8edf2;
+    font-weight: 800;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.grid-table td {
+    padding: 14px 18px;
+    background: #f6f9fb;
+    border-bottom: 2px solid #b9c6d3;
+    vertical-align: top;
+}
+
+.list {
+    margin: 0 0 22px 0;
+    padding: 0 0 0 32px;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.list-item {
+    margin: 0 0 12px 0;
+}
+
+.code {
+    margin: 0 0 26px 0;
+    padding: 22px 24px;
+    background: #101b28;
+    color: #dbe6ef;
+    border-radius: 10px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 21px;
+    font-weight: 600;
+    line-height: 1.7;
+    white-space: pre;
+}
+
+.callout {
+    margin: 0 0 26px 0;
+    padding: 22px 26px;
+    background: #fdf2f4;
+    border-left: 12px solid #a8324a;
+    border-radius: 0 10px 10px 0;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+.callout-teal {
+    margin: 0 0 26px 0;
+    padding: 22px 26px;
+    background: #eef7f7;
+    border-left: 12px solid #0f6d72;
+    border-radius: 0 10px 10px 0;
+    font-size: 25px;
+    font-weight: 700;
+}
+</style>
+</head>
+<body class="page">
+
+<h1 class="doc-title">snmpd がタイムアウトする原因の調査</h1>
+<p class="doc-lead">仮想マシン上の圧縮処理が動いている間だけ、監視サーバーからの問い合わせが返らなくなる。その原因と対策のまとめ。</p>
+
+<div class="chapter">
+<span class="chapter-mark">1章</span>
+<h2 class="chapter-title">起きていたこと</h2>
+
+<p class="text">圧縮処理を行う Go のプログラムが動いている間だけ、監視サーバーからの問い合わせが返らなくなる。プログラムが止まっている間は正常。</p>
+
+<p class="text">最も軽い問い合わせである稼働時間の取得すら返らない。この値はメモリ上にあり、ディスクにもファイルシステムにも触れないため、<span class="alert">処理が遅いのではなく、順番が回ってきていない</span>ことを示している。</p>
+</div>
+
+<div class="chapter">
+<span class="chapter-mark">2章</span>
+<h2 class="chapter-title">原因から外れたもの</h2>
+
+<p class="text">測定の結果、次の 2 つは原因ではないと確認できた。</p>
+
+<div class="scroll">
+<div class="pair">
+<div class="pair-item">
+<p class="pair-head">計算資源の不足</p>
+<p class="pair-body">実行待ちの平均は 0.63 と低く、アイドルが半分以上残っていた。仮想化基盤から取り上げられた時間もゼロ。走ろうと思えば走れる状態だった。</p>
+</div>
+<div class="pair-item">
+<p class="pair-head">応答しないファイルシステム</p>
+<p class="pair-body">全マウントポイントに対する情報取得を試したが、固まるものは一つも無かった。ネットワーク越しの共有領域も存在しない。</p>
+</div>
+</div>
+</div>
+
+<div class="callout">
+途中で採取した「保存領域の使用量」の列は、問い合わせの合言葉を打ち間違えていたため無効。合言葉が違うと相手は黙って捨てるので、遅いのか届いていないのか区別がつかなくなる。
+</div>
+</div>
+
+<div class="chapter">
+<span class="chapter-mark">3章</span>
+<h2 class="chapter-title">原因の仕組み</h2>
+
+<p class="text">設定ファイルに、ディレクトリを走査するコマンドを実行する記述があった。この種の記述に登録したコマンドは、<span class="strong">snmpd 自身が起動して、終わるまで待つ</span>。</p>
+
+<p class="text">snmpd の処理レーンは 1 本しかない。待っている間、次の問い合わせは受け取られず、受信用の待ち行列に溜まったままになる。</p>
+
+<div class="figure">
+<svg class="figure-image" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="処理レーンが1本しかないため、待ち行列が進まない様子">
+<rect x="0" y="0" width="1000" height="520" fill="#f6f9fb"/>
+
+<text x="34" y="46" font-family="sans-serif" font-size="30" font-weight="800" fill="#101b28">処理レーンは1本だけ</text>
+
+<rect x="34" y="80" width="272" height="330" rx="10" fill="#dfe7ee" stroke="#8fa2b4" stroke-width="3"/>
+<text x="54" y="120" font-family="sans-serif" font-size="25" font-weight="800" fill="#46586b">受信用の待ち行列</text>
+
+<rect x="56" y="146" width="228" height="62" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
+<text x="76" y="185" font-family="sans-serif" font-size="24" font-weight="700" fill="#101b28">稼働時間の要求</text>
+
+<rect x="56" y="224" width="228" height="62" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
+<text x="76" y="263" font-family="sans-serif" font-size="24" font-weight="700" fill="#101b28">使用量の要求</text>
+
+<rect x="56" y="302" width="228" height="62" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
+<text x="76" y="341" font-family="sans-serif" font-size="24" font-weight="700" fill="#101b28">稼働時間の要求</text>
+
+<text x="54" y="392" font-family="sans-serif" font-size="22" font-weight="700" fill="#a8324a">取り出されないまま</text>
+
+<path d="M318 200 L372 200" stroke="#a8324a" stroke-width="7" fill="none"/>
+<path d="M372 200 L354 188 L354 212 Z" fill="#a8324a"/>
+<text x="312" y="168" font-family="sans-serif" font-size="23" font-weight="800" fill="#a8324a">進めない</text>
+
+<rect x="390" y="118" width="300" height="140" rx="10" fill="#fdf2f4" stroke="#a8324a" stroke-width="5"/>
+<text x="414" y="168" font-family="sans-serif" font-size="26" font-weight="800" fill="#a8324a">snmpd の処理レーン</text>
+<text x="414" y="212" font-family="sans-serif" font-size="24" font-weight="700" fill="#101b28">子プロセスの終了を待機</text>
+
+<path d="M540 264 L540 322" stroke="#8fa2b4" stroke-width="6" fill="none"/>
+<path d="M540 322 L528 302 L552 302 Z" fill="#8fa2b4"/>
+
+<rect x="390" y="330" width="300" height="96" rx="10" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
+<text x="414" y="368" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">走査コマンド</text>
+<text x="414" y="404" font-family="sans-serif" font-size="23" font-weight="700" fill="#46586b">ディスクの応答を待つ</text>
+
+<path d="M702 378 L756 378" stroke="#8fa2b4" stroke-width="6" fill="none"/>
+<path d="M756 378 L738 366 L738 390 Z" fill="#8fa2b4"/>
+
+<rect x="770" y="318" width="196" height="120" rx="10" fill="#dfe7ee" stroke="#8fa2b4" stroke-width="3"/>
+<text x="800" y="368" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">ディスク</text>
+<text x="792" y="404" font-family="sans-serif" font-size="22" font-weight="700" fill="#46586b">要求が混雑</text>
+
+<text x="34" y="480" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">走査コマンドが終わるまで、待ち行列の先頭も動かない</text>
+</svg>
+<p class="figure-caption">軽い問い合わせでも遅くなるのは、処理が重いからではなく順番が来ないため。</p>
+</div>
+
+<p class="text">走査コマンド自体が計算資源をほとんど使わないため、実行待ちの平均は上がらない。ディスクの応答をひたすら待つだけだからだ。これが「余裕はあるのに返らない」という見た目になっていた。</p>
+</div>
+
+<div class="chapter">
+<span class="chapter-mark">4章</span>
+<h2 class="chapter-title">走査コマンドが遅くなる理由</h2>
+
+<p class="text">圧縮ライブラリは複数の並行処理で動く。計算資源が 4 つの環境で、実行単位は 21 まで増えていた。ディスクへの要求が同時に何本も飛ぶため、待ち行列が深くなる。</p>
+
+<p class="text">走査コマンドが出す要求は <span class="strong">1 本だけ</span>。それが十数本の後ろに並ばされ、応答が数倍に伸びる。</p>
+
+<div class="figure">
+<svg class="figure-image" viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圧縮処理の多数の要求の後ろに、走査コマンドの1本が並ぶ様子">
+<rect x="0" y="0" width="1000" height="430" fill="#f6f9fb"/>
+
+<text x="34" y="46" font-family="sans-serif" font-size="30" font-weight="800" fill="#101b28">ディスクの待ち行列での競合</text>
+
+<rect x="34" y="82" width="266" height="118" rx="10" fill="#dfe7ee" stroke="#8fa2b4" stroke-width="3"/>
+<text x="58" y="126" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">圧縮プログラム</text>
+<text x="58" y="164" font-family="sans-serif" font-size="23" font-weight="700" fill="#46586b">実行単位 21</text>
+
+<rect x="34" y="238" width="266" height="118" rx="10" fill="#fdf2f4" stroke="#a8324a" stroke-width="4"/>
+<text x="58" y="282" font-family="sans-serif" font-size="25" font-weight="800" fill="#a8324a">走査コマンド</text>
+<text x="58" y="320" font-family="sans-serif" font-size="23" font-weight="700" fill="#46586b">要求は 1 本</text>
+
+<path d="M312 140 L364 172" stroke="#8fa2b4" stroke-width="6" fill="none"/>
+<path d="M364 172 L342 168 L354 148 Z" fill="#8fa2b4"/>
+<path d="M312 296 L364 252" stroke="#a8324a" stroke-width="6" fill="none"/>
+<path d="M364 252 L342 258 L356 274 Z" fill="#a8324a"/>
+
+<rect x="374" y="150" width="428" height="130" rx="10" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
+<text x="396" y="134" font-family="sans-serif" font-size="24" font-weight="800" fill="#46586b">ディスクの待ち行列</text>
+
+<rect x="396" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
+<rect x="442" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
+<rect x="488" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
+<rect x="534" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
+<rect x="580" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
+<rect x="626" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
+<rect x="672" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
+<rect x="722" y="180" width="56" height="70" rx="5" fill="#a8324a"/>
+
+<text x="712" y="304" font-family="sans-serif" font-size="22" font-weight="800" fill="#a8324a">最後尾</text>
+
+<path d="M814 215 L866 215" stroke="#8fa2b4" stroke-width="6" fill="none"/>
+<path d="M866 215 L848 203 L848 227 Z" fill="#8fa2b4"/>
+
+<rect x="878" y="160" width="88" height="110" rx="10" fill="#dfe7ee" stroke="#8fa2b4" stroke-width="3"/>
+<text x="896" y="222" font-family="sans-serif" font-size="24" font-weight="800" fill="#101b28">装置</text>
+
+<text x="34" y="398" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">1 本しか出さない側が、いちばん待たされる</text>
+</svg>
+<p class="figure-caption">計算資源に余裕があっても、ディスクの待ち行列だけが深くなる。</p>
+</div>
+</div>
+
+<div class="chapter">
+<span class="chapter-mark">5章</span>
+<h2 class="chapter-title">確認に使った手順</h2>
+
+<p class="text">圧縮プログラムを動かしながら、別の画面で流す。</p>
+
+<pre class="code">C="__Community__"; P="$( pgrep -x snmpd )"
+T(){ { time -p snmpgetnext -v2c -c "$C" -t 20 -r 0 \
+  127.0.0.1 "$1" &gt;/dev/null 2&gt;&amp;1; } 2&gt;&amp;1 \
+  | awk '/real/{print $2}'; }
+for i in $( seq 20 ); do
+  echo "$( date +%T ) $( T .1.3.6.1.2.1.1.3 ) \
+$( pgrep -P $P -a | tr '\n' ' ' )"
+  sleep 5
+done</pre>
+
+<p class="text">子プロセスとして走査コマンドが表示されている行で応答時間が伸びていれば、原因は確定。</p>
+
+<p class="text">ディスクの待ち行列の深さも合わせて見る。</p>
+
+<pre class="code">iostat  -x  5  6</pre>
+
+<div class="callout-teal">
+最初の 1 セットは起動からの累積平均なので読み飛ばす。2 セット目以降が実測値。待ち行列の平均長が 1 を大きく超えていれば、並行数を絞る対策が効く。
+</div>
+</div>
+
+<div class="chapter">
+<span class="chapter-mark">6章</span>
+<h2 class="chapter-title">通信そのものを確かめる</h2>
+
+<p class="text">問い合わせが届いているのか、届いた上で返っていないのかは、通信を記録すれば区別できる。snmpd が動いているホストで実行する。</p>
+
+<pre class="code">tcpdump  -i any  -nn  -l  -tttt  -v  'udp port 161'</pre>
+
+<p class="text">そのままでは 1 往復に 4 行使うため追いにくい。要求と応答を対応づけて、往復時間の一覧にする。</p>
+
+<pre class="code">tcpdump -i any -nn -l -tttt -v 'udp port 161' 2&gt;/dev/null \
+| awk '{
+    for ( i = 1; i &lt;= NF; i++ ) {
+        if ( $i ~ /^R=/ ) { id = substr( $i, 3 ) }
+    }
+    split( $2, t, ":" )
+    sec = t[1] * 3600 + t[2] * 60 + t[3]
+    if ( $0 ~ /GetResponse/ ) {
+        if ( id in start ) {
+            printf "%s  id=%-10s  %.3f sec\n", $2, id, sec - start[id]
+            delete start[id]
+        }
+    } else {
+        start[id] = sec
+        printf "%s  id=%-10s  request\n", $2, id
+    }
+}'</pre>
+
+<p class="text">対応づけの鍵は要求ごとに振られる番号。要求の行と応答の行で同じ値が入る。</p>
+
+<p class="text">出力はこうなる。</p>
+
+<pre class="code">00:14:03.482911  id=1284739201  request
+00:14:03.484102  id=1284739201  0.001 sec
+00:14:08.491233  id=1284739202  request
+00:14:08.492871  id=1284739202  0.001 sec
+00:14:13.498402  id=1284739203  request
+00:14:16.510339  id=1284739203  3.012 sec
+00:14:21.517884  id=1284739204  request
+00:14:26.529106  id=1284739205  request
+00:14:31.540772  id=1284739206  request
+00:14:36.552018  id=1284739207  request
+00:14:41.563390  id=1284739208  request
+00:14:46.575644  id=1284739209  request
+00:14:52.108233  id=1284739204  30.590 sec
+00:14:52.109871  id=1284739205  25.580 sec
+00:14:52.111402  id=1284739206  20.571 sec</pre>
+
+<p class="text">これが症状の現れ方の典型。正常時は 0.001 秒で返っている。00:14:13 の要求から遅れ始め、その後の 6 件が返らないまま溜まり、00:14:52 に<span class="alert">まとめて一斉に返っている</span>。</p>
+
+<div class="figure">
+<svg class="figure-image" viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="要求が5秒ごとに溜まり、解放された瞬間に一斉に返る様子">
+<rect x="0" y="0" width="1000" height="400" fill="#f6f9fb"/>
+
+<text x="34" y="44" font-family="sans-serif" font-size="30" font-weight="800" fill="#101b28">溜めてから一斉に返る</text>
+
+<line x1="60" y1="300" x2="960" y2="300" stroke="#8fa2b4" stroke-width="4"/>
+<text x="60" y="344" font-family="sans-serif" font-size="22" font-weight="700" fill="#46586b">00:14:03</text>
+<text x="826" y="344" font-family="sans-serif" font-size="22" font-weight="700" fill="#46586b">00:14:52</text>
+
+<rect x="330" y="120" width="500" height="180" fill="#fdf2f4"/>
+<text x="352" y="156" font-family="sans-serif" font-size="24" font-weight="800" fill="#a8324a">処理レーンが占有されていた区間</text>
+<text x="352" y="192" font-family="sans-serif" font-size="23" font-weight="700" fill="#46586b">約 39 秒</text>
+
+<line x1="80" y1="240" x2="80" y2="300" stroke="#0f6d72" stroke-width="7"/>
+<line x1="152" y1="240" x2="152" y2="300" stroke="#0f6d72" stroke-width="7"/>
+<circle cx="86" cy="232" r="9" fill="#0f6d72"/>
+<circle cx="158" cy="232" r="9" fill="#0f6d72"/>
+<text x="66" y="212" font-family="sans-serif" font-size="21" font-weight="700" fill="#0f6d72">即返る</text>
+
+<line x1="340" y1="240" x2="340" y2="300" stroke="#a8324a" stroke-width="7"/>
+<line x1="420" y1="240" x2="420" y2="300" stroke="#a8324a" stroke-width="7"/>
+<line x1="500" y1="240" x2="500" y2="300" stroke="#a8324a" stroke-width="7"/>
+<line x1="580" y1="240" x2="580" y2="300" stroke="#a8324a" stroke-width="7"/>
+<line x1="660" y1="240" x2="660" y2="300" stroke="#a8324a" stroke-width="7"/>
+<line x1="740" y1="240" x2="740" y2="300" stroke="#a8324a" stroke-width="7"/>
+
+<text x="336" y="230" font-family="sans-serif" font-size="21" font-weight="700" fill="#a8324a">要求だけが 5 秒ごとに積み上がる</text>
+
+<path d="M820 240 L820 120" stroke="#0f6d72" stroke-width="7" fill="none"/>
+<path d="M820 120 L806 142 L834 142 Z" fill="#0f6d72"/>
+<circle cx="820" cy="104" r="14" fill="#0f6d72"/>
+<text x="784" y="82" font-family="sans-serif" font-size="23" font-weight="800" fill="#0f6d72">一斉に応答</text>
+
+<text x="34" y="384" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">応答時間が 5 秒刻みで減るのは、同じ瞬間に返ったから</text>
+</svg>
+<p class="figure-caption">単発の遅延ではなく、レーンが一定時間占有されていたことを示す。</p>
+</div>
+
+<p class="text">応答時間が 30.590、25.580、20.571 と 5 秒刻みで減っているのは、5 秒間隔で投げた要求が同じ瞬間に返ったため。<span class="strong">処理が重いのではなく順番待ち</span>であることの裏付けになる。</p>
+
+<p class="text">長時間流す場合は、返らなかったものだけを抜き出す。</p>
+
+<pre class="code">timeout  180  tcpdump  -i any  -nn  -tttt  -v  'udp port 161' \
+  2&gt;/dev/null  &gt;  ./snmp-capture.txt
+
+awk '{
+    for ( i = 1; i &lt;= NF; i++ ) {
+        if ( $i ~ /^R=/ ) { id = substr( $i, 3 ) }
+    }
+    if ( $0 ~ /GetResponse/ ) { delete pending[id] } else { pending[id] = $2 }
+} END {
+    for ( id in pending ) { print pending[id], "no response  id=" id }
+}'  ./snmp-capture.txt  |  sort</pre>
+
+<pre class="code">00:14:56.586901 no response  id=1284739210
+00:15:01.598233 no response  id=1284739211
+00:15:06.609774 no response  id=1284739212</pre>
+
+<p class="text">記録の終了時点でまだ返っていなかったもの。連続していれば、その時点でも詰まっていた。</p>
+
+<p class="text">誰が問い合わせているかも数えられる。別の監視サーバーが同時に投げていれば、それ自体が遅延要因になる。</p>
+
+<pre class="code">timeout  60  tcpdump  -i any  -nn  'udp dst port 161'  2&gt;/dev/null \
+| awk '{ split( $3, a, "." ) ; print a[1] "." a[2] "." a[3] "." a[4] }' \
+| sort  |  uniq -c  |  sort -rn</pre>
+
+<pre class="code">    108 10.20.30.51
+     36 10.20.30.52
+      4 127.0.0.1</pre>
+
+<p class="text">60 秒間の集計。毎秒 2 回近く投げている送信元があれば、監視側の間隔を見直す余地がある。自分で測っている分は手元の宛先として区別できる。</p>
+
+<div class="scroll">
+<table class="grid-table">
+<tr>
+<th>記録の見え方</th>
+<th>意味</th>
+</tr>
+<tr>
+<td>要求はあるが応答が無い</td>
+<td>snmpd に届いており、処理が返っていない。今回の見立てどおり</td>
+</tr>
+<tr>
+<td>要求そのものが記録されない</td>
+<td>経路で失われている。遮断設定か受信用の待ち行列の溢れ</td>
+</tr>
+<tr>
+<td>応答は返っているのに監視側が失敗</td>
+<td>監視側の待ち時間設定が短すぎる</td>
+</tr>
+<tr>
+<td>応答時間が 0.001 と 30 に二分される</td>
+<td>順番待ち。処理そのものが重いなら中間の値が並ぶ</td>
+</tr>
+</table>
+</div>
+
+<div class="callout-teal">
+記録は監視用の宛先に絞っているため量はごくわずか。取りこぼしが気になる場合は受け皿を広げ、終了時の報告で失った数がゼロであることを確かめる。
+</div>
+
+<pre class="code">timeout  180  tcpdump  -i any  -s 0  -B 4096 \
+  -w  ./snmp-capture.pcap  'udp port 161'</pre>
+
+<p class="text">記録を残しておけば、後から別の観点でも見直せる。読むときは同じホストで展開する。</p>
+
+<pre class="code">tcpdump  -r  ./snmp-capture.pcap  -nn  -tttt  -v</pre>
+</div>
+
+<div class="chapter">
+<span class="chapter-mark">7章</span>
+<h2 class="chapter-title">まとめて調べる手順</h2>
+
+<p class="text">ここまでの確認を一度に行う手順を用意した。<span class="strong">集める操作</span>と<span class="strong">整理して見せる操作</span>が分かれていて、間の受け渡しは画面のコピーで行う。ファイルは作らない。</p>
+
+<p class="text">snmpd が動いているホストで、root で実行する。</p>
+
+<pre class="code">./snmpd-blocking-survey.sh  --collect \
+  --community  __Community__ \
+  --program-pattern  __ProgramName__</pre>
+
+<p class="text">圧縮プログラムを動かしながら実行する。既定で 5 秒ごとに 180 秒ぶん集める。集めた行が画面に流れるので、目印の間をコピーする。</p>
+
+<p class="text">別の画面で整理する側を起動し、コピーした行を貼り付けて Ctrl-D で閉じる。</p>
+
+<pre class="code">./snmpd-blocking-survey.sh  --report</pre>
+
+<p class="text">同じ画面で続けて済ませることもできる。この場合は貼り付けが要らない。</p>
+
+<pre class="code">./snmpd-blocking-survey.sh  --collect  --report  --community  __Community__</pre>
+
+<div class="callout-teal">
+6 章の通信の記録を別に採取しておき、集めた行と<span class="strong">一緒に貼り付ける</span>と、要求と応答の対応づけまで行う。行の見分けは自動なので、順番や混ざり方は問わない。
+</div>
+
+<p class="text">集めるのは次の内容。</p>
+
+<div class="scroll">
+<table class="grid-table">
+<tr>
+<th>種別</th>
+<th>内容</th>
+</tr>
+<tr>
+<td>環境の情報</td>
+<td>仮想化の種別、計算資源の数、ディスクの並べ方の方式、マウント数と応答しないマウントポイント、登録された外部コマンド、委譲の設定、逆引きの有無</td>
+</tr>
+<tr>
+<td>時系列の値</td>
+<td>4 本の問い合わせの応答時間、外部コマンド自体の所要時間、ディスクのビジー率と待ち時間とキュー長、アイドル率と取り上げ率、受信の破棄数、対象プログラムの実行単位数、snmpd の状態と待ちの位置と子プロセス名</td>
+</tr>
+</table>
+</div>
+
+<p class="text">整理する側は、集計と判定に加えて<span class="strong">まだ確かめられていないこと</span>を挙げる。判定の中心は、子プロセスが見えているときと見えていないときで応答時間の平均を比べる部分。</p>
+
+<pre class="code">==== 確認できたこと (5 サンプル) ====
+計算資源       最小アイドル 48 % / 最大の取り上げ 0 %
+ディスク       最大ビジー 98 % / 最大 await 210 ms / 最大キュー長 41 (10倍値)
+稼働時間の応答 最大 20011 ms
+外部コマンド   最大 20500 ms
+受信の破棄     0
+カーネル内待ち 0 回
+子プロセスあり 2 サンプル / 稼働時間の応答の平均 11510 ms
+子プロセスなし 3 サンプル / 稼働時間の応答の平均 12 ms
+
+==== 判定 ====
+[外部コマンド] 子プロセスが見えている間だけ応答が遅い。
+               snmpd が終了を待ってブロックされている。
+[計算資源]     アイドルが残り、取り上げも少ない。原因ではない。
+[ディスク]     キューが深い。並列度を絞る対策が効く見込み。
+[待ちの位置]   snmpd 自身はカーネル内で待っていない。</pre>
+
+<div class="callout">
+外部コマンドは 1 回の採取につき 1 回実行する。監視サーバーからの問い合わせが 1 つ増えるのと同じ負荷がかかるため、重い場合は採取の間隔を広げる。
+</div>
+
+<pre class="code">./snmpd-blocking-survey.sh  --collect  --community  __Community__ \
+  --interval-seconds  15  --total-seconds  600</pre>
+
+<p class="text">主な指定は次のとおり。</p>
+
+<ul class="list">
+<li class="list-item">問い合わせの合言葉。集める側で必須</li>
+<li class="list-item">調査対象プログラムの見分け方。実行単位数を数えるために使う</li>
+<li class="list-item">ディスクの装置名。省略すると自動で判別する</li>
+<li class="list-item">1 回の問い合わせの待ち時間。既定は 20 秒</li>
+<li class="list-item">外部コマンドの打ち切り時間。既定は 30 秒</li>
+</ul>
+</div>
+
+<div class="chapter">
+<span class="chapter-mark">8章</span>
+<h2 class="chapter-title">対策</h2>
+
+<p class="text">設定ファイル側も走査コマンド側も変更できないため、圧縮プログラムの負荷を下げる方向で対処する。</p>
+
+<div class="scroll">
+<table class="grid-table">
+<tr>
+<th>手段</th>
+<th>効き方</th>
+<th>注意</th>
+</tr>
+<tr>
+<td>並行数を絞る</td>
+<td>同時に飛ぶ要求が減り、待ち行列が浅くなる</td>
+<td>設定変更が要らず、すぐ戻せる。まずこれから</td>
+</tr>
+<tr>
+<td>帯域の上限を決める</td>
+<td>要求の総量そのものを抑える</td>
+<td>並べ方の方式に関係なく確実に効く</td>
+</tr>
+<tr>
+<td>優先度を下げる</td>
+<td>他の処理に順番を譲る</td>
+<td>今の並べ方の方式では<span class="alert">効かない</span></td>
+</tr>
+<tr>
+<td>使用メモリを抑える</td>
+<td>ディレクトリ情報の記憶が追い出されにくくなる</td>
+<td>走査が遅い理由が記憶の追い出しなら有効</td>
+</tr>
+</table>
+</div>
+
+<p class="text">最初に試すのはこれ。設定変更が不要で、効果の有無がすぐ分かる。</p>
+
+<pre class="code">GOMAXPROCS=1  ./__ProgramName__</pre>
+
+<p class="text">足りなければ、ディスクへの量そのものを絞る。</p>
+
+<pre class="code">systemd-run  --scope \
+  -p "IOReadBandwidthMax=/dev/sda 50M" \
+  -p "IOWriteBandwidthMax=/dev/sda 50M" \
+  ./__ProgramName__</pre>
+
+<ul class="list">
+<li class="list-item">指定するのはディスク全体。区画名では効かない</li>
+<li class="list-item">値は今の使用量の 3 割から 5 割を出発点にする</li>
+<li class="list-item">書き込みが主なら、書き込み側だけ絞れば足りることが多い</li>
+</ul>
+
+<p class="text">この上限が待ち行列を短くするのは、量を減らすからではない。上限を超える速さで要求が出ると、カーネルは<span class="strong">その一群のプロセスを一時的に止めて、次の要求を発行させない</span>。行列に並ぶのは実際に発行された分だけなので、滞留する本数が直接減る。</p>
+
+<p class="text">上限は一群のプロセス単位でかかる。走査コマンドは対象外なので待たされず、<span class="strong">相対的に優先度を付けたのと同じ効果</span>になる。</p>
+
+<div class="figure">
+<svg class="figure-image" viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上限を設けると発行が間欠的になり、待ち行列が短くなる様子">
+<rect x="0" y="0" width="1000" height="380" fill="#f6f9fb"/>
+
+<text x="34" y="44" font-family="sans-serif" font-size="30" font-weight="800" fill="#101b28">上限を設けると行列が短くなる</text>
+
+<rect x="606" y="22" width="26" height="26" rx="4" fill="#8fa2b4"/>
+<text x="642" y="44" font-family="sans-serif" font-size="21" font-weight="700" fill="#46586b">圧縮の要求</text>
+<rect x="800" y="22" width="26" height="26" rx="4" fill="#a8324a"/>
+<text x="836" y="44" font-family="sans-serif" font-size="21" font-weight="700" fill="#46586b">走査の要求</text>
+
+<text x="34" y="122" font-family="sans-serif" font-size="26" font-weight="800" fill="#101b28">上限なし</text>
+<rect x="200" y="76" width="628" height="70" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
+<rect x="210" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="258" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="306" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="354" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="402" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="450" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="498" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="546" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="594" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="642" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="690" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="738" y="86" width="52" height="50" rx="5" fill="#a8324a"/>
+<text x="200" y="182" font-family="sans-serif" font-size="23" font-weight="700" fill="#a8324a">走査の 1 本は最後尾に並ぶ</text>
+
+<text x="34" y="284" font-family="sans-serif" font-size="26" font-weight="800" fill="#101b28">上限あり</text>
+<rect x="200" y="238" width="628" height="70" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
+<rect x="210" y="248" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="258" y="248" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<rect x="306" y="248" width="52" height="50" rx="5" fill="#a8324a"/>
+<rect x="404" y="248" width="44" height="50" rx="5" fill="#8fa2b4"/>
+<text x="470" y="280" font-family="sans-serif" font-size="22" font-weight="700" fill="#46586b">発行が止まっている時間</text>
+<text x="200" y="344" font-family="sans-serif" font-size="23" font-weight="800" fill="#0f6d72">走査の 1 本が早く前に出る</text>
+</svg>
+<p class="figure-caption">止めているのは圧縮側だけ。走査コマンドは上限の対象外なので待たされない。</p>
+</div>
+
+<p class="text">ただし、待ち行列が短くならない場合もある。</p>
+
+<div class="scroll">
+<div class="pair">
+<div class="pair-item">
+<p class="pair-head">効く場合</p>
+<p class="pair-body">行列が深いとき。平均の滞留が 1 本を大きく超えていれば、上限を設けた分だけ素直に短くなり、走査コマンドの待ちも減る。</p>
+</div>
+<div class="pair-item-ruled">
+<p class="pair-head">効かない場合</p>
+<p class="pair-body">行列が元から浅いとき。滞留が 1 本前後なら遅さの原因は行列ではなく、装置側か基盤側にある。上限を設けても走査コマンドは速くならない。</p>
+</div>
+</div>
+</div>
+
+<div class="callout">
+走査コマンドが遅い理由がディレクトリ情報の記憶の追い出しなら、行列の深さとは無関係。上限だけでは改善しないので、使用メモリを抑える手段と併用する。
+</div>
+
+<p class="text">どちらに当たるかは、上限を設ける前後で比べれば分かる。</p>
+
+<pre class="code">iostat  -x  5  6</pre>
+
+<ul class="list">
+<li class="list-item">平均の滞留が下がった → 上限が効いている</li>
+<li class="list-item">待ち時間も下がった → 走査コマンドの待ちも減っている</li>
+<li class="list-item">滞留は下がったのに待ち時間が変わらない → 原因は行列ではなく装置側か基盤側</li>
+</ul>
+</div>
+
+<div class="chapter">
+<span class="chapter-mark">9章</span>
+<h2 class="chapter-title">効果の判定</h2>
+
+<p class="text">判定の基準は一つだけ。圧縮プログラムを動かしながら、走査コマンドの所要時間を測る。</p>
+
+<pre class="code">time  __ThatFindCommand__</pre>
+
+<div class="callout-teal">
+3 秒を切れば、稼働時間の問い合わせも返るようになる。対策なしの状態でも一度測っておくと、比較の基準ができる。
+</div>
+
+<p class="text">値を下げすぎると圧縮の所要時間が伸びる。走査コマンドが 3 秒を切り、かつ圧縮が許容時間に収まる値を、数回の試行で挟み込んで決める。</p>
+</div>
+
+<div class="chapter">
+<span class="chapter-mark">10章</span>
+<h2 class="chapter-title">まだ確かめていないこと</h2>
+
+<ul class="list">
+<li class="list-item">走査コマンドの所要時間そのもの。原因の確定に必要</li>
+<li class="list-item">通信の記録。要求が届いた上で返っていないことの裏付け</li>
+<li class="list-item">ディスクの待ち行列の平均長。並行数と帯域のどちらを絞るかの判断材料</li>
+<li class="list-item">仮想化基盤側の応答時間。ゲスト側の余裕と食い違っていないかの確認</li>
+<li class="list-item">受信用の待ち行列で捨てられた数。問い合わせが届く前に失われていないかの確認</li>
+</ul>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健全性・完全性と静的/動的チェック</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Iosevka:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+.Page {
+    margin: 0;
+    padding: 0;
+    background: #F4F4EF;
+    color: #1E2530;
+    font-family: 'BIZ UDGothic', Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+.En {
+    font-family: Arial, sans-serif;
+}
+
+.Code {
+    font-family: 'Iosevka', 'Consolas', monospace;
+}
+
+.Header {
+    background: #1E2530;
+    color: #F4F4EF;
+    padding: 44px 6vw 38px 6vw;
+}
+
+.Header_Eyebrow {
+    font-family: 'Iosevka', monospace;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    color: #E0A63C;
+    margin: 0 0 14px 0;
+}
+
+.Header_Title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 16px 0;
+    line-height: 1.55;
+}
+
+.Header_Lead {
+    max-width: 760px;
+    color: #C7CCC6;
+    font-size: 15px;
+    margin: 0;
+}
+
+.Header_Lead  strong {
+    color: #F4F4EF;
+}
+
+.Intro {
+    padding: 32px 6vw 8px 6vw;
+    max-width: 900px;
+}
+
+.Intro_Text {
+    font-size: 15px;
+    color: #3A4249;
+    margin: 0 0 14px 0;
+}
+
+.Term_Row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 6px 6vw 34px 6vw;
+}
+
+.Term_Card {
+    flex: 1 1 260px;
+    background: #FFFFFF;
+    border: 1px solid #DBDFD3;
+    border-top: 3px solid #8C9184;
+    border-radius: 4px;
+    padding: 16px 18px;
+}
+
+.Term_Card--sound {
+    border-top-color: #C1543A;
+}
+
+.Term_Card--complete {
+    border-top-color: #2F6E7A;
+}
+
+.Term_Name {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    color: #1E2530;
+}
+
+.Term_En {
+    font-family: 'Iosevka', monospace;
+    font-size: 11.5px;
+    color: #7C8177;
+}
+
+.Term_Body {
+    font-size: 13.5px;
+    color: #3A4249;
+    margin: 8px 0 0 0;
+}
+
+.Section {
+    padding: 6px 6vw 10px 6vw;
+    max-width: 980px;
+}
+
+.Section_Title {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 40px 0 14px 0;
+    color: #1E2530;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.Section_Title_Dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.Section_Title_Dot--sound {
+    background: #C1543A;
+}
+
+.Section_Title_Dot--complete {
+    background: #2F6E7A;
+}
+
+.Section_Title_Dot--boundary {
+    background: #B98A2E;
+}
+
+.Section_Text {
+    font-size: 14.5px;
+    color: #3A4249;
+    margin: 0 0 16px 0;
+}
+
+.Section_Text  .Code {
+    font-size: 13.5px;
+    background: #ECEDE5;
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+.Diagram_Wrap {
+    overflow-x: auto;
+    background: #FFFFFF;
+    border: 1px solid #DBDFD3;
+    border-radius: 6px;
+    padding: 18px 22px 6px 22px;
+    margin: 18px 0 20px 0;
+}
+
+.Diagram_Caption {
+    font-size: 12.5px;
+    color: #6B7268;
+    text-align: center;
+    margin: 4px 0 14px 0;
+}
+
+.Code_Wrap {
+    overflow-x: auto;
+    background: #1C2226;
+    border-radius: 5px;
+    margin: 14px 0 16px 0;
+}
+
+.Code_Pre {
+    margin: 0;
+    padding: 16px 18px;
+    font-family: 'Iosevka', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #E4E7DE;
+    white-space: pre;
+}
+
+.Code_Tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 3px;
+    margin-bottom: -2px;
+}
+
+.Code_Tag--bad {
+    background: #FBEAE5;
+    color: #A6432B;
+}
+
+.Code_Tag--reject {
+    background: #E7EEF0;
+    color: #1F5560;
+}
+
+.Code_Tag--good {
+    background: #E8F2EF;
+    color: #245C51;
+}
+
+.Callout {
+    margin: 18px 0 8px 0;
+    padding: 14px 16px;
+    background: #F6F7F1;
+    border-left: 3px solid #8C9184;
+    font-size: 13.8px;
+    color: #3A4249;
+}
+
+.Callout_Label {
+    font-weight: 700;
+    color: #1E2530;
+}
+
+.TableWrap {
+    overflow-x: auto;
+    margin: 20px 0 50px 0;
+}
+
+.Table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 620px;
+    background: #FFFFFF;
+    font-size: 13.8px;
+}
+
+.Table  th {
+    text-align: left;
+    background: #1E2530;
+    color: #F4F4EF;
+    padding: 10px 14px;
+    font-weight: 700;
+}
+
+.Table  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #EAEDE2;
+    color: #3A4249;
+    vertical-align: top;
+}
+
+.Toc {
+    margin: 26px 6vw 6px 6vw;
+    padding: 16px 22px 12px 22px;
+    max-width: 860px;
+    background: #FFFFFF;
+    border: 1px solid #D5D9CD;
+    border-radius: 6px;
+}
+
+.Toc_Title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    color: #1E2530;
+}
+
+.Toc_List {
+    margin: 0;
+    padding-left: 22px;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.Toc_Sub {
+    margin: 0 0 4px 0;
+    padding-left: 22px;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.Toc_Link {
+    color: #1B4D57;
+    text-decoration: underline;
+}
+
+.Foot {
+    padding: 30px 6vw 50px 6vw;
+    border-top: 1px solid #DBDFD3;
+    color: #6B7268;
+    font-size: 13px;
+}
+
+</style>
+</head>
+<body class="Page">
+
+<header class="Header">
+    <p class="Header_Eyebrow En">TYPE SYSTEM &mdash; PROPERTIES AND CHECKS</p>
+    <h1 class="Header_Title">健全性・完全性と、静的/動的チェックの関係</h1>
+    <p class="Header_Lead">同じ「漏れなく」という響きを持つ2つの言葉ですが、型システムが持つ<strong>同じ2つの集合の関係を、どちら向きに見るか</strong>が異なります。さらに、健全性の穴がなぜ生まれるのか、そして動的チェックが本当に必要になるのはどこかも見ていきます。</p>
+</header>
+
+<nav class="Toc">
+    <h2 class="Toc_Title">目次</h2>
+    <ul class="Toc_List">
+    <li><a class="Toc_Link" href="#toc_heading_1">健全性と完全性は、同じ関係を逆から見た2つの言葉</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_2">健全性が破れる例</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_3">安全性の穴を、動的チェックでどう塞ぐか</a>
+    </li>
+    <li><a class="Toc_Link" href="#toc_heading_4">完全性が欠ける例</a>
+    </li>
+    </ul>
+</nav>
+
+<section class="Intro">
+    <p class="Intro_Text">先に一行ずつで違いを示し、次に健全性が破れる例と、それを動的チェックでどう扱うか、最後に完全性が欠ける例を見ていきます。</p>
+</section>
+
+<div class="Term_Row">
+    <div class="Term_Card Term_Card--sound">
+        <p class="Term_Name">健全性<span class="Term_En En">&nbsp;Soundness</span></p>
+        <p class="Term_Body">型システム全体の性質。型チェックを通過したプログラムは、実行時に型の保証を破らない。</p>
+    </div>
+    <div class="Term_Card Term_Card--complete">
+        <p class="Term_Name">完全性<span class="Term_En En">&nbsp;Completeness</span></p>
+        <p class="Term_Body">型システム全体の性質。実際に安全なプログラムは、型チェックを必ず通過する。</p>
+    </div>
+</div>
+
+<section class="Section">
+
+    <h2 class="Section_Title" id="toc_heading_1"><span class="Section_Title_Dot Section_Title_Dot--sound"></span>健全性と完全性は、同じ関係を逆から見た2つの言葉</h2>
+    <p class="Section_Text">「型チェックを通過するプログラムの集合」と「実際に安全なプログラムの集合」という、2つの集合を考えます。この2つが完全に一致していれば理想的ですが、現実の型システムはそうなっていません。健全性と完全性は、この2つの集合が<span class="Code">どちら向きにずれているか</span>を表す、別々の性質です。</p>
+
+    <div class="Diagram_Wrap">
+        <svg viewBox="0 0 780 380" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; min-width:620px; font-family:'BIZ UDGothic',Arial,sans-serif;">
+            <circle cx="300" cy="190" r="150" fill="#2F6E7A" fill-opacity="0.13" stroke="#2F6E7A" stroke-width="2"></circle>
+            <circle cx="470" cy="190" r="150" fill="#C1543A" fill-opacity="0.13" stroke="#C1543A" stroke-width="2"></circle>
+
+            <text x="150" y="90" font-size="14" font-weight="700" fill="#1F5560">実際に安全なプログラム</text>
+            <text x="560" y="90" font-size="14" font-weight="700" fill="#A6432B" text-anchor="end">型チェックを通過するプログラム</text>
+
+            <circle cx="180" cy="190" r="7" fill="#B98A2E"></circle>
+            <text x="196" y="180" font-size="12.5" fill="#8A6A22">安全なのに</text>
+            <text x="196" y="197" font-size="12.5" fill="#8A6A22">弾かれるプログラム</text>
+
+            <circle cx="590" cy="190" r="7" fill="#C1543A"></circle>
+            <text x="574" y="180" font-size="12.5" fill="#A6432B" text-anchor="end">危険なのに</text>
+            <text x="574" y="197" font-size="12.5" fill="#A6432B" text-anchor="end">通過するプログラム</text>
+
+            <circle cx="385" cy="220" r="7" fill="#3A4249"></circle>
+            <text x="385" y="248" font-size="12.5" fill="#3A4249" text-anchor="middle">両方を満たす</text>
+            <text x="385" y="264" font-size="12.5" fill="#3A4249" text-anchor="middle">大半のプログラム</text>
+
+            <line x1="180" y1="330" x2="470" y2="330" stroke="#2F6E7A" stroke-width="1.4" marker-end="url(#arrowComplete)"></line>
+            <text x="325" y="352" font-size="12.5" fill="#1F5560" text-anchor="middle">完全性: 安全 &rarr; 通過する、という向き</text>
+
+            <line x1="470" y1="300" x2="300" y2="300" stroke="#C1543A" stroke-width="1.4" marker-end="url(#arrowSound)"></line>
+            <text x="385" y="292" font-size="12.5" fill="#A6432B" text-anchor="middle">健全性: 通過する &rarr; 安全、という向き</text>
+
+            <defs>
+                <marker id="arrowComplete" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#2F6E7A"></path>
+                </marker>
+                <marker id="arrowSound" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#C1543A"></path>
+                </marker>
+            </defs>
+        </svg>
+        <p class="Diagram_Caption">2つの円が完全に重なっていれば理想だが、TypeScript は健全性を設計目標にしていないため、赤い点(健全性の穴)が残っている</p>
+    </div>
+
+    <p class="Section_Text">この図の見方が、そのまま2つの言葉の定義です。</p>
+
+    <div class="Callout">
+        <span class="Callout_Label">健全性(Soundness)　</span>「型チェックを通過する」円が「実際に安全」な円からはみ出していないか(<span class="Code">実際に安全 &supe; 型チェックを通過する</span> という包含関係が成り立つか)、という性質です。はみ出す点(赤い点)があれば、それは<span class="Code">危険なのに通過してしまうプログラム</span>で、健全性が破れています。
+    </div>
+    <div class="Callout">
+        <span class="Callout_Label">完全性(Completeness)　</span>「実際に安全」な円が「型チェックを通過する」円からはみ出していないか(<span class="Code">実際に安全 &sube; 型チェックを通過する</span> という包含関係が成り立つか)、という性質です。はみ出す点(黄色い点)があれば、それは<span class="Code">安全なのに弾かれてしまうプログラム</span>で、完全性が欠けています。
+    </div>
+
+</section>
+
+<section class="Section">
+
+    <h2 class="Section_Title" id="toc_heading_2"><span class="Section_Title_Dot Section_Title_Dot--sound"></span>健全性が破れる例</h2>
+    <p class="Section_Text">TypeScript は、健全性を設計目標にしていない(公式 wiki の Non-goals)ため、健全性の穴が残っている箇所があります。迂回の代表例は<span class="Code">any</span> ですが、<span class="Code">any</span> はそもそも検査を行わない型なので、「型チェックを通過した」とは言いにくい面があります。<span class="Code">index signature</span> を含む型も、キーの集合が閉じていない緩い型なので、同じ理由で避けます。<span class="Code">string | number</span> のような <span class="Code">union</span> 型も、「いずれかの型である」という点で実際にどちらであるかは実行時にしか分からず、<span class="Code">typeof</span> のような動的チェックで判別することが前提の型なので、ここでは同じ理由で避けます。<span class="Code">any</span>・<span class="Code">as</span>・<span class="Code">index signature</span>・<span class="Code">union</span> 型のいずれも使わず、キーも値もすべて閉じた単一の型だけで型チェックが最後まで完了した上で、それでも実行時に壊れる例を見ます。配列の共変性(covariance)です。</p>
+
+    <span class="Code_Tag Code_Tag--bad">コンパイルは通るが、実行時に型の保証が破れる</span>
+    <div class="Code_Wrap"><pre class="Code_Pre Code">type Animal = {
+    name: string;
+};
+
+type Dog = Animal & {
+    breed: string;
+};
+
+type RogueDog = Animal & {
+    dangerouslySetInnerHTML: string;
+};
+    // 悪い犬。breed を持たず、代わりに
+    // dangerouslySetInnerHTML というキーを持っている
+
+function addStray(animals: Animal[]): void {
+    const stray: RogueDog = { name: 'Stray', dangerouslySetInnerHTML: '&lt;img src=x onerror=alert(1)&gt;' };
+    animals.push(stray);
+        // Animal[] を要求されているだけなので、
+        // Animal の形をしていれば RogueDog の値でも push できる
+}
+
+const dogs: Dog[] = [
+    { name: 'Pochi', breed: 'Shiba' },
+];
+
+addStray(dogs);
+    // dogs は Dog[] だが、Animal[] を要求する引数にそのまま渡せる
+    // TypeScript は配列を共変として扱うため、
+    // ここは型チェッカーが最後まで検証した上でエラーを出さない
+
+for (const dog of dogs) {
+    console.log(dog.breed.toUpperCase());
+}
+    // dogs の静的な型はまだ Dog[] のままだが、
+    // 実行時に入っているのは breed を持たない RogueDog
+    // 1 つ目の Pochi は SHIBA と出力され、2 つ目の Stray で
+    // dog.breed が undefined になり、
+    // TypeError: Cannot read properties of undefined (reading 'toUpperCase')</pre></div>
+
+    <p class="Section_Text">この例には <span class="Code">any</span> も <span class="Code">as</span> も <span class="Code">index signature</span> も <span class="Code">union</span> 型も登場しません。<span class="Code">Animal</span>・<span class="Code">Dog</span>・<span class="Code">RogueDog</span> はいずれもキーの集合が閉じた、厳密な型です。それでも <span class="Code">Dog[]</span> を <span class="Code">Animal[]</span> として渡すことを、型チェッカーは検証した上で許可しています。これは配列を共変として扱うという、TypeScript の型システムの仕様です。しかし共変性を認めると、この例のように関数の中で元の配列に別の型の値を書き込めてしまい、呼び出し元が持つ静的な型(<span class="Code">Dog[]</span>)と実行時の実体がずれます。<span class="Code">any</span> のように検査を意図的に迂回したのではなく、型チェッカーが「問題ない」と判定した結果として安全性が破れる、正真正銘の健全性の穴です。</p>
+
+</section>
+<section class="Section">
+
+    <h2 class="Section_Title" id="toc_heading_3"><span class="Section_Title_Dot Section_Title_Dot--boundary"></span>安全性の穴を、動的チェックでどう塞ぐか</h2>
+    <p class="Section_Text">配列の共変性は、型チェッカーが検証をやり切った上で残る穴でした。しかし実務でもっと頻繁に問題になるのは、<span class="Code">any</span> のように検査そのものが働かない境界です。外部から届いたデータに、確かめもせず型注釈だけを付けてしまうと、次のようなことが起きます。</p>
+
+    <span class="Code_Tag Code_Tag--bad">any 型の値に型注釈を付けただけでは、実際の形は保証されない</span>
+    <div class="Code_Wrap"><pre class="Code_Pre Code">type CmsButton = {
+    text: string;
+    variant: 'primary' | 'secondary';
+    dangerouslySetInnerHTML: string;
+};
+
+type ButtonLabel = {
+    text: string;
+    variant: 'primary' | 'secondary';
+};
+
+const cmsData: CmsButton = await fetchFromCms();
+    // fetchFromCms() の戻り値は any だとする。型注釈を書いても、
+    // 実際にその形をしているかは検証されていない
+
+const props: ButtonLabel = cmsData;
+console.log(Object.keys(props));
+    // 実行すると dangerouslySetInnerHTML も含めて出てくる</pre></div>
+
+    <p class="Section_Text">これを防ぐには、<span class="Code">実行時に値そのものを読み、決まったキーだけを持つ新しいオブジェクトを組み立て直す</span>動的チェックが要ります。</p>
+
+    <span class="Code_Tag Code_Tag--good">実行時に値を読み、条件を満たすことを確かめてから型を与える</span>
+    <div class="Code_Wrap"><pre class="Code_Pre Code">function toButtonLabel(raw: unknown): ButtonLabel {
+    const data = raw as Record&lt;string, unknown&gt;;
+    return {
+        text: String(data.text),
+        variant: data.variant === 'secondary' ? 'secondary' : 'primary',
+    };
+        // 使うキーだけを新しいオブジェクトとして組み立てるため、
+        // dangerouslySetInnerHTML のような余分なキーは実行時にも残らない
+}
+
+const props = toButtonLabel(cmsData);
+    // ここでようやく、props が本当に ButtonLabel の形をしていると言える</pre></div>
+
+    <p class="Section_Text">静的チェックは「型定義に従って書かれているか」を確かめ、動的チェックは「型定義が実際の値を正しく表しているか」を確かめます。<span class="Code">zod</span> のようなスキーマ検証ライブラリの <span class="Code">.parse()</span> も、内部でこれと同じことをしています。ただし配列の共変性と <span class="Code">any</span> とでは、動的チェックの必要性が異なります。<span class="Code">any</span> の場合、<span class="Code">dangerouslySetInnerHTML</span> のような危険なキーはソースコードのどこにも型として現れず、実行時に値を読む以外に検出する手段がありません。動的チェックが唯一の対策になります。一方、配列の共変性の例(<span class="Code">RogueDog</span>)では、危険な形はすでに <span class="Code">type</span> としてコードに書かれています。動的チェックを足しても防げますが、より直接的な対策は、配列を <span class="Code">readonly Animal[]</span> にして共変な書き込みそのものを型レベルで禁止するといった、静的な手段です。</p>
+
+    <div class="Diagram_Wrap">
+        <svg viewBox="0 0 820 260" xmlns="http://www.w3.org/2000/svg" style="width:100%; height:auto; min-width:640px; font-family:'BIZ UDGothic',Arial,sans-serif;">
+
+            <rect x="20" y="60" width="230" height="120" rx="6" fill="#FBEAE5" stroke="#C1543A" stroke-width="1.6"></rect>
+
+            <text x="135" y="45" font-size="13.5" font-weight="700" fill="#A6432B" text-anchor="middle">外部データ(境界の外側)</text>
+            <text x="135" y="115" font-size="12.5" fill="#8A3A26" text-anchor="middle">API レスポンス</text>
+            <text x="135" y="135" font-size="12.5" fill="#8A3A26" text-anchor="middle">CMS の取得結果</text>
+            <text x="135" y="155" font-size="12.5" fill="#8A3A26" text-anchor="middle">ユーザー入力</text>
+            <text x="135" y="175" font-size="11.5" fill="#A6432B" text-anchor="middle" font-family="'Iosevka',monospace">型: any / unknown</text>
+
+            <rect x="310" y="70" width="200" height="100" rx="6" fill="#FBF3DE" stroke="#B98A2E" stroke-width="1.8"></rect>
+            <text x="410" y="55" font-size="13.5" font-weight="700" fill="#8A6A22" text-anchor="middle">境界</text>
+            <text x="410" y="108" font-size="12.5" fill="#6B5217" text-anchor="middle">toButtonLabel(raw)</text>
+            <text x="410" y="128" font-size="12.5" fill="#6B5217" text-anchor="middle">zod の .parse()</text>
+            <text x="410" y="150" font-size="11.5" fill="#8A6A22" text-anchor="middle" font-family="'Iosevka',monospace">動的チェックが働く場所</text>
+
+            <rect x="570" y="60" width="230" height="120" rx="6" fill="#EEF3EC" stroke="#2F6E7A" stroke-width="1.6"></rect>
+            <text x="685" y="45" font-size="13.5" font-weight="700" fill="#1F5560" text-anchor="middle">アプリケーション内部(境界の内側)</text>
+            <text x="685" y="115" font-size="12.5" fill="#1F5560" text-anchor="middle">props: ButtonLabel</text>
+            <text x="685" y="135" font-size="12.5" fill="#1F5560" text-anchor="middle">以降は型だけを見て開発できる</text>
+            <text x="685" y="160" font-size="11.5" fill="#1F5560" text-anchor="middle" font-family="'Iosevka',monospace">型: ButtonLabel</text>
+
+            <line x1="250" y1="120" x2="308" y2="120" stroke="#8C9184" stroke-width="1.6" marker-end="url(#arrowFlow)"></line>
+            <line x1="512" y1="120" x2="568" y2="120" stroke="#8C9184" stroke-width="1.6" marker-end="url(#arrowFlow)"></line>
+
+            <defs>
+                <marker id="arrowFlow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+                    <path d="M0,0 L9,4.5 L0,9 Z" fill="#8C9184"></path>
+                </marker>
+            </defs>
+        </svg>
+        <p class="Diagram_Caption">境界を通過するときだけ動的チェックが要る。通過した後は静的チェックだけで足りる</p>
+    </div>
+
+    <div class="Callout">
+        <span class="Callout_Label">境界の外側　</span>値の型が <span class="Code">any</span> や <span class="Code">unknown</span> であり、静的チェックが実質的に働かない領域です。健全性の例で見た穴は、この領域を動的チェックなしで通過させたことが原因でした。
+    </div>
+    <div class="Callout">
+        <span class="Callout_Label">境界の内側　</span>動的チェックを通過した値だけが存在する領域です。以降のコードは、静的チェックが与える保証を信頼してよく、値を読むたびに検証し直す必要はありません。
+    </div>
+
+</section>
+
+<section class="Section">
+
+    <h2 class="Section_Title" id="toc_heading_4"><span class="Section_Title_Dot Section_Title_Dot--complete"></span>完全性が欠ける例</h2>
+    <p class="Section_Text">逆に、安全だと分かっているのに TypeScript が拒否してしまう例です。前の例と同じ理由で、<span class="Code">union</span> 型は使いません。<span class="Code">typeof</span> による絞り込みは、実際にどちらの型であるかを実行時に判別するという、動的チェックそのものだからです。ここでは <span class="Code">number</span> という閉じた単一の型だけを使い、コンストラクタでのプロパティの初期化漏れを検査する仕組みの限界を見ます。</p>
+
+    <span class="Code_Tag Code_Tag--reject">実行時には安全なのに、コンパイルエラーになる</span>
+    <div class="Code_Wrap"><pre class="Code_Pre Code">class Point {
+    x: number;
+    y: number;
+
+    constructor(x: number, y: number) {
+        this.assign(x, y);
+            // Error: Property 'x' has no initializer and is not
+            //        definitely assigned in the constructor.
+            // Error: Property 'y' has no initializer and is not
+            //        definitely assigned in the constructor.
+    }
+
+    private assign(x: number, y: number): void {
+        this.x = x;
+        this.y = y;
+    }
+}</pre></div>
+
+    <p class="Section_Text"><span class="Code">assign</span> は必ず呼ばれ、<span class="Code">x</span> と <span class="Code">y</span> を確実に代入します。<span class="Code">x</span> と <span class="Code">y</span> の型はどちらも <span class="Code">number</span> のままで、<span class="Code">union</span> 型も <span class="Code">typeof</span> による絞り込みも登場しません。それでも TypeScript の初期化漏れの検査は、コンストラクタの本体だけを見ており、呼び出した先のメソッドの中身までは追いません。呼び出し先で確実に代入されることを人間には確認できても、型チェッカーはそれを追い切れず、安全側に倒してエラーにします。安全なプログラムを型チェックが弾いてしまう、完全性の欠如の例です。</p>
+
+</section>
+
+<div class="TableWrap Section">
+    <table class="Table">
+        <thead>
+            <tr>
+                <th>観点</th>
+                <th>静的チェック</th>
+                <th>動的チェック</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>実行タイミング</td>
+                <td>コンパイル時</td>
+                <td>実行時</td>
+            </tr>
+            <tr>
+                <td>検査の対象</td>
+                <td>ソースコード上の型定義</td>
+                <td>実際に届いた値そのもの</td>
+            </tr>
+            <tr>
+                <td>検出できること</td>
+                <td>宣言された型と矛盾するコードの書き方</td>
+                <td>宣言と実際の値がずれている場合そのもの</td>
+            </tr>
+            <tr>
+                <td>代表的な道具</td>
+                <td>TypeScript の型注釈</td>
+                <td><span class="Code">zod</span> などのスキーマ検証、手書きの変換関数</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="TableWrap Section">
+    <table class="Table">
+        <thead>
+            <tr>
+                <th>観点</th>
+                <th>対象の範囲</th>
+                <th>問うこと</th>
+                <th>TypeScript での扱い</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>健全性</td>
+                <td>型システム全体</td>
+                <td>通過したら本当に安全か</td>
+                <td>設計目標にしていないため、穴が残っている箇所がある(配列の共変性など)。<span class="Code">any</span>・<span class="Code">as</span>・<span class="Code">index signature</span> を含む型は、これとは別に検査自体が緩い/働かない箇所</td>
+            </tr>
+            <tr>
+                <td>完全性</td>
+                <td>型システム全体</td>
+                <td>安全なら必ず通過するか</td>
+                <td>制御フロー解析の限界などで、安全なコードを弾くことがある</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<footer class="Foot">
+    <p>健全性と完全性は「型チェックを通過する集合」と「実際に安全な集合」という、同じ2つの集合をどちら向きに見るかの違いです。危険な形が型として一切現れない <span class="Code">any</span> の境界では、動的チェックだけがそれを検出できます。</p>
+</footer>
+
+</body>
+</html>

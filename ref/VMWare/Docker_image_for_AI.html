@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker イメージを作って AI にファイルで渡す手順</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap">
+<style>
+
+/* AI-generated code */
+
+.page_body {
+    margin: 0;
+    padding: 0;
+    background-color: #faf8f3;
+    color: #1a1a1a;
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+.page_container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 18px 80px 18px;
+}
+
+.page_title {
+    font-size: 1.5rem;
+    line-height: 1.5;
+    margin: 8px 0 12px 0;
+    color: #14202e;
+}
+
+.page_lead {
+    margin: 0 0 14px 0;
+    color: #2e2b26;
+}
+
+.section_heading {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    margin: 44px 0 10px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #1f4e79;
+    color: #14202e;
+}
+
+.sub_heading {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin: 26px 0 8px 0;
+    color: #14202e;
+}
+
+.body_text {
+    margin: 0 0 14px 0;
+}
+
+.note_text {
+    margin: 6px 0 14px 0;
+    color: #3f3b34;
+    font-size: 0.92rem;
+}
+
+.inline_code {
+    font-family: Iosevka, "BIZ UDGothic", monospace;
+    background-color: #efebe1;
+    border: 1px solid #ddd6c8;
+    border-radius: 3px;
+    padding: 1px 4px;
+    font-size: 0.92em;
+    color: #1a1a1a;
+    overflow-wrap: anywhere;
+}
+
+.file_name_label {
+    font-family: Iosevka, "BIZ UDGothic", monospace;
+    font-size: 0.92rem;
+    color: #14202e;
+    background-color: #e7eef5;
+    border: 1px solid #b9c7d6;
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    padding: 5px 12px;
+    margin: 0;
+    display: inline-block;
+}
+
+/* 折り返せない要素: 画面幅に合わせて文字を 50% まで縮め、それでも入らなければ横スクロール */
+/* Non-wrappable blocks: shrink the text down to 50% to fit the width, then scroll horizontally */
+
+.code_block {
+    font-family: Iosevka, "BIZ UDGothic", monospace;
+    font-size: 13.5px;
+    line-height: 1.65;
+    background-color: #ffffff;
+    border: 1px solid #ccc5b6;
+    border-left: 4px solid #1f4e79;
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin: 0 0 16px 0;
+    color: #16202c;
+    overflow-x: auto;
+}
+
+/* 数字は、そのブロックで最も長い行の文字数。等幅の文字の幅を 0.6em として計算する */
+/* The number is the character count of the longest line in the block; a monospace character is taken as 0.6em wide */
+
+.code_fit_40 {
+    font-size: clamp(6.75px, calc((min(100vw, 900px) - 72px) / 24), 13.5px);
+}
+
+.code_fit_60 {
+    font-size: clamp(6.75px, calc((min(100vw, 900px) - 72px) / 36), 13.5px);
+}
+
+.code_fit_75 {
+    font-size: clamp(6.75px, calc((min(100vw, 900px) - 72px) / 45), 13.5px);
+}
+
+.code_fit_90 {
+    font-size: clamp(6.75px, calc((min(100vw, 900px) - 72px) / 54), 13.5px);
+}
+
+.table_frame {
+    overflow-x: auto;
+    margin: 0 0 18px 0;
+}
+
+.data_table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: clamp(7.5px, 3.6vw, 15px);
+    line-height: 1.7;
+}
+
+.data_table th,
+.data_table td {
+    border: 1px solid #c6bfb0;
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+    color: #1a1a1a;
+}
+
+.data_table th {
+    background-color: #e7eef5;
+    color: #14202e;
+    font-weight: bold;
+}
+
+.table_inline_code {
+    font-family: Iosevka, "BIZ UDGothic", monospace;
+    overflow-wrap: anywhere;
+}
+
+/* 図は幅いっぱいに縮め、元の幅の 50% より狭くなる画面では横スクロール */
+/* Figures shrink to the full width, and scroll horizontally below 50% of their original width */
+
+.figure_frame {
+    width: 100%;
+    margin: 0 0 10px 0;
+    overflow-x: auto;
+}
+
+.figure_image {
+    display: block;
+    width: 100%;
+    min-width: 405px;
+    height: auto;
+}
+
+.figure_caption {
+    margin: 0 0 22px 0;
+    color: #46423a;
+    font-size: 0.9rem;
+}
+
+/* 横並び: 幅が足りなければ縦積みに折り返す */
+/* Side by side, wrapping to a single column when the width is short */
+
+.card_row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 0 0 18px 0;
+}
+
+.card_item {
+    flex: 1 1 260px;
+    min-width: 0;
+    background-color: #ffffff;
+    border: 1px solid #ccc5b6;
+    border-radius: 6px;
+    padding: 12px 16px;
+}
+
+.card_item_good {
+    border-top: 4px solid #2f6b3f;
+}
+
+.card_item_bad {
+    border-top: 4px solid #9b2c2c;
+}
+
+.card_heading {
+    font-size: 1rem;
+    margin: 2px 0 8px 0;
+    color: #14202e;
+}
+
+.card_list {
+    margin: 0;
+    padding-left: 1.3em;
+}
+
+.card_list li {
+    margin-bottom: 6px;
+}
+
+.callout_box {
+    background-color: #fdf4e4;
+    border: 1px solid #d8c18f;
+    border-left: 4px solid #a9761a;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 0 0 18px 0;
+}
+
+.warning_box {
+    background-color: #fbeeee;
+    border: 1px solid #d9a9a9;
+    border-left: 4px solid #9b2c2c;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 0 0 18px 0;
+}
+
+.warning_heading {
+    font-size: 1rem;
+    font-weight: bold;
+    margin: 0 0 6px 0;
+    color: #6e1c1c;
+}
+
+.warning_text {
+    margin: 0;
+    color: #1a1a1a;
+}
+
+/* AI に貼り付けて使う文章。コードではないので折り返す */
+/* Text to paste to the AI; it is not code, so it wraps */
+
+.paste_text_box {
+    background-color: #ffffff;
+    border: 1px solid #ccc5b6;
+    border-left: 4px solid #2f6b3f;
+    border-radius: 4px;
+    padding: 10px 14px;
+    margin: 0 0 16px 0;
+}
+
+.paste_text {
+    margin: 0 0 6px 0;
+    color: #1a1a1a;
+}
+
+.paste_text:last-child {
+    margin-bottom: 0;
+}
+
+.quote_text {
+    margin: 0;
+    color: #2e2b26;
+}
+
+.footer_text {
+    margin-top: 48px;
+    padding-top: 14px;
+    border-top: 1px solid #ccc5b6;
+    color: #46423a;
+    font-size: 0.88rem;
+}
+
+/* 図の中の部品 */
+/* Parts inside the figures */
+
+.svg_panel {
+    fill: #f0ece2;
+    stroke: #a89f8c;
+    stroke-width: 1.5;
+}
+
+.svg_box {
+    fill: #ffffff;
+    stroke: #6f6757;
+    stroke-width: 1.6;
+}
+
+.svg_box_accent {
+    fill: #e2ecf6;
+    stroke: #1f4e79;
+    stroke-width: 1.8;
+}
+
+.svg_box_good {
+    fill: #e4f0e6;
+    stroke: #2f6b3f;
+    stroke-width: 1.8;
+}
+
+.svg_box_bad {
+    fill: #f8e6e6;
+    stroke: #9b2c2c;
+    stroke-width: 1.8;
+}
+
+.svg_panel_label {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    fill: #14202e;
+}
+
+.svg_label {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 15px;
+    fill: #16202c;
+}
+
+.svg_label_small {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 13px;
+    fill: #3a362f;
+}
+
+.svg_label_code {
+    font-family: Iosevka, "BIZ UDGothic", monospace;
+    font-size: 13px;
+    fill: #16202c;
+}
+
+.svg_label_code_small {
+    font-family: Iosevka, "BIZ UDGothic", monospace;
+    font-size: 11.5px;
+    fill: #16202c;
+}
+
+.svg_label_good {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    fill: #24562f;
+}
+
+.svg_label_bad {
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    fill: #7d2222;
+}
+
+.svg_arrow {
+    fill: none;
+    stroke: #46423a;
+    stroke-width: 2;
+}
+
+.svg_arrow_thin {
+    fill: none;
+    stroke: #8a8375;
+    stroke-width: 1.6;
+    stroke-dasharray: 5 4;
+}
+
+.svg_arrow_bad {
+    fill: none;
+    stroke: #9b2c2c;
+    stroke-width: 2.4;
+}
+
+.svg_arrow_head {
+    fill: #46423a;
+}
+
+.svg_arrow_head_thin {
+    fill: #8a8375;
+}
+
+.svg_arrow_head_bad {
+    fill: #9b2c2c;
+}
+
+
+.toc_box {
+    background-color: #ffffff;
+    border: 1px solid #ccc5b6;
+    border-radius: 6px;
+    padding: 12px 18px;
+    margin: 0 0 22px 0;
+}
+
+.toc_heading {
+    font-size: 1rem;
+    font-weight: bold;
+    margin: 0 0 6px 0;
+    color: #14202e;
+}
+
+.toc_list {
+    list-style: none;
+    margin: 0;
+    padding-left: 0;
+}
+
+.toc_item {
+    margin: 2px 0;
+}
+
+.toc_link {
+    color: #1f4e79;
+    text-decoration: none;
+}
+
+/* 確認の区分のタグ。目立たないように小さく薄くする (区分の説明は 9 章) */
+/* Tags for how a statement was checked, small and pale so they stay in the background (explained in section 8) */
+
+.source_tag {
+    font-size: 0.72em;
+    color: #a8a294;
+    white-space: nowrap;
+    margin-left: 4px;
+}
+
+.step_list {
+    margin: 0 0 14px 0;
+    padding-left: 1.6em;
+}
+
+.step_list li {
+    margin-bottom: 4px;
+}
+
+</style>
+</head>
+<body class="page_body">
+<div class="page_container">
+
+<h1 class="page_title">Docker イメージを作って AI にファイルで渡す手順</h1>
+
+<p class="page_lead">AI（Claude など）の作業環境は、コンテナー レジストリ（Docker Hub など）や dnf のリポジトリに接続できないことがあります。その場合、AI はイメージを取得することも、Dockerfile の <span class="inline_code">RUN</span> でパッケージを入れることもできません。そこで、接続できる手元の環境でイメージをビルドし、tar アーカイブに保存して、会話に添付して渡します。例として、Rocky Linux 9 に systemd や sshd などを入れたイメージを使います。</p>
+
+<div class="warning_box">
+<p class="warning_heading">警告: docker commit で作ったイメージには、プロキシの設定値などの環境変数が残ります</p>
+<p class="warning_text">イメージを受け取った人は、<span class="inline_code">docker image inspect</span> でその値を読めます。この手順では <span class="inline_code">docker commit</span> を使わず、ビルドでイメージを作ります。理由は「docker commit を使わない理由（7 章）」に、漏れたときのリスクと対処は「注意点: プロキシの設定値が漏れたとき（8 章）」にあります。</p>
+</div>
+
+<nav class="toc_box">
+<p class="toc_heading">目次</p>
+<ul class="toc_list">
+    <li class="toc_item"><a class="toc_link" href="#section_1">1. 全体の流れ</a></li>
+    <li class="toc_item"><a class="toc_link" href="#section_2">2. プロキシを設定する</a></li>
+    <li class="toc_item"><a class="toc_link" href="#section_3">3. Dockerfile を用意する</a></li>
+    <li class="toc_item"><a class="toc_link" href="#section_4">4. イメージをビルドする</a></li>
+    <li class="toc_item"><a class="toc_link" href="#section_5">5. イメージの構成情報とファイルを確かめる</a></li>
+    <li class="toc_item"><a class="toc_link" href="#section_6">6. tar アーカイブに保存して AI に渡す</a></li>
+    <li class="toc_item"><a class="toc_link" href="#section_7">7. docker commit を使わない理由</a></li>
+    <li class="toc_item"><a class="toc_link" href="#section_8">8. 注意点: プロキシの設定値が漏れたとき</a></li>
+    <li class="toc_item"><a class="toc_link" href="#section_9">9. 確認の区分と確認した環境</a></li>
+</ul>
+</nav>
+
+<h2 class="section_heading" id="section_1">1. 全体の流れ</h2>
+
+<p class="body_text">1 つの Dockerfile からイメージをビルドし、<span class="inline_code">docker save</span> で tar アーカイブに保存します。AI の作業環境はリポジトリに接続できないので、AI はイメージの中でパッケージを入れられません。そのため、AI がイメージの中で使うパッケージは、すべてこのビルドで入れておきます。</p>
+
+<div class="figure_frame">
+<svg class="figure_image" viewBox="0 0 810 210" role="img" aria-label="Dockerfile からイメージをビルドし、docker save で tar アーカイブに保存して AI に渡す流れ">
+    <defs>
+        <marker id="arrow_head_flow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path class="svg_arrow_head" d="M 0 0 L 10 5 L 0 10 z"/>
+        </marker>
+    </defs>
+
+    <rect class="svg_box" x="20" y="40" width="190" height="70" rx="6"/>
+    <text class="svg_label_code_small" x="115" y="70" text-anchor="middle">Dockerfile.rocky-handoff</text>
+    <text class="svg_label_small" x="115" y="94" text-anchor="middle">3 章</text>
+
+    <line class="svg_arrow" x1="210" y1="75" x2="306" y2="75" marker-end="url(#arrow_head_flow)"/>
+    <text class="svg_label_code" x="260" y="64" text-anchor="middle">docker build</text>
+    <text class="svg_label_small" x="260" y="98" text-anchor="middle">4 章</text>
+
+    <rect class="svg_box_accent" x="310" y="40" width="190" height="70" rx="6"/>
+    <text class="svg_label" x="405" y="68" text-anchor="middle">イメージ</text>
+    <text class="svg_label_code" x="405" y="94" text-anchor="middle">ssh-tutorial-rocky</text>
+
+    <line class="svg_arrow" x1="500" y1="75" x2="596" y2="75" marker-end="url(#arrow_head_flow)"/>
+    <text class="svg_label_code" x="550" y="64" text-anchor="middle">docker save</text>
+    <text class="svg_label_small" x="550" y="98" text-anchor="middle">6 章</text>
+
+    <rect class="svg_box_good" x="600" y="40" width="190" height="70" rx="6"/>
+    <text class="svg_label" x="695" y="68" text-anchor="middle">tar アーカイブ</text>
+    <text class="svg_label_code" x="695" y="94" text-anchor="middle">ssh-tutorial-rocky.tar</text>
+
+    <text class="svg_label_small" x="405" y="136" text-anchor="middle">保存する前に中身を確かめる（5 章）</text>
+
+    <line class="svg_arrow" x1="695" y1="110" x2="695" y2="166" marker-end="url(#arrow_head_flow)"/>
+    <text class="svg_label_small" x="695" y="190" text-anchor="middle">会話に添付して AI に渡す（6 章）</text>
+</svg>
+</div>
+<p class="figure_caption">図 1: イメージをビルドして AI に渡す流れ</p>
+
+<h2 class="section_heading" id="section_2">2. プロキシを設定する</h2>
+
+<p class="body_text">リポジトリにプロキシを通して接続する環境だけで行います。<span class="inline_code">docker build</span> の <span class="inline_code">RUN</span> はビルド コンテナーの中で実行されるので、ホストのシェルで設定した <span class="inline_code">http_proxy</span> などの環境変数は引き継がれません。Docker CLI の設定ファイル <span class="inline_code">~/.docker/config.json</span> にプロキシの設定値を書くと、Docker CLI がその値を定義済みのビルド引数（<span class="inline_code">HTTP_PROXY</span>、<span class="inline_code">HTTPS_PROXY</span> など）としてビルドに渡します。<span class="source_tag">［ドキュメントで確認］［実行で確認］</span></p>
+
+<p class="file_name_label">~/.docker/config.json</p>
+<pre class="code_block code_fit_75">{
+    "proxies": {
+        "default": {
+            "httpProxy": "http://__ProxyHost__:__ProxyPort__",
+            "httpsProxy": "http://__ProxyHost__:__ProxyPort__"
+        }
+    }
+}</pre>
+
+<p class="body_text">ビルド引数の値は、<span class="inline_code">RUN</span> を実行している間だけ環境変数として使われ、イメージの構成情報には残りません。<span class="source_tag">［実行で確認］</span></p>
+
+<p class="note_text">プロキシがホストの <span class="inline_code">127.0.0.1</span> で待ち受けている場合、ビルド コンテナーから見た <span class="inline_code">127.0.0.1</span> はビルド コンテナー自身なので、プロキシに届きません。Docker Desktop では <span class="inline_code">host.docker.internal</span> を、Linux の Docker Engine では <span class="inline_code">docker build</span> に <span class="inline_code">--add-host=host.docker.internal:host-gateway</span> を付けたうえで同じ名前を、プロキシのホスト名に使います。<span class="source_tag">［推測］</span></p>
+
+<h2 class="section_heading" id="section_3">3. Dockerfile を用意する</h2>
+
+<p class="body_text">次の内容を <span class="inline_code">Dockerfile.rocky-handoff</span> という名前で保存します。この Dockerfile は例で、Rocky Linux 9 に systemd、sudo、ssh のクライアントとサーバーなどを入れ、systemd を既定のコマンド（<span class="inline_code">CMD</span>）にしています。AI に試してもらう内容に合わせて、<span class="inline_code">FROM</span> のイメージと入れるパッケージを変えてください。</p>
+
+<p class="body_text">この例は、AI に SSH の forced command のチュートリアルを試してもらうために作りました。そのチュートリアルでは、パッケージを入れる段階が 2 つあります。コンテナーのイメージを作る段階（「2 つのコンテナーの場合」）と、コンテナーを起動したあとの手順 1 です。AI の作業環境では後の段階でもパッケージを入れられないので、後の段階で入れるパッケージも、このビルドで入れておきます。コメントには、各行がチュートリアルのどの段階に対応するかを書いています。AI に試してもらう手順の中に、パッケージを入れる段階が複数あるときは、すべての段階のパッケージをこの Dockerfile に入れます。</p>
+
+<p class="file_name_label">Dockerfile.rocky-handoff</p>
+<pre class="code_block code_fit_90"># AI-generated code
+# チュートリアルの Rocky Linux 9 のイメージに、手順 1 の openssh-server を入れておいたもの。
+# Docker Hub やパッケージの配布元に接続できない相手（AI の作業環境など）に、ファイルで渡すために使う。
+# The tutorial's Rocky Linux 9 image with openssh-server from step 1 already installed,
+# used for handing the image as a file to someone who cannot reach Docker Hub or the package
+# repositories, such as an AI's working environment.
+
+FROM rockylinux/rockylinux:9
+
+# チュートリアルの「2 つのコンテナーの場合」で、Dockerfile.rocky が入れるパッケージ
+# Packages that Dockerfile.rocky installs in the tutorial's "2 つのコンテナーの場合"
+RUN dnf install -y  systemd  sudo  openssh-clients  iproute  e2fsprogs
+
+# チュートリアルの手順 1「Red Hat 系の場合」で入れるパッケージ
+# The package that the tutorial's step 1 "Red Hat 系の場合" installs
+RUN dnf install -y  openssh-server
+
+# --privileged で起動したコンテナーからはホストの tty1 が見えるので、
+# 複数のコンテナーの getty が tty1 を取り合わないように止める
+# With --privileged the container sees the host's tty1, so getty is stopped
+# to keep several containers from fighting over tty1
+RUN systemctl mask getty@tty1.service
+
+# 「2 つのコンテナーの場合」と同じく、systemd を PID 1 で動かす
+# Runs systemd as PID 1, as in "2 つのコンテナーの場合"
+CMD ["/usr/lib/systemd/systemd"]</pre>
+
+<p class="body_text"><span class="inline_code">systemctl mask getty@tty1.service</span> の行は、次の理由で入れています。<span class="inline_code">--privileged</span> で起動したコンテナーからはホストの <span class="inline_code">/dev/tty1</span> が見えるので、各コンテナーの systemd が、ホストの同じ tty1 でログインの入力欄（getty）を動かそうとします。複数のコンテナーを起動すると getty どうしが tty1 を取り合い、互いに切られて再起動を繰り返し、一部のコンテナーで <span class="inline_code">getty@tty1.service</span> が失敗して、systemd の状態が <span class="inline_code">degraded</span> になります。<span class="source_tag">［実行で確認］</span> getty が tty1 に表示するのは、<span class="inline_code">/etc/issue</span> の内容（OS の名前、カーネルのバージョン、CPU の種類）とログインの入力欄だけです。<span class="source_tag">［実行で確認］</span> これらは <span class="inline_code">cat /etc/os-release</span>、<span class="inline_code">uname -r</span>、<span class="inline_code">uname -m</span> で表示でき、シェルは <span class="inline_code">docker exec -it</span> で使えるので、getty を止めても困りません。</p>
+
+<h2 class="section_heading" id="section_4">4. イメージをビルドする</h2>
+
+<pre class="code_block code_fit_75">docker build -t ssh-tutorial-rocky  -f Dockerfile.rocky-handoff  .</pre>
+
+<p class="body_text">最後の <span class="inline_code">.</span> はビルド コンテキスト（ビルドのときに Docker に渡すファイルを置いたフォルダー）です。この Dockerfile は <span class="inline_code">COPY</span> などでファイルを使わないので、Dockerfile を保存したフォルダーで実行すれば十分です。</p>
+
+<h2 class="section_heading" id="section_5">5. イメージの構成情報とファイルを確かめる</h2>
+
+<p class="body_text">tar アーカイブに保存する前に、イメージの構成情報（image config）のうち、環境変数（<span class="inline_code">Env</span>）と既定のコマンド（<span class="inline_code">Cmd</span>）を確かめます。</p>
+
+<pre class="code_block code_fit_90">docker image inspect -f '{{json .Config.Env}}  {{json .Config.Cmd}}'  ssh-tutorial-rocky</pre>
+
+<p class="body_text">表示された 2 つの値を、次の表と比べます。</p>
+
+<div class="table_frame">
+<table class="data_table">
+    <thead>
+        <tr>
+            <th>項目</th>
+            <th>期待する値</th>
+            <th>違ったときの原因</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td><span class="table_inline_code">Env</span>（環境変数）</td>
+            <td><span class="table_inline_code">container=oci</span> と <span class="table_inline_code">PATH=…</span> だけ。<span class="table_inline_code">HTTP_PROXY</span> などのプロキシの変数が無い</td>
+            <td><span class="table_inline_code">docker run</span> で作ったコンテナーを <span class="table_inline_code">docker commit</span> でイメージにした。Docker CLI の設定ファイルのプロキシの設定値が残る（7 章）</td>
+        </tr>
+        <tr>
+            <td><span class="table_inline_code">Cmd</span>（既定のコマンド）</td>
+            <td><span class="table_inline_code">["/usr/lib/systemd/systemd"]</span></td>
+            <td><span class="table_inline_code">docker run</span> で作ったコンテナーを <span class="table_inline_code">docker commit</span> でイメージにした。既定のコマンドが、<span class="table_inline_code">docker run</span> に渡したコマンドに置き換わる（7 章）</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+<p class="note_text"><span class="inline_code">container=oci</span> と <span class="inline_code">PATH</span> は、元の Rocky Linux のイメージにある値です。<span class="source_tag">［実行で確認］</span></p>
+
+<p class="body_text">次に、イメージの中のファイルとビルドの履歴に、プロキシの設定値が残っていないかを確かめます。<span class="inline_code">RUN</span> で設定ファイルにプロキシの設定値を書き込んだ場合や、Dockerfile の命令に値を直接書いた場合は、構成情報には現れず、こちらに残ります。</p>
+
+<pre class="code_block code_fit_90">docker run --rm --entrypoint /bin/sh  ssh-tutorial-rocky  -c '
+    grep -r -i -l proxy  /etc/dnf  /etc/yum.conf  /etc/environment  /etc/profile.d  2&gt;/dev/null  ||
+    echo "no file mentions proxy"'</pre>
+
+<pre class="code_block code_fit_75">docker history --no-trunc --format '{{.CreatedBy}}'  ssh-tutorial-rocky</pre>
+
+<p class="body_text">1 つ目のコマンドは、dnf の設定ファイルと、ログイン時に読まれる環境変数のファイルから、<span class="inline_code">proxy</span> という文字を含むファイルの名前を表示します。何も無ければ <span class="inline_code">no file mentions proxy</span> と表示されます。2 つ目のコマンドは、ビルドの各段階で実行した命令を表示します。Docker CLI の設定ファイルから渡ったプロキシの設定値は、ビルドの履歴に残りません。<span class="source_tag">［実行で確認］</span> 試しに <span class="inline_code">RUN echo "proxy=…" &gt;&gt; /etc/dnf/dnf.conf</span> の行を足したイメージでは、1 つ目のコマンドで <span class="inline_code">/etc/dnf/dnf.conf</span> が表示され、2 つ目のコマンドの出力にもその値が表示されました。<span class="source_tag">［実行で確認］</span> 検索するファイルは Rocky Linux の例です。ほかのイメージでは、そのパッケージ管理の設定ファイルを加えてください。</p>
+
+<h2 class="section_heading" id="section_6">6. tar アーカイブに保存して AI に渡す</h2>
+
+<pre class="code_block code_fit_60">docker save -o ssh-tutorial-rocky.tar  ssh-tutorial-rocky</pre>
+
+<p class="body_text"><span class="inline_code">-o</span> を付けると、docker 自身が tar アーカイブをファイルに書きます。<span class="inline_code">-o</span> を付けずに <span class="inline_code">&gt;</span> でファイルに書くと、PowerShell のバージョンによっては、出力が文字列として扱われて文字コードが変わり、tar アーカイブが壊れます。<span class="source_tag">［推測］</span></p>
+
+<p class="body_text">できた <span class="inline_code">ssh-tutorial-rocky.tar</span> を、AI との会話に添付します。この例のイメージでは、約 197 MB のファイルを添付できました。<span class="source_tag">［実行で確認］</span></p>
+
+<p class="body_text">受け取った側（AI の作業環境）では、次のコマンドでイメージを読み込みます。</p>
+
+<pre class="code_block code_fit_40">docker load -i ssh-tutorial-rocky.tar</pre>
+
+<p class="body_text">読み込んだイメージは、<span class="inline_code">docker run</span> にイメージ名 <span class="inline_code">ssh-tutorial-rocky</span> を指定して起動します。この例のイメージは systemd を既定のコマンドとして動かすので、systemd を起動するための指定（<span class="inline_code">--privileged</span> など）が要ります。<span class="source_tag">［実行で確認］</span></p>
+
+<pre class="code_block code_fit_90">docker run -d --name host-s  --hostname host-s  --privileged  --cgroupns=host  \
+    -v /sys/fs/cgroup:/sys/fs/cgroup:rw  --tmpfs /run  --tmpfs /run/lock  ssh-tutorial-rocky</pre>
+
+<p class="body_text">イメージに入っているパッケージを <span class="inline_code">dnf install</span> しても、すでに入っていると表示して終わります。ビルドのときの dnf のキャッシュ（<span class="inline_code">/var/cache/dnf</span>）がイメージに残っているので、リポジトリに接続できない環境でも、このコマンドは失敗しませんでした。<span class="source_tag">［実行で確認］</span></p>
+
+<h2 class="section_heading" id="section_7">7. docker commit を使わない理由</h2>
+
+<p class="body_text">パッケージを入れるのに、<span class="inline_code">docker run</span> でコンテナーの中で <span class="inline_code">dnf install</span> を実行し、そのコンテナーを <span class="inline_code">docker commit</span> でイメージにする方法もあります。しかしこの方法では、プロキシの設定値と、<span class="inline_code">docker run</span> に渡したコマンドが、イメージの構成情報に入ります。</p>
+
+<p class="body_text">仕組みは次のとおりです。<span class="inline_code">docker run</span> を実行すると、Docker CLI は設定ファイルのプロキシの設定値を、作るコンテナーの構成情報の <span class="inline_code">Env</span> に加えます。<span class="source_tag">［ドキュメントで確認］［実行で確認］</span> <span class="inline_code">-e</span> で指定した環境変数と、<span class="inline_code">docker run</span> に渡したコマンド（<span class="inline_code">Cmd</span>）も、同じコンテナーの構成情報に入ります。<span class="inline_code">docker commit</span> は、ファイルの変更に加えて、このコンテナーの構成情報を新しいイメージの構成情報として書き出します。どの値が元のイメージ由来で、どの値が <span class="inline_code">docker run</span> の指定由来かは区別しません。<span class="source_tag">［実行で確認］</span> 一方、ビルドの場合は、プロキシの設定値は <span class="inline_code">RUN</span> を実行している間だけ使われ、イメージの構成情報には書かれません。<span class="source_tag">［実行で確認］</span></p>
+
+<div class="figure_frame">
+<svg class="figure_image" viewBox="0 0 810 330" role="img" aria-label="ビルドではプロキシの設定値がイメージに残らず、docker run と docker commit では残る">
+    <defs>
+        <marker id="arrow_head_main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path class="svg_arrow_head" d="M 0 0 L 10 5 L 0 10 z"/>
+        </marker>
+        <marker id="arrow_head_dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path class="svg_arrow_head_thin" d="M 0 0 L 10 5 L 0 10 z"/>
+        </marker>
+        <marker id="arrow_head_leak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+            <path class="svg_arrow_head_bad" d="M 0 0 L 10 5 L 0 10 z"/>
+        </marker>
+    </defs>
+
+    <rect class="svg_panel" x="10" y="10" width="790" height="150" rx="8"/>
+    <text class="svg_panel_label" x="26" y="36">ビルドで作る（この手順）</text>
+
+    <rect class="svg_box" x="30" y="70" width="200" height="66" rx="6"/>
+    <text class="svg_label_code" x="130" y="98" text-anchor="middle">~/.docker/config.json</text>
+    <text class="svg_label_small" x="130" y="122" text-anchor="middle">プロキシの設定値</text>
+
+    <line class="svg_arrow" x1="230" y1="103" x2="296" y2="103" marker-end="url(#arrow_head_main)"/>
+    <text class="svg_label_code" x="265" y="62" text-anchor="middle">docker build</text>
+
+    <rect class="svg_box_accent" x="300" y="70" width="210" height="66" rx="6"/>
+    <text class="svg_label" x="405" y="98" text-anchor="middle">RUN の実行中の</text>
+    <text class="svg_label" x="405" y="122" text-anchor="middle">環境変数</text>
+
+    <line class="svg_arrow_thin" x1="510" y1="103" x2="576" y2="103" marker-end="url(#arrow_head_dashed)"/>
+    <text class="svg_label_small" x="545" y="62" text-anchor="middle">書かれない</text>
+
+    <rect class="svg_box_good" x="580" y="70" width="200" height="66" rx="6"/>
+    <text class="svg_label" x="680" y="98" text-anchor="middle">イメージの Env</text>
+    <text class="svg_label_good" x="680" y="122" text-anchor="middle">プロキシの設定値は無い</text>
+
+    <rect class="svg_panel" x="10" y="170" width="790" height="150" rx="8"/>
+    <text class="svg_panel_label" x="26" y="196">docker run と docker commit で作る</text>
+
+    <rect class="svg_box" x="30" y="230" width="200" height="66" rx="6"/>
+    <text class="svg_label_code" x="130" y="258" text-anchor="middle">~/.docker/config.json</text>
+    <text class="svg_label_small" x="130" y="282" text-anchor="middle">プロキシの設定値</text>
+
+    <line class="svg_arrow_bad" x1="230" y1="263" x2="296" y2="263" marker-end="url(#arrow_head_leak)"/>
+    <text class="svg_label_code" x="265" y="222" text-anchor="middle">docker run</text>
+
+    <rect class="svg_box_accent" x="300" y="230" width="210" height="66" rx="6"/>
+    <text class="svg_label" x="405" y="258" text-anchor="middle">コンテナーの構成情報の</text>
+    <text class="svg_label" x="405" y="282" text-anchor="middle">Env と Cmd</text>
+
+    <line class="svg_arrow_bad" x1="510" y1="263" x2="576" y2="263" marker-end="url(#arrow_head_leak)"/>
+    <text class="svg_label_code" x="545" y="222" text-anchor="middle">docker commit</text>
+
+    <rect class="svg_box_bad" x="580" y="230" width="200" height="66" rx="6"/>
+    <text class="svg_label" x="680" y="258" text-anchor="middle">イメージの Env と Cmd</text>
+    <text class="svg_label_bad" x="680" y="282" text-anchor="middle">プロキシの設定値が入る</text>
+</svg>
+</div>
+<p class="figure_caption">図 2: プロキシの設定値がどこまで届くか</p>
+
+<div class="card_row">
+    <div class="card_item card_item_good">
+        <h3 class="card_heading">ビルドで作った場合</h3>
+        <ul class="card_list">
+            <li>プロキシの設定値は <span class="inline_code">RUN</span> の実行中だけ使われ、イメージに残らない</li>
+            <li>既定のコマンドは Dockerfile の <span class="inline_code">CMD</span> のまま</li>
+            <li>どう作ったかが Dockerfile として残り、作り直せる</li>
+        </ul>
+    </div>
+    <div class="card_item card_item_bad">
+        <h3 class="card_heading">docker run と docker commit で作った場合</h3>
+        <ul class="card_list">
+            <li>プロキシの設定値がイメージの <span class="inline_code">Env</span> に残り、<span class="inline_code">docker image inspect</span> で誰でも読める</li>
+            <li>既定のコマンドが、<span class="inline_code">docker run</span> に渡したコマンドに置き換わる</li>
+            <li>イメージを読み込んだ側でコマンドを指定せずに起動すると、そのコマンドがもう一度動く<span class="source_tag">［推測］</span></li>
+        </ul>
+    </div>
+</div>
+
+<p class="body_text">Docker のドキュメントにも、この動作への警告があります。<span class="source_tag">［ドキュメントで確認］</span></p>
+
+<div class="callout_box">
+<p class="quote_text">Environment variables are stored as plain text in the container's configuration, and as such can be inspected through the remote API or committed to an image when using <span class="inline_code">docker commit</span>.</p>
+</div>
+
+<p class="note_text">出典: Docker Docs「Use a proxy server with the Docker CLI」（https://docs.docker.com/engine/cli/proxy/）</p>
+
+<p class="body_text">ホストのシェルで <span class="inline_code">export</span> しただけの環境変数や、コンテナーの中のシェルで <span class="inline_code">export</span> した環境変数は、コンテナーの構成情報に書かれないので、<span class="inline_code">docker commit</span> でもイメージに入りません。<span class="inline_code">docker run -e __VariableName__</span> のように名前だけを指定すると、ホストのシェルの値がコンテナーの構成情報に書かれ、<span class="inline_code">docker commit</span> でイメージに入ります。<span class="source_tag">［実行で確認］</span></p>
+
+<h2 class="section_heading" id="section_8">8. 注意点: プロキシの設定値が漏れたとき</h2>
+
+<p class="body_text"><span class="inline_code">docker commit</span> で作ったイメージや、<span class="inline_code">RUN</span> で設定ファイルにプロキシの設定値を書き込んだイメージを AI に渡すと、プロキシの URL が渡した先に届きます。この章では、何が知られるか、どこに残るか、AI に気づいてもらうにはどうするか、漏れたらどう対処するかをまとめます。漏れていないかを渡す前に確かめる方法は、イメージの構成情報とファイルを確かめる（5 章）にあります。</p>
+
+<h3 class="sub_heading">知られる内容とリスク</h3>
+
+<p class="body_text">漏れるのは、Docker CLI の設定ファイルなどに書いたプロキシの URL そのものです。URL のどの部分まで含まれているかで、リスクが変わります。</p>
+
+<div class="table_frame">
+<table class="data_table">
+    <thead>
+        <tr>
+            <th>URL に含まれる部分</th>
+            <th>知られると起きうること</th>
+            <th>対処</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>ユーザー名とパスワード（<span class="table_inline_code">http://__UserName__:__Password__@__ProxyHost__:__ProxyPort__</span>）</td>
+            <td>そのアカウントでプロキシを使われる。同じパスワードを使っているほかのサービスにも入られる</td>
+            <td>パスワードを変える</td>
+        </tr>
+        <tr>
+            <td>ホスト名とポートだけで、プロキシは社内からだけ接続できる</td>
+            <td>社内のホスト名とポート番号が分かる。それだけでは接続できず、攻撃の下調べの材料になる程度</td>
+            <td>通常は不要</td>
+        </tr>
+        <tr>
+            <td>ホスト名とポートだけで、プロキシはインターネットから接続でき、認証も無い</td>
+            <td>第三者がプロキシを経由して通信できる。その通信は、プロキシのアドレスから出たように見える</td>
+            <td>社外から接続できないようにするか、認証を付ける。漏れたかどうかに関係なく直すべき設定</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+<p class="note_text">この表は一般的な考え方で、個々の環境で確かめたものではありません。<span class="source_tag">［推測］</span> プロキシが社外から接続できるかは、社外のネットワーク（スマートフォンのテザリングなど）から接続を試すと確かめられます。</p>
+
+<h3 class="sub_heading">漏れた URL が残る場所</h3>
+
+<ul class="step_list">
+    <li>渡したイメージの構成情報（<span class="inline_code">Env</span>）。イメージを持っている人は誰でも <span class="inline_code">docker image inspect</span> で読めます。<span class="source_tag">［実行で確認］</span></li>
+    <li>イメージの中のファイル（<span class="inline_code">RUN</span> で設定ファイルに書き込んだ場合）と、ビルドの履歴（Dockerfile の命令に値を直接書いた場合）。<span class="source_tag">［実行で確認］</span></li>
+    <li>会話に添付した tar アーカイブと、それを読み込んだ AI の作業環境。</li>
+    <li>会話の文面。AI がイメージの構成情報を表示すると、値が会話の文面にも残ります。値を伏せて調べるように AI に頼めます。</li>
+</ul>
+
+<h3 class="sub_heading">AI に気づいてもらう</h3>
+
+<p class="body_text">5 章の確認で見落としても、AI が気づくことがあります。この文書を作る過程では、最初に渡したイメージを AI が読み込んで構成情報を調べたときに、<span class="inline_code">Env</span> にプロキシの変数が入っていることに気づき、値を伏せたまま報告したことで、漏洩が分かりました。<span class="source_tag">［実行で確認］</span> ただし、AI がそれを調べるか、見つけた値を表示するかは、そのときの AI の判断によります。<span class="source_tag">［推測］</span></p>
+
+<p class="body_text">AI が毎回確かめるようにするには、AI に渡す個人の設定（Claude では、設定のプロフィールにある個人の設定<span class="source_tag">［推測］</span>）に、次の方針を書いておきます。イメージを受け取ったときだけでなく、AI がイメージを作る手順を提案する段階でも、漏洩の可能性を伝えてもらえるようになります。今回の漏洩は、<span class="inline_code">docker run</span> と <span class="inline_code">docker commit</span> で作る手順を AI が提案したことから起きたので、提案の段階で気づけることに意味があります。</p>
+
+<div class="paste_text_box">
+<p class="paste_text">ほかの人・環境・AI に渡るもの（イメージ、ログ、添付ファイルなど）を作る手順を提案するときは、認証情報やプロキシの設定値などが中に残る可能性があれば、そう伝えてください。</p>
+<p class="paste_text">中身を表示するときは、値を伏せてください。</p>
+</div>
+
+<p class="body_text">方針を書いていない場合や、念のため確かめてほしい場合は、イメージを添付するときに次のように頼みます。</p>
+
+<div class="paste_text_box">
+<p class="paste_text">添付したイメージを docker load で読み込んだら、使う前に、構成情報の Env、イメージの中の設定ファイル、ビルドの履歴に、プロキシの設定値や認証情報が含まれていないかを確かめてください。見つかった場合は、値は表示せずに、変数名かファイル名と、ユーザー名やパスワードを含むかどうかだけを教えてください。</p>
+</div>
+
+<p class="body_text">値を伏せてもらうのは、表示された値が会話の文面にも残り、添付ファイルとは別に保存されるからです。イメージを受け取ったあとの確認は、漏洩を防ぐものではなく、漏洩に気づくためのものです。防ぐには、渡す前に 5 章の確認を行います。</p>
+
+<h3 class="sub_heading">会話を削除したときと、学習への利用（Claude の場合）</h3>
+
+<p class="body_text">Anthropic のプライバシー センターでは、次のように説明されています。<span class="source_tag">［ドキュメントで確認］</span></p>
+
+<ul class="step_list">
+    <li>会話を削除すると、会話の履歴からはすぐに消え、バックエンドの保存領域からは 30 日以内に消えます。</li>
+    <li>設定でモデルの改善への利用を許可している場合、許可した後に始めた会話は、個人を特定できない形に加工されたうえで、学習用のデータとして最大 5 年残ることがあります。すでに始まっている学習と、学習済みのモデルからは、削除しても取り除けません。</li>
+    <li>モデルの改善への利用をオフにすると、それまでに保存されている会話も含めて、これから始まる学習には使われなくなります。</li>
+    <li>自動の安全性チェックで検知された会話は最大 2 年、👍 / 👎 のフィードバックや不具合の報告をした会話は 5 年残ります。</li>
+    <li>添付ファイルの中身が学習に使われるか、会話を削除したときに添付ファイルがいつ消えるかは、書かれていません。</li>
+</ul>
+
+<p class="note_text">出典: Anthropic Privacy Center「How long do you store my data?」（https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data）、「How do I change my model improvement privacy settings?」（https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings）。2026 年 10 月に読んだ内容です。</p>
+
+<h3 class="sub_heading">漏れたときの対処</h3>
+
+<ol class="step_list">
+    <li>URL にユーザー名とパスワードが含まれていたら、パスワードを変えます。</li>
+    <li>プロキシが社外から接続できるかを確かめ、接続できて認証も無ければ、設定を直します。</li>
+    <li>会話を削除し、モデルの改善への利用をオフにします。会話を削除すると、その会話で受け取ったファイルも開けなくなると考えられるので、残したいファイルは先にダウンロードします。<span class="source_tag">［推測］</span></li>
+    <li>添付ファイルの扱いを確実に知りたい場合は、Anthropic のプライバシー センターの問い合わせ先に確認します。</li>
+    <li>同じイメージをほかの人や場所にも渡していたら、渡した先で削除してもらいます。</li>
+</ol>
+
+<h2 class="section_heading" id="section_9">9. 確認の区分と確認した環境</h2>
+
+<p class="body_text">文の末尾の小さな文字は、その内容をどこで確かめたかを表します。</p>
+
+<ul class="step_list">
+    <li>［実行で確認］: 実際にコマンドを実行して確かめた内容です。条件は下に書きます。</li>
+    <li>［ドキュメントで確認］: Docker の公式ドキュメント（「Use a proxy server with the Docker CLI」と「docker container commit」）と、Anthropic のプライバシー センターの記事（8 章の出典）の記述で確かめた内容です。</li>
+    <li>［推測］: 実行でもドキュメントでも確かめていない内容です。確かめるには、PowerShell の件は <span class="inline_code">&gt;</span> で保存した tar アーカイブを <span class="inline_code">docker load</span> で読み込めるかを、プロキシの件は <span class="inline_code">--add-host</span> を付けたビルドで <span class="inline_code">dnf install</span> が通るかを、<span class="inline_code">Cmd</span> の件はコマンドを指定せずに <span class="inline_code">docker run</span> したときに何が動くかを見ます。8 章のリスクの表は一般的な考え方で、会話を削除したあとにファイルを開けるかは、試していません。</li>
+</ul>
+
+<p class="body_text">［実行で確認］の内容は、次の条件で確かめました。</p>
+
+<ul class="step_list">
+    <li>docker 29.8.2（クライアントとサーバー）、Linux 6.18.44。ビルド、<span class="inline_code">docker run</span>、<span class="inline_code">docker commit</span> とプロキシの設定値の関係、<span class="inline_code">export</span> と <span class="inline_code">-e</span> の違いは、Ubuntu 24.04 のイメージと架空のプロキシの設定値で試しました。</li>
+    <li>3 章から 6 章までの手順は、手元の環境で Rocky Linux 9.8 のイメージをビルドして保存し、AI の作業環境で読み込んで確かめました。ただし、そのときの Dockerfile には <span class="inline_code">systemctl mask getty@tty1.service</span> の行がありませんでした。この行の効果は、読み込んだイメージを元にこの行だけを足したイメージで確かめました（3 つのコンテナーがすべて <span class="inline_code">running</span>。足さない場合は 3 つのうち 2 つが <span class="inline_code">degraded</span>）。</li>
+    <li>5 章の、ファイルとビルドの履歴を確かめるコマンドは、3 章の Dockerfile で作った Rocky Linux 9.8 のイメージと、それに <span class="inline_code">/etc/dnf/dnf.conf</span> へ架空のプロキシの設定値を書き込む行を足したイメージで試しました。</li>
+    <li><span class="inline_code">docker run</span> と <span class="inline_code">docker commit</span> で作った Rocky Linux 9.8 のイメージで、<span class="inline_code">Env</span> にプロキシの変数が入り、<span class="inline_code">Cmd</span> が置き換わっていたことも確かめました。</li>
+    <li>Docker のバージョンや、Docker Desktop を使うかどうかで、結果が変わる可能性があります。getty の件は、ホストに仮想コンソール（tty1）があるかどうかでも変わります。</li>
+</ul>
+
+</div>
+</body>
+</html>

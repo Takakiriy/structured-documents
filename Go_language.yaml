@@ -928,6 +928,16 @@
                                 map[string] string {
                                     "city": "New York",
                                     "job": "Engineer",
+                多態性, 構造的型付け:  #keyword: Go structural typing,  Go interface satisfaction,  Go 多態性
+                    仕組み:
+                        - Go は、ある型 T がインターフェース I を満たす（satisfy）かどうかは、
+                            T の**メソッドセット(method set)**が I の要求するメソッドセットを含んでいるかどうかだけで判定されます。
+                            implements に相当するキーワードや宣言は存在しません。
+                            静的ダックタイピング(static duck typing)ともいえます。
+                        - インターフェースを満たすかどうかはコンパイル時に型のメソッドセットを静的に解析して判定されます。
+                    探す:
+                        インターフェースを探す:  #// メソッドを呼び出す側のインターフェースを探します
+                            メソッド名で grep します:
                 参考:  #ref: ${programming}/プログラミング言語、環境/go_language.svg#structure
             New__Type__, New, コンストラクター:  #search: Go constructor
             メソッド, レシーバー:  #search: Go method
@@ -1503,7 +1513,7 @@
 ネットワーク, 通信:
     HTTP: #keyword: Go HTTP,  Go language REST
         net/http: #keyword: Go net/http
-            クライアント: |
+            クライアント: | #keyword: Go HTTP client
                 import  "net/http"
                 client := &http.Client{
                     Timeout: 10 * time.Second,  // タイムアウト値を10秒に設定
@@ -1529,6 +1539,13 @@
                         data, err := ioutil.ReadAll(resp.Body)
                     }
                     ////////////// Debug (end)
+            サーバー: #keyword: Go HTTP server
+                HTTP:
+                    import net/http
+                    http.ListenAndServe(":8080", handler)
+                HTTPS:
+                    import net/http
+                    http.ListenAndServeTLS(":8443", "cert.pem", "key.pem", handler)
         GIN: #keyword: Go GIN  #ref: https://github.com/gin-gonic/gin
             サンプル: | 
                 engine:= gin.Default()
@@ -2093,6 +2110,8 @@
                         "github.com/aws/aws-sdk-go/aws"                     // aws というシンボルが使えるようになります
                         "github.com/aws/aws-sdk-go/service/dynamodb"        // dynamodb というシンボルが使えるようになります
                         db  "github.com/aws/aws-sdk-go/service/dynamodb"    // db というシンボルが使えるようになります
+                        "github.com/elastic/go-elasticsearch/v8"            // elasticsearch というシンボルが使えるようになります。
+                            // go/pkg/mod/github.com/elastic/go-elasticsearch/v8@v8.19.0/elasticsearch.go などにある package elasticsearch より
                     )
                 インポートされるパッケージの中: |  #// github.com/aws/aws-sdk-go/service/dynamodb
                     package db
@@ -2630,7 +2649,7 @@
             指定バージョン:  #// アップグレードまたはダウングレード
                 go get github.com/__User__/__Module__@__Version__
         削除:
-            - （go.mod ファイルの該当行を削除）
+            - go mod edit -droprequire  github.com/__User__/__Module__  #// エディターで go.mod ファイルの該当行を削除してもよい
             - go mod tidy  #// 依存関係を調整
     go mod: #keyword:
         go mod init: #keyword:
@@ -2709,9 +2728,9 @@ Linter: #keyword: Go lint
             Goの静的解析ツールをgolintからstaticcheckに移行した話:
                 #ref: https://blog.cybozu.io/entry/2021/02/26/081013
 トラブルシューティング:
-    - #// 脆弱性情報: #ref: https://pkg.go.dev/vuln/
+    脆弱性情報: #ref: https://pkg.go.dev/vuln/
         #search: 脆弱性調査
-    - #// デバッグ用コード 自動整形機能に耐えうるコード
+    デバッグ用コード 自動整形機能に耐えうるコード:
         サンプル: #keyword: go debug,  go _
             ////////// debug start
             watch := debuggingFunction()
@@ -2734,7 +2753,7 @@ Linter: #keyword: Go lint
                 コロンを書いて 1行に複数文を書いても、複数行に自動整形されてしまいます
         サーバーにある実行ファイルをデバッグします: #// 未確認
             #ref: ${typrm_files}/ref/Go_language-AI.yaml#label: debug in server
-    - #// 長い文字列のデバッグ表示: #keyword: go dlv maxStringLen
+    長い文字列のデバッグ表示: #keyword: go dlv maxStringLen
         現在の制限:
             デバッガーが表示する文字列の値の長さは 4096(?)文字、スライスは 64(?)文字の制限があります。
             bodyBinary[10000:15000] == "1234567890123456789012345678901234567890123456789012345678901234"
@@ -2780,13 +2799,13 @@ Linter: #keyword: Go lint
             #ref: https://github.com/golang/vscode-go/wiki/debugging#i-need-to-view-large-strings-how-can-i-do-that-if-dlvloadconfig-with-maxstringlen-is-deprecated
             #ref: https://github.com/golang/vscode-go/blob/master/docs/debugging.md
             #ref: https://github.com/golang/vscode-go/blob/master/docs/settings.md
-    - #// data プロパティ #keyword: watch go data  #// ウォッチに表示されたオブジェクトの data プロパティ
+    data プロパティ: #keyword: watch go data  #// ウォッチに表示されたオブジェクトの data プロパティ
         ウォッチの data: data プロパティではなく、ダウンキャストしたデータ
         data のコード: |  #// サブクラスが UnmarshalTypeError の場合
             if _, ok := err.(*json.UnmarshalTypeError); ok {
                 fmt.Println(err.(*json.UnmarshalTypeError).Offset) // err.data.Offset
             }
-    - #// オブジェクトを表示します  #keyword: go toDebugString,  go print watch debug object
+    オブジェクトを表示します:  #keyword: go toDebugString,  go print watch debug object
         関数を埋め込みます: |
             ////////// debug start
             func  toDebugString( v interface{} ) string {
@@ -2805,16 +2824,16 @@ Linter: #keyword: Go lint
         ウォッチ等で値を取得します:
         参考:
             デバッグ用 printf （toDebugString）:  #ref: ${programming}/プログラミング言語、環境/go_language.svg#toDebugString
-    - #// 関数を呼び出します  #keyword: go debug call
+    関数を呼び出します:  #keyword: go debug call
         注意: コールスタックのトップに移動にする必要があります。そこから見える関数（メソッド）だけ呼び出せます
         メニュー: VSCode >> Terminal（右下）>> DEBUG CONSOLE タブ >>（入力エリア：下）
         入力: call __Expression__.String()
-    - #// 一部のコードの処理をスキップします  #keyword: go skip code,  go comment out
+    一部のコードの処理をスキップします:  #keyword: go skip code,  go comment out
         スキップした後のコードを上側にコピーします。
         コメントアウトすると、依存関係エラーになる可能性が高いです。
-    - #// 型を調べます  #search: go TypeOf
+    型を調べます:  #search: go TypeOf
     #// エラー メッセージ
-    - #// __Symbol__ redeclared in this blockcompilerDuplicateDecl __OldFile__.go(__Line__, __Column__): other declaration of __Symbol__
+    __Symbol__ redeclared in this blockcompilerDuplicateDecl __OldFile__.go(__Line__, __Column__):;; other declaration of __Symbol__:
         手順: VSCode で Go 言語ファイルを編集中
         エラー: |
             __Symbol__ redeclared in this blockcompilerDuplicateDecl __OldFile__.go(__Line__, __Column__): other declaration of __Symbol__
@@ -2824,7 +2843,7 @@ Linter: #keyword: Go lint
             $ rm -rf  __Home__/.cache/go-build
         対処B:
             VSCode を再起動
-    - #// Error: missing dependencies for function "__SourceFolderPath__".__Constructor__.func1.1
+    Error:;; missing dependencies for function "__SourceFolderPath__".__Constructor__.func1.1:
         手順: dig.Invoke 呼び出し
         エラー: |
             Error: missing dependencies for function "__SourceFolderPath__".__Constructor__.func1.1
@@ -2832,7 +2851,7 @@ Linter: #keyword: Go lint
                 (did you mean __RegisterdType1__, __RegisterdType2__, ____ ?)
         対処:
             dig.Provide 関数に __ContainerClass__ のコンストラクターを渡してください。  #search: dig.Provide
-    - #// Unable to step while the previous step is interrupted by a breakpoint.
+    Unable to step while the previous step is interrupted by a breakpoint.:
         手順: Visual Studio Code で ステップ イン
         エラー: |
             2023-03-03T03:03:03+09:00 error layer=dap runtime error: next while nexting
@@ -2844,13 +2863,13 @@ Linter: #keyword: Go lint
         メモ:
             マルチスレッドの場合に発生するようです
         #ref: https://pkg.go.dev/github.com/go-delve/delve/service/dap
-    - #// this value of ____ is never used
+    this value of ____ is never used:
         手順: コーディング中
         エラー: |
             this value of ____ is never used
         対処:
             #search: go debug
-    - #// cgo: C compiler "gcc" not found: exec: "gcc": executable file not found in $PATH (exit status 2)
+    cgo:;; C compiler "gcc" not found:;; exec:;; "gcc":;; executable file not found in $PATH (exit status 2):
         手順:
         エラー: |
             Build Error: go build -o /____/__debug_bin -gcflags all=-N -l .
@@ -2859,7 +2878,7 @@ Linter: #keyword: Go lint
         対処:
             gcc を使えるようにします:
                 #search: install gcc
-    - #// ok      _____.go  [no tests to run]
+    ok      _____.go  [no tests to run]:
         手順: go test
         エラー: |
             ok      _____.go  [no tests to run]
@@ -2868,7 +2887,7 @@ Linter: #keyword: Go lint
                 ファイル名の末尾が _test.go になるように修正します
             テスト関数名が Test から始まらない場合:
                 テスト関数名を Test から始まるように修正します
-    - #// command-line-arguments  [no test files]
+    command-line-arguments  [no test files]:
         手順: Visual Studio Code の Testing ビューから１つのテストを run test  #keyword: go Testing run test
         エラー: |
             command-line-arguments  [no test files]
@@ -2878,13 +2897,13 @@ Linter: #keyword: Go lint
         原因:
             内部で実行するコマンドが正しくないため: |  #// ____.go の指定が余分。おそらく go.mod の module に指定されているものが付く
                 Running tool: /usr/bin/go test -timeout 30s -run ^Test____$ ____.go
-    - #// package __Path__ is not in GOROOT
+    package __Path__ is not in GOROOT:
         手順: go run __Path__
         エラー: |
             package __Path__ is not in GOROOT
         対処:
             __Path__ を環境変数 GOPATH の値に書かれたパスの中に入れてください
-    - #// could not import __Module__
+    could not import __Module__:
         手順: import 文の中に コンパイル エラー
         エラー: |
             could not import __Module__ (no required module provides package "__Module__") compilerBrokenImport
@@ -2897,7 +2916,7 @@ Linter: #keyword: Go lint
                 使えない文字: ハイフン、大文字
             フォルダー名:
                 ソース ファイル が入るフォルダー名は、モジュール名と同じにします
-    - #// __Variable__ declared but not used compiler (UnusedVar)
+    __Variable__ declared but not used compiler (UnusedVar):
         手順: コンパイル時エラー
         エラー: |
             __Variable__ declared but not used compiler (UnusedVar)
@@ -2905,7 +2924,7 @@ Linter: #keyword: Go lint
             参照されていない変数を _（アンダーバー）変数に代入します。
             _ = __Variable__
             _ = []interface{}{__Variable__, __Variable__}
-    - #// Unable to evaluate expression: call not at safe point
+    Unable to evaluate expression:;; call not at safe point:
         手順: ブレーク中に DEBUG CONSOLE で関数呼び出しがある式を入力したとき
         エラー: |
             Unable to evaluate expression: call not at safe point
@@ -2915,7 +2934,7 @@ Linter: #keyword: Go lint
                 debug_ := variable.String()
                 _ = debug_
             #ref: https://github.com/go-delve/delve/issues/1590
-    - #// Unable to evaluate expression: function calls not allowed without using 'call'
+    Unable to evaluate expression:;; function calls not allowed without using 'call':
         手順: ブレーク中に DEBUG CONSOLE で関数呼び出しがある式を入力したとき
         エラー: |
             Unable to evaluate expression: function calls not allowed without using 'call'
@@ -2931,7 +2950,7 @@ Linter: #keyword: Go lint
                 #ref: https://github.com/microsoft/vscode-go/issues/2655
             サポートが難しいわけ:
                 #ref: https://stackoverflow.com/questions/58217704/unable-to-call-function-in-go-debugger
-    - #// (untyped string constant) is not an interface
+    (untyped string constant) is not an interface:
         手順: |
             "literal".(interface{})
         エラー: |
@@ -2939,27 +2958,27 @@ Linter: #keyword: Go lint
         対処:
             interface{}("literal")
             #search: go cast
-    - #// go.mod file not found
+    go.mod file not found:
         手順: Go 言語プログラムを実行します
         エラー: |
             go: go.mod file not found in current directory or any parent directory; see 'go help modules'
         対処:
             go mod init __ProjectName__
-    - #// expected 'package', found 'import'
+    expected 'package', found 'import':
         手順: 文法エラー
         エラー: |
             expected 'package', found 'import'
         対処:
             ソースファイルの先頭行は package 文を書きます。
             package main
-    - #// panic: interface conversion: interface {} is []interface {}, not __TargetType__
+    panic:;; interface conversion:;; interface {} is []interface {}, not __TargetType__:
         手順: object["name"].(map[interface{}]interface{})
         エラー: |
             panic: interface conversion: interface {} is []interface {}, not map[interface{}]interface{}
         対処:
             #// エラーメッセージに書くべき型が書かれています
             object["name"].([]interface{})[0]
-    - #// panic: interface conversion: interface {} is map[string]interface {}, not __TargetType__
+    panic:;; interface conversion:;; interface {} is map[string]interface {}, not __TargetType__:
         手順: object.(map[interface{}]interface{})
         エラー: |
             panic: interface conversion: interface {} is map[string]interface {}, not map[interface{}]interface{}

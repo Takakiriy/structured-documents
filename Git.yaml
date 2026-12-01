@@ -61,14 +61,19 @@
                                     theirs から ours へのマージを行います（記録します）。
                                     #// こうすることで、theirs の変更（ours で変更しない内容）を受け入れるマージが後でもできるようになります。
                 既存フォルダーに .git フォルダーを設置してコミットします: #keyword: git commit existing folder
+                    新しいブランチを作る場合:
+                        -   GitHub の WebUI を開きます
+                        -   ブランチ名（左上）をプルダウン >> ベースとするブランチを選びます
+                        -   ブランチ名（左上）をプルダウン >> 新しいブランチ名を入力 >> Create branch __NewBranch__ from main
                     .git フォルダー がローカルにある場合:
                         .git フォルダーをコピーまたは移動します
                     .git フォルダー がローカルにない場合: |  #// ブランチの指定は必須です。 指定しないと デフォルト ブランチ にさえなりません。
                         cd  __ExistingFolder__
                         Branch="Rocky8"
                         git init
-                        git remote add origin  __RepositoryURL__
+                        git remote add origin  __RepositoryURL__  #// ここにブランチ名を含めることはできません
                         git fetch origin                #// ローカル側に .git/objects/ と refs/remotes/origin/* （全リモート追跡ブランチ）をダウンロード・作成・更新します
+                            （git fetch  origin  main:refs/remotes/origin/main  で早くできるかもしれない）
                         git symbolic-ref  HEAD  refs/heads/${Branch}    #// HEAD が指すブランチ名だけを設定します(中身は未参照)
                         git reset  origin/${Branch}     #// ローカル側に refs/heads/${Branch} を作成・更新します。ダウンロードは発生しません
                         git status
@@ -209,7 +214,7 @@
             コミットする直前で自動チェックします:  #search: Git hooks
         情報表示: #keyword: Git commit information
             コミットIDを表示します: #keyword: Git rev-parse commit ID
-                bashlib:  #search: GetCommitID
+                bashlib:  #search: GetCurrentGitCommitID  #search: GetCommitID
                 git:
                     コマンド:
                         #// 以下のいずれか
@@ -233,7 +238,12 @@
             VSCode で表示します: #keyword: VSCode git show commit,  VSCode commit,  git show VSCode,  VSCode git lens show commit diff
                 コミット ID から:
                     コミット ID をコピーします >> VSCode >> F1 >> git lens show >>（コミットID）>> Inspect Commit Details
-                関連 >> コミットの一部をコピーします:  #search: copy VSCode git diff commit
+                関連:
+                    GitHub で表示します: #keyword: show GitHub commit
+                        https://github.com/__Owner__/__Repository__/commit/__CommitID__
+                            または
+                        GitHub のコミットの 1つを表示して、アドレス バー にある __CommitID__ を編集します
+                    コミットの一部をコピーします:  #search: copy VSCode git diff commit
             コミット日時の一覧: #keyword: list git commit date  #// 指定のワイルドカードにマッチするファイルの最終コミット日時を一覧します
                 git ls-files "__WildCard__" | xargs -I{} git log -1 --format="%ad %h %s - {}" --date=iso -- {}  |  sort -r
                     __Date__ __Time__ __TimeZone__ __CommitID__ __Action__ - __RPMFileName__
@@ -339,7 +349,7 @@
                         git commit --amend を実行してもコミットの日時や署名の日時は変わりません
                     過去の コミット メッセージ もまとめて変更する場合:  #search: git rebase reword
                 過去の コミット メッセージ を変更します:  #search: git rebase reword
-                編集者を修正します: #keyword: Git commit auther  #// 前回のコミットの編集者を修正します
+                編集者を修正します: #keyword: Git commit auther,  Modify Git commit user  #// 前回のコミットの編集者を修正します
                     git push 前の場合:
                         Git に設定されている編集者を修正します:
                             #search: Git username example
@@ -1668,6 +1678,10 @@
                     - test ブランチでテストが通ったら WIP コミットを整理して、develop へマージします  #search: WIP branch  #search: git diff patch
                     - テストが通ったら feature ブランチ等をリベースします
                 pass タグ:  #keyword: pass Git tag  #// 一部の評価が通ったもの。全体的に安定しないプロジェクトで使います
+                    turn around time が長いプロジェクトでは、ブランチごとに分ける開発をせず（個人でブランチを分け）、
+                    テストが通ったタイミングで Git tag を付けます。
+                    git clone するときは、ブランチ名ではなくタグ名を指定します。
+                    #search: turn around time
                 リリース状況の管理:  #keyword: release status
                     以下の列などを持つ表で管理します。
                         Issue
@@ -2134,7 +2148,7 @@
                 2022-02-02 13:40:33 +0900 v1.2.0
                 2022-03-03 10:56:12 +0900 v1.0.1
             参考: #ref: https://stackoverflow.com/questions/6900328/git-command-to-show-all-lightweight-tags-creation-dates
-        タグを移動します:  #keyword: update git tag,  move git tag
+        タグを移動します:  #keyword: update git tag,  move git tag  #snippet-depth: 2
             _: 移動するコマンドはありません。コメントを退避した後、削除して追加してください。
             __: | #snip:  #search: delete git tag  #search: git tag add
                 TagName="__TagName__";  NewCommitID="__NewCommitID__"
@@ -2259,6 +2273,8 @@
                             - --force-with-lease の lease の意味は、リモートの最後の状態を「リース（予約）」し、その状態が変更されていないことを確認することです
                 トラブルシューティング(git push): #search: git push trouble
     LFS: #keyword: Git LFS  #// 大きいファイルの代わりの ポインターファイル（メタ情報のファイル）。LFS = Large File Storage
+        概要:
+            LFS が効くのは、大きいファイルが頻繁に更新されて履歴が肥大するケースです。  #search: Git LFS 使用量削減
         手順:
             新規作成, チュートリアル: #keyword: Git LFS tutorial  #// Git LFS に対応したリポジトリを新規作成して、一部ダウンロード、一部更新します
                 インストール状況を確認します: #keyword: Git LFS version  #// Git LFS がインストールされているか確認します
@@ -2416,6 +2432,24 @@
                         $ git add . / commit / push
                     状況:
                         大きいファイルなのに、Git LFS の ポインター ファイル がリポジトリに入っていません。
+            LFS に使用量削減の効果なし: #keyword: Git LFS 使用量削減,  Git LFS 容量削減
+                -   LFS の目的は、Git のパック処理や git clone の負荷を下げることであって、保存量を減らすことではありません。
+                -   133 MB は LFS でも 133 MB です。しかも LFS 側は GC が効かないので、不要になった分を消す手段が乏しくなります。
+                -   LFS が効くのは、大きいファイルが頻繁に更新されて履歴が肥大するケースです。
+                -   以下の警告は無視できます: |
+                        remote: warning: File ____ is 133.56 MB; this is larger than GitHub Enterprise's recommended maximum file size of 50.00 MB
+                        remote: warning: GH001: Large files detected. You may want to try Git Large File Storage
+                -   関連:
+                        現在の使用量: |  #// .git フォルダー のサイズに相当します。Git サーバーの使用量ではありません
+                            git count-objects -vH
+                                count: 670
+                                size: 755.26 MiB
+                                in-pack: 1385
+                                packs: 1
+                                size-pack: 1.38 GiB      ..
+                                prune-packable: 614
+                                garbage: 0
+                                size-garbage: 0 bytes
         コマンド:  #glossary: Git LFS
             スコープ:
                 - git lfs コマンドは localhost 内グローバル（~/.gitconfig）に影響します。
@@ -2862,12 +2896,12 @@ Git: #keyword: git
                         3333333 (develop) Merge pull request
                 マージの実施:  #// マージの実施, キャンセル
                     基本的なマージの手順:
-                        設定: #settings:
+                        （設定）: #settings:
                             __RepositoryName__: typrm
                             __SourceBranchName__: develop
                             __DestinationBranchName__: master
                             __MergeCommitMessage__: merge
-                        バックアップを作成します:
+                        （慣れてないなら）バックアップを作成します:
                             #Git bash
                             - cd  "__MergingFolder__"
                             - rm -f "../_bk-typrm.tar.gz"  #// 前のバックアップの削除  #template: "../_bk-__RepositoryName__.tar.gz"
@@ -3160,6 +3194,7 @@ Git: #keyword: git
                             squash merging を禁止する:
                                 GitHub プロジェクト >> Settings タグ >> Allow squash merging（をブラウザーの機能で検索）
                             参考: #ref: https://docs.github.com/ja/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/about-pull-request-merges#squash-and-merge-your-pull-request-commits
+                    4-way merge: #keyword: 4-way merge,  my.git,  my-git-4way.zip,  4way merge VSCode settings  #ref: ${typrm_files}/ref/Git/VSCode_settings_my.git.html
                     マージをキャンセルします:  #keyword: git merge cancel,  git merge --abort
                         マージ中:
                             コンフリクトの編集が完了する前の場合: git merge --abort  #// コンフリクトの解消作業をキャンセルします
@@ -3476,7 +3511,7 @@ Git: #keyword: git
                     git cherry-pick コマンドを実行します: |
                             gitlog  #// コミット ID (__NewCommit__) をメモします。複数可能
                             git checkout __DestinationBranch__
-                            git cherry-pick  "__NewCommit__"   #search: git cherry-pick range
+                            git cherry-pick  "__Commit__"   #search: git cherry-pick range
                         #// 以下に続きます
                     できたコミットを確認します:
                         #search: VSCode diff commit
@@ -3485,6 +3520,8 @@ Git: #keyword: git
                         git log --grep="cherry-pick from __Branch__ commit __CommitID__"
                     プッシュします:
                         git push
+                複数指定:
+                    git cherry-pick  __Commit1__  __Commit2__  __Commit3__
                 コミット列をコピーする場合: #keyword: git cherry-pick range  #// 別のブランチに 1つ以上のコミットをコピー（チェリー ピック）します
                     #// コミットのファイル差分が同じになるようなコミットを作ります。ここではそれをコピーと呼んでいます
                     #// 並列したブランチに同じ内容を作ることもできそうです（未確認）
@@ -3538,20 +3575,32 @@ Git: #keyword: git
                                     （上記）git cherry-pick -m __ParentNum__ ...
                                     #// __CommitM1__ （にある差分）を使う場合は、__ParentNum__ = 1
                 マージやリベースしたとき:  #search: Git rebase cherry-pick  #snip: cherry-pick したコミットは、リベース先のブランチにあるコミットに統合されます。コミットが減ります
+                コミットの一部を適用する場合: #keyword: Git cherry-pick part revert  #// cherry-pick 後の一部ファイルの revert
+                    注意点があります。特に rerere を使っている場合。
+                    #ref: ${typrm_files}/ref/Git/Git_cherry-pick_partial_restore.html
+                    #ref: https://claude.ai/chat/730e66ff-2441-47be-b73b-01665469ddae
             コンフリクトした場合: #keyword: Git conflict
+                ours と theirs:  #ref: ${typrm_files}/ref/Git/Git_rebase_ours_theirs.html
                 コンフリクトの一覧:
                     git diff --name-only --diff-filter=U  #// または  git diff --check
-                コンフリクトした部分に現在のブランチの内容を採用する場合: #keyword: Git checkout --ours
-                    - git checkout --ours  "__FilePath__"     #// current を採用します
-                        #// または
-                    - git checkout --ours  "."                #// すべてのコンフリクトに current を採用します
-                    #// git add _____ も必要です
-                コンフリクトした部分にマージ元のブランチの内容を採用する場合: #keyword: Git checkout --theirs  #// 受け入れる場合
-                    - git checkout --theirs  "__FilePath__"   #// Incoming を採用します
-                        #// または
-                    - git checkout --theirs  "."              #// すべてのコンフリクトに Incoming を採用します
-                    #// git add _____ も必要です
-                編集する場合: #keyword: Git conflict basic
+                ファイル全体に片方を採用する場合:
+                    一覧表: |  #// git rebase は、内部で「逆方向」の git cherry-pick を繰り返しています。
+                        | コマンド (カレント ブランチ A)   | ours (HEAD 側、取り込み先、Current)    | theirs (取り込み元、Incoming) |
+                        | -------------------------------- | -------------------------------------- | ----------------------------- |
+                        | `git merge B`                    | ブランチ A の先端                      | ブランチ B の先端             |
+                        | `git rebase B`                   | ブランチ B の先端 + 適用済みのコミット | ブランチ A の適用中のコミット |
+                        | `git cherry-pick C`              | ブランチ A の先端                      | コミット C                    |
+                    ours を採用する場合: #keyword: Git checkout --ours,  Git accept all current
+                        - git checkout --ours  "__FilePath__"     #// current を採用します
+                            #// または
+                        - git checkout --ours  "."                #// すべてのコンフリクトに current を採用します
+                        #// git add _____ も必要です
+                    theirs を採用する場合: #keyword: Git checkout --theirs,  Git accept all incoming
+                        - git checkout --theirs  "__FilePath__"   #// Incoming を採用します
+                            #// または
+                        - git checkout --theirs  "."              #// すべてのコンフリクトに Incoming を採用します
+                        #// git add _____ も必要です
+                編集する場合: #keyword: Git conflict basic  #// ファイルを編集してコンフリクトを解消します
                     エラー メッセージ: |
                         $ git merge develop --no-edit
                         Auto-merging __ConflictedFilePath__
@@ -3761,7 +3810,20 @@ Git: #keyword: git
                         git branch --force  __Branch__  origin/__Branch__
                 git branch -m:  #// ブランチ名の変更
                     #ref: https://qiita.com/obonno3/items/f44bb730facc29a3b7d5
-            git checkout: #keyword: git checkout
+            git switch: #keyword:
+                _: カレント ブランチ を切り替えます。主流だった git checkout を置き換えるものです。Git 2.23 以降  #search: git checkout
+                新規ブランチ:
+                    - git switch -c __Branch__
+                    - git switch -c __Branch__ __CommitID__
+            git checkout: #keyword:
+                ❗注意:
+                    git switch を推奨します。
+                    git checkout は、指定するものによって、
+                    ブランチの切り替え（git checkout current）か
+                    ファイルの復元（git checkout -- later.txt）のどちらかを行うコマンドです。
+                    Git 2.23 から、ブランチの切り替えだけを行う git switch と、ファイルの復元だけを行う git restore が加わりました。
+                    Git 2.51 から、git switch は正式な（安定した）コマンドになっています。
+                    #ref: https://lkml.iu.edu/2508.2/02421.html  >> git switch
                 コミット状態に戻します:  #search: git clean
                 ブランチを切り替えます:  #search: switch Git branch
                     基本: git checkout  ___TargetBranch__  #search: switch Git branch
@@ -3780,9 +3842,29 @@ Git: #keyword: git
                     git checkout  __BranchName__ -- __FilePath__
             git checkout-index:
                 .gitignore で無視されないファイルだけコピーします: #search: .gitignore copy
-                    git checkout-index -fau --prefix="working/"
-                    カレント フォルダー とその子フォルダーの中にあるファイルがコピー元になります。
-                    コピー先を指定する --prefix オプションが相対パスの場合、Git ワーキング フォルダー のルートが基準になります。
+                    staged の変更を含む場合:  #// index の内容（staged の変更を含む）が必要な場合
+                        git checkout-index -fau --prefix="working/"
+                        --prefix の最後に / を書いてください。書かないと上記の場合 working__Path__ というフォルダーができます。
+                        カレント フォルダー とその子フォルダーの中にあるファイルがコピー元になります。
+                        コピー先を指定する --prefix オプションが指すフォルダーの中に、Git ワーキング フォルダー のルートを基準としたフォルダーができます。
+                            cd  __GitWorking__/sub1/sub2
+                            git checkout-index -fau --prefix=/home/user1/
+                            これを実行すると、/home/user1/sub1/sub2 が作られます。
+                            /home/user1/sub2 が作られるようにすることは、staged の変更を含む場合はできません。
+                    コミットの内容の場合:  #// Git working の中のフォルダーだけ（親フォルダー名を含まずに）コピーする場合、index の内容（staged の変更を含む）は取り出せません
+                        書式:  #// __SourceGitWorking__/__SourceRelativePath__ の内容が __DestinationRootPath__ にできます
+                            mkdir -p  "__DestinationRootPath__"
+                            git -C  "__SourceGitWorking__"  archive  "HEAD:__SourceRelativePath__"   |  tar -x -C  "__DestinationRootPath__"
+                        サンプル:  #// ~/project/sub1/sub2 の内容が /home/user1/sub2 にできます。/home/user1/sub2/sub1/sub2 になることはありません
+                            mkdir -p  "/home/user1/sub2"
+                            git -C  ~/project  archive  HEAD:sub1/sub2  |  tar -x -C  "/home/user1/sub2"
+                        （古い方法）:
+                            書式:  #// __SourceGitWorking__/__SourceRelativePath__ の内容が __DestinationRootPath__/__DestinationRelativePath__ にできます
+                                mkdir -p  "__DestinationRootPath__"
+                                git -C  __SourceGitWorking__  archive  HEAD:__SourceRelativePath__  --prefix=__DestinationRelativePath__/  |  tar -x -C  "__DestinationRootPath__"
+                            サンプル:  #// ~/project/sub1/sub2 の内容が /home/user1/sub2 にできます。/home/user1/sub1/sub2 になることはありません
+                                mkdir -p  "/home/user1"
+                                git -C  ~/project  archive  HEAD:sub1/sub2  --prefix=sub2/  |  tar -x -C  "/home/user1"
                 -a オプション:  #// 追加されたファイルもコピーします。ただし、git add しないとコピーされません
                 -u オプション:  #// 更新された後の内容がコピーされます。ただし、git add しないとコピーされません。付けないとリポジトリの内容がコピーされます
             git cherry-pick: #search:
@@ -4211,11 +4293,16 @@ Git: #keyword: git
                         CLI: git config --local   #search: get git config  #search: set git config
                         #// git clone すると初期化されます。git push/pull などをしても、それぞれの（別の人の）ワーキング フォルダー との間で同期しません
                     グローバル: #keyword: git config --global,  ~/.gitconfig
-                        場所: ~/.gitconfig  #// ユーザーごと
+                        場所:
+                            - ~/.gitconfig  #// ユーザーごと
+                            - ~/.config/git/config  #// これも？
+                            - （GIT_CONFIG_GLOBAL 環境変数 の値）  #// 最優先されます
                         CLI: git config --global  #search: get git config  #search: set git config
                         #// git config --global --edit を実行すると vi で編集します
                     システム: #keyword: /etc/gitconfig
                         場所: /etc/gitconfig
+                        無効化:
+                            GIT_CONFIG_NOSYSTEM=1 ならシステムの gitconfig を読みません
                         CLI:  #search: get git config  #search: set git config
                     内容:  #// ファイルの内容の書式とコマンドでの指定方法
                         コマンド:  #focus: user, name
@@ -4468,17 +4555,22 @@ Git: #keyword: git
                 検索 >> 変更内容:  #// 指定した変更内容を含むコミットを探します  #keyword: git log search,  git log branch grep
                     基本:  #// 追加または削除または変更前後の行の内容で検索します
                         git log -S '__Keyword__'
-                    ファイル名で絞り込みます:
-                        git log -S '__Keyword__' -- __RelativePathFromCurrentFolder__  #// Ascii 文字以外は検索できない (git 2.36.1)
-                    ユーザーや日付で絞り込みます:
-                        git log -S '__Keyword__' | grep -1 __UserName__  #// -1 は #search: grep before after lines
-                    コミット ID のリストから検索します:  #search: git grep _commit_ID_list.txt
-                        ~/_commit_ID_list.txt ファイルを作り
-                        cat ~/_commit_ID_list.txt | xargs git grep --heading --line-number '__Keyword__'
-                    全てのブランチを全文検索します:
-                        git log -p --all | grep "Math.round(bandWidthIn"
-                        git log -G"Math.round(bandWidthIn" --all
+                    検索範囲指定:
+                        ファイル名で絞り込みます:
+                            git log -S '__Keyword__' -- __RelativePathFromCurrentFolder__  #// Ascii 文字以外は検索できない (git 2.36.1)
+                        ユーザーや日付で絞り込みます:
+                            git log -S '__Keyword__' | grep -1 __UserName__  #// -1 は #search: grep before after lines
+                        コミット ID のリストから検索します:  #search: git grep _commit_ID_list.txt
+                            ~/_commit_ID_list.txt ファイルを作り
+                            cat ~/_commit_ID_list.txt | xargs git grep --heading --line-number '__Keyword__'
+                        全てのブランチを全文検索します:
+                            git log -p --all | grep "Math.round(bandWidthIn"
+                            git log -G"Math.round(bandWidthIn" --all
+                    削除されたファイルの名前:  #// 削除されたファイルの名前の一部を指定して、削除されたコミットを探します
+                        git log --oneline --diff-filter=D -- "*__PartOfFilePath__*"
+                            __CommitID__ __CommitMessage__
                     #ref: https://www.web-dev-qa-db-ja.com/ja/git/gitの履歴でコミット済みのコードをgrep（検索）するにはどうすればいいですか？/969680228/
+                    （関連）:  #search: GitHub search
                 分岐した後のコミット一覧:
                     #search: gitlog1 2022-08
                     #search: git show-branch
@@ -4575,6 +4667,14 @@ Git: #keyword: git
                 git merge-base __BranchA__ __BranchB__
                 #search: VSCode git merge-base
             git pull: #keyword:
+                強制的に同期（git pull）します:  #keyword: git pull reset hard  #// 同期しようとして git pull に失敗するとき
+                    #// リモートに合わせます
+                    clean 状態の場合:  #// git status で見える編集中の内容は discard されます
+                        git reset --hard origin/$( git branch --show-current )
+                    clean 状態ではない場合:
+                        git stash
+                        git reset --hard origin/$( git branch --show-current )
+                        git stash pop
                 git stash をしなくて済むようにします:  #// ワーキング フォルダー が clean ではないときに git pull すると git stash する必要がありますが、それを自動で行います
                     #// git stash しないとエラーになる場合
                     （状況）エラーになる設定:
@@ -4588,14 +4688,6 @@ Git: #keyword: git
                     git pull でマージする設定:
                         cd  __Project__
                         git config pull.ff false
-                同期しようとして git pull に失敗するとき: #keyword: git pull reset hard
-                    #// リモートに合わせます
-                    clean 状態の場合:  #// git status で見える編集中の内容は discard されます
-                        git reset --hard origin/$( git branch --show-current )
-                    clean 状態ではない場合:
-                        git stash
-                        git reset --hard origin/$( git branch --show-current )
-                        git stash pop
                 別のブランチを同期（git pull）します:  #// カレント ブランチ はそのままで、別のブランチをリモートから pull します
                         #// 1つのコマンドではできません
                     -   git stash   #// git status が clean ではないときだけ
@@ -5004,10 +5096,21 @@ Git: #keyword: git
                                     GIT_EDITOR=:  git rebase --continue
                             リベース前の状態に戻す場合:  #keyword: git rebase --abort
                                 git rebase --abort
-                            コンフリクトを解消した後でリベース前の状態に戻す場合:  #keyword: git rebase cancel
-                                git reflog コマンドと git reset --hard "HEAD@{____}" コマンドでキャンセルできます
-                                    git reflog
-                                    git reset --hard "HEAD@{3}"   #// rebase (start) の１つ下
+                            コンフリクトを解消した後でリベース前の状態に戻す場合:  #keyword: git rebase cancel  #// コンフリクトが無かったときでも以下は同じです
+                                概要: git reflog コマンドと git reset --hard "HEAD@{____}" コマンドでキャンセルできます
+                                詳細:  #focus: rebase (start)
+                                    HEAD@{i} の i を調べます: |  #// "HEAD@{x}: rebase (start)" の行の 1つ下の行（i = x+1 = 3+1 = 4）です
+                                        git reflog
+                                            2278995 HEAD@{0}: rebase (finish): returning to refs/heads/feature
+                                            2278995 HEAD@{1}: rebase (pick): F2
+                                            57db8e9 HEAD@{2}: rebase (pick): F1
+                                            82687c2 HEAD@{3}: rebase (start): checkout main
+                                            9038644 HEAD@{4}: checkout: moving from main to feature   ← rebase 前の現在のブランチ（コミット）に戻るときに指定するもの
+                                    git reset した後の Git グラフを確認します:  #// 念のため
+                                        - git log --oneline --graph  "HEAD@{4}"   #// git reset --hard "HEAD@{4}" したときの gitlog 相当  #search: gitlog （独自）
+                                        - git log --oneline --graph             #// gitlog 相当（参考）
+                                    git reset します:
+                                        git reset --hard "HEAD@{4}"   #// rebase (start) の１つ下
                                 #search: git cancel
                             代わりに cherry-pick を使う場合:  #search: git cherry-pick range
                         サンプル: |  #focus: feature-1,  2222222,  __CurrentBranch__,  --continue
@@ -5060,40 +5163,92 @@ Git: #keyword: git
                                     hint: use --reapply-cherry-picks to include skipped commits
                                     hint: Disable this message with "git config advice.skippedCherryPicks false"
                                     Successfully rebased and updated refs/heads/__CurrentBranch__.
-                    no-ff マージを含むブランチをリベースする場合: #keyword: Git rebase no-ff
-                        状況:  #// develop ブランチを release ブランチに対してリベースする場合
-                            リベース前: |  #focus: develop, release
-                                *   4444444  (release) fix
-                                | * 3333333  (develop) Merge branch 'feature' into develop
-                                |/| 
-                                | * 2222222  feature branch commit
-                                |/  
-                                *   1111111  old release
-                            リベース後: |
-                                *   3330000  (develop) Merge branch 'feature' into develop
-                                |\ 
-                                | * 2220000  feature branch commit
-                                |/  
-                                *   4444444  (release) fix
-                                *   1111111  old release
-                        手順:
-                            リベースします: |
-                                git checkout develop
-                                git rebase -i --rebase-merges  release    #// エディターが開きます  #// Git 2.18以降
-                                    label onto             #// リベース前のリベース対象(release)のコミットを、以降では onto で表す、という定義
+                    no-ff マージを含むブランチをリベースする場合: #keyword: Git rebase no-ff,  git rebase --rebase-merges
+                        基本:
+                            状況:  #// develop ブランチを release ブランチに対してリベースする場合
+                                リベース前: |  #focus: develop, release
+                                    *   4444444  (release) fix
+                                    | * 3333333  (develop, origin/develop) Merge branch 'feature' into develop
+                                    |/|
+                                    | * 2222222  feature branch commit
+                                    |/
+                                    *   1111111  old release
+                                リベース後: |  #// 下記は、分かりやすくするために origin/develop は省略しています
+                                    *   3330000  (develop) Merge branch 'feature' into develop
+                                    |\
+                                    | * 2220000  feature branch commit
+                                    |/
+                                    *   4444444  (release) fix
+                                    *   1111111  old release
+                                #// 最も近い マージ ベース（共通コミット）にリベースします
+                            手順:
+                                リベースします: |
+                                    git checkout develop
+                                    git rebase -i --rebase-merges  release    #// エディターが開きます  #// Git 2.18以降
+                                        label onto             #// リベース前のリベース対象(release)のコミットを、以降では onto で表す、という定義
 
-                                    # Branch feature
-                                    reset onto             #// HEAD を onto(release) の位置に移動します
-                                    pick 2222222 feature branch commit    #// 2222222 を cherry-pick します
-                                    label feature          #// 現在位置（cherry-pick後の位置）のコミットを、以降では feature で表す、という定義
+                                        # Branch feature
+                                        reset onto             #// HEAD を onto(release) の位置に移動します
+                                        pick 2222222 feature branch commit    #// 2222222 を cherry-pick します
+                                        label feature          #// 現在位置（cherry-pick後の位置）のコミットを、以降では feature で表す、という定義
 
-                                    # Branch develop  
-                                    reset onto             #// HEAD を onto(release) の位置に移動します
-                                    merge -C 3333333 feature # Merge branch 'feature' into develop    #// feature → develop へマージします
-                                #// 基本的には編集しなくて OK。 保存・終了します
-                            リベース前にあったブランチやタグを更新します: |
-                                git branch -D  __Branch__  #// delete branch
-                                git checkout -b  __Branch__  __CommitID__  #// new branch
+                                        # Branch develop
+                                        reset onto             #// HEAD を onto(release) の位置に移動します
+                                        merge -C 3333333 feature # Merge branch 'feature' into develop    #// feature → develop へマージします
+                                    #// 基本的には編集しなくて OK。 保存・終了します
+                                ファイルの内容が変わっていないことを確認します:
+                                    git diff  origin/develop
+                                    （何も表示されないこと）
+                                リベース前にあったブランチやタグを更新します: |
+                                    git branch -D  __Branch__  #// delete branch
+                                    git checkout -b  __Branch__  __CommitID__  #// new branch
+                        別のブランチ (feature-2) がある場合:
+                            効果:
+                                リベース前にあったブランチやタグを更新する手順が複雑になるのを防ぎます
+                            状況:  #// develop ブランチを release ブランチに対してリベースする場合
+                                リベース前: |  #focus: feature-2
+                                    *   4444444  (release) fix
+                                    | * 3333333  (develop, origin/develop) Merge branch 'feature' into develop
+                                    |/|
+                                    | * 2222222  feature branch commit
+                                    |/
+                                    | * 5555555  (feature-2)
+                                    |/
+                                    *   1111111  old release
+                                develop リベース後: |  #// feature-2 は rebase されずに残ります。下記は、分かりやすくするために origin/develop は省略しています
+                                    *   3330000  (develop) Merge branch 'feature' into develop
+                                    |\
+                                    | * 2220000  feature branch commit
+                                    |/
+                                    *   4444444  (release) fix
+                                    | * 5555555  (feature-2)
+                                    |/
+                                    *   1111111  old release
+                                feature-2 リベース後: |  #// feature-2 の位置が変わってしまいます
+                                    * 5555555  (feature-2)
+                                    | *   3330000  (develop) Merge branch 'feature' into develop
+                                    | |\
+                                    | | * 2220000  feature branch commit
+                                    | |/
+                                    | *   4444444  (release) fix
+                                    |/
+                                    *   1111111  old release
+                                期待する全体のリベース後: |
+                                    *   3330000  (develop) Merge branch 'feature' into develop
+                                    |\
+                                    | * 2220000  feature branch commit
+                                    |/
+                                    | * 5555555  (feature-2)
+                                    |/
+                                    *   4444444  (release) fix
+                                    *   1111111  old release
+                            手順:
+                                #// 未確認
+                                - 枝分かれしてからマージする直前にブランチがあったら、そのブランチを rebase します。
+                                    上記の状況にあるような、枝分かれにブランチが無いときだけ --rebase-merges します
+                                - feature-2（最も古いコミット、最も下にあるブランチ）から先に rebase または --rebase-merges をします。
+                                - その rebase または --rebase-merges のたびに、git diff を使って正しいことをチェックしてください。
+                                    その際、rebase によって差し込まれるコミットを、比較相手に追加してから git diff して差がなければ、正しいと言えます
                     古いブランチほうにあるブランチの直後にリベースする場合: #keyword: Git rebase --onto
                         git rebase --onto __NextBaseBranch__  __CurrentBaseBranch__  __FeatureBranch__
                         #// __FeatureBranch__ のベースを __CurrentBaseBranch__ から __NextBaseBranch__ に移動します
@@ -5423,6 +5578,7 @@ Git: #keyword: git
                         #search: git symbolic-ref
                 hard: #keyword: git reset --hard,  git cancel,  git undo  #// 現在のブランチの位置、インデックス、ワーキング フォルダー を変更します
                     手順:
+                        ❗注意: clean 状態で実行すること
                         Git コマンド の実行をキャンセルします:
                             汎用:
                                 編集がある場合、暫定的にコミットします:
@@ -5471,7 +5627,7 @@ Git: #keyword: git
                 mixed: #keyword: git reset --mixed  #// 現在のブランチの位置、インデックス を変更します。ワーキング フォルダー の内容は変えません （--mixed はデフォルトです）
                     #search: git symbolic-ref
                 関連:  #search: git reflog
-            git revert:
+            git revert: #keyword:
                 （関連）>> GitHub プルリクエストのリバート: #search: GitHub revert
                 公式: #ref: https://git-scm.com/docs/git-revert
                 概要:
@@ -6363,6 +6519,7 @@ Git: #keyword: git
                                         | P---o---o---M---x---x---W---x---M2
                                         |  \         /
                                         |   A---B---C
+                    コミットの一部を revert:  #search: Git cherry-pick part revert
                 -m, --mainline: #keyword: Git mainline
                     コマンド: git revert __CommitID__ --mainline __ParentNumber__
                     __ParentNumber__:
@@ -6430,6 +6587,7 @@ Git: #keyword: git
                         _D: 削除した状態   #// _D は空白と D を表します
                         MD: 編集して git add して削除した状態
                         UU: unmerged both modified
+                ファイル名の Unicode を文字コードにしない:  #search: Git Unicode path
                 クリーン状態かどうかを判定する場合: #keyword: git status clean or dirty
                     基本:
                         local  clean="false"
@@ -6440,6 +6598,7 @@ Git: #keyword: git
                         #注意: git diff の stdout では untracked (add する前の新規) の有無を判定できません
                     親フォルダーの状態を表示しない場合:
                         test-locommit#function  GitStatusCurrentFolder
+                        #ref: ${GitHub}/locommit/bin/locommit
                 １つも git add していないか、すべて git add したか:
                     #search: AllFilesAreGitAdd
                     #search: CheckIfGitResetState
@@ -6673,20 +6832,69 @@ Git: #keyword: git
                 場所:
                     GPD4:  #ref: ${GitHub}/MyPrivateCode/settings/GPD4/typrm
                     M1-mac:  #ref: ${GitHub}/MyPrivateCode/settings/M1-mac/typrm
-            CheckNGWord: |  #keyword:  #// NG ワード。 保存する場所が適切でないことを検出します
+            CheckNGWord: |  #keyword: CheckNGWord,  NG word git status  #// NG ワード。 保存する場所が適切でないことを検出します
                 function  CheckNGWord() {
 
                     local  patternOfNGWord='__Product__|__Company__'
+                    local  workingTreeTopLevel;  workingTreeTopLevel="$( git rev-parse --show-toplevel )"  ||  Error
+                    # echo  ""
+                    # echo  "#region: CheckNGWord  ${PWD}"
+
+                    if [ "$(git status --short)" == "" ]; then  #// If clean status
+                        return
+                    fi
 
                     #// 差分だけ調べる場合
-                    git diff  |  grep -iE  "${patternOfNGWord}"  |  sed -E "s|^|${PWD}:🟥NG_word: |"
+                    git diff HEAD^1  --unified=0  |  grep -iE  "${patternOfNGWord}"  |  sed -E "s|^|$( GetCurrentFolder ): 🟥NG_word: |"  > /dev/null
+                    if [ "${PIPESTATUS[1]}" == "0" ]; then
+                        git -c core.quotePath=false  diff  HEAD^1  --unified=0  --no-color  | \
+                            awk  -v workingTreeTopLevel="🟥NG_word: ${workingTreeTopLevel}"  -v pattern="${patternOfNGWord}"  -v useColor="true" \
+                                "${AwkProgramForAddedLineGrepWithFullPathAndLineNumber}"
+                    fi
 
                     #// 全部調べる場合
                     # grep -rniEI \
                     #     --exclude-dir "node_modules"  --exclude-dir "build"  --exclude-dir ".git"  --exclude-dir ".vagrant" \
                     #     --exclude=\*.{svg,pdf}  --exclude "package-lock.json"  --exclude "yarn.lock" \
                     #     "${patternOfNGWord}"  "C:${PWD:2}"
+
+                    # echo  "#endregion: CheckNGWord"
                 }
+
+                AwkProgramForAddedLineGrepWithFullPathAndLineNumber='
+                    /^diff --git / { inHeader = 1; next }
+                    inHeader && /^\+\+\+ / { path = substr($0, 5); sub(/\t$/, "", path); sub(/^b\//, "", path); path = workingTreeTopLevel "/" path; next }
+                    /^@@ / { inHeader = 0; split($3, range, ","); newLine = substr(range[1], 2) + 0; next }
+                    inHeader { next }
+                    /^\+/ {
+                        text = substr($0, 2)
+                        if (text ~ pattern) {
+                            if (useColor == "true") {
+                                print "\033[35m" path "\033[m\033[36m:\033[m\033[32m" newLine "\033[m\033[36m:\033[m" Highlight(text, pattern)
+                            } else {
+                                print path ":" newLine ":" text
+                            }
+                        }
+                        newLine++; next
+                    }
+                    /^ / { newLine++ }
+
+                    function Highlight(text, pattern,    result, isAnchoredToStart) {
+                        result = ""
+                        isAnchoredToStart = (substr(pattern, 1, 1) == "^")
+                        while (text != "" && match(text, pattern)) {
+                            if (RLENGTH == 0) {
+                                result = result substr(text, 1, RSTART)
+                                text = substr(text, RSTART + 1)
+                            } else {
+                                result = result substr(text, 1, RSTART - 1) "\033[1;31m" substr(text, RSTART, RLENGTH) "\033[m"
+                                text = substr(text, RSTART + RLENGTH)
+                            }
+                            if (isAnchoredToStart) { break }
+                        }
+                        return result text
+                    }
+                '
             関連するファイル: #keyword: gitstatus related files  #ref: ~/bin/gitstatus
                 gitstatus.ps1: |  #ref: ~/bin/gitstatus.ps1
                     & "C:\Program Files\Git\bin\bash" $HOME/bin/gitstatus
@@ -6795,6 +7003,8 @@ Git: #keyword: git
                     サンプル:
                         git clone  https://github.com/Takakiriy/codediff  ~/codediff
                         ln -sf  ~/codediff  ~/bin/codediff
+                一般的なコマンド:
+                    下記 codediff コマンド
                 コンフリクトしているかチェックします:
                     _: 指定した複数のブランチの間でコンフリクトしていたらエラー表示して、終了コードは 0以外になります
                     自動チェック: #keyword: Git conflict check hook  #search: Git hook
@@ -6836,33 +7046,50 @@ Git: #keyword: git
                             Yellow="\e[93m"
 
                             Main  "$@"
+                デバッグ:
+                    VSCode を開きます:
+                        mac: code  ~/codediff    #ref: ${GitHub}/codediff
+                    codediff 実行ファイル: #keyword: codediff bin
+                        mac でば Git working へリンクしています: ~/bin/codediff -> /Users/user1/codediff/codediff
             コマンド:
-                - codediff  path/to/old/folder  path/to/new/folder
-                - codediff  https://URL1#branch1  https://URL2#branch2
-                - codediff  /c/Users/____/_base.yaml
-                - wsl codediff  /c/Users/____/_base.yaml
-                - codediff  "."  --merge "__BranchCSV__"  --check
+                2つのフォルダーを比較します:
+                    - codediff  path/to/old/folder  path/to/new/folder
+                    - codediff  https://URL1#branch1  https://URL2#branch2
+                _base と比較します:
+                    - codediff  /c/Users/____/_base.yaml
+                    - wsl codediff  /c/Users/____/_base.yaml
+                コンフリクトが無いことをチェックします:
+                    - codediff  "."  --merge "__BranchCSV__"  --check
             ファイル:
-                codediff タグ: #keyword: codediff tag  #// #codediff:  #ref: https://github.com/Takakiriy/codediff/blob/main/README-jp.md
-                    言語ごとのテンプレート:  #search: diff _base example
-                    codediff タグ を含むファイル:
-                        目的: codediff の設定を含んだ 1つのファイルを指定するだけで、差分が表示できるようになります。
-                        書き方: |
-                            codediff タグ（#codediff:）を書きます。
-                            そのタグの次の行のインデントより浅くなる行の前までが codediff の設定になります。
-                        サンプル: |  #search: _base.yaml
-                            This is a YAML file:
+                codediff 実行ファイル: #search: codediff bin
+                プロジェクト ファイル:
+                    Old セクションと New セクション: | #ref: ${GitHub}/codediff/codediff_template.ini
+                        [Old]
+                        RepositoryURL = https://github.com/Takakiriy/example1
+                        BranchOrTag = develop
 
-                            diff: |  #codediff:
-                                [Old]
-                                LocalPath = _base
-                                [New]
-                                LocalPath = .
-                                ExcludeRelativePath = _base
-                            This is out of codediff settings:
-                        ExcludeRelativePath: #keyword:
-                            プロジェクトの種類によって、ExcludeRelativePath の設定がほぼ決まります  #search: diff _base example
-                    プロジェクト差分:  #search: diff _base
+                        [New]
+                        LocalPath = /home/user1/project1
+                    codediff タグ: #keyword: codediff tag  #// #codediff:  #ref: https://github.com/Takakiriy/codediff/blob/main/README-jp.md
+                        言語ごとのテンプレート:  #search: diff _base example
+                        codediff タグ を含むファイル:
+                            目的: codediff の設定を含んだ 1つのファイルを指定するだけで、差分が表示できるようになります。
+                            書き方: |
+                                codediff タグ（#codediff:）を書きます。
+                                そのタグの次の行のインデントより浅くなる行の前までが codediff の設定になります。
+                            サンプル: |  #search: _base.yaml
+                                This is a YAML file:
+
+                                diff: |  #codediff:
+                                    [Old]
+                                    LocalPath = _base
+                                    [New]
+                                    LocalPath = .
+                                    ExcludeRelativePath = _base
+                                This is out of codediff settings:
+                            ExcludeRelativePath: #keyword:
+                                プロジェクトの種類によって、ExcludeRelativePath の設定がほぼ決まります  #search: diff _base example
+                        プロジェクト差分:  #search: diff _base
             開発:  #search: codediff tickets
             関連:
                 Git:  #search: VSCode source control old commit
@@ -7143,12 +7370,12 @@ Git: #keyword: git
         ファイル名 Unicode: #keyword: Git Unicode path,  git config core.quotePath
             サンプル:
                 \346\227\245\346\234\254\350\252\236
+            常にデコードする:  #// Unicode 文字を表示する
+                git config --global  core.quotePath false
             デコードする:  #// Unicode 文字を表示する
                 (bash)
                     printf "\346\227\245\346\234\254\350\252\236.txt\n"
                     #template__: printf "__CQuoteString__\n"
-            常にデコードする:  #// Unicode 文字を表示する
-                git config --global  core.quotePath false
             形式名:  Cクォート  #keyword: C quote  #// C言語スタイルのエスケープ
             形式: |
                 | 文字                   | エスケープ後       |
@@ -7330,6 +7557,13 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
             プライベート プロジェクト:
                 ログインするとヒットします
                 他のユーザーでログインするとヒットしません
+            コミット:
+                日時の範囲:
+                    author-date:  #// 編集者
+                        https://github.com/search?type=commits&q=repo:__Owner__/__Repository__+author-date:2026-01-01..2026-01-31
+                    committer-date:  #// コミットを作った人
+                        https://github.com/search?type=commits&q=repo:__Owner__/__Repository__+committer-date:2026-01-01..2026-01-31
+                git log: #search: git log search
             エンタープライズ料金:
                 年間100万円、1人月弱の効果じゃ導入できない。なお導入のためにセキュリティコンサルやらNW工事等で1,000万～2000万ぐらいかかる。改修に10年近くかかるんじゃね
                 #ref: https://x.com/s5ml/status/2033121828999504323
@@ -7374,20 +7608,23 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                         編集後: |
                             - [x] __Task__
                     進捗状況, タスクの消化状況を表示します（Issue の親子関係を設定します）:  #keyword: GitHub child issue
-                        親 Issue を作ります:
-                            最初のコメント: リリースのまとめなど
-                        子 Issue の最初のコメント（Write）に 親 Issue を追加します:
-                            最初のコメント: __ParentIssueURL__ __ParentIssueTitle__
-                        親 Issue を表示して、子 Issue のタスクの消化状況を確認します:
-                            #// 子 Issue にタスクリストが無いときは消化状況は表示されません。子 Issue へのリンクだけ表示されます。
-                            Issue の履歴に表示される内容:
-                                __ChildIssueTitle__      __Status__
-                                0 of 1 task complete
-                        注意: 一覧最初のコメントにある タスク リスト だけが集計対象です。後から最初のコメントを編集することはできます
-                        一覧で表示: https://github.com/ >>（リポジトリ）（左）>> Issues（タブ）>>
-                            Issue名の下に n of m tasks と表示されます
-                        Issue で表示: https://github.com/ >>（リポジトリ）（左）>> Issues（タブ）>>（Issue名）>>
-                            Issue名の下に n of m tasks と表示されます
+                        sub-issue を使う方法:
+                            #search: GitHub sub-issue
+                        古い方法:
+                            親 Issue を作ります:
+                                最初のコメント: リリースのまとめなど
+                            子 Issue の最初のコメント（Write）に 親 Issue を追加します:
+                                最初のコメント: __ParentIssueURL__ __ParentIssueTitle__
+                            親 Issue を表示して、子 Issue のタスクの消化状況を確認します:
+                                #// 子 Issue にタスクリストが無いときは消化状況は表示されません。子 Issue へのリンクだけ表示されます。
+                                Issue の履歴に表示される内容:
+                                    __ChildIssueTitle__      __Status__
+                                    0 of 1 task complete
+                            注意: 一覧最初のコメントにある タスク リスト だけが集計対象です。後から最初のコメントを編集することはできます
+                            一覧で表示: https://github.com/ >>（リポジトリ）（左）>> Issues（タブ）>>
+                                Issue名の下に n of m tasks と表示されます
+                            Issue で表示: https://github.com/ >>（リポジトリ）（左）>> Issues（タブ）>>（Issue名）>>
+                                Issue名の下に n of m tasks と表示されます
                     子 Issue の表示をしないようにします:  #// リリース延期など
                         #// 非表示にすることはできません
                         対象外にした子 Issue のリストを書きます
@@ -7462,6 +7699,35 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                             プロジェクトをクローズします:
                                 メニュー: GitHub のプロジェクトのページ >> Projects（タブ）>> …（対象プロジェクトの右上）>>
                                     Close
+                        リリースを Project で管理する: #keyword: GitHub release project
+                            カスタム フィールド:  #// ❗URL を書いてリンクになるフィールドはできません
+                                URL を書いてリンクになるフィールド: できません
+                                単一選択フィールド:  #// 選択またはブール値
+                                    ブール値: 選択肢を「完了」の1つだけにすると、空欄が未完了、「完了」が完了という2状態になります
+                                日付フィールド: 空欄を未完了、日付が入っていれば完了とみなすことができます
+                            issue とプルリクの関係: #search: GitHub issue pull requests
+                            #↓ 構成
+                            Project を使わない場合: #🌟推奨  #search: Markdown task list
+                            sub-issue: #search: GitHub sub-issue
+                            Release プロジェクト を使う場合:
+                                - Issue のリリース番号を変えた場合、カスタム フィールド の値は引き継がれません
+                                - 新しい Release 番号（プロジェクト）を作るときのために、テンプレート機能で カスタム フィールド を定義しておきます。
+                            Release フィールド を使う場合: #🌟推奨  #// フィールドはプロジェクトのテーブルビューの列
+                                - URL を書いてリンクになるフィールドはできません
+                                - ビューのタブは、前回・今回・次回のように直近のリリースだけをビューとして保存し、リリースのたびに入れ替える運用になります
+                                - ビューの名前はバージョン番号がお勧めです（前回・今回・次回のようにしない）
+                                - 単一選択フィールドの選択肢は 50個までなので、それを超える場合、新規 project を作ります。
+                                    #// 古いリリースの項目をアーカイブし、選択肢を変更して、同じ Project を使い続ける場合、
+                                    #// アーカイブ済みの項目からもその値が消え、そのリリース番号で絞り込めなくなります（推測）
+                            Release マイルストーン を使う場合:  #// Project では Release マイルストーン の列を表示状態にします
+                                単一リポジトリの場合:
+                                    - 単一選択フィールドの 50個の制約を受けません
+                                複数リポジトリの場合:  #// 親 issue にだけマイルストーンを付ける方式
+                                    - 子リポジトリのプルリクだけがあるときは、プロジェクトのテーブルビューの列に「マイルストーン」を表示できません。
+                                        #// 子リポジトリにも同名のマイルストーンを作った場合、Project の milestone:"__Version__" フィルターや
+                                        #// グループ化で全リポジトリ分が1つにまとまるかは未確認
+                            Project テンプレート:
+                                - テキスト ファイル として定義できません
                     構成:
                         （構成）:
                             リンクしているプロジェクト:
@@ -7498,13 +7764,15 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                     ノートでは要求を満たせない場合、ノートを Issue に変換することができます
             Web ブラウザーでファイルを追加します:  #search: GitHub new file
             ドキュメント公開:  #search: GitHub Pages
-        画面, タブ:  #// Issue, プルリクエスト などのタブ
+        画面, タブ: #keyword: GitHub screen  #// Issue, プルリクエスト などのタブ
             Code タブ:
                 コード参照: #keyword: GitHub code  #// コードを読みます。または、コードを見せます
                     URL を取得する場合: #keyword: GitHub URL,  Git URL,  GitHub link  #// コミットの URL なので内容が変化しません
                         GitHub の Code タブを選びます:
-                            https://github.com/__Account__/__Repository__
+                            _:   https://github.com/__Owner__/__Repository__
+                            Raw: https://github.com/raw/__Owner__/__Repository__/refs/heads/__Branch__  #keyword: GitHub raw URL
                             #// __Account__ は個人または組織のアカウント名です
+                            #// __Owner__: Organization と ユーザー アカウント をまとめてオーナー（owner）と呼びます。
                         コミットを選ぶ場合:  #search: GitHub commit contents
                         行番号をクリックします:
                             複数行を指す場合: さらに Shift を押しながら範囲の最後の行をクリックします
@@ -7522,6 +7790,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                 -- Changed（バグ？）
                     検索する場合:  #// ドキュメントが GitHub にあれば、ドキュメントに書かれたシンボルからコードを検索することができるようになります
                         上にある検索ボックス「Search or jump to...」にキーワードを入力 >> In this repository
+                    コミットを表示する場合:  #search: show GitHub commit
                     コードの編集者を調べる場合:
                         GitLens: #search:
                         git blame: #keyword: GitHub blame
@@ -7584,7 +7853,8 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                             ## Issues （チケット）
                             ## ToDo
                             - [ ] __Task__
-                        リリース タスク リスト:  #search: Markdown task list
+                        リリース タスク リスト: #🌟推奨  #keyword: GitHub Issue Markdown task list
+                            #search: Markdown task list
                         リリースの Issue: |
                             __OverviewOrURL__
 
@@ -7614,7 +7884,43 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                     Write（タブ）: ____
                     Comment ボタン:
                 書式:  #search: markdown  #// 本文の書式
-                子 Issue と関連付けます:  #search: GitHub child issue
+                sub-issue: #keyword: GitHub sub-issue  #// 子 Issue と関連付けます  #search: GitHub child issue
+                    #// ❗プルリクと関連付けできません
+                    表示:  #// 関係性を生かした表示
+                        親 → サブ issue: 親 issue のページの最初のコメントの下に、サブ issue が一覧されます
+                        サブ → 親 issue: サブ issue のページに親へのリンクが付きます。 サブ issue のページのステータス（Open など）の右に付くので、把握しやすいです
+                    編集:
+                        Create sub-issue, 親子関係の作成:
+                            親 issue の最初のコメントに「Create sub-issue」ボタン があります。
+                            「Create sub-issue」ボタンの ▼ >> Create sub-issue（新規）または Add existing issue（既存）。
+                            別のリポジトリの既存の issue を選ぶには、← __Owner__/__Repository__ の ← を押します。（同一オーナーのみ）
+                    構成:
+                        サブ issue の観点:
+                            親 issue の作業を分解したものを サブ issue にします
+                issue とプルリクの関係: #keyword: GitHub issue pull requests
+                    表示:  #// 関係性を生かした表示
+                        issue とプルリクが同じリポジトリの場合:  #// Development または closing keyword で作った場合
+                            issue → プルリク: issue のページにプルリクへのリンクが付きます。 issue のページのステータス（Open など）の右に付くので、把握しやすいです。
+                                また、issue のページの Development（右やや下）にもプルリクへのリンクが付きます
+                            プルリク → issue: プルリクのページの Development（右やや下）に issue へのリンクが付きます
+                        issue とプルリクが異なるリポジトリの場合:  #// 本文に書いた場合
+                            issue → プルリク:
+                                closing keyword を書いた場合:
+                                    issue のページの Development（右やや下）にプルリクへのリンクが付きます
+                                それ以外の場合:
+                                    issue の会話のタイムラインの中に自動で作られるリンク
+                            プルリク → issue: 本文中の「#__IssueNumber__」や「__Owner__/__Repository__#__IssueNumber__」
+                    編集:
+                        issue とプルリクの関係の作成:
+                            通常:  #// issue とプルリクが同じリポジトリの場合
+                                プルリクのページの Development（右やや下）>>（issue 番号等を入力して issue を選びます）
+                            issue とプルリクが異なるリポジトリの場合:
+                                プルリクのマージ先が デフォルト ブランチ の場合:
+                                    プルリク本文に closing keyword を書きます。
+                                        Closes __Owner__/__Repository__#__IssueNumber__
+                                それ以外の場合:
+                                    プルリク本文に以下を書きます
+                                        __Owner__/__Repository__#__IssueNumber__
                 コミットから Issue を探します:
                     GitHub の検索ボックス（上）に コミット ID を入力します
                 関連するプロジェクト ボードを表示します:
@@ -7816,7 +8122,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                     （ファイルへのリンク）:  #search: GitHub URL pull request diff file
                                 Commits タブ: #keyword: GitHub commit review  #// コミットに対してコメントを追加できます
                                     メニュー:
-                                        https://github.com/__Account__/__Repository__/pull/__PullNum__/commits/__CommitID__
+                                        https://github.com/__Owner__/__Repository__/pull/__PullNum__/commits/__CommitID__
                                             または
                                         GitHub リポジトリ >> Pull Requests タブ >>（名前）>> Commits タブ >>（コミット メッセージ：最新は下です）
                                     レビュー記録の内容:
@@ -8207,9 +8513,9 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                 ロックします:  #// また、ブランチの削除も拒否します
                                     GitHub にサインインします:
                                     ブランチの設定画面を開きます:  #search: GitHub branch protection rule
-                                        https://github.com/__Account__/__Repository__  >>  Settings タブ >> Branches（左）
+                                        https://github.com/__Owner__/__Repository__  >>  Settings タブ >> Branches（左）
                                             または
-                                        https://github.com/__Account__/__Repository__/settings/branches
+                                        https://github.com/__Owner__/__Repository__/settings/branches
                                     Add Rule ボタン（右）:
                                     Branch name pattern:
                                         サンプル:
@@ -8238,9 +8544,9 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                     remote: Resolving deltas: 100% (1/1), completed with 1 local object.
                                     remote: error: GH006: Protected branch update failed for refs/heads/lock_test.
                                     remote: error: Cannot change this locked branch
-                                    To https://github.com/__Account__/__Repository__
+                                    To https://github.com/__Owner__/__Repository__
                                     ! [remote rejected] lock_test -> lock_test (protected branch hook declined)
-                                    error: failed to push some refs to 'https://github.com/__Account__/__Repository__'
+                                    error: failed to push some refs to 'https://github.com/__Owner__/__Repository__'
                         権限一覧: #keyword: list of GitHub branch protection rule
                             Lock branch:  #// git push できなくなります
                                 #search: lock GitHub branch steps
@@ -8302,6 +8608,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
         概念, 構成:
             （構成）:
                 URL:  #search: GitHub code
+                画面, タブ: #search: GitHub screen
                 リポジトリ:
                     ブランチ:
                         ファイル:
@@ -8320,6 +8627,23 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                 プライベート: #keyword: GitHub private repository
                     パブリックとの切り替え:
                         リポジトリの Web ページ >> Settings（上）>>（General）>> Danger Zone >> Change visibility ボタン
+                    private:  #// 指定したメンバーや組織だけアクセスできます
+                        ❗注意: 操作する前に自分や関係者を Organization オーナー にしてください
+                        オーナーになっているかの設定:
+                            GitHub >> アカウント（右上）>> Organizations >> People タブ >>（右から 4行目）
+                        Organization の設定: #keyword: GitHub Organization Settings
+                            メニュー: GitHub >> アカウント（右上）>> Organizations >>（Organization 名の）Settings
+                        オーナー 以外の人からアクセスできないようにします:
+                            メニュー:  #search: GitHub Organization Settings
+                            Organization roles:
+                                Role assignments: No organization roles assigned
+                            Member privileges:
+                                Base permissions: No permission  #// Organization のメンバーのうち、オーナー 以外の人に付ける既定の権限、基本ロール
+                            GitHub Apps: No installed GitHub Apps
+                        リポジトリの設定:
+                            GitHub >>（リポジトリ）>> Settings >> Collaborators and teams
+                    internal: #keyword: GitHub internal repository  #// Enterprise アカウント を持っている全員がアクセスできます
+                        ログインしていないとアクセスできません
                 数の制限: なし  #ref: https://github.com/pricing
                 グルーピング: free プランでは使えません  #ref: https://stackoverflow.com/questions/11852982/can-i-arrange-repositories-into-folders-on-github
                 タイム スタンプ:  #keyword: git time stamp
@@ -9171,7 +9495,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                                 pat=ghp___Secrets__  #// PAT のスコープ（権限）は、リポジトリなら workflow。Organization なら workflow, admin:org。
                                                 clear
                                                 docker run -it --rm  --name github-runner-test-1  __Account__/python-github-runner:1.0.0  \
-                                                    ./start.sh --register  --pat $pat  --url https://github.com/__Account__/__Repository___  \
+                                                    ./start.sh --register  --pat $pat  --url https://github.com/__Owner__/__Repository___  \
                                                     --name github-runner-test-1  --work  /home/github-runner/test-1
                                                     #// These parameters are config.sh parameters  #search: GitHub runner config.sh
                                         Organization のランナーの場合: #keyword: install GitHub runner within organization
@@ -9205,7 +9529,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                     #// Docker ランナー のプロセスは終了せず、ログを表示し続けます
                                     登録を確認します:
                                         Repository のランナーの場合:
-                                            https://github.com/__Account__/__Repository__/settings/actions/runners  #search: list GitHub runner
+                                            https://github.com/__Owner__/__Repository__/settings/actions/runners  #search: list GitHub runner
                                             #// Idle になるまでジョブを受け付けません。数分かかります
                                         Organization のランナーの場合: #keyword: install GitHub runner within organization 2
                                             Organization に登録されていることを確認します:
@@ -9267,7 +9591,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                     #ref: https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/configuring-the-self-hosted-runner-application-as-a-service
                                     #ref: https://qiita.com/misohagi/items/077123e4931decbb5ed3
                             一覧: #search: list GitHub runner
-                            ログイン: #keyword: login GitHub self-hosted runner
+                            ログイン: #keyword: login GitHub self-hosted runner  #// ランナーの中にログインします
                                 Docker 版:  #search: Docker login
                                     docker exec  -it __RunnerContainerName__  sh  #// bash も使えますが、ワークフローの実行は sh が使われます
                             Docker を使うランナーの設計:  #keyword: Docker runner design
@@ -9303,7 +9627,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                 共通:
                                     （一覧）: #keyword: list GitHub runner
                                         Repository が使えるランナーの一覧:  #// Organization や Enterprise のランナーがあれば、その表も下に表示されます
-                                            URL: https://github.com/__Account__/__Repository__/settings/actions/runners
+                                            URL: https://github.com/__Owner__/__Repository__/settings/actions/runners
                                             メニュー: GitHub リポジトリ >> Settings タブ（右上）>> Actions（左）>> Runners
                                             表示: __RunnerName__ (__RunnerLabel1__) (__RunnerLabel2__) ...  __Status__
                                         Organization のランナーの一覧:  #// 使えるランナーとは限りません
@@ -9335,7 +9659,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                     Repository Secrets:
             ログ: #keyword: GitHub Actions log
                 実行したワークフローの一覧:
-                    #ref: https://github.com/__Account__/__Repository__/actions
+                    #ref: https://github.com/__Owner__/__Repository__/actions
                     GitHub >>（リポジトリ）>> Actions（タブ）
                     #// ワークフローを実行するたびに 1行増えます
                 ジョブの実行結果:  #// 経過と実行結果とログを表示します。成功した設定ファイルやジョブには緑色のチェックが付きます
@@ -9538,12 +9862,52 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                 編集:
                     git clone  https://github.com/Takakiriy/documents
                     #ref: ${GitHub}/documents
+            #↓ 手順
             開始:  #// 公開を開始します
                 リポジトリを作ります:  #// 公開する URL を踏まえた名前で。既存のプログラムのリポジトリでも公開できます
                     デフォルトの公開する URL: https://__Account__.github.io/__Repository__/  #// .com ではないことに注意  #search: GitHub Pages URL
                     プライベート リポジトリ の場合: Pro プラン以上が必要です  #// プライベート リポジトリ の内容を静的サイト（GitHub Pages の形式）で公開する場合
                 ページ（本文）を編集します: #keyword: edit GitHub Pages
-                    .md ファイルを新規作成して、Markdown で書きます
+                    #// .md ファイルを新規作成して、Markdown で書きます。 .md 以外でも書けます  #search: GitHub Pages files
+                    書く内容:  #search: Markdown
+                    基本手順:
+                        ファイルを編集します:
+                            - 必要ならブランチを新規作成します
+                            - ローカルで編集する場合、git clone してからファイルを編集します
+                            - VSCode のプレビュー機能を使って表示内容を確認します
+                        コミット＆プッシュします:
+                            git add ".";  git commit -m "____";  git push
+                        公開ページを開きます:
+                            #search: GitHub Pages URL
+                        更新されるまで待ちます:
+                            git push から 33秒ほどかかります
+                            更新されたようなら、ブラウザーをリロードしてください
+                    デプロイしながら編集する場合:  #// 別のブランチを別のホストには作れないようなので、サブ フォルダー に編集用の内容を作ります
+                        準備:
+                            develop ブランチを新規作成します:  #// ブランチ名は develop 以外でも構いません
+                            コピーを作ります:
+                                #// 開発用のフォルダーに、現在のサイトのコピーを作ります
+                                __Project__ から
+                                __Project__/develop-1234 などへ
+                                #// アンダースコアは使えません。使ってもサイトでページが見つかりません
+                                #// なるべく非公開にしたい場合は、長いハッシュ値のようなフォルダー名にしますが、
+                                #// リポジトリが公開されている場合は、リポジトリから漏洩します
+                            develop ブランチの内容をサイトで公開するように設定します:
+                                #search: GitHub Pages branch
+                        develop ブランチで作業します:
+                            コミットやデプロイをして、URL に develop-1234 を追加してサイトを確認できます
+                        完成したら:
+                            戻すコピーをします:
+                                __Project__/develop-1234 などから
+                                __Project__ へ
+                            コミットをまとめて、main ブランチにマージします: |
+                                git checkout develop
+                                git add "."
+                                git commit -m "____"
+                                git rebase -i main  #search: git rebase
+                                git checkout main
+                                git merge develop
+                                git push
                 公開します:
                     ブランチを選びます: #keyword: GitHub Pages branch  #// 公開するブランチを選びます
                         メニュー: （リポジトリの Web ページ）>> Settings タブ >> Pages（左）
@@ -9554,6 +9918,9 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                         更新されたようなら、ブラウザーをリロードしてください
                 開きます:
                     設定ページに URL が表示されています  #search: GitHub Pages URL
+            SEO, 検索: #search: SEO
+                通常の Web ページと同じ扱いらしいです
+            #↓ 構成
             URL: #keyword: GitHub Pages URL  #// サイトの URL で見ると、ソース ファイル まで表示されないので見やすいです
                 #// .com ではないことに注意
                 GitHub Pages サイト:
@@ -9568,54 +9935,9 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                     - https://__Account__.github.io/__Repository__/__FileName__.md
                     - https://__Account__.github.io/__Repository__/__Folder__/__FileName__.md
                 リポジトリ:
-                    - https://github.com/__Account__/__Repository__/blob/__Branch__/README.md  #// ルートの内容
-                    - https://github.com/__Account__/__Repository__/blob/__Branch__/__FileName__.md
-                    - https://github.com/__Account__/__Repository__/blob/__Branch__/__Folder__/__FileName__.md
-            文章:  #// 編集内容をアップロードします
-                書く内容:  #search: Markdown
-                基本手順:
-                    ファイルを編集します:
-                        - 必要ならブランチを新規作成します
-                        - ローカルで編集する場合、git clone してからファイルを編集します
-                        - VSCode のプレビュー機能を使って表示内容を確認します
-                    コミット＆プッシュします:
-                        git add ".";  git commit -m "____";  git push
-                    公開ページを開きます:
-                        #search: GitHub Pages URL
-                    更新されるまで待ちます:
-                        git push から 33秒ほどかかります
-                        更新されたようなら、ブラウザーをリロードしてください
-                デプロイしながら編集する場合:  #// 別のブランチを別のホストには作れないようなので、サブ フォルダー に編集用の内容を作ります
-                    準備:
-                        develop ブランチを新規作成します:  #// ブランチ名は develop 以外でも構いません
-                        コピーを作ります:
-                            #// 開発用のフォルダーに、現在のサイトのコピーを作ります
-                            __Project__ から
-                            __Project__/develop-1234 などへ
-                            #// アンダースコアは使えません。使ってもサイトでページが見つかりません
-                            #// なるべく非公開にしたい場合は、長いハッシュ値のようなフォルダー名にしますが、
-                            #// リポジトリが公開されている場合は、リポジトリから漏洩します
-                        develop ブランチの内容をサイトで公開するように設定します:
-                            #search: GitHub Pages branch
-                    develop ブランチで作業します:
-                        コミットやデプロイをして、URL に develop-1234 を追加してサイトを確認できます
-                    完成したら:
-                        戻すコピーをします:
-                            __Project__/develop-1234 などから
-                            __Project__ へ
-                        コミットをまとめて、main ブランチにマージします: |
-                            git checkout develop
-                            git add "."
-                            git commit -m "____"
-                            git rebase -i main  #search: git rebase
-                            git checkout main
-                            git merge develop
-                            git push
-            図解:  #// .drawio ファイル
-                ファイルの配置:
-                    - files/figure1.drawio  #// 編集用ファイル  #search: draw.io
-                    - files/figure1.png     #// 編集用ファイルからエクスポートした画像
-                    - index.html    #// 中に <img src="files/figure1.png"/> のように書きます
+                    - https://github.com/__Owner__/__Repository__/blob/__Branch__/README.md  #// ルートの内容
+                    - https://github.com/__Owner__/__Repository__/blob/__Branch__/__FileName__.md
+                    - https://github.com/__Owner__/__Repository__/blob/__Branch__/__Folder__/__FileName__.md
             テーマ:
                 一覧: |
                     # Theme
@@ -9680,6 +10002,15 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                             background-size: 100%;
                             background-repeat: no-repeat;
                         }
+            Jekyll:  #// デフォルトで入っている Maekdown に対応したサイト生成ツール
+            #↓ ファイル  #keyword: GitHub Pages files
+            Markdown 文書:  #search: edit GitHub Pages
+            HTML:
+            図解:  #// .drawio ファイル
+                ファイルの配置:
+                    - files/figure1.drawio  #// 編集用ファイル  #search: draw.io
+                    - files/figure1.png     #// 編集用ファイルからエクスポートした画像
+                    - index.html    #// 中に <img src="files/figure1.png"/> のように書きます
     GitLab: #keyword:  #ref: https://gitlab.com/takakiriy1  #ref: https://docs.gitlab.com/  #ref: https://gitlab-docs.creationline.com/ee/
         手順: #keyword: GitLab steps  #// アカウントを作ります。CI/CD を動かします
             アカウントを作ります: #keyword: create GitLab account
@@ -9805,7 +10136,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                         sparse checkout を使う場合: #keyword: private sparse checkout
                             CLI: |  #search: sparse checkout
                                 cd  __ParentOfProject__
-                                git clone --filter=blob:none --sparse  https://oauth2:$(cat ~/.secret/gitlab-pat )@gitlab.com/__Account__/__Repository__
+                                git clone --filter=blob:none --sparse  https://oauth2:$(cat ~/.secret/gitlab-pat )@gitlab.com/__Namespace__/__Repository__
                                 cd  __Repository__
                                 git sparse-checkout init --no-cone  #// sparse-checkout にファイルも指定できるようにします
                                 git sparse-checkout set __RelativePath__
@@ -9870,15 +10201,49 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                     - （ファイルを表示します）>> History（右上）>>（コミット メッセージ）（コミットの左端）
             CI/CD を動かします: #search: install GitLab CI/CD
         画面: #keyword: GitLab URL
-            プロジェクト:  #ref: https://gitlab.com/__Account__/__Repository__/activity
-            リポジトリ:  #ref: https://gitlab.com/__Account__/__Repository__/
+            プロジェクト:  #ref: https://gitlab.com/__Namespace__/__Repository__/activity  #ref: https://gitlab.com/__Group__/__Project__/activity
+                #// エンタープライズ版では gitlab.com の部分が社内ドメインになります
+            リポジトリ:  #ref: https://gitlab.com/__Namespace__/__Repository__/  #ref: https://gitlab.com/__Group__/__Project__/
+                #// エンタープライズ版では gitlab.com の部分が社内ドメインになります
                 Settings:
                     Repository: #keyword: GitLab repository settings
-                        https://github.com/__Account__/__Repository__  >>  Settings（左） >> Repository（左）
+                        https://github.com/__Owner__/__Repository__  >>  Settings（左） >> Repository（左）
                             または
-                        https://gitlab.com/__Account__/__Repository__/-/settings/repository
+                        https://gitlab.com/__Namespace__/__Repository__/-/settings/repository
             CI/CD:  #search: GitLab CI/CD
-        構造:
+        API: #keyword: GitLab API
+            トークンのテスト:
+                トークンを作ります:  #search: GitLab access token  #search: create GitLab PAT
+                    Personal access tokens ページ:  #ref: https://docs.gitlab.com/api/rest/authentication/#personal-project-and-group-access-tokens
+                        Add new token ボタン:
+                        name: token_test  #// ← サンプル
+                        Expiration date: 明日  #// 今日は選べません。 ← サンプル
+                        権限: read_user
+                        Create personal access token ボタン:
+                    #// 表示されたトークンは後でコピペします。 この テスト トークン は保存しません
+                コマンド: |  #// トークンのユーザー情報を表示します
+                    GitLabServer=gitlab.com
+                    GitLabAccessToken=""  &&  read -rs -p "Enter GitLab access token: "  GitLabAccessToken  ;  echo  "(length=${#GitLabAccessToken})"
+                        #// Enter GitLab access token: (length=26)
+                    curl -s --header "PRIVATE-TOKEN: ${GitLabAccessToken}"  --url "https://${GitLabServer}/api/v4/user"  ;  echo  ""
+                        #// この API だけ Received HTTP code 503 from proxy after CONNECT なら URL が間違っている可能性があります
+                    GitLabAccessToken=""
+                トークンを破棄します:
+                    Revoke ボタン（ゴミ箱ボタン）
+
+        コマンド:
+            glab:
+                glab コマンドをインストールします:  #ref: https://docs.gitlab.co.jp/ee/integration/glab/
+                    https://gitlab.com/gitlab-org/cli/-/releases
+                        glab_1.45.0_Windows_x86_64_installer.exe
+                    glabCommand="C:\Program Files (x86)\glab\glab.exe"
+                    "${glabCommand}" --version
+                    gitLabHost="gitlab.com"
+                    "${glabCommand}" auth login  --hostname "${gitLabHost}"  --token $( cat ~/.secret/gitlab-pat-LFS-downloader )
+                    "${glabCommand}" auth status  --hostname "${gitLabHost}"
+                    rm  "${HOME}/.config/glab-cli/config.yml"  #// ログアウト
+                    #// 新しいターミナルを開いても gitlab auth status を見るとログインしています。
+        構成:
             プロジェクト, リポジトリ:
                 手順:
                     一覧: #ref: https://gitlab.com/takakiriy1
@@ -9902,7 +10267,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                         git push できないことを確認します: |  #// エラーメッセージの様子
                             $ git push
                             Locking support detected on remote "origin". Consider enabling it with:
-                                $ git config lfs.https://github.com/__Account__/__Repository__/info/lfs.locksverify true
+                                $ git config lfs.https://github.com/__Owner__/__Repository__/info/lfs.locksverify true
                             Enumerating objects: 4, done.
                             Counting objects: 100% (4/4), done.
                             Compressing objects: 100% (2/2), done.
@@ -9930,7 +10295,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                     URL でファイルをダウンロードする場合:  #search: GitLab private download 1 file
                 リポジトリ, レジストリ: #keyword: GitLab Package Registry
                     場所:
-                        URL の場合: https://gitlab.com/__Account__/__Repository__/-/packages
+                        URL の場合: https://gitlab.com/__Namespace__/__Repository__/-/packages
                         メニュー の場合: GitLab のプロジェクトの Web ページ >> Packages & Registries（左）>> Package Registry
                         メニューに表示させる: GitLab のプロジェクトの Web ページ >> Settings（左）>> General >> Visibility >> Packages >> Save changes ボタン
                     #↓ 言語別
@@ -10044,7 +10409,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                         ~/.netrc に複数のデプロイトークン（複数のリポジトリ）を設定することはできません。毎回内容を書き換えるならできます  #search: ~/.netrc
                     作成: #keyword: create GitLab deploy token
                         メニュー:
-                            https://gitlab.com/__Account__/__Repository__/-/settings/repository  >> Deploy tokens（中央）
+                            https://gitlab.com/__Namespace__/__Repository__/-/settings/repository  >> Deploy tokens（中央）
                                 または
                             GitLab グループ または プロジェクト のページ >> Settings（左下）>> Repository >> Deploy tokens（中央）
                         Name: ____  #// Web 上での識別名
@@ -10069,7 +10434,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                             #search: GitLab runner secrets
                         git clone に指定する場合:
                             #search: git clone token in URL risk
-                            git clone  https://__DeployUser__:__DeployToken__@gitlab.com/__Account__/__Repository__.git
+                            git clone  https://__DeployUser__:__DeployToken__@gitlab.com/__Namespace__/__Repository__.git
                         参考:  #search: secret zero
                 デプロイキー:  #keyword: GitLab deploy key  #ref: https://gitlab.com/help/user/project/deploy_keys/index
                     _: プロジェクトに紐づけられた SSH キー相当。 複数のプロジェクト間で共有可能。
@@ -10097,7 +10462,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
             コード: #keyword: GitLab code  #// コードを読みます。または、コードを見せます
                 URL を取得する場合: #keyword: GitLab code URL  #// コミットの URL なので内容が変化しません
                     GitLab の Code タブを選びます:
-                        https://gitlab.com/__Account__/__Repository__
+                        https://gitlab.com/__Namespace__/__Repository__
                     取得方法:
                         リポジトリの Web ページ >> Repository（左）>> Commits >>（任意のコミット）>>
                         View file ボタン（ファイル パス の右端）>>（行番号）
@@ -10289,156 +10654,194 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                         手順:
                             インストール: #keyword: install GitLab runner  #ref: https://docs.gitlab.com/runner/install/docker.html
                                 for WSL2 Ubuntu 20.04:  #// WSL2 を特定のランナーとして登録して CI/CD パイプラインを動かします
-                                    Docker あり:  #// OS を汚しません
-                                        gitlab-runner をダウンロードしてバージョンを確認します:  #// Docker イメージをダウンロードします
-                                            docker run --rm -it  gitlab/gitlab-runner --help
-                                                #// バージョンなどが表示されます
-                                                #// 16.6.0 (3046fee8)  gitlab/gitlab-runner:ubuntu-v16.6.0  in 2023-11-20
-                                        （必要なら）docker サービスが使うプロキシを設定します: #keyword: docker.service.d proxy   #// Docker インストール時に済んでいる可能性が高いです
-                                            -   sudo mkdir -p /etc/systemd/system/docker.service.d/
-                                            - |
-                                                cat << _HERE_DOCUMENT | sudo tee /etc/systemd/system/docker.service.d/10-proxy.conf > /dev/null
-                                                [Service]
-                                                Environment="HTTP_PROXY=http://__Proxy__:8080"
-                                                Environment="HTTPS_PROXY=http://__Proxy__:8080"
-                                                Environment="NO_PROXY=localhost,127.0.0.1"
-                                                _HERE_DOCUMENT
-                                            -   sudo systemctl daemon-reload
-                                        Runner を起動します:  #// GitLab ランナーの Docker イメージをダウンロードして起動します
-                                            -   echo  ${http_proxy}, ${https_proxy}  #// URL が表示されること
-                                            -   docker run -d --name gitlab-runner-1 --restart always \
-                                                -v /srv/gitlab-runner/config:/etc/gitlab-runner \
-                                                -v /var/run/docker.sock:/var/run/docker.sock \
-                                                -e http_proxy=${http_proxy}/  -e https_proxy=${https_proxy}/ \
-                                                gitlab/gitlab-runner:latest
-                                        登録に必要な情報を集めます:
-                                            #search: GitLab runner register information
-                                        ランナーをリポジトリに登録します:  #keyword: gitlab-runner register --non-interactive
-                                            docker exec -i  gitlab-runner-1  gitlab-runner register  --url https://gitlab.com  --token glrt-zzqB9sc4QGnV8QShRsjR \
-                                                --non-interactive  --name my-runner  --tag-list my-runner  --executor shell
-                                            #template-at(-2): --url __URL__  --token __Token__
-                                            #// バージョンによってオプションが異なります  #search: gitlab-runner register
-                                        ランナーのログを表示し続けます:
-                                            docker logs  gitlab-runner-1  --follow
-                                        参考:
-                                            公式:  #ref: https://docs.gitlab.com/runner/install/docker.html
-                                            gitlab-runner を Proxy 環境で使う:
-                                                #ref: https://qiita.com/fkshom/items/54080b35892fa9a48aee
-                                                #ref: https://docs.gitlab.com/runner/configuration/proxy.html#adding-the-proxy-to-the-docker-containers
-                                    Docker なし:  #// OS にインストールしますz
-                                        WSL2 Ubuntu 20.04 を起動します:
-                                            #// このサンプルは Docker が無くても動きます。シェル スクリプト だけの処理なら Docker を使うメリットはありません
-                                            #search: restore Docker for WSL2
-                                        ランナーを作ります:
-                                            （プロキシがある環境の場合）:
-                                                プロキシの環境変数を設定します:
-                                                    /etc/profile ファイルと /etc/apt/apt.conf.d/98proxy ファイルを作ります: |  #// 上書きします
-                                                        cat <<_HERE_DOCUMENT | sudo tee /etc/profile > /dev/null
-                                                        export http_proxy=http://__Proxy__:8080/
-                                                        export https_proxy=http://__Proxy__:8080/
-                                                        export no_proxy=localhost,127.0.0.1
-                                                        _HERE_DOCUMENT
-                                                        #
-                                                        cat <<_HERE_DOCUMENT | sudo tee /etc/apt/apt.conf.d/98proxy > /dev/null
-                                                        Acquire::http::Proxy "http://__Proxy__:8080";
-                                                        Acquire::https::Proxy "http://__Proxy__:8080";
-                                                        _HERE_DOCUMENT
-                                                    #// インデントを削除して実行してください
-                                            リポジトリの情報をインストールします:
-                                                curl -L "https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh" | sudo --login bash
-                                            gitlab-runner（ソフトウェア）をインストールします:
-                                                sudo apt-get install gitlab-runner
-                                        ランナーを登録します:
-                                            登録に必要な情報を集めます: #keyword: GitLab runner register information
-                                                メニュー: https://gitlab.com/takakiriy1/first/-/settings/ci_cd#js-runners-settings
-                                                    #template: https://gitlab.com/__User__/__Repository__/-/settings/ci_cd#js-runners-settings
-                                                    #search: GitLab CI/CD menu
-                                                Runners >>（Project runners）New project runner ボタン:
-                                                Tags: my-runner-tag  #// ←サンプル。 今から登録する Runner を説明する単語等。Runners の一覧ページに表示されます
-                                                Create runner ボタン（下）:
-                                                Step 1: |  #// 表示されたコマンドをメモします
-                                                        gitlab-runner register  --url https://gitlab.com  --token glrt-zzqB9sc4QGnV8QShRsjR
-                                                    #template: --url __URL__  --token __Token__
-                                                    #// バージョンによってオプションが異なります  #search: gitlab-runner register
-                                                #// このページ（Register runner）を開いたまま次に進みます
-                                            ランナーをリポジトリに登録します:
-                                                コマンド: #focus: --executor  #ref: https://docs.gitlab.com/runner/commands/
-                                                    sudo --login \
-                                                        gitlab-runner register  --url https://gitlab.com  --token glrt-zzqB9sc4QGnV8QShRsjR \
-                                                        --non-interactive  --name my-runner  --executor shell
-                                                    #template-at(-2): --url __URL__  --token __Token__
-                                                    #// バージョンによってオプションが異なります  #search: gitlab-runner register
-                                            （2回目以降）古い登録があれば削除します:
-                                                sudo vi /etc/gitlab-runner/config.toml
-                                                #// また、WebUI からも削除します
-                                                #// sudo --login gitlab-runner unregister  --url __ --token __ は機能しません  https://qiita.com/crnls1985/items/23f6a4628540fcd5faaa
-                                        ランナーを起動します:  #// 状況を把握しやすいように一旦フォアグランドで起動します
-                                            コマンド:  #// GitLab と通信します。GitLab には Last contatct ～分前 が表示されます
-                                                sudo --login  gitlab-runner run  #// フォアグランドで実行します
-                                                #// このまま次に進みます。後でバックグラウンドに変えます
-                                            ランナーを GitLab が認識したことを確認します:
-                                                Register runner >> Step 3（の下）: |  #// 以下が表示されれば成功です
-                                                    🎉 You've created a new runner!
-                                                    To view the runner, go to Project › CI/CD Settings › Runners.
-                                            Go to runners page ボタン:  #// New project runner のページの最後
-                                            トラブルシューティング:  #search: GitLab runner trouble
-                                        CI/CD のサンプルを動かします:  #keyword: GitLab runner 1st example
-                                            Run untagged jobs にチェックを入れます: #keyword: GitLab Run untagged jobs  #// このサンプルではこれにチェックを入れないとランナーが反応しません
-                                                https://gitlab.com/takakiriy1/first/-/settings/ci_cd#js-runners-settings  >>（Runner のハッシュ値）>>
-                                                    Run untagged jobs - Indicates whether this runner can pick jobs without tags（にチェック）
-                                                #template-at(-2): https://gitlab.com/__User__/__Repository__/-/
-                                            git init または git clone など:
-                                            __Project__/.gitlab-ci.yml : |  #// CI/CD の設定ファイル
-                                                #ref: https://docs.gitlab.com/ee/ci/quick_start/index.html#create-a-gitlab-ciyml-file
-                                                build-job:
-                                                    stage: build
-                                                    script:
-                                                        -   echo "Hello, $GITLAB_USER_LOGIN!"
-
-                                                test-job1:
-                                                    stage: test
-                                                    script:
-                                                        -   echo "This job tests something"
-
-                                                test-job2:
-                                                    stage: test
-                                                    script:
-                                                        -   echo "This job tests something, but takes more time than test-job1."
-                                                        -   echo "After the echo commands complete, it runs the sleep command for 20 seconds"
-                                                        -   echo "which simulates a test that runs 20 seconds longer than test-job1"
-                                                        -   sleep 20
-
-                                                deploy-prod:
-                                                    stage: deploy
-                                                    script:
-                                                        -   echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
-                                                    environment: production
-                                            コミット＆プッシュします:
-                                                git add "."  &&  git commit -m update  &&  git push
-                                            ランナーの動作結果を確認します:
-                                                https://gitlab.com/takakiriy1/first/-/pipelines
-                                                    #template: https://gitlab.com/__User__/__Repository__/-/pipelines
-                                                #// ランナーは GitLab に対して常にポーリングしています
-                                                #search: GitLab runner trouble
-                                        ランナーをバックグラウンドで起動します:
-                                            #// 未確認
-                                            フォアグランドで起動していたら終了します:
-                                                Ctrl + C
-                                            memo: |
-                                                sudo --login  gitlab-runner start
-                                                sudo --login  gitlab-runner status  エラー
-                                                sudo --login  gitlab-runner stop
-                                        Docker で gitlab-runner を起動する場合:  #ref: https://qiita.com/fkshom/items/54080b35892fa9a48aee
-                                            #// 未確認
-                                            サービスを起動します:  #focus: http_proxy,  https_proxy
-                                                docker run -d --name gitlab-runner --restart always \
+                                    Runner 認証トークン方式、新方式:  #// 先に GitLab の UI か API で プロジェクト メンバー が「Runner」というオブジェクトを作ります。 GitLab 16.0 以降
+                                        #↓ 共通の手順
+                                        WebUI で Group runner を登録します:
+                                            ランナーのページを開きます:
+                                                https://gitlab.com/groups/__Group__/-/runners
+                                                    または
+                                                https://gitlab.com/__Group__  >> Build（左）>> Runners
+                                            ランナーを新規作成します:
+                                                メニュー: New group runner（右上）
+                                                Tags: ____  #// STUBL8 DEV 環境の場合
+                                                Create runner ボタン:
+                                            Register runner:
+                                                Operating systems: Linux
+                                                The runner authentication token: glrt-____  #// 一度しか表示されません。保存してください
+                                                View runners ボタン:
+                                            #// Never contacted なランナーが表示されます
+                                            #// 以下に続きます
+                                        Docker ありの場合:  #// OS を汚しません
+                                            gitlab-runner をダウンロードしてバージョンを確認します:  #// Docker イメージをダウンロードします
+                                                docker run --rm -it  gitlab/gitlab-runner --help
+                                                docker run --rm -it  gitlab/gitlab-runner:ubuntu-v19.3.1 --help
+                                                    #// バージョンなどが表示されます
+                                                    #// 19.3.1 (a16f5092)  gitlab/gitlab-runner:ubuntu-v19.3.1  in 2026-09-28
+                                            ランナーをリポジトリに登録します:  #keyword: gitlab-runner register --non-interactive
+                                                docker exec -i  gitlab-runner-1  gitlab-runner register  --url https://gitlab.com  --token glrt-____ \
+                                                    --non-interactive  --name my-runner  --executor shell
+                                                #template-at(-2): --url __URL__
+                                                #// バージョンによってオプションが異なります  #search: gitlab-runner register
+                                    登録トークン方式、legacy 方式:  #// ここは消さないこと
+                                        禁止設定: #keyword: disable registration token GitLab runner  #// 登録トークン方式による登録を拒否する設定
+                                            WebUI:
+                                                メニュー:
+                                                    https://gitlab.com/groups/__Account__/  >>  Settings（左） >> CI/CD（左）>> Runners
+                                                        または
+                                                    https://gitlab.com/groups/__Account__/-/settings/ci_cd#runners-settings
+                                                Allow members of projects and groups to create runners with runner registration tokens:
+                                                    #// 動作確認済み
+                                        使う方式の見分け方: --registration-token オプションを使うと登録トークン方式で登録しようとします
+                                        Docker あり:  #// OS を汚しません
+                                            gitlab-runner をダウンロードしてバージョンを確認します:  #// Docker イメージをダウンロードします
+                                                docker run --rm -it  gitlab/gitlab-runner --help
+                                                    #// バージョンなどが表示されます
+                                                    #// 16.6.0 (3046fee8)  gitlab/gitlab-runner:ubuntu-v16.6.0  in 2023-11-20
+                                            （必要なら）docker サービスが使うプロキシを設定します: #keyword: docker.service.d proxy   #// Docker インストール時に済んでいる可能性が高いです
+                                                -   sudo mkdir -p /etc/systemd/system/docker.service.d/
+                                                - |
+                                                    cat << _HERE_DOCUMENT | sudo tee /etc/systemd/system/docker.service.d/10-proxy.conf > /dev/null
+                                                    [Service]
+                                                    Environment="HTTP_PROXY=http://__Proxy__:8080"
+                                                    Environment="HTTPS_PROXY=http://__Proxy__:8080"
+                                                    Environment="NO_PROXY=localhost,127.0.0.1"
+                                                    _HERE_DOCUMENT
+                                                -   sudo systemctl daemon-reload
+                                            Runner を起動します:  #// GitLab ランナーの Docker イメージをダウンロードして起動します
+                                                -   echo  ${http_proxy}, ${https_proxy}  #// URL が表示されること
+                                                -   docker run -d --name gitlab-runner-1 --restart always \
                                                     -v /srv/gitlab-runner/config:/etc/gitlab-runner \
                                                     -v /var/run/docker.sock:/var/run/docker.sock \
-                                                    -e http_proxy=http://__Proxy__:8080/ \
-                                                    -e https_proxy=http://__Proxy__:8080/ \
+                                                    -e http_proxy=${http_proxy}/  -e https_proxy=${https_proxy}/ \
                                                     gitlab/gitlab-runner:latest
-                                        参考:
-                                            gitlab-runner を Proxy 環境で使う:  #ref: https://qiita.com/fkshom/items/54080b35892fa9a48aee
+                                            登録に必要な情報を集めます:
+                                                #search: GitLab runner register information
+                                            ランナーをリポジトリに登録します:  #keyword: gitlab-runner register --non-interactive
+                                                docker exec -i  gitlab-runner-1  gitlab-runner register  --url https://gitlab.com  --registration-token ____ \
+                                                    --non-interactive  --name my-runner  --tag-list my-runner  --executor shell
+                                                #template-at(-2): --url __URL__  --registration-token ____
+                                                #// バージョンによってオプションが異なります  #search: gitlab-runner register
+                                            ランナーのログを表示し続けます:
+                                                docker logs  gitlab-runner-1  --follow
+                                            参考:
+                                                公式:  #ref: https://docs.gitlab.com/runner/install/docker.html
+                                                gitlab-runner を Proxy 環境で使う:
+                                                    #ref: https://qiita.com/fkshom/items/54080b35892fa9a48aee
+                                                    #ref: https://docs.gitlab.com/runner/configuration/proxy.html#adding-the-proxy-to-the-docker-containers
+                                        Docker なし:  #// OS にインストールしますz
+                                            WSL2 Ubuntu 20.04 を起動します:
+                                                #// このサンプルは Docker が無くても動きます。シェル スクリプト だけの処理なら Docker を使うメリットはありません
+                                                #search: restore Docker for WSL2
+                                            ランナーを作ります:
+                                                （プロキシがある環境の場合）:
+                                                    プロキシの環境変数を設定します:
+                                                        /etc/profile ファイルと /etc/apt/apt.conf.d/98proxy ファイルを作ります: |  #// 上書きします
+                                                            cat <<_HERE_DOCUMENT | sudo tee /etc/profile > /dev/null
+                                                            export http_proxy=http://__Proxy__:8080/
+                                                            export https_proxy=http://__Proxy__:8080/
+                                                            export no_proxy=localhost,127.0.0.1
+                                                            _HERE_DOCUMENT
+                                                            #
+                                                            cat <<_HERE_DOCUMENT | sudo tee /etc/apt/apt.conf.d/98proxy > /dev/null
+                                                            Acquire::http::Proxy "http://__Proxy__:8080";
+                                                            Acquire::https::Proxy "http://__Proxy__:8080";
+                                                            _HERE_DOCUMENT
+                                                        #// インデントを削除して実行してください
+                                                リポジトリの情報をインストールします:
+                                                    curl -L "https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh" | sudo --login bash
+                                                gitlab-runner（ソフトウェア）をインストールします:
+                                                    sudo apt-get install gitlab-runner
+                                            ランナーを登録します:
+                                                登録に必要な情報を集めます: #keyword: GitLab runner register information
+                                                    メニュー: https://gitlab.com/takakiriy1/first/-/settings/ci_cd#js-runners-settings
+                                                        #template: https://gitlab.com/__User__/__Repository__/-/settings/ci_cd#js-runners-settings
+                                                        #search: GitLab CI/CD menu
+                                                    Runners >>（Project runners）New project runner ボタン:
+                                                    Tags: my-runner-tag  #// ←サンプル。 今から登録する Runner を説明する単語等。Runners の一覧ページに表示されます
+                                                    Create runner ボタン（下）:
+                                                    Step 1: |  #// 表示されたコマンドをメモします
+                                                            gitlab-runner register  --url https://gitlab.com  --token glrt-zzqB9sc4QGnV8QShRsjR
+                                                        #template: --url __URL__  --token __Token__
+                                                        #// バージョンによってオプションが異なります  #search: gitlab-runner register
+                                                    #// このページ（Register runner）を開いたまま次に進みます
+                                                ランナーをリポジトリに登録します:
+                                                    コマンド: #focus: --executor  #ref: https://docs.gitlab.com/runner/commands/
+                                                        sudo --login \
+                                                            gitlab-runner register  --url https://gitlab.com  --token glrt-zzqB9sc4QGnV8QShRsjR \
+                                                            --non-interactive  --name my-runner  --executor shell
+                                                        #template-at(-2): --url __URL__  --token __Token__
+                                                        #// バージョンによってオプションが異なります  #search: gitlab-runner register
+                                                （2回目以降）古い登録があれば削除します:
+                                                    sudo vi /etc/gitlab-runner/config.toml
+                                                    #// また、WebUI からも削除します
+                                                    #// sudo --login gitlab-runner unregister  --url __ --token __ は機能しません  https://qiita.com/crnls1985/items/23f6a4628540fcd5faaa
+                                            ランナーを起動します:  #// 状況を把握しやすいように一旦フォアグランドで起動します
+                                                コマンド:  #// GitLab と通信します。GitLab には Last contatct ～分前 が表示されます
+                                                    sudo --login  gitlab-runner run  #// フォアグランドで実行します
+                                                    #// このまま次に進みます。後でバックグラウンドに変えます
+                                                ランナーを GitLab が認識したことを確認します:
+                                                    Register runner >> Step 3（の下）: |  #// 以下が表示されれば成功です
+                                                        🎉 You've created a new runner!
+                                                        To view the runner, go to Project › CI/CD Settings › Runners.
+                                                Go to runners page ボタン:  #// New project runner のページの最後
+                                                トラブルシューティング:  #search: GitLab runner trouble
+                                            CI/CD のサンプルを動かします:  #keyword: GitLab runner 1st example
+                                                Run untagged jobs にチェックを入れます: #keyword: GitLab Run untagged jobs  #// このサンプルではこれにチェックを入れないとランナーが反応しません
+                                                    https://gitlab.com/takakiriy1/first/-/settings/ci_cd#js-runners-settings  >>（Runner のハッシュ値）>>
+                                                        Run untagged jobs - Indicates whether this runner can pick jobs without tags（にチェック）
+                                                    #template-at(-2): https://gitlab.com/__User__/__Repository__/-/
+                                                git init または git clone など:
+                                                __Project__/.gitlab-ci.yml : |  #// CI/CD の設定ファイル
+                                                    #ref: https://docs.gitlab.com/ee/ci/quick_start/index.html#create-a-gitlab-ciyml-file
+                                                    build-job:
+                                                        stage: build
+                                                        script:
+                                                            -   echo "Hello, $GITLAB_USER_LOGIN!"
+
+                                                    test-job1:
+                                                        stage: test
+                                                        script:
+                                                            -   echo "This job tests something"
+
+                                                    test-job2:
+                                                        stage: test
+                                                        script:
+                                                            -   echo "This job tests something, but takes more time than test-job1."
+                                                            -   echo "After the echo commands complete, it runs the sleep command for 20 seconds"
+                                                            -   echo "which simulates a test that runs 20 seconds longer than test-job1"
+                                                            -   sleep 20
+
+                                                    deploy-prod:
+                                                        stage: deploy
+                                                        script:
+                                                            -   echo "This job deploys something from the $CI_COMMIT_BRANCH branch."
+                                                        environment: production
+                                                コミット＆プッシュします:
+                                                    git add "."  &&  git commit -m update  &&  git push
+                                                ランナーの動作結果を確認します:
+                                                    https://gitlab.com/takakiriy1/first/-/pipelines
+                                                        #template: https://gitlab.com/__User__/__Repository__/-/pipelines
+                                                    #// ランナーは GitLab に対して常にポーリングしています
+                                                    #search: GitLab runner trouble
+                                            ランナーをバックグラウンドで起動します:
+                                                #// 未確認
+                                                フォアグランドで起動していたら終了します:
+                                                    Ctrl + C
+                                                memo: |
+                                                    sudo --login  gitlab-runner start
+                                                    sudo --login  gitlab-runner status  エラー
+                                                    sudo --login  gitlab-runner stop
+                                            Docker で gitlab-runner を起動する場合:  #ref: https://qiita.com/fkshom/items/54080b35892fa9a48aee
+                                                #// 未確認
+                                                サービスを起動します:  #focus: http_proxy,  https_proxy
+                                                    docker run -d --name gitlab-runner --restart always \
+                                                        -v /srv/gitlab-runner/config:/etc/gitlab-runner \
+                                                        -v /var/run/docker.sock:/var/run/docker.sock \
+                                                        -e http_proxy=http://__Proxy__:8080/ \
+                                                        -e https_proxy=http://__Proxy__:8080/ \
+                                                        gitlab/gitlab-runner:latest
+                                            参考:
+                                                gitlab-runner を Proxy 環境で使う:  #ref: https://qiita.com/fkshom/items/54080b35892fa9a48aee
                                 仕組み:
                                     GitLab インスタンスとの通信: #keyword:
                                         インスタンス（パイプライン？）とランナーの通信は HTTP または HTTPS で行われます。
@@ -10450,7 +10853,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                             ランナーを動かします:
                                 #search: install GitLab CI/CD
                                 #search: .gitlab-ci.yml
-                            ランナーを終了します: #keyword: remove GitLab runner,  GitLab runner destroy delete  
+                            ランナーを終了します: #keyword: remove GitLab runner,  GitLab runner destroy delete
                                 WebUI から登録削除します:
                                     GitLab >> Available specific runners >> Remove runner  #ref: https://gitlab.com/____/____/-/settings/ci_cd#js-runners-settings
                                 Docker コンテナ－ を終了させます:
@@ -10482,8 +10885,11 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                     CI/CD（オン）>> Save changes
                                 - GitLab project >> Settings（左下）>> CI/CD
                             Runners: #keyword: GitLab runnners web,  Available specific runners, GitLab runners URL
-                                GitLab project >> Settings（左下）>> CI/CD >> Runners
-                                https://gitlab.com/____/____/-/settings/ci_cd#js-runners-settings
+                                一覧:
+                                    GitLab project >> Settings（左下）>> CI/CD >> Runners
+                                    https://gitlab.com/____/____/-/settings/ci_cd#js-runners-settings
+                                最近登録されたものの判別方法: #keyword: GitLab runners recently registered
+                                    （ランナーの番号）>> Jobs タブ（の件数）  #// 0件のランナーが今回登録されたものです
                         コマンド: #glossary: GitLab
                             gitlab-runner register:  #ref: https://gitlab-docs.creationline.com/runner/commands/#gitlab-runner-register
                                 （サンプル）:
@@ -11292,18 +11698,6 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                         Help を選びます:
                             #// バージョンが表示されます
                             #// Community Edition か Enterprise Edition かも表示されます
-        コマンド:
-            glab:
-                glab コマンドをインストールします:  #ref: https://docs.gitlab.co.jp/ee/integration/glab/
-                    https://gitlab.com/gitlab-org/cli/-/releases
-                        glab_1.45.0_Windows_x86_64_installer.exe
-                    glabCommand="C:\Program Files (x86)\glab\glab.exe"
-                    "${glabCommand}" --version
-                    gitLabHost="gitlab.com"
-                    "${glabCommand}" auth login  --hostname "${gitLabHost}"  --token $( cat ~/.secret/gitlab-pat-LFS-downloader )
-                    "${glabCommand}" auth status  --hostname "${gitLabHost}"
-                    rm  "${HOME}/.config/glab-cli/config.yml"  #// ログアウト
-                    #// 新しいターミナルを開いても gitlab auth status を見るとログインしています。
         ファイル:
             プロジェクトのファイル:  #search: GitLab files
             .gitlab-ci.yml ファイル:  #search: .gitlab-ci.yml
@@ -11356,7 +11750,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                 スクリプト:
                     GitInitForTest:
                     GitAddCommitForTest:
-                    MakeNewFirstCommit:
+                    EnableGitVersionControl:
                     MakeGitWorkingInBackUpIfNew:
             （必要になったら）バックアップします:
                 .zip ファイルに圧縮して別のPCにコピーします:
@@ -11741,20 +12135,24 @@ iPhone Git:
 セマンティック バージョニング: #keyword: セマンティック バージョニング, semantic varsioning, semver, バージョン番号
     規格: #ref: https://semver.org/
     概要: バージョン 1.0.0 のように３つの数字に標準的な意味を持たせたバージョン番号。
-        1. APIの変更に互換性のない場合はメジャーバージョンを、
-        2. 後方互換性があり機能性を追加した場合はマイナーバージョンを、
-        3. 後方互換性を伴うバグ修正をした場合はパッチバージョンを上げます。
+        1. APIの変更に互換性のない場合は「メジャーバージョン」を、
+        2. 後方互換性があり機能性を追加した場合は「マイナーバージョン」を、
+        3. 後方互換性を伴うバグ修正をした場合は「パッチバージョン」を上げます。
     リリース修飾子: #keyword: release qualifier  #// alpha, beta, dev, rc, stable など
     番号の範囲の記法: #keyword: semantic varsioning caret,  semver ^ ~  #// ~（チルダ, tilde）ではない
         一般:  #// Poetry (Python), npm/yarn (JS), Cargo (Rust), Composer (PHP)
             "^1.0.0": 1.0.0 以上、2.0.0 未満  #// 2.0.0 以上で破壊的変更があるものとして自動更新の範囲外
             "^0.1.0": 0.1.0 以上、0.2.0 未満  #// 0.x の場合、0.2.0 以上で破壊的変更があるものとして自動更新の範囲外
-        Bundler (Ruby):
+        Bundler:  #// Ruby
             - 記号が違う~> で同等
             - gem 'rails', '~> 7.0.0'  # 7.0.0 ≤ version < 7.1.0 (マイナー固定)
             - gem 'rails', '~> 7.0'    # 7.0.0 ≤ version < 8.0.0 (メジャー固定)
+        glob パターン:  #// apt-get, pip, セキュリティ バージョン は指定しないほうが良いです
+            3.12.3-*
         破壊的変更を許容する場合:
             設定ファイル（pyproject.toml など）を開いて ^2.0.0 のように編集し、更新コマンドを実行します
+        AI に聞く:
+            以下のコマンドのバージョン番号部分を最新にしてください。セキュリティ バージョン は指定せず glob パターンを使ってください。
     Snap Note: #ref: ${programming}/方法論/バージョン管理.svg#semver
     Python:  #search: Python semantic versioning
     Go言語:  #search: Go semantic versioning
@@ -12823,9 +13221,10 @@ Gradle: #keyword:  #ref: ${programming}/方法論/CVS/SubVersion.svg#Gradle
                         git push がパスワードなしで実行できるようにします:
                             #search: ssh-agent
             OS package 関連:  #search: gradle-ospackage-plugin
-    nebula-release-plugin: #keyword: nebula-release-plugin, nebula.release, com.netflix.nebula.release, RPM Git rc version  #// Git リポジトリににタグをつける？
+    nebula-release-plugin: #keyword: nebula-release-plugin, nebula.release, com.netflix.nebula.release, gradle RPM Git rc version  #// Git リポジトリににタグをつける？
         #ref: https://github.com/nebula-plugins/nebula-release-plugin
-        _: RPM のファイル名や Git タグ に含まれるバージョン番号を自動的に更新します
+        _: RPM のファイル名や Git タグ に含まれるバージョン番号を自動的に更新します。
+            設定すべきバージョン番号を gradle-ospackage-plugin に伝えます
         手順:
             プロジェクトをビルドします:  #search: gradlew nebula-release-plugin
             ブランチ名に使えるパターンを追加します: #keyword: nebula-release-plugin  addReleaseBranchPattern
@@ -12840,6 +13239,7 @@ Gradle: #keyword:  #ref: ${programming}/方法論/CVS/SubVersion.svg#Gradle
                 プロジェクトのバージョン番号には影響しません:  #search: nebula-release-plugin version number trouble
                 #ref: https://github.com/nebula-plugins/nebula-release-plugin?tab=readme-ov-file#extension-provided
                 #ref: https://github.com/nebula-plugins/nebula-release-plugin/issues/71
+            バージョン番号を指定します (nebula.ospackage):  #search: nebula.ospackage version number
         機能, 構成:
             git タグ:  #// バージョン番号を自動的に上げて、git タグ を追加します
                 できる Git タグ名: v3.12.0-rc.1 など  #// ./gradlew candidate コマンドの場合、そのコマンドでできる標準な名前と同じです
@@ -13129,7 +13529,7 @@ Gradle: #keyword:  #ref: ${programming}/方法論/CVS/SubVersion.svg#Gradle
                 バージョン番号の決定方法: #keyword: nebula.ospackage version number,  Gradle RPM version number
                     #search: セマンティック バージョニング
                     #search: nebula-release-plugin version number trouble
-                    エラーメッセージ:  #// 不具合対応のヒント
+                    エラーメッセージ:  #// 不具合対応のヒント。バージョン番号を決められないと言われたときの対処法
                         基本: |  #focus: Invalid branch
                             * What went wrong:
                             A problem occurred evaluating root project 'packages'.
@@ -13163,7 +13563,7 @@ Gradle: #keyword:  #ref: ${programming}/方法論/CVS/SubVersion.svg#Gradle
                             A problem occurred evaluating root project 'packages'.
                             > Invalid branch (release-4.1.x) for nearest normal (3.11.0).
                     バージョンを上げる場合:  #// バージョン番号をインクリメントする場合
-                        -   nebula.ospackage プラグイン は Git のタグを利用してバージョン番号を決定することができます
+                        -   nebula.ospackage プラグイン と nebula.release プラグイン を併用すると、Git のタグを利用してバージョン番号を決定することができます
                         -   バージョン番号を変えたいときは、git tag コマンドでタグを追加します
                         -   _:
                                 PRD リリースした後で、rc が付いていない git tag（例 v4.1.0）が無ければ、追加してから gradlew を実行します
@@ -13206,6 +13606,9 @@ Gradle: #keyword:  #ref: ${programming}/方法論/CVS/SubVersion.svg#Gradle
                                     #template-at(-4): git tag -a  "__TagName__"
                         バージョンを上げないでビルドします:
                             ./gradlew candidate -i -Pgit.root=../ -Prelease.useLastTag=true  #search: nebula.ospackage -Prelease.useLastTag
+                        パッチ バージョン を上げてビルドします:
+                            release.scope を patch に設定します:
+                                ./gradlew final -Prelease.scope=patch
                         設定: #settings:
                             __TagName__: v4.0.0-rc.1
                             __VersionMM__: 4.0

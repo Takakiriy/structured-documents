@@ -21,7 +21,7 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
     手順メモ（構造化文書の手順書）の書法: #keyword: 手順メモ 手順書  #search: steps.yaml
         テンプレート: #keyword: steps,  steps 概念 手順  #// 手順メモのテンプレート  #ref: https://github.com/Takakiriy/structured-documents
             #// ルート項目名には、概要と公式へのリンクを付けます
-            #// 概要｛アカウント, 公式情報｝, 手順, 機能, 画面, コマンド, API, 構成｛ツリー, 概念, 設備｝, ログ, ファイル｛DB｝, コード, テスト, チケット, トラブルシューティング の順です
+            #// 概要｛アカウント, 公式情報｝, 手順, 機能, 画面, コマンド, API, 構成｛ツリー, 概念, 設備｝, ログ, ファイル｛DB｝, コード, テスト, セキュリティ, チケット, トラブルシューティング の順です
             #// トップレベル（インデントなし）は、探す視点にします。たとえば、手順名が明確な場合は手順から、ファイル名が明確な場合はファイルから。
             #// ディレクトリ構造の全体を単一の分類方法にすると、探す視点が 1つにしかできなくなるのでよくありません。
             #// 読んで理解するときに、複数の種類の項目を渡り歩くことがないように、関連するものは 1箇所にまとめて、それぞれの項目にはまとめへのリンクを張ります
@@ -148,6 +148,7 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                         ランブックに認証情報を保存しないでください。
                     8. 予期せぬ事態への対処:
             英語: runbook, step-by-step guide  #ref: https://learn.microsoft.com/en-us/windows-hardware/test/wpt/wpa-step-by-step-guide
+        step:  #// 現在の手順やコマンドを端に強調表示します  #search: colored step
     チケット一覧の書き方:
         シンプル版:
             #↓ 時期
@@ -177,7 +178,7 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                     __Working1__: #search: __Ticket__
                 __Project2__:
     チケットのメモの書き方:  #keyword: ticket memo document
-        #// 依頼内容, 要求, 対応, 状況, now { __Working__, リファレンス, 書きかけ, memo }, スタック, 完了 の順です
+        #// 依頼内容, 要求, 対応, 状況, 作業 { __Working__, リファレンス, 書きかけ, memo }, スタック, 完了 の順です
         #// 複数の依頼については以下をまとめます。以下の中にそれぞれの依頼を入れません。サブチケットが同じ内容なら共通へリンクします
         #// 共有するときは  #search: issues-doc ブランチ
         #keyword: ticket 補足,  ticket OJT
@@ -224,16 +225,16 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                         仕様←→コード（関数などの名前）, 仕様←→テスト（関数などの名前）をたどれるようにする
                     Git から調査できるようにする:
                         イシュー←→プルリク←→コミット←→コードやテストの行
-        #↓ now   #// 以下は複数あってもよいが、上に自分のチケット一覧を書き、そこに右記を書く  #search: __Ticket__ now
+        #↓ 作業   #// 以下は複数あってもよいが、上に自分のチケット一覧を書き、そこに右記を書く  #search: __Ticket__ now
         __Working__:  #// 現在の作業。 または↓
         エラー, ____:  #// 現在の作業がエラーのとき  #search: error    #// または↓
             ログ:
             memo:
         __SubWorking__: # << __Category__ #keyword: ticket  #// 現在の作業
-                #snip: #keyword__: __Ticket__ now  #↓ now  #↓ 参考  #↓ 近日  #↓ スタック  #↓ 作業候補  #↓ 完了  未🏷️⏳🔥, 済✅, 質問🔔, 停止⏸️
+                #snip: #keyword__: __Ticket__ now  #↓ 作業  #↓ 参考  #↓ 近日  #↓ スタック  #↓ 作業候補  #↓ 完了  未🏷️ 🔥, 済✅, ボツ🔃, 質問🔔, 停止⏸️, 待ち⌚, 注目🌟
                 #ref: https://qiita.com/Takakiri/items/8cd44ea80b2217a0ec68
                 #// 補足  #search: ticket 補足
-            #↓ now  #// now などをフィールドにすると一覧性が損なわれることと、階層が分かりにくくなるため、コメントで書く
+            #↓ 作業  #// 作業 などをフィールドにすると一覧性が損なわれることと、階層が分かりにくくなるため、コメントで書く
             （開始手順）:  #// 子フィールドにあればここに無くてもよい。下記を参照  #search:
             __Working__:  #// 項目が多いときは、__Working__ へのリンクと、steps へのリンクを書く
                 （開始手順）: #keyword:  #search: steps  #// ほぼ再現可能なものだけ書く。編集中なら現在の手順を下記の memo にコピーする
@@ -264,10 +265,11 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                 ____:  #search: ____
                 書きかけ:  #search: ____  #// リファレンスする資料を作成または編集するとき
                     ____: _____
-                済）__Working__:  #// 直近は、上にある now からすぐ見ることが多いため、下の完了に移動しない。
+                済）__Working__:  #// 直近は、上にある 作業 からすぐ見ることが多いため、下の完了に移動しない。
                     #// 済）待ち）承認待ち）などのステータスを行頭に書きます
                     #// 内容はなるべく steps に移動します
                     ____:  #search: ____
+            待ち）__Working__:  #// 他の作業の完了待ちの場合、"待ち）" と書いておくと、すぐに読み飛ばすことができます
             #keyword: __Ticket__ now  #focus: ____  🌟  #keyword: ticket now,  now
             #↓ 最近の完了
             #↓ 近日
@@ -295,7 +297,32 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                 __TicketTitle__:  #search: ____
                     __Working__
         （参考）:
-            サブ ID: #keyword: ticket sub ID,  チケット サブ番号 サブID,  ticket sub number  #// 概要や依頼内容からサブ番号へリンクする __Type__@__Number__/__TicketID__
+            サブ ID: #keyword: ticket sub ID,  sub ID,  チケット サブ番号 サブID,  ticket sub number  #// 概要や依頼内容からサブ番号へリンクする #snippet-depth: 3
+                表記: #keyword: ticket sub ID label  #// ラベルの書式
+                    書式: #// __Role__@__SubNum__/__TicketID__   #// __SubNum__ が 3桁未満のときは、左に 0 を付ける
+                        req の行の例:
+                            スタック:  #// スタックを集めた場所にのみ 🔥 や keyword タグを書きます。 リンク元にはそれらを書きません
+                                ～グループ:  #// スタックのグループがあるときは、その中に以下を書き、一覧できるようにします。グループがないときはスタックの直下に書きます
+                                    req@001/ticket/102, ～の修正: #🔥 #keyword:
+                                    req@002/ticket/102, ～の修正: #⏸️ #keyword:
+                                    #// __TicketID__ は "ticket/102" です。 / が含まれています
+                        ステータス: 未🏷️ 🔥, 済✅, 質問🔔, 停止⏸️
+                        ID の例: __Role__@__SubNum__/__TicketID__
+                        サブID: __Role__@__SubNum__
+                        サブ番号: __SubNum__
+                            サブ番号を構造化して親子関係を 1-3 のように複数の番号やアルファベット等を並べることは管理が大変になるため禁止。
+                            たとえば、親 004, 子1 002, 子2 003 のように、親子関係とは独立した番号が良い
+                    ロール: #keyword: req@, test@, work@, issue@, code@
+                        req, request: 要求  #// req@001/ticket/102 。暗黙の要求にも ID を付けても構いません
+                        test: 対処・開始手順・テスト項目  #// test@001/ticket/102  #// 要求に無いテストは サブ ID で管理しませんが、テスト コード で分かるようにします
+                        work, working-sub-ticket: 作業（サブチケット）  #// work@001/ticket/102
+                        issue: 不具合
+                        code: コードの中の対応箇所
+                        #// 対象が違えば、同じ __SubNum__ でも全く別物です。
+                        #// req@001 に対応するテストは test@001 だけとは限りませんが、test@001 は必須です。req@ に欠番を入れて数字をそろえます。
+                        #// 網羅性が必要であれば、サブ要求として req@ を増やすか、test@ に テスト パターン を一覧します
+                    進捗状況:
+                        #// 未🔥, 済✅  #search: 依頼内容
                 概要:
                     サンプル: req@003/ticket/102, test@003/ticket/102, work@003/ticket/102, issue@004/ticket/102, code@004/ticket/102
                     効果:
@@ -304,6 +331,7 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                 手順:
                     開始時:  #// 要求-対応 関係を typrm タグで文章化します
                         - サブ ID（req, test, work, code）に該当する場所にタグを付けます。 サンプル → #keyword: req@001/ticket/102
+                        - タグの書式は  #search: ticket sub ID label
                         - 種類の間の関連を付けます。 サンプル → #keyword: test@001/ticket/102  #search: req@001/ticket/102
                     追加時:  #// 新しい番号を取得します。番号は req@001 の 001 の部分です
                         #search: not used sub ID list-ticket-sub-id
@@ -353,24 +381,6 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                             （全体テスト開始日）: 2020-01-01
                                 #search: ticket/572 test now
                         未完了一覧:  #search: ____ ticket sub ID
-                表記:
-                    書式: #// __Type__-__SubNum__/__TicketID__   #// __SubNum__ が 3桁未満のときは、左に 0 を付ける
-                        例: work@001/ticket/102  #// __TicketID__ の中に / が含まれています
-                        サブID: __Type__-__SubNum__
-                        サブ番号: __SubNum__
-                            サブ番号を構造化して親子関係を 1-3 のように複数の番号やアルファベット等を並べることは管理が大変になるため禁止。
-                            たとえば、親 004, 子1 002, 子2 003 のように、親子関係とは独立した番号が良い
-                    タイプ: #keyword: req@, test@, work@, issue@, code@
-                        req, request: 要求  #// req@001/ticket/102 。暗黙の要求にも ID を付けても構いません
-                        test: 対処・開始手順・テスト項目  #// test@001/ticket/102  #// 要求に無いテストは サブ ID で管理しませんが、テスト コード で分かるようにします
-                        work, working-sub-ticket: 作業（サブチケット）  #// work@001/ticket/102
-                        issue: 不具合
-                        code: コードの中の対応箇所
-                        #// 対象が違えば、同じ __SubNum__ でも全く別物です。
-                        #// req@001 に対応するテストは test@001 だけとは限りませんが、test@001 は必須です。req@ に欠番を入れて数字をそろえます。
-                        #// 網羅性が必要であれば、サブ要求として req@ を増やすか、test@ に テスト パターン を一覧します
-                    進捗状況:
-                        #// 未🔥, 済✅  #search: 依頼内容
                 ツール: #keyword: ticket sub ID tools
                     __Project__-now: #keyword: __Project__-now,  -now,  sub ID now  #// 未完了を表示します
                         準備: | #keyword: __Project__-now code  #// __Project__-now（__Project__ はプロジェクト名など）という名前の スクリプト ファイル を作ります
@@ -401,8 +411,8 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                                 fi
                                 for  ticketLabel  in  "${ticketLabels[@]}" ;do
 
-                                    fires="$( grep -nP "${marks}"  "${ticketFile}"  |  sed  "s|^|${tildeTicketFile}:|" )"
-                                    echo  "${fires}"  |  grep -P '(req|issue)@[0-9]*/'"${ticketLabel}"
+                                    fires="$( grep -nE "${marks}"  "${ticketFile}"  |  sed  "s|^|${tildeTicketFile}:|" )"
+                                    echo  "${fires}"  |  grep -E '(req|issue)@[0-9]*/'"${ticketLabel}"
                                 done
 
                                 echo  ""
@@ -420,9 +430,9 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                             @__Number__/__TicketID__
 
                             Not completed tickets:
-                            __LineNum__ __MatchedLine__🔥 ＃keyword: __Type__@__Number__/__TicketID__
-                            __LineNum__ __MatchedLine__🔥 ＃keyword: __Type__@__Number__/__TicketID__
-                            __LineNum__ __MatchedLine__🔥 ＃keyword: __Type__@__Number__/__TicketID__
+                            __LineNum__ __MatchedLine__🔥 ＃keyword: __Role__@__Number__/__TicketID__
+                            __LineNum__ __MatchedLine__🔥 ＃keyword: __Role__@__Number__/__TicketID__
+                            __LineNum__ __MatchedLine__🔥 ＃keyword: __Role__@__Number__/__TicketID__
 
                             List up test IDs:
                             @__Number__/__TicketID__: ?
@@ -456,9 +466,9 @@ YAML, 構造化ドキュメンテーション:  #keyword: 構造化ドキュメ�
                                         grep -o -E  "keyword: +test@[0-9A-Za-z]+/${ticketID}(, *test@[0-9A-Za-z]+/${ticketID})*"  "${ticketFilePath}"
                                 コード:
                                     list-ticket-sub-id コマンド の CheckTestID 関数  #search: list-ticket-sub-id
+                        typrm 版:  #search: typrm label
             チケット全体が完了したら:
                 - 依頼内容に対応へのリンクを書きます
-                - リファレンス, now を無くします
                 - スタックを中止に変えます
             チケットのメモを GitHub issues へ公開します:  #keyword: publish ticket memo
                 アップロードするファイルを作ります:
@@ -848,8 +858,10 @@ Markdown:  #keyword: Markdown, md
                 完全に等幅で揃えるのは技術的に困難
             ambiguous width characters 問題: #keyword:  #// strictly monospace
                 Unicode >> 東アジアの幅:  #ref: https://www.unicode.org/reports/tr11/
-                Iosevka フォントと Iosevka Term フォント:
-                    Iosevka Term 公式の説明として "optimized for terminal emulators" や "every glyph is strictly 1-cell wide" があります
+                Iosevka フォントと Iosevka Term フォント: #keyword: Iosevka
+                    - Iosevka Term 公式の説明として "optimized for terminal emulators" や "every glyph is strictly 1-cell wide" があります
+                    - 一部文字に色が付かない  #ref: https://github.com/be5invis/Iosevka/issues/3333
+                        #ref: https://claude.ai/chat/8ca0501b-6181-48ef-94a8-2b54e892be80?artifact=ed6b84fd-acaf-4071-95e4-35c0f6825fdf
                 Windows terminal:  #ref: https://github.com/microsoft/terminal/issues/6738
                 kitty:  #// ターミナル
                     incorrect handling of CJK ambiguous width characters: closed  #ref: https://github.com/kovidgoyal/kitty/issues/6560
@@ -1276,7 +1288,7 @@ Graphviz:  #keyword: Graphviz
                 pipenv: pipenv install --dev graphviz
                 Poetry: poetry add graphviz -D
 TeX: #keyword:
-    特殊記号一覧 (Tex):
+    特殊記号一覧 (TeX):
         '\': Tex 命令(?)の先頭文字
             \__Operator__{__Parameter__}
         '%': コメント
@@ -1292,78 +1304,79 @@ TeX: #keyword:
             #ref: http://www.ic.daito.ac.jp/~mizutani/tex/special_characters.html
     お試しサイト: #ref: https://latexbase.com/
     リファレンス: #ref: https://www.overleaf.com/learn/latex/Learn_LaTeX_in_30_minutes
-    基本: |
-        \documentclass{article}
-        \begin{document}  % コメント
-        Hello World!
-        \end{document}
-    表紙: |  #focus: title
-        \documentclass{article}
-            \title{My first document}
-            \date{2013-09-01}
-            \author{Auther Auther}
-        \begin{document}
-            \maketitle
-        \newpage
-        
-        Hello World!
-        \end{document}
-    章: |  #focus: section
-        \documentclass{article}
-        \begin{document}
+    書式:
+        基本: |
+            \documentclass{article}
+            \begin{document}  % コメント
+            Hello World!
+            \end{document}
+        表紙: |  #focus: title
+            \documentclass{article}
+                \title{My first document}
+                \date{2013-09-01}
+                \author{Auther Auther}
+            \begin{document}
+                \maketitle
+            \newpage
+            
+            Hello World!
+            \end{document}
+        章: |  #focus: section
+            \documentclass{article}
+            \begin{document}
 
-        \section{Section}
-        Hello World!
+            \section{Section}
+            Hello World!
 
-        \subsection{Subsection}
-        Structuring a document is easy!
-        \end{document}
-    表:
-        サンプル: |  #focus: cell
+            \subsection{Subsection}
+            Structuring a document is easy!
+            \end{document}
+        表:
+            サンプル: |  #focus: cell
+                \documentclass[a4paper,twoside,12pt]{article}
+                \begin{document}
+                \begin{center}
+
+                \begin{tabular}{ c c c }
+                    cell1 & cell2 & cell3 \\ 
+                    cell4 & cell5\
+                        & cell6 \\    %// 1行の表を2行のソースで書く場合
+                    cell7 & cell8 & cell9
+                \end{tabular}
+                \end{center}
+                \end{document}
+            表の中の改行:
+                \begin{tabular}{@{}l>{\raggedright\arraybackslash}X|}aaa\nbbb\nccc\n \end{tabular}
+        リスト: |  #focus: item
             \documentclass[a4paper,twoside,12pt]{article}
             \begin{document}
-            \begin{center}
 
-            \begin{tabular}{ c c c }
-                cell1 & cell2 & cell3 \\ 
-                cell4 & cell5\
-                    & cell6 \\    %// 1行の表を2行のソースで書く場合
-                cell7 & cell8 & cell9
-            \end{tabular}
-            \end{center}
+            \begin{itemize}
+                \item List entries start with the \verb|\item| command.
+                \item Individual entries are indicated with a black dot, a so-called bullet.
+                \item The text in the entries may be of any length.
+            \end{itemize}
             \end{document}
-        表の中の改行:
-            \begin{tabular}{@{}l>{\raggedright\arraybackslash}X|}aaa\nbbb\nccc\n \end{tabular}
-    リスト: |  #focus: item
-        \documentclass[a4paper,twoside,12pt]{article}
-        \begin{document}
+        配列を文書に埋め込みます:  #ref: https://tex.stackexchange.com/questions/474792/global-variable-array
+        相互参照: #keyword: TeX 相互参照  #// ページ番号の自動調整など
+            \label: 参照先
+            \ref: 図表番号
+            \pageref: 参照先のページ番号
+            サンプル: |  #focus: \label, \ref, \pageref
+                エネルギー$E$と質量$m$は
+                \begin{equation} \label{speed-of-light}
+                E = mc^{2}
+                \end{equation}
+                で関係づけられる。
+                ここに$c$は光速で，
+                \begin{equation}
+                c = 299{,}792{,}458 \, \mathrm{m/s}
+                \end{equation}
+                である。
 
-        \begin{itemize}
-            \item List entries start with the \verb|\item| command.
-            \item Individual entries are indicated with a black dot, a so-called bullet.
-            \item The text in the entries may be of any length.
-        \end{itemize}
-        \end{document}
-    配列を文書に埋め込みます:  #ref: https://tex.stackexchange.com/questions/474792/global-variable-array
-    相互参照: #keyword: TeX 相互参照  #// ページ番号の自動調整など
-        \label: 参照先
-        \ref: 図表番号
-        \pageref: 参照先のページ番号
-        サンプル: |  #focus: \label, \ref, \pageref
-            エネルギー$E$と質量$m$は
-            \begin{equation} \label{speed-of-light}
-            E = mc^{2}
-            \end{equation}
-            で関係づけられる。
-            ここに$c$は光速で，
-            \begin{equation}
-            c = 299{,}792{,}458 \, \mathrm{m/s}
-            \end{equation}
-            である。
-
-            （式\ref{speed-of-light}，\pageref{speed-of-light}ページ）より
-        サンプルの出力:  #// 最後の部分以外は省略
-            （式2，12ページ）より
+                （式\ref{speed-of-light}，\pageref{speed-of-light}ページ）より
+            サンプルの出力:  #// 最後の部分以外は省略
+                （式2，12ページ）より
     概念:
         プリアンブル: #keyword:
             \documentclass[オプション]{文書クラス}
@@ -1388,6 +1401,18 @@ TeX: #keyword:
                     Compiled with libpng 1.6.21; using libpng 1.6.21
                     Compiled with zlib 1.2.8; using zlib 1.2.8
                     Compiled with xpdf version 3.04
+        構成:
+            .tex ──┬─ pdftex + pdflatex.fmt ─────────────────→ PDF
+            ├─ pdftex(DVI) + latex.fmt → DVI → dvips → PS → ps2pdf → PDF
+            │                             └──→ dvipdfmx ───────────→ PDF
+            ├─ xetex + xelatex.fmt → XDV → xdvipdfmx ─────────────→ PDF
+            └─ luatex + lualatex.fmt ─────────────────────────────→ PDF
+        ログ:
+            動作ログ:  #// pdftex / xetex / luatex / e-pTeX といったエンジン本体の出力
+                サンプル: |
+                    [32] [33] [34] [35] [36] [37] [38] [39] [40] [41] ...
+                意味:
+                    32 などはページ番号です
         トラブルシューティング (TeX Live):
             - #// [Errno 2] No such file or directory: 'platex': 'platex'
                 手順: TeX Live を内部でも動かしたとき
@@ -1395,13 +1420,55 @@ TeX: #keyword:
                     [Errno 2] No such file or directory: 'platex': 'platex'
                 対処:
                     texlive/2016/bin/x86_64-linux に PATH を通します (texlive2016-20160523.tar.gz)
+    トラブルシューティング: #keyword: TeX trouble shooting
+        - 行番号:  #// .tex ファイルの中の問題がある行番号
+            手順:
+                .tex ファイルの処理
+            ログ: |  #focus: l.
+                ! LaTeX Error: There's no line here to end.
+                See the LaTeX manual or LaTeX Companion for explanation.
+                Type  H <return>  for immediate help.
+                ...
+                l.34     \ticketlog[受付済]\\
+            対処:
+                ログの l. から始まる行を読みます。エラーは行番号つきで報告されます。
+        - ページ番号:  #// 処理中のページ番号
+            手順:
+                .tex ファイルの処理
+            ログ: |  #// [1] と [2] の間が p1 の処理のログです
+                [1] [2] [3] ...
+        #↓ エラー メッセージ
+        - #// Text line contains an invalid character.
+            手順:
+                .tex ファイルの処理
+            ログ: |
+                ! Text line contains an invalid character.
+            エラーになる文字:
+                制御文字: U+0000..U+0008、U+000B、U+000E..U+001F、U+007F
+                U+0008 付近: U+0085（NEL）や U+0080..U+009F
+        - #// LaTeX Error: There's no line here to end.
+            手順:
+                .tex ファイルの処理
+            ログ: |
+                ! LaTeX Error: There's no line here to end.
+            サンプル: |
+                \leavevmode{あ
+                \\い
+                \\
+
+                \\う}
+            解説:
+                空行は \par です。
+                グループ { } の中でも段落は終わり、垂直モードに戻ります。
+                その直後の \\ には終わらせる行がないため、
+                There's no line here to end. になります。
 タブ空白変換:
     indenter (Takakiri):  #keyword: indenter  #ref: ${GitHub}/indenter
         #ref: https://github.com/Takakiriy/indenter
         #// ちなみに indent の反対は dedent
         #search: typrm indenter
     unexpand:  #keyword: Linux unexpand
-キャッチコピー: #keyword: キャッチコピー,  タイトル セールス トーク 説得 宣伝 コピーライター 丁寧 言葉
+キャッチコピー: #keyword: キャッチコピー,  タイトル セールス トーク 説得 宣伝 コピーライター 丁寧 言葉 営業トーク
     サンプル:
         新潟のアイス屋さんが本気出したCM
         Tiktokで秒で削除された約100万再生された動画がヤバい理由
@@ -1410,6 +1477,8 @@ TeX: #keyword:
         表では言えないヤバいネタ
         〜の基本、入門
         生活保護者ほど「勘違い」するんだけどさ
+        導入時に～を行い最適設定を提示するので設計が不要！
+        更新もお任せ、困ったことがあったらサポートにご連絡ください！
         ホームページ https://mypg.jp
     法則:
         特定の個人や肩書きの場合の話:
@@ -1945,14 +2014,24 @@ Unicode: #keyword: Unicode
                 #// 上記の行頭にコメントを表す // や # を追加しても構いません
             バイナリーから文字コードを判定します:
                 文字: 漢字 （…という文字）
+                コード ポイント の表現: U+FEFF U+6F22 U+5B57
                 Shift JIS: 8A BF 8E 9A  #keyword: Shift JIS
                 EUC: B4 C1 BB FA        #keyword: EUC JP
-                Unicode UTF-16: (FF FE) 22 6F 57 5B  #// FF FE は BOM     #keyword: UTF-16
+                Unicode UTF-16: (FF FE) 22 6F 57 5B  #// FF FE は BOM     #keyword: UTF-16, BOM
                 UTF-8: (EF BB BF) E6 BC A2 E5 AD 97  #// EF BB BF は BOM  #keyword: UTF-8
                 ISO-2022-JP: (1B 24 42) 34 33 3B 7A (1B 28 42)  #// 漢 の JIS コードは 3433
                 PowerShell でリダイレクト: 8D 8C 62 FF C4 87 ?? ??  #// ?? は不定
                     #// おそらく UTF-8 のデータを Shift-JIS でデコードした結果
                     #search: PowerShell Console OutputEncoding
+            メモ帳の BOM 対応: #keyword: Windows メモ帳 UTF-8  #// BOM が無くても UTF-8 として開きます
+                BOM なしデフォルト:
+                    Windows 11 以降
+                    Windows 10 1903 以降
+                    #// それら以前は現在の地域の文字コードになります
+                BOM 付きファイルの作成:
+                    #// Windows 11 25H2
+                    メモ帳にテキストを貼り付けます >> ファイル メニュー >> 名前を付けて保存 >> エンコード（下）＝ UTF-8 (BOM 付き）
+        utf8code, 文字コードを調べます: #search: utf8code
     一覧: #keyword: List of Unicode characters
         #ref: https://en.wikipedia.org/wiki/List_of_Unicode_characters
         #search: Unicode search
@@ -2016,7 +2095,7 @@ Unicode: #keyword: Unicode
             🔃: #keyword: リロード 同期 ボタン 絵文字
             💡: #keyword: light bulb 絵文字 電球
             🏷️: #keyword: label 絵文字 荷札
-            ⏸️⏳: #keyword: 絵文字 一時停止
+            ⏸️⌚⏳: #keyword: 絵文字 一時停止
             その他: |
                 ▣🪵□
                 ✅🔥🔔🚫❌
@@ -2092,14 +2171,37 @@ Unicode: #keyword: Unicode
             ・u+1d17a 音楽記号「終了フレーズ」
             #ref: https://gigazine.net/news/20221208-invisible-characters/
         合成済み文字: #search:
+        特殊用途文字:  #glossary: Unicode specials  #ref: https://ja.wikipedia.org/wiki/特殊用途文字
+            U+FFFD:  REPLACEMENT CHARACTER。不明な文字、認識できない文字、表現できない文字を置き換えた後に使われる文字 �
+            U+FFFE:  #search: BOM
     書式:  #// 文字コードの書き方
         文書: U+0000  #// 16進数
+        文書の書き方の詳細:  #ref: https://www.unicode.org/versions/Unicode16.0.0/core-spec/appendix-a/
+            4桁未満になるときはゼロを補う: U+0041, U+0006
+            4桁を超える分はゼロを補わない: U+1F600（U+01F600 とは書かない）、U+10FFFF
+            16進数の英字は大文字: U+00E9（U+00e9 ではない）
+        バイナリ:
+            UTF-8 バイト列: <EF BB BF>
+            UTF-16 バイナリ列: <FEFF 6F22 5B57>
         HTML:
             16進数: &#x0000;
             10進数: &#0000;
         正規表現: \u{3000}  #// 16進数
+    コマンド:
+        utf8code: #keyword: utf8code,  UTF-8 code  #// 1文字ごとのバイト列・コードポイント・文字を表示します
     コード:  #// 仕様, ライブラリ, 文字コード
-        BON:  #ref: ${programming}/文字/Unicode.svg#BOM
+        BOM:  #ref: ${programming}/文字/Unicode.svg#BOM
+            UTF-16 (LE): FF FE
+            UTF-8: EF BB BF      #search: UTF-8
+        ビット構成:  #ref: https://ja.wikipedia.org/wiki/UTF-8#エンコード体系
+            オーバーロング符号化 >> UTF-8 エンコーディング:  #keyword: UTF-8 overlong encoding
+                / (0x2F) : |  #// 2バイト(0xC0 0xAF)でも表せますが最短形式ではないので RFC 3629 で不正扱いになりました
+                    0xC0 = 1100 0000   → 2バイト形式の先頭バイト 110xxxxx、ペイロード xxxxx = 00000
+                    0xAF = 1010 1111   → 継続バイト              10yyyyyy、ペイロード yyyyyy = 101111
+                    連結: 00000 101111 = 0x2F = '/'
+                その他のコード:
+                    /: (%c0%af), (%e0%80%af)
+                    \: (%c1%9c), (%e0%81%9c)
         Code point, 合成済み文字: #keyword:  #// 1つの U+____。1文字ではない。U+000000 ~ U+10FFFF
             仕様: #keyword: Unicode specifications
                 単位, 文字数:

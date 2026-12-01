@@ -5,7 +5,7 @@
         Windows に Visual Studio Code をインストールします:  #// （言語非依存部分） #keyword: VSCode install
             - https://code.visualstudio.com/
             - ダウンロードしたファイル（例：VSCodeUserSetup-x64-1.50.1.exe）を開きます
-            - インストール オプションはデフォルトを使用。ファイルやフォルダーに関連付けるとよいでしょう
+            - インストール オプションはデフォルト または Copilot を追加しないオプションを使用。ファイルやフォルダーに関連付けるとよいでしょう
             - （推奨）VSCode (Visual Studio Code をタスクバーにピン止めします:
             - （推奨）Ctrl + S キーを押したときに全てのファイルを保存するように設定します: |
                 VSCode >> 歯車アイコン（左下）>> Keyboard Shortcuts >> save all （と入力） >>
@@ -420,8 +420,9 @@
                 ブラウザーに URL を入力します:
                     codediff: #ref: https://insiders.vscode.dev/github/Takakiriy/codediff
             0_memo を共有する場合:  #search: 0_memo 自動アップロード
-    拡張機能: #keyword: VSCode extension,  extension  #// extention ではない
-        （プロキシがある環境の場合）:  #keyword: VSCode proxy extension  #// プロキシがある環境で拡張機能を検索します
+    拡張機能: #keyword: VSCode extension,  extension  #// extention ではない  #glossary: VSCode
+        #↓ 手順
+        プロキシがある環境の場合のネット検索:  #keyword: VSCode proxy extension  #// プロキシがある環境で拡張機能を検索します
             VSCode にプロキシの設定をします:
                 Windows:
                     settings.json : |  #ref: ${HOME}/AppData/Roaming/Code/User/settings.json
@@ -430,7 +431,7 @@
                             "https.proxy": "https://my-https-proxy-server.com:124"
                 Linux:
                     http_proxy, https_proxy 環境変数を設定します
-        （CLI や settings.json で管理します）:  #// 拡張機能のインストールなど
+        CLI や settings.json で管理します:  #// 拡張機能のインストールなど
             Extension ID:  #keyword: VSCode Extension ID  #// 拡張機能の ID
                 GUI から取得:  VSCode >> Extentions（左）>>（ID を調べるエクステンションを右クリック）>> Copy Extension ID
                 一覧: code --list-extensions  #search: VSCode extension command
@@ -464,161 +465,35 @@
                     #search: bash debug install command
             拡張機能のプリインストール:
                 #ref: https://code.visualstudio.com/updates/v1_96#_set-up-vs-code-with-preinstalled-extensions
-        Remote Development 拡張機能: #keyword:
-            リモートへのインストール:  #// SSH または WSL で接続した先では、別途拡張機能をインストールする必要があります
-                ローカルと同様: #keyword: install remote VSCode extension  #// ローカルにインストール済みの拡張機能と同じものを接続先でも使えるようにします
-                    VSCode >> (WSL のフォルダーを開きます) >> Extensions ビュー（左）>> ↓（WSL - INSTALLED バー の右）
-        YAML: #keyword: VSCode YAML,  VSCode YAML extension  #ref: https://github.com/redhat-developer/vscode-yaml
-            #ref: https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml
-            初期設定:
-                #search: VSCode YAML initialize
-            推奨バージョン:
-                #search: RedHat YAML folding bug
-            YAML lint: #search:  #// JSON schema を使わない場合の選択項目名
-            バグ:  #search: RedHat YAML folding bug
-        GitLens: #keyword:
-            概要: 設定ページを見るとビジュアルに用語がわかります
-            初期設定: #keyword: GitLens 初期設定
-                メニュー: VSCode >> Extentions（左）>> GitLens の歯車ボタン >> Open Settings
-                オフ: Git CodeLens, Hovers
-            基本:
-                1つ前のコミット: ←◯ ボタン（テキスト エディター の右上）
-                現在の行のコミットの詳細:  #// 以下のいずれか
-                    - Current Line Blame にカーソルを合わせる
-                    - Status Bar Blame にカーソルを合わせる
-            変更した人:
-                GitLens 拡張機能をインストールした VSCode でコードの行をクリックして右に
-                変更した人、コミットメッセージ、コミットID が薄く表示されます。
-            ファイルや行の履歴の一覧:
-                メニュー: GitLens ビュー（左）>> FILE HISTORY または LINE HISTORY
-                （必要なら）file と line を切り替えます:
-                    FILE HISTORY または LINE HISTORY のタイトルの右にある右から３つ目のボタン
-                ピン止めします:  #// 開いているファイルやキャレットがある行を変えても履歴を変えません
-                    FILE HISTORY または LINE HISTORY のタイトルの右にある右から４つ目のボタン
-            コードやコミットID ⇒ プルリクエスト: #search: GitHub Commit ID Pull Request
-            トラブルシューティング:
-                シンボリックリンクのフォルダー内のファイルで履歴（blame）が表示されない: #keyword: VSCode Git lens symbolic link blame
-                    #ref: https://github.com/gitkraken/vscode-gitlens/issues/3081
-                    対処:
-                        リンク先を開けば履歴は表示されます:
-                            ターミナル
-                                readlink -f __FilePath__
-                            検索ボックス（上）>> 貼り付け >> 選ぶ
-                            行番号へ飛ぶ
-        Git Graph: #keyword:
-            開く:
-                VSCode >> Source Control ビュー（左）>> View Git Graph ボタン（上）
-            最新の情報に更新:
-                fetch あり: 雲↓ ボタン（右上）
-                fetch なし: リロード ボタン（右上）
-            リベース:
-                ベースを変えるブランチを check out >> 新しいベースにするブランチを右クリック >> Rebase current branch on Branch
-        Trailing Spaces: #keyword: VSCode Trailing Spaces  #// 末尾の空白を警告表示します
-        TODO Hightlight: | #keyword: TODO Hightlight,  ToDo
-            FIXME: TODO: をハイライトします。パスワードを一時的にメモしたとき fixme を付けると良いでしょう。キーワード fixme: をtyprm で検索できます
-        Bookmarks:  #keyword: VSCode Bookmarks
-            トグル:
-                Kindle がインストールされていない場合:
-                    Windows: Ctrl + Alt + K
-                    mac: option + command + K
-                Kindle がインストールされている場合: Alt + K  #// 下記設定変更が必要
-            キーボードの設定変更:  #// Alt + K
-                メニュー: VSCode >> Manage（歯車ボタン、左下）>> Keyboard Shortcuts >>
-                検索キーワード: |
-                    bookmarks: toggle
-                キーを変更します:
-                    bookmarks.toggle の行をダブルクリック >> ALt + K キー
-                既存の Alt+K を削除します:
-        Remote Develpoment: #keyword: VSCode Remote Develpoment, VSCode remote
-            SSH 接続した先のフォルダーを開く場合:  #search: open remote VSCode
-            CentOS7 >> SSH 接続の設定をします:  #search: Remote Development steps
-            Vagrant で作った VM に接続します:  #search: Vagrant SSH
-            リモートの $HOME/.vscode-server フォルダー:  #keyword: .vscode-server
-                リモートで code コマンド実行:  #// できなさそう
-                    (@SSH) which code
-                        $HOME/.vscode-server/bin/ee2b180d582a7f601fa6ecfdad8d9fd269ab1884/bin/remote-cli/code
-                    ssh vagrant@GoCD_51_centos7_51  echo '$PATH'
-                        .vscode-server は 含まれない
-                    ssh vagrant@GoCD_51_centos7_51  '$HOME/.vscode-server/bin/ee2b180d582a7f601fa6ecfdad8d9fd269ab1884/bin/remote-cli/code' --install-extension  rogalmic.bash-debug
-                        Command is only available in WSL or inside a Visual Studio Code terminal.
-        MySQL VSCode 拡張機能:  #search: MySQL VSCode extension
-        Preview (Haixin Chen): #keyword: Haixin Chen Preview  #// Shift + Ctrl + V  #// .rst, mermaid in .md
-            reStructuredText:  #search: reStructuredText
-                .rst ファイルを開き、Shift + Ctrl + V キーを押します
-            mermaid:  #search: mermaid
-                mermaid が含まれている .md ファイルを開き、Shift + Ctrl + V キーを押します
-        draw.io: #keyword: VSCode draw.io  #ref: https://www.draw.io/
-            インストール:
-                Extensions (左) >> Draw.io Integration
-                .drawio ファイルを開くと、エディターが開きます。
-            操作: #search: draw.io
-        JSON Table Viewer 拡張機能（lengmo 製）: #keyword: VSCode JSON table  #// JSON ファイルをテーブル形式で表示します
-            開く: VSCode >> Explorer >> (.json ファイル) >> F1 キー >> JSON Table View:;; Open View
-            テキストのコピー: 選択して Ctrl + C
-            検索: できないようです
-        HCL:
-            HashiCorp HCL
-        hexdump for VSCode: #keyword: binary file hexdump for VSCode  #// deprecated  #search: Hex Editor
-            Extensions (左) >> hexdump for VSCode（を検索してインストール）>>
-            Explorer（VSCode 左上）>>（ファイルを右クリック）>> Show Hexdump
-        Hex Editor:  #keyword VSCode Hex Editor,  VSCode binary,  edit binary file
-            手順:
-                インストールします:
-                    VSCode >> 拡張機能 ビュー（左）>> Hex Editor (microsoft)
-                Hex Editor で開きます:
-                    対象ファイルを開く >> F1 キー >> Hex Editor; Open Active File in Hex Editor
-                編集します:
-                改行コードを確認します:
-                    sakura エディターで開いて確認します: | #keyword: sakura editor CR+LF
-                        ←↓: CR+LF, ↓: LF, ←: CR
-        GlassIt-VSC:  #// 半透明  #keyword: VSCode GlassIt-VSC
-        SSH FS:  #keyword: VSCode SSH FS
-            注意: SSH FS で接続した状態は、VSCode が直接 SSH の先のフォルダーを開きません。
-                SSH FS 拡張機能が開きます。
-                そのため、ターミナルを表示してもローカルになったり、Terminal（メニュー）>> Run Task が使えなかったりします。
-            手順:
-                SSH FS をインストールします:
-                    VSCode >> Extensions（左）>> SSH FS >> Install
-                設定を保存します:
-                    メニュー: （CONFIGURATIONS（左上）の）Create a SSH FS Configuration ボタン
-                    Name: connection1
-                    Save ボタン:
-                    Host: 192.168.___.___ (例）
-                    Root: /home/____
-                    Username: ____
-                    Save ボタン（最も下）:
-                接続します:
-                    メニュー: （CONFIGURATIONS（左上）の下にある connection1 の右にある）Add as Workspace folder
-                    パスワード: ____
-        Go 言語:  #keyword: VSCode Go,  VSCode Go language extension
-            インストールを始めた場合、下記が表示されるまで待ってください:
-                All tools successfully installed. You are ready to Go. :)
-            各種ツールのインストール状況:
-                Go のプロジェクトのフォルダーを VSCode で開き、Explorer ビュー（左）の Go（最も下）を開きます
-            go 1.18.x 以前がインストールされた Linux 環境の場合:
-                ログ:
-                    VSCode >> output >> Go: |
-                        2024-08-08 09:15:01.264 [info] Try to start language server - activation (enabled: true)
-                        2024-08-08 09:15:03.795 [info] Running language server gopls(v0.15.2/go1.18.10)
-                    VSCode >> output >> Go (2): |  #// アンインストールして mv ~/go ~/go_bk して再インストールしたとき
-                        ...
-                        2024-08-08 09:30:09.318 [info] gopls: failed to install gopls(golang.org/x/tools/gopls@latest): Error: Command failed: /usr/bin/go install -v golang.org/x/tools/gopls@latest
-                        /home/vagrant/go/pkg/mod/golang.org/x/tools/gopls@v0.16.1/internal/golang/comment.go:12:2: package go/doc/comment is not in GOROOT (/usr/lib/golang/src/go/doc/comment)
-                    shell: |
-                        [vagrant@localhost system]$ ps aux | grep gopls
-                        vagrant   8462  4.3  0.2 834912 22548 ?        Sl   09:15   0:00 /home/vagrant/go/bin/gopls -mode=stdio
-                対処: |
-                    VM 再起動
-                    VSCode で ${HOME} を開く
-                    mv ~/go ~/go_back_up  #// または sudo -rf ~/go
-                    export GOPATH=~/go
-                    /usr/bin/go install -v golang.org/x/tools/gopls@v0.14.0   #ref: https://pkg.go.dev/golang.org/x/tools/gopls/release?tab=versions
-                    拡張機能 Install another version >> 0.40.2  #ref: https://github.com/golang/vscode-go/releases
-                    go 言語のフォルダーを開きなおす
-        learn-yaml:
-            YamlMime: YAML ファイルの行頭で a を押すと learn-yaml の機能によって何かがサジェストされます。不要なら larn-yaml をアンインストールしてください
+        セキュリティ チェック をします:  #keyword: VSCode extension security check,  VSIX 安全性
+            Microsoft が行っているチェック:
+                公開される拡張機能のパッケージは、新規・更新ともに、一般公開の前に複数のウイルス対策エンジン(Microsoft Defender の技術を含む)でスキャンされます。
+            自分でチェックする場合:
+                _: VISX ファイルを Claude に渡すことで、セキュリティ チェック ができます。 独自の懸念点をチェックすることができます。
+                手順: VSCode でインストールしようとしている拡張機能を表示 >>（右クリックして）Download VSIX >>
+                    （ダウンロードした VSIX を AI に渡す）
+                    #// VSCode で実際に実行する JavaScript をチェックしたことになります
+                判定:
+                    実行権限: VSCode の拡張機能はサンドボックスなしで VSCode と同じ権限で動きます
+                    チェック プロンプト:  #ref: https://claude.ai/chat/913a0bb7-9211-4dc2-8a56-7c0b541356fa
+                        添付の VSIX について、以下のセキュリティ上の観点などについて、それぞれ判定結果を示してください
+                    観点:
+                        外部への通信: どこへ、何を送受信するか
+                        外部プロセス・コマンドの実行: OS のコマンド、ターミナル、タスク、他の VSCode コマンド、外部アプリの起動
+                        ファイルへのアクセス: どのファイルを読む・書く・削除するか。ワークスペースの外も対象か
+                        認証情報・個人情報へのアクセス: トークン、シークレット、環境変数、クリップボード、マシンの識別情報
+                        設定・状態の変更: ユーザー設定の書き換え、拡張機能が保存する状態
+                        実行時に読み込むコード: eval や動的な require などで、VSIX に含まれていないコードを実行するか
+                        外部から受け取る入力: ワークスペースの設定、開いたファイル、Webview からのメッセージで挙動が変わるか
+                        動作するタイミングと範囲: いつ起動するか、どの文書・ワークスペースで動くか、制限モードでも動くか
+                        動作する場所: ローカルとリモートのどちらで動くか、Webview などの別の実行環境があるか
+                        確認できる範囲: ネイティブバイナリ、難読化、大量の依存パッケージなど、中身を読めない部分がどれだけあるか
+                        同時に入るもの: 依存する拡張機能、拡張機能パック、同梱の別ファイル
+                        出どころ: 公開ソースと一致するか、公開者は誰か、どれだけ使われているか
+                        将来の変化: 自動更新で、確認した版とは別のコードに変わるか
         （開発）: #keyword: VSCode extension development  #ref: https://code.visualstudio.com/api/get-started/your-first-extension
             手順:  #// Visual Studio Code の拡張機能を開発します
+                #↓ 通常パッケージ (.vsix)
                 セットアップ: #keyword: VSCode extension development example  #// 開発環境のインストール
                     各種インストールします:
                         Node.js をインストールします:
@@ -645,8 +520,11 @@
                             # ? Do you want to open the new folder with Visual Studio Code? Open with `code`
                     起動します:
                         プログラムを起動します:  #// 拡張機能が組み込まれた VSCode を新しく開きます
-                            VSCode:  #// 開発に使っている VSCode から
-                                F5 キー >>（初回のみ）VS Code Extension Development
+                            VSCode:  #// プロジェクトを開いている VSCode から
+                                初回なら:
+                                    F5 キー >> VS Code Extension Development
+                                2回目以降:
+                                    F5 キー
                         コマンドを起動します:  #search: VSCode F1
                             拡張機能が組み込まれた VSCode:
                                 コマンド名を入力する場合:
@@ -667,14 +545,18 @@
                         __Projevt__/package.json: |
                             "version": "0.0.1",
                     パッケージを作ります:
-                        Node.js のバージョンを選びます:  #// 16.20.1 では vsce が動きません
-                            nvm use  20.18.1
-                        vsce をインストールします:
-                            npm install -g  vsce
+                        準備:
+                            Node.js のバージョンを選びます:  #// 16.20.1 では vsce が動きません
+                                nvm use  20.18.1
+                            vsce をインストールします:
+                                npm install -g  vsce
                         パッケージ (.vsix) を作ります:
-                            (Connect your PC to internet.)
-                            cd  __Project__
-                            vsce package
+                            #// インターネットを接続した状態で
+                            基本:
+                                cd  __Project__
+                                vsce  package
+                            package.json に scripts の package が書いてある場合:
+                                npm run  package
                         #// __Project__/____.vsix ファイルができます
                     ローカルにインストールします:
                         code --install-extension  ____.vsix
@@ -682,8 +564,15 @@
                         #// インストールしたら、Extensions ビュー（左）に表示されます
                     （必要なら）ショートカット キー を設定します:
                         インストールした拡張機能のコマンド（コマンド名）とキーを対応付けします  #search: VSCode keyboard
-                    VSCode Marketplace に公開します:  #ref: https://code.visualstudio.com/api/working-with-extensions/publishing-extension
+                    #↓ 配布方法は以下のいずれか
+                    .vsix ファイル を直接渡します:
+                        #search: VSCode extension install command
+                    Visual Studio Marketplace に公開します: #keyword: Visual Studio Marketplace
+                        （公式）: #ref: https://code.visualstudio.com/api/working-with-extensions/publishing-extension
                         Microsoft アカウントの作成:
+                            Azure DevOps で使う Microsoft Entra ID を作ります:
+                                Entra ID: #search: Microsoft Entra ID
+
                         Visual Studio Marketplace へのサインアップ:
                         パブリッシャー アカウントの作成:
                         Personal Access Token の作成:
@@ -692,6 +581,9 @@
                         拡張機能の公開:
                 インストール:
                     #search: VSCode extension install command
+                #↓ ~/.vscode/extensions/ にフォルダーを置く方法
+                ボツ） ~/.vscode/extensions/ にフォルダーを置く方法:
+                    VSCode 1.74 以降は動きません。
             構成:
                 プロジェクト:
                     新規作成:  #search: VSCode extension development example
@@ -743,10 +635,310 @@
             バグ報告:
                 VSCode >> 拡張機能ビュー（左）>>（拡張機能）>> Repository（拡張機能のページの右上）
                 #// 報告文は #search: バグ報告文
+        #↓ カタログ
+        Remote Development 拡張機能: #keyword:
+            リモートへのインストール:  #// SSH または WSL で接続した先では、別途拡張機能をインストールする必要があります
+                ローカルと同様: #keyword: install remote VSCode extension  #// ローカルにインストール済みの拡張機能と同じものを接続先でも使えるようにします
+                    VSCode >> (WSL のフォルダーを開きます) >> Extensions ビュー（左）>> ↓（WSL - INSTALLED バー の右）
+        YAML: #keyword: VSCode YAML,  VSCode YAML extension  #ref: https://github.com/redhat-developer/vscode-yaml
+            #ref: https://marketplace.visualstudio.com/items?itemName=redhat.vscode-yaml
+            初期設定:
+                #search: VSCode YAML initialize
+            推奨バージョン:
+                #search: RedHat YAML folding bug
+            YAML lint: #search:  #// JSON schema を使わない場合の選択項目名
+            バグ:  #search: RedHat YAML folding bug
+        GitLens: #keyword:
+            概要: 設定ページを見るとビジュアルに用語がわかります
+            初期設定: #keyword: GitLens 初期設定
+                メニュー: VSCode >> Extentions（左）>> GitLens の歯車ボタン >> Open Settings
+                オフ: Git CodeLens, Hovers
+            基本:
+                1つ前のコミット: ←◯ ボタン（テキスト エディター の右上）
+                現在の行のコミットの詳細:  #// 以下のいずれか
+                    - Current Line Blame にカーソルを合わせる
+                    - Status Bar Blame にカーソルを合わせる
+            変更した人:
+                GitLens 拡張機能をインストールした VSCode でコードの行をクリックして右に
+                変更した人、コミットメッセージ、コミットID が薄く表示されます。
+            ファイルや行の履歴の一覧:
+                メニュー: GitLens ビュー（左）>> FILE HISTORY または LINE HISTORY
+                （必要なら）file と line を切り替えます:
+                    FILE HISTORY または LINE HISTORY のタイトルの右にある右から３つ目のボタン
+                ピン止めします:  #// 開いているファイルやキャレットがある行を変えても履歴を変えません
+                    FILE HISTORY または LINE HISTORY のタイトルの右にある右から４つ目のボタン
+            コードやコミットID ⇒ プルリクエスト: #search: GitHub Commit ID Pull Request
+            トラブルシューティング:
+                シンボリックリンクのフォルダー内のファイルで履歴（blame）が表示されない: #keyword: VSCode Git lens symbolic link blame
+                    #ref: https://github.com/gitkraken/vscode-gitlens/issues/3081
+                    対処:
+                        リンク先を開けば履歴は表示されます:
+                            ターミナル
+                                readlink -f __FilePath__
+                            検索ボックス（上）>> 貼り付け >> 選ぶ
+                            行番号へ飛ぶ
+        Git Graph: #keyword:
+            開く:
+                VSCode >> Source Control ビュー（左）>> View Git Graph ボタン（上）
+            最新の情報に更新:
+                fetch あり: 雲↓ ボタン（右上）
+                fetch なし: リロード ボタン（右上）
+            検索:
+                基本: コミット メッセージ にヒットします
+                日付の範囲: （不明）
+            リベース:
+                ベースを変えるブランチを check out >> 新しいベースにするブランチを右クリック >> Rebase current branch on Branch
+        ANSI Viewer: #// エスケープ シーケンス を文字で表示せず修飾表示します
+        Trailing Spaces: #keyword: VSCode Trailing Spaces  #// 末尾の空白を警告表示します
+        regex-diag: #keyword: regex-diag, NG word, warning filter mask secret regular expression VSCode Problems  #// NG ワード を強調します
+            （初回のみ）拡張機能の設定をします:
+                メニュー: VSCode >> Extensions ビュー >> regex-diag（拡張機能を右クリック）>> Settings >> Edit in settings.json
+                設定 JSON: | #keyword: regex-diag example  #// regex-diag.rules に追加します。下記は "NG-word1", "NG-word2", 192.168. 以外から始まる IP アドレス をエラーにします。
+                        "regex-diag.rules": [
+                            {
+                                "name": "NG-words",
+                                "pattern": "NG-word1|NG-word2",
+                                "flags": "gi",
+                                    // flags に v を指定すると一覧されないことがあります。
+                                "message": "$&",
+                                    // message は、以下のケースで設定どおりに表示されないことがあります。
+                                    // - flags に i などを指定したとき
+                                    // - 前後の文字に依存する先読み・後読みがあるとき
+                                    // - message に $& や $$ などを含むとき
+                                "severity": "Error",
+                                "languages": [ "plaintext" ]
+                            },
+                            {
+                                "name": "ip-outside-192-168",
+                                "pattern": "(?<![0-9.])(?!192\\.168\\.)(?:(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\\.){3}(?:25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])(?!\\.?[0-9])",
+                                "severity": "Error",
+                                "message": "192.168 以外の IP アドレス: $&",
+                                "languages": [ "plaintext" ]
+                            },
+                            {
+                                "name": "UUID",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                                "severity": "Error",
+                                "message": "UUID is NG word: $&",
+                                "languages": [ "plaintext" ]
+                            }
+                    #// 設定を変更したら、一度ファイルを保存すると、変更内容が反映されます
+                複数の正規表現を指定する場合:
+                    - 正規表現の or (|) を使います
+                    - 正規表現部分以外を同じ設定にします  #// 変数を定義して参照するようにはできません
+                ホームなどにサンプルの NG_word_checker.txt ファイルを保存します:
+                    #// チェックする対象は languages に指定したタイプのファイルです
+            Enabled にします:  #// Disabled にしていた場合
+                VSCode >> Extensions ビュー >> regex-diag（を検索）>>（右クリック）>> Enable
+                VSCode >> Extensions ビュー >> INSTALLED（を広げる：左）>>（最も下へスクロール）>>（右クリック）>> Enable
+            NG_word_checker.txt ファイルを開きます:
+                NG ワード（例 1.1.1.1）がハイライトされることを確認してください。
+                キーボードから NG ワードを入力しても、すぐにハイライトされます。
+                AI や検索サイトに入力する前に、このファイルに貼り付けて NG ワードをチェックできます。
+        Highlight: #keyword: Highlight VSCode,  VSCode regular expression highlight  #// NG ワード を強調します
+            #// Fabio Spampinato 製
+            NG ワードを強調表示します: #keyword: NG word highlight extension
+                （推奨）>> regex-diag:  #search: regex-diag
+                （初回のみ）拡張機能の設定をします:
+                    メニュー: VSCode >> Extensions ビュー >> Highlight（拡張機能を右クリック）>> Settings >> Highlight:;; Regexes
+                    設定 JSON: |  #// highlight.regexes に追加します。__RegularExpression__ を NG ワード にマッチする正規表現に置き換えます
+                        "highlight.regexes": {
+                            "__RegularExpression__": {
+                                "regexFlags": "g",
+                                "filterFileRegex": "(^|[\\\\/])NG_word_checker\\.txt$",
+                                "decorations": [
+                                    { "backgroundColor": "#FF00FF", "color": "#FFFFFF", "fontWeight": "bold" }
+                                ]
+                            },
+                    複数の正規表現を指定する場合:
+                        - 正規表現の or (|) を使います
+                        - 正規表現部分以外を同じ設定にします  #// 変数を定義して参照するようにはできません
+                    ホームなどにサンプルの NG_word_checker.txt ファイルを保存します:
+                    正規表現のサンプル:  #search: regex-diag example
+                NG_word_checker.txt ファイルを開きます:
+                    NG ワード がハイライトされることを確認してください。
+                    キーボードから NG ワードを入力しても、すぐにハイライトされます。
+                    AI や検索サイトに入力する前に、このファイルに貼り付けて NG ワードをチェックできます。
+        TODO Hightlight: | #keyword: TODO Hightlight,  ToDo
+            FIXME: TODO: をハイライトします。パスワードを一時的にメモしたとき fixme を付けると良いでしょう。キーワード fixme: をtyprm で検索できます
+        Bookmarks:  #keyword: VSCode Bookmarks
+            トグル:
+                Kindle がインストールされていない場合:
+                    Windows: Ctrl + Alt + K
+                    mac: option + command + K
+                Kindle がインストールされている場合: Alt + K  #// 下記設定変更が必要
+            キーボードの設定変更:  #// Alt + K
+                メニュー: VSCode >> Manage（歯車ボタン、左下）>> Keyboard Shortcuts >>
+                検索キーワード: |
+                    bookmarks: toggle
+                キーを変更します:
+                    bookmarks.toggle の行をダブルクリック >> ALt + K キー
+                既存の Alt+K を削除します:
+        Log Outliner: #keyword: Log Outliner VSCode extension,  log-outliner  旧 Region Breadcrumb VSCode extension
+            #ref: ${GitHub}/MyPrivateCode/Node_js/log-outliner
+            #ref: https://claude.ai/chat/e16b841c-3925-41e7-af09-94098f6f34a8
+            メリット:
+                コール ツリー を可視化できます。
+                問題があったコード（問題がある時間のログ）が、コール ツリー でどの位置にあるか、テストケースが何であるかが分かり、修正箇所をすぐに特定できます。
+                関数の引数に渡された値が分かります（そう breadcrumb を出力した場合）。
+                エラーの原因となった関数との コール ツリー 上での位置関係から、動作上の位置関係を推測できます。
+                コードを書いた人の コール ツリー 上での構造が可視化され、関連する関数をすぐに見つけられるようになります。
+            log-outliner の遅延設定 symbolDelayMilliseconds について:
+                Reload Window した後、Outline には、
+                    7秒後に Regions のツリーだけが表示され、
+                    14秒後にツリーが再ロードしたような表示をしますが Bash IDE のツリーは表示されません。
+                    再ロードした後なら、.sh ファイルを保存すると Bash IDE のツリーも表示されます。
+                Outline の Bash IDE のツリーの中をクリックすると、
+                    symbolDelayMilliseconds が 1ミリ秒では Regions にジャンプしてしまい、
+                    10～300ミリ秒ではジャンプせず Bash IDE に留まります。（期待通り）
+                symbolDelayMilliseconds を長く設定しても、
+                    保存してからジャンプできない時間が長くなるだけで、
+                    その時間がたった後はすぐにジャンプできます。
+                    保存してから 1回目のジャンプが長くなるわけではありません。
+        Explicit Folding: #keyword: VSCode Explicit Folding  #// ログなどを折りたためるようにします
+            注意: Bash IDE と競合するようです。代わりは #search: Region Breadcrumb
+            settings.json: |  #search: settings.json  #// 以下をそのまま settings.json の中へコピペします。 #region ～ #endregion の間を折りたためます
+                "[log]": {
+                    "editor.foldingStrategy": "auto",
+                    "explicitFolding.rules": [
+                        { "beginRegex": "^\\s*#\\s*region\\b", "endRegex": "^\\s*#\\s*endregion\\b" }
+                    ]
+                },
+            （関連）:
+                .vscode/extensions に書く方式:  #// 動作しません 2026-08-25
+                    ~/.vscode/extensions/package.json
+                    ~/.vscode/extensions/language-configuration.json
+                    VSCode を再読み込み
+        Remote Develpoment: #keyword: VSCode Remote Develpoment, VSCode remote
+            SSH 接続した先のフォルダーを開く場合:  #search: open remote VSCode
+            CentOS7 >> SSH 接続の設定をします:  #search: Remote Development steps
+            Vagrant で作った VM に接続します:  #search: Vagrant SSH
+            リモートの $HOME/.vscode-server フォルダー:  #keyword: .vscode-server
+                リモートで code コマンド実行:  #// できなさそう
+                    (@SSH) which code
+                        $HOME/.vscode-server/bin/ee2b180d582a7f601fa6ecfdad8d9fd269ab1884/bin/remote-cli/code
+                    ssh vagrant@GoCD_51_centos7_51  echo '$PATH'
+                        .vscode-server は 含まれない
+                    ssh vagrant@GoCD_51_centos7_51  '$HOME/.vscode-server/bin/ee2b180d582a7f601fa6ecfdad8d9fd269ab1884/bin/remote-cli/code' --install-extension  rogalmic.bash-debug
+                        Command is only available in WSL or inside a Visual Studio Code terminal.
+        MySQL VSCode 拡張機能:  #search: MySQL VSCode extension
+        Preview (Haixin Chen): #keyword: Haixin Chen Preview  #// Shift + Ctrl + V  #// .rst, mermaid in .md
+            reStructuredText:  #search: reStructuredText
+                .rst ファイルを開き、Shift + Ctrl + V キーを押します
+            mermaid:  #search: mermaid
+                mermaid が含まれている .md ファイルを開き、Shift + Ctrl + V キーを押します
+        draw.io: #keyword: VSCode draw.io  #ref: https://www.draw.io/
+            インストール:
+                Extensions (左) >> Draw.io Integration
+                .drawio ファイルを開くと、エディターが開きます。
+            操作: #search: draw.io
+        JSON Table Viewer 拡張機能（lengmo 製）: #keyword: VSCode JSON table  #// JSON ファイルをテーブル形式で表示します
+            開く: VSCode >> Explorer >> (.json ファイル) >> F1 キー >> JSON Table View:;; Open View
+            テキストのコピー: 選択して Ctrl + C
+            検索: できないようです
+        HCL:
+            HashiCorp HCL
+        Hex Editor:  #keyword: VSCode Hex Editor,  VSCode binary,  edit binary file
+            手順:
+                インストールします:
+                    VSCode >> 拡張機能 ビュー（左）>> Hex Editor (microsoft)
+                Hex Editor で開きます:
+                    対象ファイルを開く >> F1 キー >> Hex Editor; Open Active File in Hex Editor
+                        #// Windows のフォルダーを開いた VSCode でないと選べないかもしれません
+                        #// ファイルを開いてから実行しないとエラーになります
+                編集します:
+                改行コードを確認します:
+                    sakura エディターで開いて確認します: | #keyword: sakura editor CR+LF
+                        ←↓: CR+LF, ↓: LF, ←: CR
+        非推奨）hexdump for VSCode: #keyword: binary file hexdump for VSCode  #// deprecated  #search: Hex Editor
+            Extensions (左) >> hexdump for VSCode（を検索してインストール）>>
+            Explorer（VSCode 左上）>>（ファイルを右クリック）>> Show Hexdump
+            #// deprecated  #search: Hex Editor
+        GlassIt-VSC:  #// 半透明  #keyword: VSCode GlassIt-VSC
+        SSH FS:  #keyword: VSCode SSH FS
+            注意: SSH FS で接続した状態は、VSCode が直接 SSH の先のフォルダーを開きません。
+                SSH FS 拡張機能が開きます。
+                そのため、ターミナルを表示してもローカルになったり、Terminal（メニュー）>> Run Task が使えなかったりします。
+            手順:
+                SSH FS をインストールします:
+                    VSCode >> Extensions（左）>> SSH FS >> Install
+                設定を保存します:
+                    メニュー: （CONFIGURATIONS（左上）の）Create a SSH FS Configuration ボタン
+                    Name: connection1
+                    Save ボタン:
+                    Host: 192.168.___.___ (例）
+                    Root: /home/____
+                    Username: ____
+                    Save ボタン（最も下）:
+                接続します:
+                    メニュー: （CONFIGURATIONS（左上）の下にある connection1 の右にある）Add as Workspace folder
+                    パスワード: ____
+        Go 言語:  #keyword: VSCode Go,  VSCode Go language extension
+            インストールを始めた場合、下記が表示されるまで待ってください:
+                All tools successfully installed. You are ready to Go. :)
+            各種ツールのインストール状況:
+                Go のプロジェクトのフォルダーを VSCode で開き、Explorer ビュー（左）の Go（最も下）を開きます
+            go 1.18.x 以前がインストールされた Linux 環境の場合:
+                ログ:
+                    VSCode >> output >> Go: |
+                        2024-08-08 09:15:01.264 [info] Try to start language server - activation (enabled: true)
+                        2024-08-08 09:15:03.795 [info] Running language server gopls(v0.15.2/go1.18.10)
+                    VSCode >> output >> Go (2): |  #// アンインストールして mv ~/go ~/go_bk して再インストールしたとき
+                        ...
+                        2024-08-08 09:30:09.318 [info] gopls: failed to install gopls(golang.org/x/tools/gopls@latest): Error: Command failed: /usr/bin/go install -v golang.org/x/tools/gopls@latest
+                        /home/vagrant/go/pkg/mod/golang.org/x/tools/gopls@v0.16.1/internal/golang/comment.go:12:2: package go/doc/comment is not in GOROOT (/usr/lib/golang/src/go/doc/comment)
+                    shell: |
+                        [vagrant@localhost system]$ ps aux | grep gopls
+                        vagrant   8462  4.3  0.2 834912 22548 ?        Sl   09:15   0:00 /home/vagrant/go/bin/gopls -mode=stdio
+                対処: |
+                    VM 再起動
+                    VSCode で ${HOME} を開く
+                    mv ~/go ~/go_back_up  #// または sudo -rf ~/go
+                    export GOPATH=~/go
+                    /usr/bin/go install -v golang.org/x/tools/gopls@v0.14.0   #ref: https://pkg.go.dev/golang.org/x/tools/gopls/release?tab=versions
+                    拡張機能 Install another version >> 0.40.2  #ref: https://github.com/golang/vscode-go/releases
+                    go 言語のフォルダーを開きなおす
+        learn-yaml:
+            YamlMime: YAML ファイルの行頭で a を押すと learn-yaml の機能によって何かがサジェストされます。不要なら larn-yaml をアンインストールしてください
     推奨初期設定: #keyword: VSCode recommended initialize  #ref: https://code.visualstudio.com/docs/editing/intellisense#_settings
+        自動インデントを大人しくさせます:
+            - VSCode >> 歯車ボタン（左下）>> Settings >>
+            - "Editor: Auto indent": keep
+        右端で折り返したときにインデントさせます: #keyword: VSCode editor.wrappingIndent
+            - VSCode >> 歯車ボタン（左下）>> Settings >>
+            - editor.wrappingIndent: deepIndent
+        Ctrl + Fn + カーソル キー が効くようにします:  #// 一部の PC の場合
+            設定変更するコマンド:  #search: customize VSCode shortcuts
+                cursorTop
+                cursorBottom
+                cursorHome
+                cursorEnd
+                cursorTopSelect
+                cursorBottomSelect
+                cursorHomeSelect
+                cursorEndSelect
+            ターミナルでの設定:
+                bash:
+                    keybindings.json: |
+                        {
+                            "key": "ctrl+left",
+                            "command": "workbench.action.terminal.sendSequence",
+                            "args": {
+                                "text": "\u0001"  // bash Ctrl + A
+                            },
+                            "when": "terminalFocus"
+                        },
+                        {
+                            "key": "ctrl+right",
+                            "command": "workbench.action.terminal.sendSequence",
+                            "args": {
+                                "text": "\u0005"  // bash Ctrl + E
+                            },
+                            "when": "terminalFocus"
+                        },
         Ctrl+S をカスタマイズします:  #keyword: VSCode Ctrl+S
             すべてのファイルを保存するように設定します:
-                keybindings.json:
+                keybindings.json:  #search: keybindings.json
                     Windows: |
                         {
                             "key": "ctrl+s",
@@ -762,7 +954,7 @@
                         ]
             シェルをフリーズさせないようにする場合:  #// ターミナルですべてのファイルを保存する動作をしないようにします。シェルに Ctrl+S を渡さないようにする場合
                 Ctrl+S を無効にする:
-                    keybindings.json: |
+                    keybindings.json: |  #search: keybindings.json
                         {
                             "key": "ctrl+s",
                             "command": "noop",
@@ -788,12 +980,6 @@
                     How to unfreeze the terminal in VScode after CTRL+S? :
                         #ref: https://stackoverflow.com/questions/67770370/how-to-unfreeze-the-terminal-in-vscode-after-ctrls
                     #ref: https://linuxfan.info/disable-ctrl-s
-        自動インデントを大人しくさせます:
-            - VSCode >> 歯車ボタン（左下）>> Settings >>
-            - "Editor: Auto indent": keep
-        右端で折り返したときにインデントさせます: #keyword: VSCode editor.wrappingIndent
-            - VSCode >> 歯車ボタン（左下）>> Settings >>
-            - editor.wrappingIndent: deepIndent
         全角の記号を警告しないように設定します:
             settings.json : |  #search: VSCode user settings.json file path  #ref: ~/AppData/Roaming/Code/User/settings.json
                 {
@@ -895,12 +1081,14 @@
                         "files.associations": {
                             "*.json": "jsonc"
                 #ref: https://code.visualstudio.com/docs/languages/overview#_adding-a-file-extension-to-a-language
-        不要）diff 表示を改善します:  #// この設定はデフォルトになりました
+        diff 表示を改善します: #keyword: VSCode diff algorithm
+            VSCode (GUI) の場合:
+                Ctrl + , >> diff algo
+                    または
+                VSCode >> settings >> diffEditor.diffAlgorithm  #ref: https://code.visualstudio.com/updates/v1_78#_diff-algorithm-improvements
             settings.json の場合: |
                 {
                     "diffEditor.diffAlgorithm": "advanced",
-            VSCode の場合:
-                VSCode >> settings >> diffEditor.diffAlgorithm  #ref: https://code.visualstudio.com/updates/v1_78#_diff-algorithm-improvements
         YAML でサジェストさせないようにします:  #// インテリセンス
             settings.json : |
                 {
@@ -986,7 +1174,10 @@
                         Windows にインストールします:
                             ____-VariableFont______.ttf（をダブルクリック）>> インストール
                     mac:
-                        brew install --cask __BrewName__
+                        brew を使う場合:
+                            brew install --cask __BrewName__
+                        フォント ファイル がある場合:
+                            /Library/Fonts にコピーします
                 設定:
                     GUI:
                         メニュー: VSCode >> 歯車ボタン（左下）>> Settings
@@ -1015,7 +1206,7 @@
                 絵文字の色 🌟🟥🟡🔲🔘
                 全角カッコ（の位置）
                 1234567890 abcdefghijklmnopqrstuvwxyz ABCDEFGHIJKLMNOPQRSTUVWXYZ あいうえお
-            カタログ:  #ref: https://www.programmingfonts.org/
+            カタログ:  #// 推奨フォント  #ref: https://www.programmingfonts.org/
                 #// （'設定名'）: （brew に指定する名前）  空白を含む設定名は '' で囲むこと
                 推奨英語:
                     Iosevka: font-iosevka  #// Iosevka は問題ありません。 Iosevka Term は、記号や矢印の幅が半角です
@@ -1157,17 +1348,22 @@
                             状況:
                                 問題があるバージョン: 1.6.0, 1.5.1  #search: VSCode YAML
                                 問題: 一部のコメント行が folding できなくなります  #// バグ報告（下記）を参照
-                            対処A:
+                            対処A:  #// 1.4.0 にダウングレードします
                                 RedHat YAML 拡張機能 を 1.4.0 にダウングレードします:
                                     #search: downgrade VSCode extension
                                 注意:
                                     対処B も必要です
-                            対処B:
+                            対処B:  #// 再解析します
                                 再解析します:
                                     #search: VSCode clear file fold cache
-                            対処C:
+                            対処C:  #// キャッシュをクリアします
                                 拡張機能のキャッシュをクリアします:
                                     #search: VSCode clear file fold cache
+                            対処D:  #// (sharp)endregion があると、そこで折り畳み範囲が終わります
+                                ログ: |
+                                    aaa
+                                    _ #endregion   #// 行頭の _ を削除して、ここを折りたたむと再現できます
+                                    bbb
                             バグ報告 >> RedHat:  #keyword: VSCode RedHat YAML folding issues
                                 チケット ステータス: open
                                 チケット:
@@ -1311,6 +1507,9 @@
                 （コマンド名をダブルクリック）>>（設定するキーを押す）>> Enter キー
             サンプル: #search: VSCode Toggle Activate Breakpoints
             効かないとき: すでに別の機能に割り当てられていないか確認してください
+            いずれかのキーで同じコマンドを起動するとき: キー バインディングの表 >>（行を右クリックして）Add Keybinding
+            推奨初期設定:  #search: VSCode recommended initialize
+            keybindings.json:
         参考:
             mac: #ref: https://qiita.com/naru0504/items/99495c4482cd158ddca8
         公式:
@@ -1793,10 +1992,15 @@
         設定値を書くときのサンプル:
             "Suggest: Show Words": off  #search: VSCode settings
     keybindings.json: #keyword: keybindings.json
+        初期設定 >> バインドの推奨初期設定:
+            #search: VSCode recommended initialize
         場所:
-            Windows:  #ref: ~/AppData/Roaming/Code/User/keybindings.json
+            Windows, WSL2, remote:  #ref: ~/AppData/Roaming/Code/User/keybindings.json  #// remote でも Windows のパスにあります
             mac:  #ref: ~/Library/Application Support/Code/User/keybindings.json
-        サンプル:  #search: VSCode Ctrl+S
+        記述サンプル:  #search: VSCode Ctrl+S
+        #↓ フィールド名
+        key:
+            ctrl+a,  f6,  ctrl+k ctrl+a,  shift+left,  right,  up,  down,  alt+e
         when: #keyword: keybindings.json when  #// 適用範囲
             #ref: https://code.visualstudio.com/api/references/when-clause-contexts
             #ref: https://code.visualstudio.com/api/references/when-clause-contexts#available-context-keys
@@ -2389,6 +2593,9 @@ Testing: #keyword: VSCode Testing view  #// Visual Studio Codde の Testing ビ�
     サポート:  #keyword: VSCode support,  VSCode community
         #ref: https://github.com/microsoft/vscode/issues
         報告内容:
+            内臓ブラウザーがチカチカする:  #ref: https://github.com/microsoft/vscode/issues/346444
+                動作確認: v1.147 から  #// 12月？
+                chat:  #ref: https://claude.ai/chat/c2b2781c-05c6-4f5d-8202-90e8d02f279e
             スティッキー スクロール の色を変える:
                 解決:  #search: スティッキー スクロール
                 #ref: https://claude.ai/chat/257b8af3-ddbf-45e3-adc7-66bd2012e862

@@ -1,4 +1,4 @@
-﻿#keyword: Excel.yaml
+﻿#keyword: Excel.yaml  #ref: ${programming}/Officeアプリ/Excel/excel メモ.svg
 初期設定: #keyword: Excel 初期設定
     オートコレクト:  #// 自動的に大文字にしないように設定します
         Excel >> ファイル メニュー >> オプション >> 文章校正 >> オートコレクトのオプション
@@ -322,7 +322,18 @@
 グループ化:  #keyword: Excel グループ化
     - 折りたたむ複数列または複数行を選択します
     - Excel >> データ >>（アウトライン）>> グループ化
+グラフ: #keyword: Excel graph
+    散布図: #keyword:  #// 横軸の値が入った列と、縦軸の値が入った列からグラフを作ります
+        （推奨）timeseries-viewer.html:  #keyword: timeseries-viewer.html  #// Excel ではなく HTML で作られている時系列ビューアー
+            #ref: ${GitHub}/MyPrivateCode/HTML/timeseries-viewer.html
+        Excel の場合:
+            横軸の列と縦軸の列を選択します:
+                隣接していなければ Ctrl を押しながら2列目を選択します
+            グラフを生成します:
+                Excel >> 挿入 タグ >>（グラフ）>> 散布図（点々が散らばったボタン）>> 直線とマーカー（など）
 比較, CSV:  #keyword: Excel CSV,  Excel 比較 CSV
+    SSV 形式のファイルを開きます:  #// Space-Separated Values（空白区切り）
+        Excel（新規）>> データ タブ >>（データの取得と変換）>> テキストまたはCSVから >>（CSV ファイルを開く）>> 読み込み
     CSV 形式で保存して比較します:
         CSV にするシートを開きます:
             Excel ファイルを開く >> タブを選ぶ

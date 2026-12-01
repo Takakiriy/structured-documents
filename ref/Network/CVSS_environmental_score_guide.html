@@ -1,0 +1,2359 @@
+<!-- AI-generated code -->
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CVSS環境スコアの見方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.0.5/index.css" rel="stylesheet">
+<style>
+    [hidden] {
+        display: none !important;
+    }
+
+    .Page {
+        margin: 0;
+        padding: 0;
+        background-color: #f6f5f1;
+        color: #1b1b1b;
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 1rem;
+        line-height: 1.8;
+    }
+
+    .Wrapper {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 960px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+        padding-top: 1.6rem;
+        padding-bottom: 3rem;
+    }
+
+    .PageTitle {
+        font-size: 1.8rem;
+        margin-top: 0;
+        margin-bottom: 0.6rem;
+        color: #10263f;
+    }
+
+    .VersionTabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .VersionTab {
+        font-family: inherit;
+        font-size: 1rem;
+        color: #10263f;
+        background-color: #ffffff;
+        border: 0.06rem solid #a9b4bd;
+        border-radius: 0.4rem;
+        padding: 0.3rem 1.1rem;
+        cursor: pointer;
+    }
+
+    .VersionTab[aria-pressed="true"] {
+        color: #eef3f8;
+        background-color: #10263f;
+        border-color: #10263f;
+    }
+
+    .Section {
+        margin-bottom: 2.4rem;
+    }
+
+    .SectionTitle {
+        font-size: 1.3rem;
+        color: #10263f;
+        border-left: 0.3rem solid #2f6f9e;
+        padding-left: 0.6rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .SectionTitle.Temporal {
+        border-left-color: #6b5ca5;
+    }
+
+    .SectionTitle.Environmental {
+        border-left-color: #2e7d55;
+    }
+
+    .SectionTitle.Supplemental {
+        border-left-color: #8a949e;
+    }
+
+    .BodyText {
+        margin-top: 0;
+        margin-bottom: 0.8rem;
+    }
+
+    .CardRow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+    }
+
+    .Card {
+        flex: 1 1 15rem;
+        min-width: 15rem;
+        box-sizing: border-box;
+        background-color: #ffffff;
+        border: 0.06rem solid #d7dde3;
+        border-radius: 0.5rem;
+        padding: 0.9rem 1rem;
+    }
+
+    .CardLabel {
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+        font-size: 1.05rem;
+        color: #2f6f9e;
+        margin-bottom: 0.2rem;
+    }
+
+    .CardName {
+        font-weight: bold;
+        margin-bottom: 0.3rem;
+    }
+
+    .CardValue {
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+        display: inline-block;
+        box-sizing: border-box;
+        background-color: #eef3f8;
+        border-radius: 0.3rem;
+        padding: 0.05rem 0.5rem;
+    }
+
+    .RiskHigh {
+        background-color: #f6c3b8;
+    }
+
+    .RiskMidHigh {
+        background-color: #fbdbae;
+    }
+
+    .RiskMid {
+        background-color: #fbedab;
+    }
+
+    .RiskLow {
+        background-color: #d3ecd1;
+    }
+
+    .RiskNone {
+        background-color: #e4e7ea;
+    }
+
+    .ValueRow {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-sizing: border-box;
+        border: 0.25rem solid transparent;
+        border-radius: 0.4rem;
+        padding: 0.2rem 0.4rem;
+    }
+
+    .Highlighted {
+        border-color: #c0392b;
+    }
+
+    .CardText {
+        margin: 0;
+        color: #333c45;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .InputRow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        align-items: center;
+    }
+
+    .VectorInput {
+        flex: 1 1 20rem;
+        min-width: 14rem;
+        box-sizing: border-box;
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+        font-size: 1rem;
+        color: #1b1b1b;
+        background-color: #ffffff;
+        border: 0.06rem solid #a9b4bd;
+        border-radius: 0.4rem;
+        padding: 0.5rem 0.7rem;
+    }
+
+    .InputHint {
+        font-size: 0.85rem;
+        color: #45505c;
+        margin-top: 0.5rem;
+        margin-bottom: 0;
+    }
+
+    .ScoreRow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        margin-top: 0.8rem;
+    }
+
+    .ScoreCard {
+        flex: 1 1 11rem;
+        box-sizing: border-box;
+        background-color: #ffffff;
+        border: 0.06rem solid #d7dde3;
+        border-radius: 0.4rem;
+        padding: 0.5rem 0.8rem;
+    }
+
+    .ScoreLabel {
+        font-size: 0.9rem;
+        color: #45505c;
+    }
+
+    .ScoreValue {
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+        font-size: 1.6rem;
+        font-weight: bold;
+        color: #10263f;
+    }
+
+    .ScoreSeverity {
+        display: inline-block;
+        min-height: 1.4rem;
+        border-radius: 0.3rem;
+        padding: 0 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .ScoreMessage {
+        color: #a2321f;
+        margin-top: 0.5rem;
+        margin-bottom: 0;
+        min-height: 1.2rem;
+        overflow-wrap: anywhere;
+    }
+
+    .ScoreDetail {
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+        color: #45505c;
+        margin-top: 0.2rem;
+        margin-bottom: 0;
+    }
+
+    .DiagramBox {
+        width: 100%;
+        box-sizing: border-box;
+        overflow-x: auto;
+        background-color: #ffffff;
+        border: 0.06rem solid #d7dde3;
+        border-radius: 0.5rem;
+        padding: 0.8rem;
+    }
+
+    .DiagramSvg {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-width: 30rem;
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+    }
+</style>
+</head>
+<body class="Page">
+<div class="Wrapper">
+
+    <h1 class="PageTitle">CVSS環境スコアの見方</h1>
+
+    <div class="VersionTabs" role="group" aria-label="CVSSの版">
+        <button class="VersionTab" type="button" data-version="3.1" aria-pressed="true">CVSS v3.1</button>
+        <button class="VersionTab" type="button" data-version="4.0" aria-pressed="false">CVSS v4.0</button>
+    </div>
+
+    <div class="Section VersionOnly" data-version="3.1">
+        <div class="DiagramBox">
+            <svg class="DiagramSvg" viewBox="0 0 1040 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CVSS v3.1 のベクター文字列の構成と、各スコアが使う項目の図">
+                <rect x="0" y="0" width="1040" height="300" fill="#ffffff"></rect>
+
+                <!-- ベクター文字列の区分 -->
+                <rect x="170" y="20" width="110" height="46" rx="6" fill="#10263f"></rect>
+                <text x="225" y="49" text-anchor="middle" fill="#eef3f8" font-size="19">CVSS:3.1</text>
+
+                <rect x="290" y="20" width="330" height="46" rx="6" fill="#2f6f9e"></rect>
+                <text x="455" y="49" text-anchor="middle" fill="#eef3f8" font-size="19">AV AC PR UI S C I A</text>
+
+                <rect x="630" y="20" width="130" height="46" rx="6" fill="#6b5ca5"></rect>
+                <text x="695" y="49" text-anchor="middle" fill="#f3f0fa" font-size="19">E RL RC</text>
+
+                <rect x="770" y="20" width="260" height="46" rx="6" fill="#2e7d55"></rect>
+                <text x="900" y="49" text-anchor="middle" fill="#eef7f1" font-size="19">CR IR AR MAV … MA</text>
+
+                <g font-family="Arial, &quot;BIZ UDGothic&quot;, sans-serif" font-size="16">
+                    <text x="455" y="90" text-anchor="middle" fill="#2f6f9e">基本評価基準</text>
+                    <text x="695" y="90" text-anchor="middle" fill="#6b5ca5">現状評価基準</text>
+                    <text x="900" y="90" text-anchor="middle" fill="#2e7d55">環境評価基準</text>
+
+                    <!-- 各スコアが使う区分 -->
+                    <text x="10" y="132" fill="#1b1b1b">基本スコア</text>
+                    <rect x="290" y="114" width="330" height="26" rx="4" fill="#2f6f9e"></rect>
+
+                    <text x="10" y="180" fill="#1b1b1b">現状スコア</text>
+                    <rect x="290" y="162" width="330" height="26" rx="4" fill="#2f6f9e"></rect>
+                    <rect x="630" y="162" width="130" height="26" rx="4" fill="#6b5ca5"></rect>
+
+                    <text x="10" y="228" fill="#1b1b1b">環境スコア</text>
+                    <rect x="290" y="210" width="330" height="26" rx="4" fill="#ffffff" stroke="#2f6f9e" stroke-width="2" stroke-dasharray="6 4"></rect>
+                    <text x="455" y="228" text-anchor="middle" fill="#2f6f9e" font-size="14">上書き(M〜)が X の項目だけ使う</text>
+                    <rect x="630" y="210" width="130" height="26" rx="4" fill="#6b5ca5"></rect>
+                    <rect x="770" y="210" width="260" height="26" rx="4" fill="#2e7d55"></rect>
+
+                    <text x="10" y="272" fill="#1b1b1b" font-size="16">環境スコアは、基本評価基準をこの環境での値(MAV など)に置き換え、影響に要求度(CR など)を掛けて計算し直し、最後に現状評価基準の係数を掛けた値。</text>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <div class="Section VersionOnly" data-version="4.0" hidden>
+        <div class="DiagramBox">
+            <svg class="DiagramSvg" viewBox="0 0 1040 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CVSS v4.0 のベクター文字列の構成と、各スコアが使う項目の図">
+                <rect x="0" y="0" width="1040" height="320" fill="#ffffff"></rect>
+
+                <!-- ベクター文字列の区分 -->
+                <rect x="170" y="20" width="100" height="46" rx="6" fill="#10263f"></rect>
+                <text x="220" y="49" text-anchor="middle" fill="#eef3f8" font-size="18">CVSS:4.0</text>
+
+                <rect x="280" y="20" width="320" height="46" rx="6" fill="#2f6f9e"></rect>
+                <text x="440" y="49" text-anchor="middle" fill="#eef3f8" font-size="15">AV AC AT PR UI VC VI VA SC SI SA</text>
+
+                <rect x="610" y="20" width="70" height="46" rx="6" fill="#6b5ca5"></rect>
+                <text x="645" y="49" text-anchor="middle" fill="#f3f0fa" font-size="18">E</text>
+
+                <rect x="690" y="20" width="190" height="46" rx="6" fill="#2e7d55"></rect>
+                <text x="785" y="49" text-anchor="middle" fill="#eef7f1" font-size="16">CR IR AR MAV … MSA</text>
+
+                <rect x="890" y="20" width="140" height="46" rx="6" fill="#8a949e"></rect>
+                <text x="960" y="49" text-anchor="middle" fill="#f4f6f7" font-size="16">S AU R V RE U</text>
+
+                <g font-family="Arial, &quot;BIZ UDGothic&quot;, sans-serif" font-size="16">
+                    <text x="440" y="90" text-anchor="middle" fill="#2f6f9e">基本評価基準</text>
+                    <text x="645" y="90" text-anchor="middle" fill="#6b5ca5">脅威評価基準</text>
+                    <text x="785" y="90" text-anchor="middle" fill="#2e7d55">環境評価基準</text>
+                    <text x="960" y="90" text-anchor="middle" fill="#5d6873">補足評価基準</text>
+
+                    <!-- 各スコアが使う区分 -->
+                    <text x="10" y="132" fill="#1b1b1b">CVSS-B</text>
+                    <rect x="280" y="114" width="320" height="26" rx="4" fill="#2f6f9e"></rect>
+
+                    <text x="10" y="174" fill="#1b1b1b">CVSS-BT</text>
+                    <rect x="280" y="156" width="320" height="26" rx="4" fill="#2f6f9e"></rect>
+                    <rect x="610" y="156" width="70" height="26" rx="4" fill="#6b5ca5"></rect>
+
+                    <text x="10" y="216" fill="#1b1b1b">CVSS-BE</text>
+                    <rect x="280" y="198" width="320" height="26" rx="4" fill="#ffffff" stroke="#2f6f9e" stroke-width="2" stroke-dasharray="6 4"></rect>
+                    <text x="440" y="216" text-anchor="middle" fill="#2f6f9e" font-size="14">上書き(M〜)が X の項目だけ使う</text>
+                    <rect x="690" y="198" width="190" height="26" rx="4" fill="#2e7d55"></rect>
+
+                    <text x="10" y="258" fill="#1b1b1b">CVSS-BTE</text>
+                    <rect x="280" y="240" width="320" height="26" rx="4" fill="#ffffff" stroke="#2f6f9e" stroke-width="2" stroke-dasharray="6 4"></rect>
+                    <text x="440" y="258" text-anchor="middle" fill="#2f6f9e" font-size="14">上書き(M〜)が X の項目だけ使う</text>
+                    <rect x="610" y="240" width="70" height="26" rx="4" fill="#6b5ca5"></rect>
+                    <rect x="690" y="240" width="190" height="26" rx="4" fill="#2e7d55"></rect>
+
+                    <text x="960" y="190" text-anchor="middle" fill="#5d6873" font-size="14">どのスコアにも</text>
+                    <text x="960" y="210" text-anchor="middle" fill="#5d6873" font-size="14">使われない</text>
+
+                    <text x="10" y="294" fill="#1b1b1b" font-size="15">使わない区分の項目は X(未定義)として計算される。v4.0 では E の X は A(攻撃あり)、CR・IR・AR の X は H と同じ扱いで、</text>
+                    <text x="10" y="314" fill="#1b1b1b" font-size="15">最も深刻な値とみなされる(v3.1 では、現状評価基準の X は係数 1.0、CR・IR・AR の X は M と同じ扱い)。</text>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <div class="Section">
+        <h2 class="SectionTitle">ベクター文字列を調べる</h2>
+        <p class="BodyText">お手元のベクター文字列を貼り付けると、下の各項目のうち該当する値に赤い枠が付きます。基本評価基準の項目(v3.1 は8個、v4.0 は11個)が揃うと、スコアを計算して表示します。</p>
+        <div class="InputRow">
+            <input class="VectorInput" id="VectorInput" type="text" placeholder="CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:P/CR:H/MAV:L" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="ScoreRow VersionOnly" data-version="3.1" id="ScoreRow31"></div>
+        <div class="ScoreRow VersionOnly" data-version="4.0" id="ScoreRow40" hidden></div>
+        <p class="ScoreMessage" id="ScoreMessage"></p>
+        <p class="ScoreDetail" id="ScoreDetail"></p>
+        <p class="InputHint">「項目:値」の組を「/」でつないだ部分だけを読み取ります。前後に付く文字列があっても構いません。版は接頭辞(CVSS:3.1 や CVSS:4.0)で自動的に切り替わります。接頭辞がないときは、AT か VC があれば v4.0、なければ v3.1 として扱います。基本評価基準以外の項目のうち、ベクター文字列にないものは X(未定義)として計算します。項目の並び順は検証しません。v3.1 のスコアは仕様書の計算式をこのページで実装したもの、v4.0 のスコアは FIRST と Red Hat が公開している公式計算機のコード(cvss-v4-calculator、このページに同梱)で計算しており、どちらも外部には送信されません。</p>
+    </div>
+
+    <div class="Section VersionOnly" data-version="4.0" hidden>
+        <h2 class="SectionTitle">v4.0 のスコアの求め方</h2>
+        <p class="BodyText">v4.0 には v3.1 のような計算式がありません。項目の値の組み合わせを6つの観点(EQ1〜EQ6)でそれぞれ数段階に分類し、その結果を並べた6桁の「マクロベクター」ごとに、専門家の評価をもとに決めた代表スコアの対応表を持っています。スコアは、そのマクロベクターの代表スコアから、同じマクロベクターの中で最も深刻な組み合わせとの差に応じて少し下げた値です。そのため、項目を1つ変えたときのスコアの変化量は、ほかの項目の値によって変わります。</p>
+    </div>
+
+    <div class="VersionOnly" data-version="3.1" id="MetricSections31"></div>
+    <div class="VersionOnly" data-version="4.0" id="MetricSections40" hidden></div>
+
+    <div class="Section">
+        <h2 class="SectionTitle">影響に関する項目が何を表すか</h2>
+        <div class="CardRow">
+            <div class="Card">
+                <div class="CardLabel">C / VC / SC</div>
+                <div class="CardName">Confidentiality(機密性)</div>
+                <p class="CardText">攻撃者が、アクセス権のないデータをどれだけ読み取れるようになるかを表す項目。</p>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">I / VI / SI</div>
+                <div class="CardName">Integrity(完全性)</div>
+                <p class="CardText">攻撃者が、データやシステムの内容をどれだけ改ざんできるようになるかを表す項目。</p>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">A / VA / SA</div>
+                <div class="CardName">Availability(可用性)</div>
+                <p class="CardText">攻撃者が、システムやデータへの正常なアクセス・利用をどれだけ妨害できるようになるかを表す項目。</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// 以下は CVSS v4.0 公式計算機のコード (cvss40.js) を、変更せずにそのまま含めたもの (AI が書いたコードではない)。
+// The following is the official CVSS v4.0 calculator code (cvss40.js), included verbatim (not AI-generated).
+// Source: https://github.com/RedHatProductSecurity/cvss-v4-calculator (commit b0930b7646be5892492df16ba81cd8d8423eb49a)
+//
+// Copyright (c) 2023 FIRST.ORG, Inc., Red Hat, and contributors
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are met:
+//
+// 1. Redistributions of source code must retain the above copyright notice, this
+//    list of conditions and the following disclaimer.
+//
+// 2. Redistributions in binary form must reproduce the above copyright notice,
+//    this list of conditions and the following disclaimer in the documentation
+//    and/or other materials provided with the distribution.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+// AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+// DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+// FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+// DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+// SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+// CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+// OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+// Copyright FIRST, Red Hat, and contributors
+// SPDX-License-Identifier: BSD-2-Clause
+
+/**
+ * Rounds a number to a specified number of decimal places using the "Round Half Up" method.
+ *
+ * This function shifts the decimal point to the right by the specified number of decimal places,
+ * rounds the shifted value to the nearest integer using the "Round Half Up" method, and then shifts
+ * the decimal point back to its original position. The final result is returned as a floating-point
+ * number with the desired number of decimal places.
+ *
+ * The "Round Half Up" method rounds a number to the nearest neighbor, rounding .5 away from zero.
+ *
+ * @param {number} value - The number to be rounded.
+ * @return {number} - The number rounded to one decimal place, using an additive adjustment value (EPSILON) to avoid floating-point misrepresentations of values.
+ * For example, 8.6 - 7.15 will return 1.4499999999999993 rather than 1.45. When rounded to one decimal place, this will incorrectly produce 1.4, instead of 1.5 (the correct result).
+ *  The specific EPSILON value is based on interval machine epsilon value for single-precision floating point decimals. See https://en.wikipedia.org/wiki/Machine_epsilon. 
+ *
+ * @example
+ * roundToDecimalPlaces(4.945833333333333);   // returns 4.9
+ * roundToDecimalPlaces(4.25);                // returns 4.3
+ * roundToDecimalPlaces(1.4499999999999993); // returns 1.5
+ */
+function roundToDecimalPlaces(value) {
+    const EPSILON = Math.pow(10, -6);
+    return Math.round((value + EPSILON) * 10) / 10;
+}
+
+/**
+ * Class representing a CVSS (Common Vulnerability Scoring System) v4.0 vector.
+ *
+ * In mathematics and computer science, a vector is a collection of elements (often numbers) that can represent different dimensions of data.
+ * Similarly, in CVSS, the vector string represents various dimensions of a vulnerability's characteristics.
+ *
+ * The Vector class encapsulates the CVSS v4.0 metrics, allowing for the creation,
+ * manipulation, and validation of CVSS vectors. It supports generating a vector string
+ * dynamically based on current metric values, updating metrics from an input vector string,
+ * and computing equivalent classes for higher-level assessments.
+ */
+class Vector {
+    // CVSS40 metrics with defaults values at first key
+    static METRICS = {
+        // Base (11 metrics)
+        BASE: {
+            "AV": ["N", "A", "L", "P"],
+            "AC": ["L", "H"],
+            "AT": ["N", "P"],
+            "PR": ["N", "L", "H"],
+            "UI": ["N", "P", "A"],
+            "VC": ["N", "L", "H"],
+            "VI": ["N", "L", "H"],
+            "VA": ["N", "L", "H"],
+            "SC": ["N", "L", "H"],
+            "SI": ["N", "L", "H"],
+            "SA": ["N", "L", "H"]
+        },
+        // Threat (1 metric)
+        THREAT: {
+            "E": ["X", "A", "P", "U"]
+        },
+        // Environmental (14 metrics)
+        ENVIRONMENTAL: {
+            "CR":  ["X", "H", "M", "L"],
+            "IR":  ["X", "H", "M", "L"],
+            "AR":  ["X", "H", "M", "L"],
+            "MAV": ["X", "N", "A", "L", "P"],
+            "MAC": ["X", "L", "H"],
+            "MAT": ["X", "N", "P"],
+            "MPR": ["X", "N", "L", "H"],
+            "MUI": ["X", "N", "P", "A"],
+            "MVC": ["X", "H", "L", "N"],
+            "MVI": ["X", "H", "L", "N"],
+            "MVA": ["X", "H", "L", "N"],
+            "MSC": ["X", "H", "L", "N"],
+            "MSI": ["X", "S", "H", "L", "N"],
+            "MSA": ["X", "S", "H", "L", "N"],
+        },
+        // Supplemental (6 metrics)
+        SUPPLEMENTAL: {
+            "S":  ["X", "N", "P"],
+            "AU": ["X", "N", "Y"],
+            "R":  ["X", "A", "U", "I"],
+            "V":  ["X", "D", "C"],
+            "RE": ["X", "L", "M", "H"],
+            "U":  ["X", "Clear", "Green", "Amber", "Red"],
+        }
+    };
+
+    static ALL_METRICS = Object.keys(Vector.METRICS).reduce((order, category) => {
+        return { ...order, ...Vector.METRICS[category] };
+    }, {});
+
+    // Nomenclature base constant
+    static BASE_NOMENCLATURE = "CVSS-B";
+
+    /**
+     * Initializes a new Vector instance with optional CVSS vector string.
+     *
+     * This constructor initializes the metrics with their default values based on the CVSS v4.0 specification.
+     * If a vector string is provided, it parses the string and updates the metrics accordingly.
+     *
+     * @param {string} [vectorString=""] - Optional CVSS v4.0 vector string to initialize the metrics (e.g., "CVSS:4.0/AV:L/AC:L/PR:N/UI:R/...").
+     */
+    constructor(vectorString = "") {
+        // Initialize the metrics
+        const selected = {};
+        for (let category in Vector.METRICS) {
+            for (let key in Vector.METRICS[category]) {
+                // Use the first value in the array of allowed values as the default
+                selected[key] = Vector.METRICS[category][key][0];
+            }
+        }
+
+        this.metrics = selected;
+
+        if (vectorString) {
+            // Remove any leading '#' symbol
+            if (vectorString.startsWith('#')) {
+                vectorString = vectorString.slice(1);
+            }
+            this.updateMetricsFromVectorString(vectorString);
+        }
+    }
+
+    /**
+     * Dynamically generates the `raw` CVSS vector string based on the current state of `metrics`.
+     *
+     * This getter constructs the vector string from the `metrics` object, including only those metrics
+     * that are not set to "X". The string starts with "CVSS:4.0" followed by each metric and its value.
+     *
+     * @return {string} - The CVSS vector string in the format "CVSS:4.0/AV:N/AC:L/..."
+     */
+    get raw() {
+        // Construct the vector string dynamically based on the current state of `metrics`
+        const baseString = "CVSS:4.0";
+        const metricEntries = Object.entries(this.metrics)
+            .filter(([, value]) => value !== "X") // Filter out metrics with value "X"
+            .map(([key, value]) => `/${key}:${value}`)
+            .join('');
+        return baseString + metricEntries;
+    }
+
+    /**
+     * Computes the equivalent classes for the given CVSS metrics.
+     *
+     * This method aggregates multiple detailed security metrics into a higher-level
+     * equivalent classes that represents the overall security posture.
+     *
+     * @returns {string} - The equivalent classes (e.g., "002201").
+     */
+    get equivalentClasses() {
+        // Helper function to compute EQ1
+        const computeEQ1 = () => {
+            const AV = this.getEffectiveMetricValue("AV");
+            const PR = this.getEffectiveMetricValue("PR");
+            const UI = this.getEffectiveMetricValue("UI");
+
+            if (AV === "N" && PR === "N" && UI === "N") {
+                return "0";
+            }
+            if ((AV === "N" || PR === "N" || UI === "N") &&
+                !(AV === "N" && PR === "N" && UI === "N") &&
+                AV !== "P") {
+                return "1";
+            }
+            if (AV === "P" || !(AV === "N" || PR === "N" || UI === "N")) {
+                return "2";
+            }
+        };
+
+        // Helper function to compute EQ2
+        const computeEQ2 = () => {
+            const AC = this.getEffectiveMetricValue("AC");
+            const AT = this.getEffectiveMetricValue("AT");
+
+            return (AC === "L" && AT === "N") ? "0" : "1";
+        };
+
+        // Helper function to compute EQ3
+        const computeEQ3 = () => {
+            const VC = this.getEffectiveMetricValue("VC");
+            const VI = this.getEffectiveMetricValue("VI");
+            const VA = this.getEffectiveMetricValue("VA");
+
+            if (VC === "H" && VI === "H") {
+                return "0";
+            }
+            if (!(VC === "H" && VI === "H") && (VC === "H" || VI === "H" || VA === "H")) {
+                return "1";
+            }
+            if (!(VC === "H" || VI === "H" || VA === "H")) {
+                return "2";
+            }
+        };
+
+        // Helper function to compute EQ4
+        const computeEQ4 = () => {
+            const MSI = this.getEffectiveMetricValue("MSI");
+            const MSA = this.getEffectiveMetricValue("MSA");
+            const SC = this.getEffectiveMetricValue("SC");
+            const SI = this.getEffectiveMetricValue("SI");
+            const SA = this.getEffectiveMetricValue("SA");
+
+            if (MSI === "S" || MSA === "S") {
+                return "0";
+            }
+            if (!(MSI === "S" || MSA === "S") && (SC === "H" || SI === "H" || SA === "H")) {
+                return "1";
+            }
+            return "2";
+        };
+
+        // Helper function to compute EQ5
+        const computeEQ5 = () => {
+            const E = this.getEffectiveMetricValue("E");
+            if (E === "A") return "0";
+            if (E === "P") return "1";
+            if (E === "U") return "2";
+        };
+
+        // Helper function to compute EQ6
+        const computeEQ6 = () => {
+            const CR = this.getEffectiveMetricValue("CR");
+            const VC = this.getEffectiveMetricValue("VC");
+            const IR = this.getEffectiveMetricValue("IR");
+            const VI = this.getEffectiveMetricValue("VI");
+            const AR = this.getEffectiveMetricValue("AR");
+            const VA = this.getEffectiveMetricValue("VA");
+
+            if ((CR === "H" && VC === "H") || (IR === "H" && VI === "H") || (AR === "H" && VA === "H")) {
+                return "0";
+            }
+            return "1";
+        };
+
+        // Compute all equivalency values
+        const eq1 = computeEQ1();
+        const eq2 = computeEQ2();
+        const eq3 = computeEQ3();
+        const eq4 = computeEQ4();
+        const eq5 = computeEQ5();
+        const eq6 = computeEQ6();
+
+        // Combine all EQ values into the equivalent classes
+        return eq1 + eq2 + eq3 + eq4 + eq5 + eq6;
+    }
+
+    /**
+     * Determines the CVSS nomenclature based on the metrics used in the vector.
+     *
+     * This method generates the nomenclature string by evaluating whether the vector includes
+     * threat and/or environmental metrics. The nomenclature helps to categorize the type of vector
+     * (e.g., "CVSS-B", "CVSS-BE", "CVSS-BT", "CVSS-BTE").
+     *
+     * @returns {string} - The CVSS nomenclature string.
+     */
+    get nomenclature() {
+        let nomenclature = Vector.BASE_NOMENCLATURE;
+
+        const hasThreatMetrics = Object.keys(Vector.METRICS.THREAT).some(key => this.metrics[key] !== "X");
+        const hasEnvironmentalMetrics = Object.keys(Vector.METRICS.ENVIRONMENTAL).some(key => this.metrics[key] !== "X");
+
+        if (hasThreatMetrics) {
+            nomenclature += "T";
+        }
+
+        if (hasEnvironmentalMetrics) {
+            nomenclature += "E";
+        }
+
+        return nomenclature;
+    }
+
+    /**
+     * Generates a detailed breakdown of equivalent classes with their associated severity levels.
+     *
+     * This method analyzes a vector string representing various dimensions of a vulnerability
+     * (known as macrovectors) and maps them to their corresponding human-readable severity levels
+     * ("High", "Medium", "Low").
+     *
+     * @example
+     * const breakdown = vectorInstance.severityBreakdown();
+     * console.log(breakdown["Exploitability"]); // Outputs: "Medium"
+     * console.log(breakdown["Complexity"]); // Outputs: "High"
+     *
+     * @returns {Object} An object where each key is a metric description and each value is the corresponding severity level.
+     */
+    get severityBreakdown() {
+        const macroVector = this.equivalentClasses;
+
+        // Define the macrovectors and their positions
+        const macroVectorDetails = [
+            "Exploitability",
+            "Complexity",
+            "Vulnerable system",
+            "Subsequent system",
+            "Exploitation",
+            "Security requirements"
+        ];
+
+        // Define which macrovectors have only two severity options
+        const macroVectorsWithTwoSeverities = ["Complexity", "Security requirements"];
+
+        // Lookup tables for macrovectors with two and three possible severity levels
+        const threeSeverities = ["High", "Medium", "Low"];
+        const twoSeverities = ["High", "Low"];
+
+        // Construct the detailed breakdown
+        return Object.fromEntries(
+            macroVectorDetails.map((description, index) => {
+                // Determine which lookup table to use based on the macrovector description
+                const macroVectorValueOptions = macroVectorsWithTwoSeverities.includes(description)
+                    ? twoSeverities
+                    : threeSeverities;
+
+                return [description, macroVectorValueOptions[macroVector[index]]];
+            })
+        );
+    }
+
+
+    /**
+     * Gets the effective value for a given CVSS metric.
+     *
+     * This method determines the effective value of a metric, considering any
+     * modifications and defaults to the worst-case scenario for certain metrics.
+     * It checks if the metric has been overridden by an environmental metric and
+     * returns the appropriate value.
+     *
+     * @param {string} metric - The metric for which to get the effective value (e.g., "AV", "PR").
+     * @returns {string} - The effective metric value.
+     */
+    getEffectiveMetricValue(metric) {
+        // Default worst-case scenarios for specific metrics
+        const worstCaseDefaults = {
+            "E": "A",  // If E=X, it defaults to E=A
+            "CR": "H", // If CR=X, it defaults to CR=H
+            "IR": "H", // If IR=X, it defaults to IR=H
+            "AR": "H"  // If AR=X, it defaults to AR=H
+        };
+
+        // Check if the metric has a worst-case default
+        if (this.metrics[metric] === "X" && Object.prototype.hasOwnProperty.call(worstCaseDefaults, metric)) {
+            return worstCaseDefaults[metric];
+        }
+
+        // Check for environmental metrics that overwrite score values
+        const modifiedMetric = "M" + metric;
+        if (Object.prototype.hasOwnProperty.call(this.metrics, modifiedMetric) && this.metrics[modifiedMetric] !== "X") {
+            return this.metrics[modifiedMetric];
+        }
+
+        // Return the selected value for the metric
+        return this.metrics[metric];
+    }
+
+
+    /**
+     * Validates a CVSS v4.0 vector string.
+     *
+     * This method checks the structure of a given CVSS v4.0 vector string to ensure it adheres to the expected format and values.
+     * It verifies the presence of the "CVSS:4.0" prefix, the mandatory metrics, and their valid values.
+     *
+     * @param {string} vector - The CVSS v4.0 vector string to validate (e.g., "CVSS:4.0/AV:L/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:A/MAV:A/AU:N/R:A").
+     * @returns {boolean} - Returns true if the vector is valid, otherwise false.
+     */
+    validateStringVector(vector) {
+
+        const metrics = vector.split('/');
+
+        // Check if the prefix is correct
+        if (metrics.shift() !== "CVSS:4.0") {
+            console.error("Error: invalid vector, missing CVSS v4.0 prefix from vector: " + vector);
+            return false;
+        }
+
+        const expectedMetrics = Object.entries(Vector.ALL_METRICS);
+        const baseMetricsCount = Object.keys(Vector.METRICS.BASE).length;
+        let mandatoryMetricIndex = 0;
+
+        for (let metric of metrics) {
+            const [key, value] = metric.split(':');
+
+            // Check if there are too many metric values
+            if (!expectedMetrics[mandatoryMetricIndex]) {
+                console.error("Error: invalid vector, too many metric values");
+                return false;
+            }
+
+            // Find the current expected metric
+            while (expectedMetrics[mandatoryMetricIndex] && expectedMetrics[mandatoryMetricIndex][0] !== key) {
+                // Check for missing mandatory metrics
+                if (mandatoryMetricIndex < baseMetricsCount) {
+                    console.error("Error: invalid vector, missing mandatory metrics");
+                    return false;
+                }
+                mandatoryMetricIndex++;
+            }
+
+            // Check if the value is valid for the given metric
+            if (!expectedMetrics[mandatoryMetricIndex][1].includes(value)) {
+                console.error(`Error: invalid vector, for key ${key}, value ${value} is not in ${expectedMetrics[mandatoryMetricIndex][1]}`);
+                return false;
+            }
+
+            mandatoryMetricIndex++;
+        }
+
+        // A vector that ends before naming all mandatory metrics never reaches the
+        // missing-metric check inside the loop, so enforce the count once the input is spent.
+        if (mandatoryMetricIndex < baseMetricsCount) {
+            console.error("Error: invalid vector, missing mandatory metrics");
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Updates the `metrics` object with values from a provided CVSS v4.0 vector string.
+     *
+     * This method parses a CVSS v4.0 vector string and updates the `metrics` object
+     * with the corresponding metric values. The method validates the vector string
+     * to ensure it adheres to the expected CVSS v4.0 format before processing.
+     *
+     * Example usage:
+     * ```
+     * vector.updateMetricsFromVectorString("CVSS:4.0/AV:L/AC:L/PR:N/UI:R/...");
+     * ```
+     *
+     * @param {string} vectorString - The CVSS v4.0 vector string to be parsed and applied
+     *                                (e.g., "CVSS:4.0/AV:L/AC:L/PR:N/UI:N/...").
+     * @throws {Error} - Throws an error if the vector string is invalid or does not conform to the expected format.
+     */
+    updateMetricsFromVectorString(vector) {
+        if (!vector) {
+            throw new Error("The vector string cannot be null, undefined, or empty.");
+        }
+
+        // Validate the CVSS v4.0 string vector
+        if (!this.validateStringVector(vector)) {
+            throw new Error("Invalid CVSS v4.0 vector: " + vector);
+        }
+
+        let metrics = vector.split('/');
+
+        // Remove the "CVSS:4.0" prefix
+        metrics.shift();
+
+        // Iterate through each metric component and update the corresponding metric in the `metrics` object
+        for (let metric of metrics) {
+            let [key, value] = metric.split(':');
+            this.metrics[key] = value;
+        }
+    }
+
+    /**
+     * Updates the value of a specific CVSS metric and automatically refreshes the `raw` vector string.
+     *
+     * This method updates the value of the specified metric in the `metrics` object.
+     * After updating the metric, it updates the `raw` string by replacing the corresponding
+     * metric value in the existing string without reconstructing the entire string.
+     *
+     * Example usage:
+     * ```
+     * vector.updateMetric("AV", "L");
+     * console.log(vector.raw); // Output: "CVSS:4.0/AV:L/AC:L/..."
+     * ```
+     *
+     * @param {string} metric - The abbreviation of the metric to be updated (e.g., "AV", "AC").
+     * @param {string} value - The new value to assign to the metric (e.g., "L", "H").
+     */
+    updateMetric(metric, value) {
+        if (Object.prototype.hasOwnProperty.call(this.metrics, metric)) {
+            this.metrics[metric] = value;
+        } else {
+            console.error(`Metric ${metric} not found.`);
+        }
+    }
+
+
+}
+
+/**
+ * Class representing the CVSS (Common Vulnerability Scoring System) version 4.0.
+ *
+ * This class encapsulates the CVSS v4.0 scoring logic, enabling the calculation of a score based on a vector string.
+ * It manages an internal `Vector` object, which represents the individual CVSS metrics and their values.
+ * The `CVSS40` class leverages this `Vector` object to compute the overall score and severity rating.
+ *
+ *
+ * @example
+ * let vuln = new CVSS40("CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N/E:A/MAV:A");
+ * console.log(vuln.score);  // Output the computed CVSS score (8.7)
+ * console.log(vuln.severity); // Output the severity rating (High)
+ * console.log(vuln.vector.nomenclature); // Output the corresponding nomenclature (CVSS-BTE)
+ * console.log(vuln.vector.raw); // Output the raw vector
+ * @class
+ */
+class CVSS40 {
+
+    //  Lookup table of macro vectors and their pre-computed equivalent classes value.
+    static LOOKUP_TABLE = {
+        "000000": 10,
+        "000001": 9.9,
+        "000010": 9.8,
+        "000011": 9.5,
+        "000020": 9.5,
+        "000021": 9.2,
+        "000100": 10,
+        "000101": 9.6,
+        "000110": 9.3,
+        "000111": 8.7,
+        "000120": 9.1,
+        "000121": 8.1,
+        "000200": 9.3,
+        "000201": 9,
+        "000210": 8.9,
+        "000211": 8,
+        "000220": 8.1,
+        "000221": 6.8,
+        "001000": 9.8,
+        "001001": 9.5,
+        "001010": 9.5,
+        "001011": 9.2,
+        "001020": 9,
+        "001021": 8.4,
+        "001100": 9.3,
+        "001101": 9.2,
+        "001110": 8.9,
+        "001111": 8.1,
+        "001120": 8.1,
+        "001121": 6.5,
+        "001200": 8.8,
+        "001201": 8,
+        "001210": 7.8,
+        "001211": 7,
+        "001220": 6.9,
+        "001221": 4.8,
+        "002001": 9.2,
+        "002011": 8.2,
+        "002021": 7.2,
+        "002101": 7.9,
+        "002111": 6.9,
+        "002121": 5,
+        "002201": 6.9,
+        "002211": 5.5,
+        "002221": 2.7,
+        "010000": 9.9,
+        "010001": 9.7,
+        "010010": 9.5,
+        "010011": 9.2,
+        "010020": 9.2,
+        "010021": 8.5,
+        "010100": 9.5,
+        "010101": 9.1,
+        "010110": 9,
+        "010111": 8.3,
+        "010120": 8.4,
+        "010121": 7.1,
+        "010200": 9.2,
+        "010201": 8.1,
+        "010210": 8.2,
+        "010211": 7.1,
+        "010220": 7.2,
+        "010221": 5.3,
+        "011000": 9.5,
+        "011001": 9.3,
+        "011010": 9.2,
+        "011011": 8.5,
+        "011020": 8.5,
+        "011021": 7.3,
+        "011100": 9.2,
+        "011101": 8.2,
+        "011110": 8,
+        "011111": 7.2,
+        "011120": 7,
+        "011121": 5.9,
+        "011200": 8.4,
+        "011201": 7,
+        "011210": 7.1,
+        "011211": 5.2,
+        "011220": 5,
+        "011221": 3,
+        "012001": 8.6,
+        "012011": 7.5,
+        "012021": 5.2,
+        "012101": 7.1,
+        "012111": 5.2,
+        "012121": 2.9,
+        "012201": 6.3,
+        "012211": 2.9,
+        "012221": 1.7,
+        "100000": 9.8,
+        "100001": 9.5,
+        "100010": 9.4,
+        "100011": 8.7,
+        "100020": 9.1,
+        "100021": 8.1,
+        "100100": 9.4,
+        "100101": 8.9,
+        "100110": 8.6,
+        "100111": 7.4,
+        "100120": 7.7,
+        "100121": 6.4,
+        "100200": 8.7,
+        "100201": 7.5,
+        "100210": 7.4,
+        "100211": 6.3,
+        "100220": 6.3,
+        "100221": 4.9,
+        "101000": 9.4,
+        "101001": 8.9,
+        "101010": 8.8,
+        "101011": 7.7,
+        "101020": 7.6,
+        "101021": 6.7,
+        "101100": 8.6,
+        "101101": 7.6,
+        "101110": 7.4,
+        "101111": 5.8,
+        "101120": 5.9,
+        "101121": 5,
+        "101200": 7.2,
+        "101201": 5.7,
+        "101210": 5.7,
+        "101211": 5.2,
+        "101220": 5.2,
+        "101221": 2.5,
+        "102001": 8.3,
+        "102011": 7,
+        "102021": 5.4,
+        "102101": 6.5,
+        "102111": 5.8,
+        "102121": 2.6,
+        "102201": 5.3,
+        "102211": 2.1,
+        "102221": 1.3,
+        "110000": 9.5,
+        "110001": 9,
+        "110010": 8.8,
+        "110011": 7.6,
+        "110020": 7.6,
+        "110021": 7,
+        "110100": 9,
+        "110101": 7.7,
+        "110110": 7.5,
+        "110111": 6.2,
+        "110120": 6.1,
+        "110121": 5.3,
+        "110200": 7.7,
+        "110201": 6.6,
+        "110210": 6.8,
+        "110211": 5.9,
+        "110220": 5.2,
+        "110221": 3,
+        "111000": 8.9,
+        "111001": 7.8,
+        "111010": 7.6,
+        "111011": 6.7,
+        "111020": 6.2,
+        "111021": 5.8,
+        "111100": 7.4,
+        "111101": 5.9,
+        "111110": 5.7,
+        "111111": 5.7,
+        "111120": 4.7,
+        "111121": 2.3,
+        "111200": 6.1,
+        "111201": 5.2,
+        "111210": 5.7,
+        "111211": 2.9,
+        "111220": 2.4,
+        "111221": 1.6,
+        "112001": 7.1,
+        "112011": 5.9,
+        "112021": 3,
+        "112101": 5.8,
+        "112111": 2.6,
+        "112121": 1.5,
+        "112201": 2.3,
+        "112211": 1.3,
+        "112221": 0.6,
+        "200000": 9.3,
+        "200001": 8.7,
+        "200010": 8.6,
+        "200011": 7.2,
+        "200020": 7.5,
+        "200021": 5.8,
+        "200100": 8.6,
+        "200101": 7.4,
+        "200110": 7.4,
+        "200111": 6.1,
+        "200120": 5.6,
+        "200121": 3.4,
+        "200200": 7,
+        "200201": 5.4,
+        "200210": 5.2,
+        "200211": 4,
+        "200220": 4,
+        "200221": 2.2,
+        "201000": 8.5,
+        "201001": 7.5,
+        "201010": 7.4,
+        "201011": 5.5,
+        "201020": 6.2,
+        "201021": 5.1,
+        "201100": 7.2,
+        "201101": 5.7,
+        "201110": 5.5,
+        "201111": 4.1,
+        "201120": 4.6,
+        "201121": 1.9,
+        "201200": 5.3,
+        "201201": 3.6,
+        "201210": 3.4,
+        "201211": 1.9,
+        "201220": 1.9,
+        "201221": 0.8,
+        "202001": 6.4,
+        "202011": 5.1,
+        "202021": 2,
+        "202101": 4.7,
+        "202111": 2.1,
+        "202121": 1.1,
+        "202201": 2.4,
+        "202211": 0.9,
+        "202221": 0.4,
+        "210000": 8.8,
+        "210001": 7.5,
+        "210010": 7.3,
+        "210011": 5.3,
+        "210020": 6,
+        "210021": 5,
+        "210100": 7.3,
+        "210101": 5.5,
+        "210110": 5.9,
+        "210111": 4,
+        "210120": 4.1,
+        "210121": 2,
+        "210200": 5.4,
+        "210201": 4.3,
+        "210210": 4.5,
+        "210211": 2.2,
+        "210220": 2,
+        "210221": 1.1,
+        "211000": 7.5,
+        "211001": 5.5,
+        "211010": 5.8,
+        "211011": 4.5,
+        "211020": 4,
+        "211021": 2.1,
+        "211100": 6.1,
+        "211101": 5.1,
+        "211110": 4.8,
+        "211111": 1.8,
+        "211120": 2,
+        "211121": 0.9,
+        "211200": 4.6,
+        "211201": 1.8,
+        "211210": 1.7,
+        "211211": 0.7,
+        "211220": 0.8,
+        "211221": 0.2,
+        "212001": 5.3,
+        "212011": 2.4,
+        "212021": 1.4,
+        "212101": 2.4,
+        "212111": 1.2,
+        "212121": 0.5,
+        "212201": 1,
+        "212211": 0.3,
+        "212221": 0.1
+    };
+
+    // The following defines the index of each metric's values.
+    // It is used when looking for the highest vector part of the
+    // combinations produced by the MacroVector respective highest
+    static METRIC_LEVELS = {
+        "AV": {"N": 0.0, "A": 0.1, "L": 0.2, "P": 0.3},
+        "PR": {"N": 0.0, "L": 0.1, "H": 0.2},
+        "UI": {"N": 0.0, "P": 0.1, "A": 0.2},
+        "AC": {'L': 0.0, 'H': 0.1},
+        "AT": {'N': 0.0, 'P': 0.1},
+        "VC": {'H': 0.0, 'L': 0.1, 'N': 0.2},
+        "VI": {'H': 0.0, 'L': 0.1, 'N': 0.2},
+        "VA": {'H': 0.0, 'L': 0.1, 'N': 0.2},
+        "SC": {'H': 0.1, 'L': 0.2, 'N': 0.3},
+        "SI": {'S': 0.0, 'H': 0.1, 'L': 0.2, 'N': 0.3},
+        "SA": {'S': 0.0, 'H': 0.1, 'L': 0.2, 'N': 0.3},
+        "CR": {'H': 0.0, 'M': 0.1, 'L': 0.2},
+        "IR": {'H': 0.0, 'M': 0.1, 'L': 0.2},
+        "AR": {'H': 0.0, 'M': 0.1, 'L': 0.2},
+        "E": {'U': 0.2, 'P': 0.1, 'A': 0}
+    };
+
+    static MAX_COMPOSED = {
+        // EQ1
+        "eq1": {
+            0: ["AV:N/PR:N/UI:N/"],
+            1: ["AV:A/PR:N/UI:N/", "AV:N/PR:L/UI:N/", "AV:N/PR:N/UI:P/"],
+            2: ["AV:P/PR:N/UI:N/", "AV:A/PR:L/UI:P/"]
+        },
+        // EQ2
+        "eq2": {
+            0: ["AC:L/AT:N/"],
+            1: ["AC:H/AT:N/", "AC:L/AT:P/"]
+        },
+        // EQ3+EQ6
+        "eq3": {
+            0: { "0": ["VC:H/VI:H/VA:H/CR:H/IR:H/AR:H/"], "1": ["VC:H/VI:H/VA:L/CR:M/IR:M/AR:H/", "VC:H/VI:H/VA:H/CR:M/IR:M/AR:M/"] },
+            1: { "0": ["VC:L/VI:H/VA:H/CR:H/IR:H/AR:H/", "VC:H/VI:L/VA:H/CR:H/IR:H/AR:H/"], "1": ["VC:L/VI:H/VA:L/CR:H/IR:M/AR:H/", "VC:L/VI:H/VA:H/CR:H/IR:M/AR:M/", "VC:H/VI:L/VA:H/CR:M/IR:H/AR:M/", "VC:H/VI:L/VA:L/CR:M/IR:H/AR:H/", "VC:L/VI:L/VA:H/CR:H/IR:H/AR:M/"] },
+            2: { "1": ["VC:L/VI:L/VA:L/CR:H/IR:H/AR:H/"] },
+        },
+        // EQ4
+        "eq4": {
+            0: ["SC:H/SI:S/SA:S/"],
+            1: ["SC:H/SI:H/SA:H/"],
+            2: ["SC:L/SI:L/SA:L/"]
+
+        },
+        // EQ5
+        "eq5": {
+            0: ["E:A/"],
+            1: ["E:P/"],
+            2: ["E:U/"],
+        },
+    };
+
+    // max severity distances in EQs MacroVectors (+1)
+    static MAX_SEVERITY = {
+        "eq1": {
+            0: 1,
+            1: 4,
+            2: 5
+        },
+        "eq2": {
+            0: 1,
+            1: 2
+        },
+        "eq3eq6": {
+            0: { 0: 7, 1: 6 },
+            1: { 0: 8, 1: 8 },
+            2: { 1: 10 }
+        },
+        "eq4": {
+            0: 6,
+            1: 5,
+            2: 4
+        },
+        "eq5": {
+            0: 1,
+            1: 1,
+            2: 1
+        },
+    };
+
+    /**
+     * Constructs a CVSS40 object and initializes its properties.
+     *
+     * This constructor validates the provided CVSS v4.0 vector string against the CVSS v4.0 specification,
+     * extracts the metrics from the vector string, computes the equivalent classes,
+     * and calculates the score.
+     *
+     * For detailed information on the CVSS v4.0 specification, refer to:
+     * https://www.first.org/cvss/v4.0/specification-document
+     *
+     * @param {string} vectorString - The CVSS v4.0 vector string (e.g., "CVSS:4.0/AV:L/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N/E:A/MAV:A/AU:N/R:A").
+     *                                Defaults to an empty string if not provided.
+     * @throws {Error} - Throws an error if the vector string is invalid according to the CVSS v4.0 schema.
+     */
+    constructor(input = "") {
+        if (input instanceof Vector) {
+            // If the input is a Vector object, use it directly
+            this.vector = input;
+        } else if (typeof input === 'string') {
+            // If the input is a string, create a new Vector object from the string
+            this.vector = new Vector(input);
+        } else {
+            throw new Error(`Invalid input type for CVSSv4.0 constructor. Expected a string or a Vector object in ${this.vector}`);
+        }
+
+        // Calculate the score
+        this.score = this.calculateScore();
+
+        // Save the severity
+        this.severity = this.calculateSeverityRating(this.score);
+    }
+
+
+    /**
+     * Calculates the qualitative severity rating based on the CVSS score.
+     *
+     * The rating is determined according to the following scale:
+     * - None: 0.0
+     * - Low: 0.1 - 3.9
+     * - Medium: 4.0 - 6.9
+     * - High: 7.0 - 8.9
+     * - Critical: 9.0 - 10.0
+     *
+     * @param {number} score - The CVSS score.
+     * @returns {string} - The qualitative severity rating.
+     */
+    calculateSeverityRating(score) {
+        if (score === 0.0) {
+            return "None";
+        } else if (score >= 0.1 && score <= 3.9) {
+            return "Low";
+        } else if (score >= 4.0 && score <= 6.9) {
+            return "Medium";
+        } else if (score >= 7.0 && score <= 8.9) {
+            return "High";
+        } else if (score >= 9.0 && score <= 10.0) {
+            return "Critical";
+        }
+        return "Unknown"; // In case of an unexpected score value
+    }
+
+
+    /**
+     * Calculates the severity distances between the effective metric values and the extracted metric values
+     * for a given maximum vector.
+     *
+     * This method computes the difference between the effective value of each metric in the CVSS vector and
+     * the corresponding value in the provided maximum vector. The differences are stored in an object where
+     * the keys are the metric names and the values are the calculated distances.
+     *
+     * @param {string} maxVector - The maximum vector string representing the highest severity levels.
+     * @returns {object} - An object with keys as metric names and values as the calculated severity distances.
+     */
+    calculateSeverityDistances(maxVector) {
+        const distances = {};
+        for (const metric in CVSS40.METRIC_LEVELS) {
+            const effectiveMetricValue = this.vector.getEffectiveMetricValue(metric);
+            const extractedMetricValue = this.extractValueMetric(metric, maxVector);
+            distances[metric] = CVSS40.METRIC_LEVELS[metric][effectiveMetricValue] - CVSS40.METRIC_LEVELS[metric][extractedMetricValue];
+        }
+        return distances;
+    }
+
+
+
+    /**
+     * Calculates the CVSS v4.0 score for the given vector.
+     *
+     * This method follows the CVSS v4.0 specification to determine the score for a given vector.
+     * It handles the case where there is no impact on the system by returning a score of 0.0.
+     * Otherwise, it calculates the score based on the maximal scoring differences (MSD) for each EQ
+     * (Equivalency) and the severity distances from the highest severity vector in the same MacroVector.
+     *
+     * The process involves the following steps:
+     * 1. Determine the maximal scoring difference (MSD) for each EQ by computing the difference between
+     *    the current MacroVector and the next lower MacroVector.
+     * 2. Retrieve the highest severity vectors for each EQ and compute the severity distances from the
+     *    to-be-scored vector.
+     * 3. Calculate the current severity distances for each EQ and determine the proportion of the distance.
+     * 4. Compute the mean of the proportional distances.
+     * 5. Subtract the mean distance from the score of the highest severity vector to obtain the final score.
+     *
+     * For detailed information on the CVSS v4.0 specification, refer to:
+     * https://www.first.org/cvss/v4.0/specification-document
+     *
+     * @returns {number} - The calculated CVSS v4.0 score, rounded to one decimal place.
+     */
+    calculateScore() {
+        // Constants
+        // When CIA triad is None
+        const NO_IMPACT_METRICS = ["VC", "VI", "VA", "SC", "SI", "SA"];
+        const STEP = 0.1;
+
+        // Exception for no impact on system
+        if (NO_IMPACT_METRICS.every((metric) => this.vector.getEffectiveMetricValue(metric) === "N")) {
+            return 0.0;
+        }
+
+        // Ensure to retrieve up-to-date equivalent classes and store-it inside a variable
+        const equivalentClasses = this.vector.equivalentClasses;
+
+        let value = CVSS40.LOOKUP_TABLE[equivalentClasses];
+
+        // 1. For each of the EQs:
+        //   a. The maximal scoring difference is determined as the difference
+        //      between the current MacroVector and the lower MacroVector.
+        //     i. If there is no lower MacroVector the available distance is
+        //        set to NaN and then ignored in the further calculations.
+
+        // EQ values
+        const [eq1, eq2, eq3, eq4, eq5, eq6] = equivalentClasses.split('').map(Number);
+
+
+        // Compute the next lower macro; it may also not exist.
+        const eq1_next_lower_macro = `${eq1 + 1}${eq2}${eq3}${eq4}${eq5}${eq6}`;
+        const eq2_next_lower_macro = `${eq1}${eq2 + 1}${eq3}${eq4}${eq5}${eq6}`;
+
+        let eq3eq6_next_lower_macro;
+        let eq3eq6_next_lower_macro_left;
+        let eq3eq6_next_lower_macro_right;
+
+        // eq3 and eq6 are related
+        if (eq3 === 1 && eq6 === 1) {
+            // 11 --> 21
+            eq3eq6_next_lower_macro = `${eq1}${eq2}${eq3 + 1}${eq4}${eq5}${eq6}`;
+        } else if (eq3 === 0 && eq6 === 1) {
+            // 01 --> 11
+            eq3eq6_next_lower_macro = `${eq1}${eq2}${eq3 + 1}${eq4}${eq5}${eq6}`;
+        } else if (eq3 === 1 && eq6 === 0) {
+            // 10 --> 11
+            eq3eq6_next_lower_macro = `${eq1}${eq2}${eq3}${eq4}${eq5}${eq6 + 1}`;
+        } else if (eq3 === 0 && eq6 === 0) {
+            // 00 --> 01
+            // 00 --> 10
+            eq3eq6_next_lower_macro_left = `${eq1}${eq2}${eq3}${eq4}${eq5}${eq6 + 1}`;
+            eq3eq6_next_lower_macro_right = `${eq1}${eq2}${eq3 + 1}${eq4}${eq5}${eq6}`;
+        } else {
+            // 21 --> 32 (does not exist)
+            eq3eq6_next_lower_macro = `${eq1}${eq2}${eq3 + 1}${eq4}${eq5}${eq6 + 1}`;
+        }
+
+
+        const eq4_next_lower_macro = `${eq1}${eq2}${eq3}${eq4 + 1}${eq5}${eq6}`;
+        const eq5_next_lower_macro = `${eq1}${eq2}${eq3}${eq4}${eq5 + 1}${eq6}`;
+
+        // get their score, if the next lower macro score do not exist the result is NaN
+        const score_eq1_next_lower_macro = CVSS40.LOOKUP_TABLE[eq1_next_lower_macro];
+        const score_eq2_next_lower_macro = CVSS40.LOOKUP_TABLE[eq2_next_lower_macro];
+
+        let score_eq3eq6_next_lower_macro;
+        if (eq3 == 0 && eq6 == 0) {
+            // multiple path take the one with higher score
+            const score_eq3eq6_next_lower_macro_left = CVSS40.LOOKUP_TABLE[eq3eq6_next_lower_macro_left];
+            const score_eq3eq6_next_lower_macro_right = CVSS40.LOOKUP_TABLE[eq3eq6_next_lower_macro_right];
+
+            score_eq3eq6_next_lower_macro = Math.max(score_eq3eq6_next_lower_macro_left, score_eq3eq6_next_lower_macro_right);
+        } else {
+            score_eq3eq6_next_lower_macro = CVSS40.LOOKUP_TABLE[eq3eq6_next_lower_macro];
+        }
+
+
+        const score_eq4_next_lower_macro = CVSS40.LOOKUP_TABLE[eq4_next_lower_macro];
+        const score_eq5_next_lower_macro = CVSS40.LOOKUP_TABLE[eq5_next_lower_macro];
+
+        //   b. The severity distance of the to-be scored vector from a
+        //      highest severity vector in the same MacroVector is determined.
+        const eqMaxes = [
+            this.getMaxSeverityVectorsForEQ(equivalentClasses, 1),
+            this.getMaxSeverityVectorsForEQ(equivalentClasses, 2),
+            this.getMaxSeverityVectorsForEQ(equivalentClasses, 3)[eq6],
+            this.getMaxSeverityVectorsForEQ(equivalentClasses, 4),
+            this.getMaxSeverityVectorsForEQ(equivalentClasses, 5)
+        ];
+
+
+        // Compose maximum vectors
+        const maxVectors = [];
+        for (const eq1Max of eqMaxes[0]) {
+            for (const eq2Max of eqMaxes[1]) {
+                for (const eq3Max of eqMaxes[2]) {
+                    for (const eq4Max of eqMaxes[3]) {
+                        for (const eq5Max of eqMaxes[4]) {
+                            maxVectors.push(eq1Max + eq2Max + eq3Max + eq4Max + eq5Max);
+                        }
+                    }
+                }
+            }
+        }
+
+
+        // Find the max vector to use i.e. one in the combination of all the highest
+        // that is greater or equal (severity distance) than the to-be scored vector.
+        let maxVector, distances;
+        for (const vector of maxVectors) {
+            distances = this.calculateSeverityDistances(vector);
+            if (Object.values(distances).every(distance => distance >= 0)) {
+                maxVector = vector;
+                break;
+            }
+        }
+
+        // Calculate the current severity distances
+        const current_severity_distance_eq1 = distances["AV"] + distances["PR"] + distances["UI"];
+        const current_severity_distance_eq2 = distances["AC"] + distances["AT"];
+        const current_severity_distance_eq3eq6 = distances["VC"] + distances["VI"] + distances["VA"] + distances["CR"] + distances["IR"] + distances["AR"];
+        const current_severity_distance_eq4 = distances["SC"] + distances["SI"] + distances["SA"];
+        // const current_severity_distance_eq5 = 0; // EQ5 is always 0 in this context
+
+
+        // if the next lower macro score do not exist the result is Nan
+        // Rename to maximal scoring difference (aka MSD)
+        const available_distance_eq1 = value - score_eq1_next_lower_macro;
+        const available_distance_eq2 = value - score_eq2_next_lower_macro;
+        const available_distance_eq3eq6 = value - score_eq3eq6_next_lower_macro;
+        const available_distance_eq4 = value - score_eq4_next_lower_macro;
+        const available_distance_eq5 = value - score_eq5_next_lower_macro;
+
+        let percent_to_next_eq1_severity = 0;
+        let percent_to_next_eq2_severity = 0;
+        let percent_to_next_eq3eq6_severity = 0;
+        let percent_to_next_eq4_severity = 0;
+        let percent_to_next_eq5_severity = 0;
+
+        // some of them do not exist, we will find them by retrieving the score. If score null then do not exist
+        let n_existing_lower = 0;
+
+        let normalized_severity_eq1 = 0;
+        let normalized_severity_eq2 = 0;
+        let normalized_severity_eq3eq6 = 0;
+        let normalized_severity_eq4 = 0;
+        let normalized_severity_eq5 = 0;
+
+        // multiply by step because distance is pure
+        const maxSeverity_eq1 = CVSS40.MAX_SEVERITY["eq1"][eq1] * STEP;
+        const maxSeverity_eq2 = CVSS40.MAX_SEVERITY["eq2"][eq2] * STEP;
+        const maxSeverity_eq3eq6 = CVSS40.MAX_SEVERITY["eq3eq6"][eq3][eq6] * STEP;
+        const maxSeverity_eq4 = CVSS40.MAX_SEVERITY["eq4"][eq4] * STEP;
+
+        //   c. The proportion of the distance is determined by dividing
+        //      the severity distance of the to-be-scored vector by the depth
+        //      of the MacroVector.
+        //   d. The maximal scoring difference is multiplied by the proportion of
+        //      distance.
+        if (!isNaN(available_distance_eq1)) {
+            n_existing_lower = n_existing_lower + 1
+            percent_to_next_eq1_severity = (current_severity_distance_eq1) / maxSeverity_eq1
+            normalized_severity_eq1 = available_distance_eq1 * percent_to_next_eq1_severity
+        }
+
+        if (!isNaN(available_distance_eq2)) {
+            n_existing_lower = n_existing_lower + 1
+            percent_to_next_eq2_severity = (current_severity_distance_eq2) / maxSeverity_eq2
+            normalized_severity_eq2 = available_distance_eq2 * percent_to_next_eq2_severity
+        }
+
+        if (!isNaN(available_distance_eq3eq6)) {
+            n_existing_lower = n_existing_lower + 1
+            percent_to_next_eq3eq6_severity = (current_severity_distance_eq3eq6) / maxSeverity_eq3eq6
+            normalized_severity_eq3eq6 = available_distance_eq3eq6 * percent_to_next_eq3eq6_severity
+        }
+
+        if (!isNaN(available_distance_eq4)) {
+            n_existing_lower = n_existing_lower + 1
+            percent_to_next_eq4_severity = (current_severity_distance_eq4) / maxSeverity_eq4
+            normalized_severity_eq4 = available_distance_eq4 * percent_to_next_eq4_severity
+        }
+
+        if (!isNaN(available_distance_eq5)) {
+            // for eq5 is always 0 the percentage
+            n_existing_lower = n_existing_lower + 1
+            percent_to_next_eq5_severity = 0
+            normalized_severity_eq5 = available_distance_eq5 * percent_to_next_eq5_severity
+        }
+
+        // 2. The mean of the above computed proportional distances is computed.
+        let meanDistance;
+        if (n_existing_lower == 0) {
+            meanDistance = 0
+        } else { // sometimes we need to go up but there is nothing there, or down but there is nothing there so it's a change of 0.
+            meanDistance = (normalized_severity_eq1 + normalized_severity_eq2 + normalized_severity_eq3eq6 + normalized_severity_eq4 + normalized_severity_eq5) / n_existing_lower
+        }
+
+        // 3. The score of the vector is the score of the MacroVector
+        //    (i.e. the score of the highest severity vector) minus the mean
+        //    distance so computed. This score is rounded to one decimal place.
+        return roundToDecimalPlaces(Math.max(0, Math.min(10, value - meanDistance)), 1);
+    }
+
+
+    /**
+     * Utility method to get the maximum vectors for a given equivalency (EQ) number.
+     *
+     * This method retrieves the highest severity vectors corresponding to the provided
+     * EQ number based on the lookup table.
+     *
+     * @param {string} macroVector - The macro vector string representing the equivalent classes.
+     * @param {number} eqNumber - The EQ number to look up (1-based index).
+     * @returns {Array} - An array of highest severity vectors for the given EQ number.
+     * @throws {Error} - Throws an error if the lookup key is not found for the given EQ number.
+     */
+    getMaxSeverityVectorsForEQ(macroVector, eqNumber) {
+        return CVSS40.MAX_COMPOSED["eq" + eqNumber][macroVector[eqNumber - 1]];
+    }
+
+
+    /**
+     * Extracts the value of a specified metric from a given string.
+     *
+     * This method finds the value of the specified metric within the provided string.
+     * The metric value is expected to be followed by a colon and may be terminated by a slash.
+     *
+     * @param {string} metric - The metric to extract the value for.
+     * @param {string} str - The string containing the metric and its value.
+     * @returns {string} - The extracted metric value.
+     */
+    extractValueMetric(metric, str) {
+        const metricIndex = str.indexOf(metric) + metric.length + 1;
+        const extracted = str.slice(metricIndex);
+        return extracted.indexOf('/') > 0 ? extracted.substring(0, extracted.indexOf('/')) : extracted;
+    }
+}
+
+// Check if the environment is Node.js
+if (typeof module !== 'undefined' && typeof module.exports !== 'undefined') {
+    module.exports = { CVSS40, Vector };
+} else {
+    // In a browser environment, attach to the window object
+    window.CVSS40 = CVSS40;
+    window.Vector = Vector;
+}
+
+</script>
+
+<script>
+    // AI-generated code
+    "use strict";
+
+    function  Main() {
+        // 版ごとに項目のカードとスコア欄を作り、入力欄と版の切り替えボタンが変わるたびに表示を更新する
+        // Builds metric cards and score cards per version, and refreshes the page on input or version-tab clicks.
+        var  inputElement = document.getElementById("VectorInput");
+        var  activeVersion = "3.1";
+        var  scoreElementsByVersion = { };
+        Object.keys(versionDefinitions).forEach(function(version) {
+            var  definition = versionDefinitions[version];
+            RenderMetricSections(definition.sections, version, document.getElementById(definition.metricContainerId));
+            scoreElementsByVersion[version] = RenderScoreCards(definition.scoreLabels, document.getElementById(definition.scoreContainerId));
+        });
+
+        inputElement.addEventListener("input", function() {
+            var  detectedVersion = DetectVersion(ParseVector(inputElement.value));
+            if (detectedVersion !== "") {
+                activeVersion = detectedVersion;
+            }
+            UpdatePage(inputElement.value, activeVersion, scoreElementsByVersion[activeVersion]);
+        });
+        document.querySelectorAll(".VersionTab").forEach(function(tabElement) {
+            tabElement.addEventListener("click", function() {
+                activeVersion = tabElement.dataset.version;
+                UpdatePage(inputElement.value, activeVersion, scoreElementsByVersion[activeVersion]);
+            });
+        });
+        UpdatePage(inputElement.value, activeVersion, scoreElementsByVersion[activeVersion]);
+    }
+
+    function  UpdatePage(vectorText, version, scoreElements) {
+        var  metrics = ParseVector(vectorText);
+        ShowVersion(version);
+        HighlightValueRows(metrics, version);
+
+        if (vectorText.trim() === "") {
+            DisplayScores({ errorMessage: "", scores: [ ], detail: "" }, scoreElements);
+        } else {
+            DisplayScores(versionDefinitions[version].calculate(metrics), scoreElements);
+        }
+    }
+
+    function  ShowVersion(version) {
+        // class="VersionOnly" の要素のうち、data-version が version のものだけを表示する
+        // Shows only the elements with class="VersionOnly" whose data-version equals version.
+        document.querySelectorAll(".VersionOnly").forEach(function(element) {
+
+            element.hidden = element.dataset.version !== version;
+        });
+        document.querySelectorAll(".VersionTab").forEach(function(element) {
+
+            element.setAttribute("aria-pressed", String(element.dataset.version === version));
+        });
+    }
+
+    function  RenderMetricSections(sections, version, containerElement) {
+        // sections の定義から、区分ごとの見出しと、項目ごとのカードを作る。
+        // 値の行には data-version を付け、版が違う同名の項目(v3.1 の S と v4.0 の S など)を区別する
+        // Builds a heading per section and a card per metric. Value rows get data-version
+        // so that same-named metrics in different versions (e.g. S in v3.1 and v4.0) are distinguished.
+        sections.forEach(function(section) {
+            var  sectionElement = document.createElement("div");
+            var  titleElement = document.createElement("h2");
+            var  textElement = document.createElement("p");
+            var  cardRowElement = document.createElement("div");
+            sectionElement.className = "Section";
+            titleElement.className = "SectionTitle " + section.titleClass;
+            titleElement.textContent = section.title;
+            textElement.className = "BodyText";
+            textElement.textContent = section.text;
+            cardRowElement.className = "CardRow";
+
+            section.metrics.forEach(function(metric) {
+                var  cardElement = document.createElement("div");
+                var  labelElement = document.createElement("div");
+                var  nameElement = document.createElement("div");
+                var  valuesElement = document.createElement("div");
+                cardElement.className = "Card";
+                labelElement.className = "CardLabel";
+                labelElement.textContent = metric.name;
+                nameElement.className = "CardName";
+                nameElement.textContent = metric.title;
+                valuesElement.className = "CardText";
+
+                metric.values.forEach(function(valueDefinition) {
+                    var  rowElement = document.createElement("div");
+                    var  valueElement = document.createElement("span");
+                    rowElement.className = "ValueRow";
+                    rowElement.dataset.version = version;
+                    rowElement.dataset.metric = metric.name;
+                    rowElement.dataset.value = valueDefinition[0];
+                    valueElement.className = "CardValue " + valueDefinition[1];
+                    valueElement.textContent = valueDefinition[0];
+
+                    rowElement.appendChild(valueElement);
+                    rowElement.appendChild(document.createTextNode(" " + valueDefinition[2]));
+                    valuesElement.appendChild(rowElement);
+                });
+                cardElement.appendChild(labelElement);
+                cardElement.appendChild(nameElement);
+                cardElement.appendChild(valuesElement);
+                cardRowElement.appendChild(cardElement);
+            });
+            sectionElement.appendChild(titleElement);
+            sectionElement.appendChild(textElement);
+            sectionElement.appendChild(cardRowElement);
+            containerElement.appendChild(sectionElement);
+        });
+    }
+
+    function  RenderScoreCards(
+        // スコアの欄を labels の数だけ作り、値と深刻度を書き込む要素の配列を返す
+        labels,  // 各欄の見出しの配列
+        containerElement
+    ) {  // [ { valueElement, severityElement }, ... ]
+        return  labels.map(function(label) {
+            var  cardElement = document.createElement("div");
+            var  labelElement = document.createElement("div");
+            var  valueElement = document.createElement("div");
+            var  severityElement = document.createElement("div");
+            cardElement.className = "ScoreCard";
+            labelElement.className = "ScoreLabel";
+            labelElement.textContent = label;
+            valueElement.className = "ScoreValue";
+            valueElement.textContent = "-";
+            severityElement.className = "ScoreSeverity";
+
+            cardElement.appendChild(labelElement);
+            cardElement.appendChild(valueElement);
+            cardElement.appendChild(severityElement);
+            containerElement.appendChild(cardElement);
+            return  { valueElement: valueElement, severityElement: severityElement };
+        });
+    }
+
+    function  ParseVector(vectorText) {
+        // ベクター文字列を「/」で区切り、「項目:値」の形の部分だけを { 項目: 値 } にする。項目も値も大文字にそろえる
+        // Splits the vector string by "/" and keeps only "Metric:Value" parts as { Metric: Value }, both upper-cased.
+        var  metrics = { };
+
+        vectorText.toUpperCase().split("/").forEach(function(part) {
+            var  pair = part.split(":");
+            if (pair.length === 2) {
+                metrics[pair[0].trim()] = pair[1].trim();
+            }
+        });
+        return  metrics;
+    }
+
+    function  DetectVersion(metrics) {
+        // ParseVector の結果の CVSS 項目(接頭辞)から版を決める。接頭辞がなければ、v4.0 にだけある AT・VC の有無で決める。
+        // 決まらなければ "" を返す
+        // Decides the version from the CVSS prefix in the ParseVector result, or from AT / VC (v4.0 only) when there is no prefix.
+        // Returns "" when undecidable.
+        if (metrics.CVSS === "4.0") {
+            return  "4.0";
+        } else if (metrics.CVSS != null) {
+            return  "3.1";
+        } else if (metrics.AT != null  ||  metrics.VC != null) {
+            return  "4.0";
+        } else if (metrics.AV != null) {
+            return  "3.1";
+        } else {
+            return  "";
+        }
+    }
+
+    function  HighlightValueRows(metrics, version) {
+        document.querySelectorAll('.ValueRow[data-version="' + version + '"]').forEach(function(element) {
+
+            element.classList.toggle("Highlighted", metrics[element.dataset.metric] === element.dataset.value.toUpperCase());
+        });
+    }
+
+    function  DisplayScores(
+        result,  // CalculateCvss31Scores / CalculateCvss40Scores の戻り値
+        scoreElements  // RenderScoreCards の戻り値
+    ) {
+        document.getElementById("ScoreMessage").textContent = result.errorMessage;
+        document.getElementById("ScoreDetail").textContent = result.detail;
+
+        scoreElements.forEach(function(elements, index) {
+            SetScore(elements, result.scores[index]);
+        });
+    }
+
+    function  SetScore(elements, score) {
+        if (score == null) {
+            elements.valueElement.textContent = "-";
+            elements.severityElement.textContent = "";
+            elements.severityElement.className = "ScoreSeverity";
+        } else {
+            var  severity = GetSeverity(score);
+            elements.valueElement.textContent = score.toFixed(1);
+            elements.severityElement.textContent = severity.text;
+            elements.severityElement.className = "ScoreSeverity " + severity.riskClass;
+        }
+    }
+
+    function  GetSeverity(score) {
+        // CVSS v3.1・v4.0 仕様書の深刻度の区分(Qualitative Severity Rating Scale、両版で同じ)。日本語名は JVN の表記
+        // Qualitative Severity Rating Scale (same in v3.1 and v4.0); Japanese names follow JVN.
+        if (score === 0) {
+            return  { text: "None(なし)", riskClass: "RiskNone" };
+        } else if (score < 4) {
+            return  { text: "Low(注意)", riskClass: "RiskLow" };
+        } else if (score < 7) {
+            return  { text: "Medium(警告)", riskClass: "RiskMid" };
+        } else if (score < 9) {
+            return  { text: "High(重要)", riskClass: "RiskMidHigh" };
+        } else {
+            return  { text: "Critical(緊急)", riskClass: "RiskHigh" };
+        }
+    }
+
+    function  CalculateCvss31Scores(metrics) {
+        // CVSS v3.1 仕様書 7章の式で、基本・現状・環境スコアを計算する。
+        // 現状評価基準と環境評価基準の項目のうち、ParseVector の結果にないものは X(未定義)として扱う
+        // Calculates Base, Temporal and Environmental scores with the formulas in section 7 of the CVSS v3.1 specification.
+        // Temporal and Environmental metrics missing from the ParseVector result are treated as X (Not Defined).
+        var  errorMessage = ValidateMetrics(metrics, "3.1", baseMetricNames31, allowedValues31);
+        if (errorMessage !== "") {
+            return  { errorMessage: errorMessage, scores: [ ], detail: "" };
+        }
+        var  filledMetrics = FillNotDefined(metrics, optionalMetricNames31);
+        var  modifiedMetrics = { };
+        baseMetricNames31.forEach(function(name) {
+            if (filledMetrics["M" + name] === "X") {
+                modifiedMetrics[name] = filledMetrics[name];
+            } else {
+                modifiedMetrics[name] = filledMetrics["M" + name];
+            }
+        });
+        var  temporalMultiplier = exploitCodeMaturityWeights[filledMetrics.E]
+            * remediationLevelWeights[filledMetrics.RL]
+            * reportConfidenceWeights[filledMetrics.RC];
+        var  baseScore = CalculateCvss31BaseScore(filledMetrics);
+
+        return  {
+            errorMessage: "",
+            scores: [
+                baseScore,
+                RoundUpToOneDecimal(baseScore * temporalMultiplier),
+                CalculateCvss31EnvironmentalScore(modifiedMetrics, filledMetrics, temporalMultiplier) ],
+            detail: "",
+        };
+    }
+
+    function  CalculateCvss40Scores(metrics) {
+        // CVSS-B・CVSS-BT・CVSS-BE・CVSS-BTE の4つのスコアを、使わない区分の項目を X にしてそれぞれ計算する。
+        // 基本評価基準以外の項目のうち、ParseVector の結果にないものは X(未定義)として扱う
+        // Calculates CVSS-B, -BT, -BE and -BTE by setting the unused metric groups to X.
+        // Non-base metrics missing from the ParseVector result are treated as X (Not Defined).
+        var  errorMessage = ValidateMetrics(metrics, "4.0", baseMetricNames40, allowedValues40);
+        if (errorMessage !== "") {
+            return  { errorMessage: errorMessage, scores: [ ], detail: "" };
+        }
+        var  filledMetrics = FillNotDefined(metrics, optionalMetricNames40);
+
+        return  {
+            errorMessage: "",
+            scores: [
+                ScoreCvss40(SetNotDefined(filledMetrics, threatMetricNames40.concat(environmentalMetricNames40))),
+                ScoreCvss40(SetNotDefined(filledMetrics, environmentalMetricNames40)),
+                ScoreCvss40(SetNotDefined(filledMetrics, threatMetricNames40)),
+                ScoreCvss40(filledMetrics) ],
+            detail: "マクロベクター(CVSS-BTE の EQ1〜EQ6 の分類): " + MakeCvss40Vector(filledMetrics).equivalentClasses,
+        };
+    }
+
+    function  ScoreCvss40(metrics) {
+        // 同梱した公式計算機のコード(CVSS40 クラス)で、v4.0 のスコアを求める
+        // Scores with the bundled official calculator code (CVSS40 class).
+
+        return  new CVSS40(MakeCvss40Vector(metrics)).score;
+    }
+
+    function  MakeCvss40Vector(metrics) {
+        // 同梱した公式計算機のコードの Vector オブジェクトに、スコアに使う項目の値を設定する。
+        // 項目の順序を問わずに受け付けるため、ベクター文字列ではなく1項目ずつ設定する。
+        // 補足評価基準はスコアに影響しないため設定しない。metrics には scoringMetricNames40 の全項目(未指定は "X")が必要
+        // Sets the scoring metrics on a Vector object of the bundled calculator, one by one so that any metric order is accepted.
+        // Supplemental metrics do not affect the score and are not set. metrics must contain all of scoringMetricNames40.
+        var  vector = new Vector();
+
+        scoringMetricNames40.forEach(function(name) {
+            vector.updateMetric(name, metrics[name]);
+        });
+        return  vector;
+    }
+
+    function  ValidateMetrics(
+        // ParseVector の結果を検証し、問題があればエラーメッセージを、なければ "" を返す
+        metrics,
+        versionText,  // ベクター文字列の接頭辞の版。"3.1" または "4.0"
+        requiredNames,  // 必須の項目名の配列
+        allowedValues  // { 項目名: [ 大文字の値, ... ] }。BuildAllowedValues の戻り値
+    ) {  // エラーメッセージ、または ""
+        if (metrics.CVSS != null  &&  metrics.CVSS !== versionText) {
+            return  "CVSS:" + metrics.CVSS + " のスコア計算には対応していません(対応しているのは CVSS:3.1 と CVSS:4.0 です)";
+        }
+        var  missingNames = requiredNames.filter(function(name) {
+            return  metrics[name] == null;
+        });
+        if (missingNames.length > 0) {
+            return  "基本評価基準の項目が足りません: " + missingNames.join(", ");
+        }
+        var  invalidPairs = Object.keys(allowedValues).filter(function(name) {
+            return  metrics[name] != null  &&  allowedValues[name].indexOf(metrics[name]) < 0;
+        }).map(function(name) {
+            return  name + ":" + metrics[name];
+        });
+        if (invalidPairs.length > 0) {
+            return  "CVSS:" + versionText + " で定義されていない値です: " + invalidPairs.join(", ");
+        }
+
+        return  "";
+    }
+
+    function  FillNotDefined(metrics, names) {
+        // metrics の複製を作り、names のうち値がない項目を "X" にする
+        // Returns a copy of metrics where the missing names are set to "X".
+        var  filledMetrics = Object.assign({ }, metrics);
+
+        names.forEach(function(name) {
+            if (filledMetrics[name] == null) {
+                filledMetrics[name] = "X";
+            }
+        });
+        return  filledMetrics;
+    }
+
+    function  SetNotDefined(metrics, names) {
+        // metrics の複製を作り、names の項目を値の有無にかかわらず "X" にする
+        // Returns a copy of metrics where all the names are set to "X".
+        var  copiedMetrics = Object.assign({ }, metrics);
+
+        names.forEach(function(name) {
+            copiedMetrics[name] = "X";
+        });
+        return  copiedMetrics;
+    }
+
+    function  CalculateCvss31BaseScore(metrics) {
+        var  isScopeChanged = metrics.S === "C";
+        var  privilegesRequiredWeights = isScopeChanged ? privilegesRequiredChangedWeights : privilegesRequiredUnchangedWeights;
+        var  impactSubScore = 1 - (1 - impactWeights[metrics.C]) * (1 - impactWeights[metrics.I]) * (1 - impactWeights[metrics.A]);
+        var  exploitability = 8.22 * attackVectorWeights[metrics.AV] * attackComplexityWeights[metrics.AC]
+            * privilegesRequiredWeights[metrics.PR] * userInteractionWeights[metrics.UI];
+        var  impact;
+        if (isScopeChanged) {
+            impact = 7.52 * (impactSubScore - 0.029) - 3.25 * Math.pow(impactSubScore - 0.02, 15);
+        } else {
+            impact = 6.42 * impactSubScore;
+        }
+        if (impact <= 0) {
+            return  0;
+        }
+
+        if (isScopeChanged) {
+            return  RoundUpToOneDecimal(Math.min(1.08 * (impact + exploitability), 10));
+        } else {
+            return  RoundUpToOneDecimal(Math.min(impact + exploitability, 10));
+        }
+    }
+
+    function  CalculateCvss31EnvironmentalScore(
+        // modifiedMetrics: X を基本評価基準の値に置き換えた後の上書き値。キーは AV, AC など M を除いた名前
+        //     Modified metric values after replacing X with base values, keyed without the "M" prefix.
+        // requirementMetrics: CR, IR, AR を含む ParseVector の結果
+        //     The ParseVector result that contains CR, IR and AR.
+        modifiedMetrics, requirementMetrics, temporalMultiplier
+    ) {
+        var  isScopeChanged = modifiedMetrics.S === "C";
+        var  privilegesRequiredWeights = isScopeChanged ? privilegesRequiredChangedWeights : privilegesRequiredUnchangedWeights;
+        var  modifiedImpactSubScore = Math.min(1
+            - (1 - securityRequirementWeights[requirementMetrics.CR] * impactWeights[modifiedMetrics.C])
+            * (1 - securityRequirementWeights[requirementMetrics.IR] * impactWeights[modifiedMetrics.I])
+            * (1 - securityRequirementWeights[requirementMetrics.AR] * impactWeights[modifiedMetrics.A]), 0.915);
+        var  modifiedExploitability = 8.22 * attackVectorWeights[modifiedMetrics.AV] * attackComplexityWeights[modifiedMetrics.AC]
+            * privilegesRequiredWeights[modifiedMetrics.PR] * userInteractionWeights[modifiedMetrics.UI];
+        var  modifiedImpact;
+        if (isScopeChanged) {
+            modifiedImpact = 7.52 * (modifiedImpactSubScore - 0.029) - 3.25 * Math.pow(modifiedImpactSubScore * 0.9731 - 0.02, 13);
+        } else {
+            modifiedImpact = 6.42 * modifiedImpactSubScore;
+        }
+        if (modifiedImpact <= 0) {
+            return  0;
+        }
+        var  cappedScore;
+        if (isScopeChanged) {
+            cappedScore = RoundUpToOneDecimal(Math.min(1.08 * (modifiedImpact + modifiedExploitability), 10));
+        } else {
+            cappedScore = RoundUpToOneDecimal(Math.min(modifiedImpact + modifiedExploitability, 10));
+        }
+
+        return  RoundUpToOneDecimal(cappedScore * temporalMultiplier);
+    }
+
+    function  RoundUpToOneDecimal(value) {
+        // CVSS v3.1 仕様書 付録A の Roundup 関数(浮動小数の誤差を避けるため整数化してから判定する)
+        // Roundup function in Appendix A of the CVSS v3.1 specification.
+        var  scaledInt = Math.round(value * 100000);
+        if (scaledInt % 10000 === 0) {
+            return  scaledInt / 100000;
+        } else {
+            return  (Math.floor(scaledInt / 10000) + 1) / 10;
+        }
+    }
+
+    function  MakeModifiedMetric(
+        // 基本評価基準の項目の定義から、環境評価基準の上書き項目(M〜)の定義を作る
+        baseMetric,
+        extraValues  // X の行の次に足す値の定義の配列(v4.0 の MSI・MSA の S など)
+    ) {
+        return  {
+            name: "M" + baseMetric.name,
+            title: "Modified " + baseMetric.title,
+            values: [ [ "X", "RiskNone", "Not Defined(基本評価基準の " + baseMetric.name + " を使う)" ] ].concat(extraValues, baseMetric.values),
+        };
+    }
+
+    function  MakeRequirementMetric(
+        name,
+        title,
+        valueTexts  // { "X": 説明, "H": 説明, "M": 説明, "L": 説明 }
+    ) {
+        return  { name: name, title: title, values: [
+            [ "X", "RiskNone", valueTexts.X ],
+            [ "H", "RiskHigh", valueTexts.H ],
+            [ "M", "RiskMid", valueTexts.M ],
+            [ "L", "RiskLow", valueTexts.L ] ] };
+    }
+
+    function  BuildAllowedValues(sections) {
+        // 区分の定義から、項目ごとに指定できる値(大文字)の一覧を作る。ParseVector の結果の検証に使う
+        // Builds the allowed (upper-cased) values per metric from the section definitions, for validating the ParseVector result.
+        var  allowedValues = { };
+
+        sections.forEach(function(section) {
+            section.metrics.forEach(function(metric) {
+                allowedValues[metric.name] = metric.values.map(function(valueDefinition) {
+                    return  valueDefinition[0].toUpperCase();
+                });
+            });
+        });
+        return  allowedValues;
+    }
+
+    // ---- CVSS v3.1 ----
+
+    // 係数は CVSS v3.1 仕様書 7.4章の表の値
+    // Weights from the table in section 7.4 of the CVSS v3.1 specification.
+    const  attackVectorWeights = { "N": 0.85, "A": 0.62, "L": 0.55, "P": 0.2 };
+    const  attackComplexityWeights = { "L": 0.77, "H": 0.44 };
+    const  privilegesRequiredUnchangedWeights = { "N": 0.85, "L": 0.62, "H": 0.27 };
+    const  privilegesRequiredChangedWeights = { "N": 0.85, "L": 0.68, "H": 0.5 };
+    const  userInteractionWeights = { "N": 0.85, "R": 0.62 };
+    const  impactWeights = { "H": 0.56, "L": 0.22, "N": 0 };
+    const  exploitCodeMaturityWeights = { "X": 1, "H": 1, "F": 0.97, "P": 0.94, "U": 0.91 };
+    const  remediationLevelWeights = { "X": 1, "U": 1, "W": 0.97, "T": 0.96, "O": 0.95 };
+    const  reportConfidenceWeights = { "X": 1, "C": 1, "R": 0.96, "U": 0.92 };
+    const  securityRequirementWeights = { "X": 1, "L": 0.5, "M": 1, "H": 1.5 };
+
+    const  baseMetricNames31 = [ "AV", "AC", "PR", "UI", "S", "C", "I", "A" ];
+    const  optionalMetricNames31 = [ "E", "RL", "RC", "CR", "IR", "AR", "MAV", "MAC", "MPR", "MUI", "MS", "MC", "MI", "MA" ];
+
+    // 各値は [ 値, 背景色のクラス, 説明 ]。上の値ほどスコアが高くなる
+    // Each value is [ value, background class, description ]; upper values give higher scores.
+    const  sharedMetrics = {
+        "AV": { name: "AV", title: "Attack Vector(攻撃元の位置)", values: [
+            [ "N", "RiskHigh", "Network(ネットワーク越し)" ],
+            [ "A", "RiskMidHigh", "Adjacent(隣接ネットワーク)" ],
+            [ "L", "RiskMid", "Local(ローカル)" ],
+            [ "P", "RiskLow", "Physical(物理アクセス)" ] ] },
+        "AC": { name: "AC", title: "Attack Complexity(攻撃の難易度)", values: [
+            [ "L", "RiskHigh", "Low(特別な条件は不要)" ],
+            [ "H", "RiskLow", "High(特別な条件が必要)" ] ] },
+        "PR": { name: "PR", title: "Privileges Required(事前に必要な権限)", values: [
+            [ "N", "RiskHigh", "None(権限不要)" ],
+            [ "L", "RiskMid", "Low(限定的な権限)" ],
+            [ "H", "RiskLow", "High(高い権限)" ] ] },
+    };
+
+    const  baseMetrics31 = {
+        "AV": sharedMetrics.AV,
+        "AC": sharedMetrics.AC,
+        "PR": sharedMetrics.PR,
+        "UI": { name: "UI", title: "User Interaction(被害者の操作要否)", values: [
+            [ "N", "RiskHigh", "None(操作不要)" ],
+            [ "R", "RiskLow", "Required(操作が必要)" ] ] },
+        "S": { name: "S", title: "Scope(影響範囲が権限の境界を越えるか)", values: [
+            [ "C", "RiskHigh", "Changed(境界を越える)" ],
+            [ "U", "RiskLow", "Unchanged(境界内で完結)" ] ] },
+        "C": { name: "C", title: "Confidentiality(機密性への影響)", values: [
+            [ "H", "RiskHigh", "High(重大)" ],
+            [ "L", "RiskMid", "Low(限定的)" ],
+            [ "N", "RiskLow", "None(影響なし)" ] ] },
+        "I": { name: "I", title: "Integrity(完全性への影響)", values: [
+            [ "H", "RiskHigh", "High(重大)" ],
+            [ "L", "RiskMid", "Low(限定的)" ],
+            [ "N", "RiskLow", "None(影響なし)" ] ] },
+        "A": { name: "A", title: "Availability(可用性への影響)", values: [
+            [ "H", "RiskHigh", "High(重大)" ],
+            [ "L", "RiskMid", "Low(限定的)" ],
+            [ "N", "RiskLow", "None(影響なし)" ] ] },
+    };
+
+    const  requirementTexts31 = {
+        "X": "Not Defined(Medium と同じ、×1.0)",
+        "H": "High(この環境で特に重要、×1.5)",
+        "M": "Medium(×1.0)",
+        "L": "Low(重要度が低い、×0.5)",
+    };
+
+    const  metricSections31 = [
+        { title: "基本評価基準: 攻撃の起こしやすさ(Exploitability)", titleClass: "",
+            text: "脆弱性そのものの性質のうち、攻撃がどれだけ起こしやすいかを表す。上にある値ほど攻撃が起こしやすく、背景が赤に近いほど危険度が高い。",
+            metrics: [ baseMetrics31.AV, baseMetrics31.AC, baseMetrics31.PR, baseMetrics31.UI, baseMetrics31.S ] },
+        { title: "基本評価基準: 影響(Impact)", titleClass: "",
+            text: "攻撃が成功した場合の被害の大きさを表す。背景が赤に近いほど影響が大きい。",
+            metrics: [ baseMetrics31.C, baseMetrics31.I, baseMetrics31.A ] },
+        { title: "現状評価基準(Temporal)", titleClass: "Temporal",
+            text: "攻撃コードの出回り具合や修正の有無など、時間とともに変わる状況を表す。各値は係数としてスコアに掛けられ、スコアを下げる方向にだけ働く。X(未定義)は 1.0 倍で、スコアを変えない。",
+            metrics: [
+                { name: "E", title: "Exploit Code Maturity(攻撃コードの成熟度)", values: [
+                    [ "X", "RiskNone", "Not Defined(High と同じ、×1.0)" ],
+                    [ "H", "RiskHigh", "High(攻撃コードが広く出回っている、×1.0)" ],
+                    [ "F", "RiskMidHigh", "Functional(動作する攻撃コードがある、×0.97)" ],
+                    [ "P", "RiskMid", "Proof-of-Concept(実証コードがある、×0.94)" ],
+                    [ "U", "RiskLow", "Unproven(攻撃コードは確認されていない、×0.91)" ] ] },
+                { name: "RL", title: "Remediation Level(対策の状況)", values: [
+                    [ "X", "RiskNone", "Not Defined(Unavailable と同じ、×1.0)" ],
+                    [ "U", "RiskHigh", "Unavailable(対策なし、×1.0)" ],
+                    [ "W", "RiskMidHigh", "Workaround(回避策がある、×0.97)" ],
+                    [ "T", "RiskMid", "Temporary Fix(暫定の修正がある、×0.96)" ],
+                    [ "O", "RiskLow", "Official Fix(正式な修正がある、×0.95)" ] ] },
+                { name: "RC", title: "Report Confidence(情報の信頼性)", values: [
+                    [ "X", "RiskNone", "Not Defined(Confirmed と同じ、×1.0)" ],
+                    [ "C", "RiskHigh", "Confirmed(確認済み、×1.0)" ],
+                    [ "R", "RiskMid", "Reasonable(合理的な根拠がある、×0.96)" ],
+                    [ "U", "RiskLow", "Unknown(未確認、×0.92)" ] ] } ] },
+        { title: "環境評価基準: セキュリティ要求度(Security Requirements)", titleClass: "Environmental",
+            text: "この環境で機密性・完全性・可用性がそれぞれどれだけ重要かを表す。値は係数として、対応する影響の項目(MC・MI・MA)に掛けられる。",
+            metrics: [
+                MakeRequirementMetric("CR", "Confidentiality Requirement(機密性の要求度)", requirementTexts31),
+                MakeRequirementMetric("IR", "Integrity Requirement(完全性の要求度)", requirementTexts31),
+                MakeRequirementMetric("AR", "Availability Requirement(可用性の要求度)", requirementTexts31) ] },
+        { title: "環境評価基準: 基本評価基準の上書き(Modified Base Metrics)", titleClass: "Environmental",
+            text: "基本評価基準の各項目を、この環境での値に置き換える。たとえば、ネットワークから届かない場所に置いているなら MAV:L にする。X(未定義)の項目とベクター文字列にない項目は、基本評価基準の値がそのまま使われる。",
+            metrics: baseMetricNames31.map(function(name) {
+                return  MakeModifiedMetric(baseMetrics31[name], [ ]);
+            }) },
+    ];
+
+    const  allowedValues31 = BuildAllowedValues(metricSections31);
+
+    // ---- CVSS v4.0 ----
+
+    const  baseMetricNames40 = [ "AV", "AC", "AT", "PR", "UI", "VC", "VI", "VA", "SC", "SI", "SA" ];
+    const  threatMetricNames40 = [ "E" ];
+    const  environmentalMetricNames40 = [ "CR", "IR", "AR", "MAV", "MAC", "MAT", "MPR", "MUI", "MVC", "MVI", "MVA", "MSC", "MSI", "MSA" ];
+    const  supplementalMetricNames40 = [ "S", "AU", "R", "V", "RE", "U" ];
+    const  optionalMetricNames40 = threatMetricNames40.concat(environmentalMetricNames40, supplementalMetricNames40);
+    const  scoringMetricNames40 = baseMetricNames40.concat(threatMetricNames40, environmentalMetricNames40);
+
+    function  MakeImpactMetric40(name, title) {
+        return  { name: name, title: title, values: [
+            [ "H", "RiskHigh", "High(重大)" ],
+            [ "L", "RiskMid", "Low(限定的)" ],
+            [ "N", "RiskLow", "None(影響なし)" ] ] };
+    }
+
+    const  baseMetrics40 = {
+        "AV": sharedMetrics.AV,
+        "AC": sharedMetrics.AC,
+        "AT": { name: "AT", title: "Attack Requirements(攻撃の前提条件)", values: [
+            [ "N", "RiskHigh", "None(前提条件なし)" ],
+            [ "P", "RiskLow", "Present(特定の構成や競合状態などが必要)" ] ] },
+        "PR": sharedMetrics.PR,
+        "UI": { name: "UI", title: "User Interaction(被害者の操作要否)", values: [
+            [ "N", "RiskHigh", "None(操作不要)" ],
+            [ "P", "RiskMid", "Passive(普段の操作の範囲で成立)" ],
+            [ "A", "RiskLow", "Active(被害者が意図的な操作をする必要)" ] ] },
+        "VC": MakeImpactMetric40("VC", "Vulnerable System Confidentiality(脆弱なシステムの機密性)"),
+        "VI": MakeImpactMetric40("VI", "Vulnerable System Integrity(脆弱なシステムの完全性)"),
+        "VA": MakeImpactMetric40("VA", "Vulnerable System Availability(脆弱なシステムの可用性)"),
+        "SC": MakeImpactMetric40("SC", "Subsequent System Confidentiality(後続システムの機密性)"),
+        "SI": MakeImpactMetric40("SI", "Subsequent System Integrity(後続システムの完全性)"),
+        "SA": MakeImpactMetric40("SA", "Subsequent System Availability(後続システムの可用性)"),
+    };
+
+    const  requirementTexts40 = {
+        "X": "Not Defined(High と同じ扱い)",
+        "H": "High(この環境で特に重要)",
+        "M": "Medium",
+        "L": "Low(重要度が低い)",
+    };
+
+    const  safetyValue40 = [ "S", "RiskHigh", "Safety(人命や安全に影響する)" ];
+
+    const  metricSections40 = [
+        { title: "基本評価基準: 攻撃の起こしやすさ(Exploitability)", titleClass: "",
+            text: "脆弱性そのものの性質のうち、攻撃がどれだけ起こしやすいかを表す。v3.1 と比べ、攻撃に特定の条件が必要かを表す AT が加わり、UI が3段階になった。上にある値ほど攻撃が起こしやすく、背景が赤に近いほど危険度が高い。",
+            metrics: [ baseMetrics40.AV, baseMetrics40.AC, baseMetrics40.AT, baseMetrics40.PR, baseMetrics40.UI ] },
+        { title: "基本評価基準: 脆弱なシステムへの影響(Vulnerable System Impact)", titleClass: "",
+            text: "脆弱性があるシステムそのものの被害の大きさを表す。",
+            metrics: [ baseMetrics40.VC, baseMetrics40.VI, baseMetrics40.VA ] },
+        { title: "基本評価基準: 後続システムへの影響(Subsequent System Impact)", titleClass: "",
+            text: "脆弱なシステムを足がかりに、ほかのシステムへ及ぶ被害の大きさを表す。v3.1 のスコープ(S)の代わりに、影響を2つに分けて評価する。",
+            metrics: [ baseMetrics40.SC, baseMetrics40.SI, baseMetrics40.SA ] },
+        { title: "脅威評価基準(Threat)", titleClass: "Temporal",
+            text: "攻撃が実際に行われているかを表す。X(未定義)は A と同じ、最も深刻な扱いになる。v3.1 の現状評価基準にあった、修正の有無(RL)と情報の信頼性(RC)の項目はなくなった。",
+            metrics: [
+                { name: "E", title: "Exploit Maturity(攻撃の成熟度)", values: [
+                    [ "X", "RiskNone", "Not Defined(Attacked と同じ扱い)" ],
+                    [ "A", "RiskHigh", "Attacked(攻撃が報告されている)" ],
+                    [ "P", "RiskMid", "POC(実証コードが公開されている)" ],
+                    [ "U", "RiskLow", "Unreported(攻撃も実証コードも報告がない)" ] ] } ] },
+        { title: "環境評価基準: セキュリティ要求度(Security Requirements)", titleClass: "Environmental",
+            text: "この環境で機密性・完全性・可用性がそれぞれどれだけ重要かを表す。v3.1 のような係数はなく、影響の項目(MVC・MVI・MVA)と組み合わせてマクロベクターの分類と代表スコアからの差に使われる。X(未定義)は H と同じ扱いになる(v3.1 では M と同じ)。",
+            metrics: [
+                MakeRequirementMetric("CR", "Confidentiality Requirement(機密性の要求度)", requirementTexts40),
+                MakeRequirementMetric("IR", "Integrity Requirement(完全性の要求度)", requirementTexts40),
+                MakeRequirementMetric("AR", "Availability Requirement(可用性の要求度)", requirementTexts40) ] },
+        { title: "環境評価基準: 基本評価基準の上書き(Modified Base Metrics)", titleClass: "Environmental",
+            text: "基本評価基準の各項目を、この環境での値に置き換える。X(未定義)の項目とベクター文字列にない項目は、基本評価基準の値がそのまま使われる。MSI と MSA には、人命や安全への影響を表す S(Safety)も指定できる。",
+            metrics: baseMetricNames40.map(function(name) {
+                if (name === "SI"  ||  name === "SA") {
+                    return  MakeModifiedMetric(baseMetrics40[name], [ safetyValue40 ]);
+                } else {
+                    return  MakeModifiedMetric(baseMetrics40[name], [ ]);
+                }
+            }) },
+        { title: "補足評価基準(Supplemental)", titleClass: "Supplemental",
+            text: "スコアには影響しない。対応の優先度を決めるときに参考にする追加の情報。背景の色は目安。",
+            metrics: [
+                { name: "S", title: "Safety(安全への影響)", values: [
+                    [ "X", "RiskNone", "Not Defined" ],
+                    [ "P", "RiskHigh", "Present(安全に影響しうる)" ],
+                    [ "N", "RiskLow", "Negligible(影響は無視できる)" ] ] },
+                { name: "AU", title: "Automatable(攻撃の自動化)", values: [
+                    [ "X", "RiskNone", "Not Defined" ],
+                    [ "Y", "RiskHigh", "Yes(攻撃の全段階を自動化できる)" ],
+                    [ "N", "RiskLow", "No(自動化できない段階がある)" ] ] },
+                { name: "R", title: "Recovery(復旧)", values: [
+                    [ "X", "RiskNone", "Not Defined" ],
+                    [ "I", "RiskHigh", "Irrecoverable(復旧できない)" ],
+                    [ "U", "RiskMid", "User(利用者の操作で復旧する)" ],
+                    [ "A", "RiskLow", "Automatic(自動で復旧する)" ] ] },
+                { name: "V", title: "Value Density(攻撃で得られる資源の集中度)", values: [
+                    [ "X", "RiskNone", "Not Defined" ],
+                    [ "C", "RiskHigh", "Concentrated(資源が集中している)" ],
+                    [ "D", "RiskLow", "Diffuse(資源が分散している)" ] ] },
+                { name: "RE", title: "Vulnerability Response Effort(対応の手間)", values: [
+                    [ "X", "RiskNone", "Not Defined" ],
+                    [ "H", "RiskHigh", "High(対応に大きな手間がかかる)" ],
+                    [ "M", "RiskMid", "Moderate" ],
+                    [ "L", "RiskLow", "Low(対応が容易)" ] ] },
+                { name: "U", title: "Provider Urgency(提供元が示す緊急度)", values: [
+                    [ "X", "RiskNone", "Not Defined" ],
+                    [ "Red", "RiskHigh", "Red(最も高い)" ],
+                    [ "Amber", "RiskMidHigh", "Amber" ],
+                    [ "Green", "RiskMid", "Green" ],
+                    [ "Clear", "RiskLow", "Clear(低い)" ] ] } ] },
+    ];
+
+    const  allowedValues40 = BuildAllowedValues(metricSections40);
+
+    // ---- 版ごとの定義 / Definitions per version ----
+
+    const  versionDefinitions = {
+        "3.1": {
+            sections: metricSections31,
+            metricContainerId: "MetricSections31",
+            scoreContainerId: "ScoreRow31",
+            scoreLabels: [ "基本スコア(Base)", "現状スコア(Temporal)", "環境スコア(Environmental)" ],
+            calculate: CalculateCvss31Scores,
+        },
+        "4.0": {
+            sections: metricSections40,
+            metricContainerId: "MetricSections40",
+            scoreContainerId: "ScoreRow40",
+            scoreLabels: [ "CVSS-B(基本)", "CVSS-BT(基本+脅威)", "CVSS-BE(基本+環境)", "CVSS-BTE(基本+脅威+環境)" ],
+            calculate: CalculateCvss40Scores,
+        },
+    };
+
+    Main();
+</script>
+</body>
+</html>

@@ -65,6 +65,8 @@ BunBackup: #keyword:
     インストール:
         https://forest.watch.impress.co.jp/library/software/bunbackup/ >> ダウンロード >>
             exe ファイルを実行
+        #ref: c:/Program Files/BunBackup/BunBackup.exe
+        #ref: ${NAS}/prog/BunBackupS612.zip
     サンプル, 手順:
         特定の拡張子だけコピーします:
             メニュー: BunBackup >> 対象の行をダブルクリック >> 詳細（左下）
@@ -931,7 +933,14 @@ Confluence: #keyword:
             // と押すとカレンダーが表示されるので日を選ぶと入力できます
         添付:  #keyword: Confluence attachment
             attachment:__FileName__  #// コロンの右に空白を入れないこと
+        1x1 の表で枠を作ります:
+            メニュー: 編集ページ >> テーブルの挿入（上段やや右）>> 1x1 >> 見出し行（をオフ：下段やや右）
+            コード ブロック からコピーする場合:
+                コード ブロック の内容をコピーします >>（indenter などでクリップボード内のテキストの書式を無くします）>> 貼り付け
+            コードのフォントにします:
+                詳細（上段やや左）>> 等幅フォント
         コード ブロック を作ります: #keyword: Confluence code block
+            #// 書式を変えられないので 1x1 の表で枠を作るほうを推奨します
             メニュー: 編集ページ >> +（上）>> その他のマクロ >> 形式設定（左）>>（右半分を少し下へスクロールして）コード ブロック
             構文強調表示: YAML  #// ←サンプル
             タイトル: __Title__
@@ -961,7 +970,11 @@ typrm: #keyword:
     インストールします:  #search: install typrm for GPD3
     画像フォルダー: #keyword: my_images,  typrm images  typrm_images  #ref: ${my_images}
         シークレット: #keyword: typrm secrets file  #ref: ${my_images_secrets}
+    パスの環境変数:  #ref: https://github.com/Takakiriy/typrm/blob/main/README-jp.md#ref-タグ---環境変数を含むファイルのパスを展開して表示します
+        エントリー スクリプト に設定があります  #search: typrm set
     画像にポインターを追加: #keyword: typrm position pointer  #ref: ${my_images}/2022/discord.jpg?name=example&x=39&y=123
     関連ファイル: #keyword: typrm files,  typrm_files  #ref: ${typrm_files}
-        ref: #keyword: ref,  typrm MyPrivate ref  #ref: ${typrm_files}/ref
+        ref: #keyword: ref,  typrm MyPrivate ref  #ref: ${typrm_files}/ref/
+            内部:  #ref: ${typrm_files}/ref/
+            公開:  #ref: ${GitHub}/structured-documents/ref/
     開発プロジェクト: #keyword: typrm project

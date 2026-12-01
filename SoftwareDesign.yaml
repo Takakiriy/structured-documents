@@ -52,7 +52,10 @@
             Application: ビジネスロジック層 = ユースケースの実現をする層
             Domain: ビジネスロジック層 = ルールや制約などのドメイン知識の実現をする層
             Infrastructure: データアクセス層 = データベースとの入出力をする層
+            #↓
+            フォルダー構成（資料）:  #ref: ${typrm_files}/ref/SoftwareDesign/DDD_standard_folder_structure.html
             #ref: https://zenn.dev/ayumukob/articles/ff183004d09ede
+            #ref: https://claude.ai/chat/4b8aa28e-ef32-4209-b6a3-5df52b442e78
         コンテキストマップの 4パターン:  #ref: ${typrm_files}/ref/SoftwareDesign/DDD_context_map_patterns.html
             Shared Kernel:
             Customer/Supplier:
@@ -2082,6 +2085,8 @@
             Dispose は例外をスローしうるため、using だと元の例外情報が失われる。だから本来は finally でDisposeの例外を無視すべき
     GUID, UUID: #keyword:
         書式: 12345678-ab34-12cd-abcd-123456789012   #// 8-4-4-4-12 文字
+        正規表現: |
+            [0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}
         uuidgen:  #// Linux コマンド。UUID を生成します。Git bash では使えません
         ReplaceUUID (bashlib):  #search: ReplaceUUID
     SOLID 原則: #keyword:  #glossary:  #ref: https://ja.wikipedia.org/wiki/SOLID
@@ -2586,6 +2591,7 @@
             良い: ドメイン、アプリ内の役割、型
             悪い: 抽象概念
     関数: #keyword:
+        シグネチャ: #keyword:  #// 引数の並び
         式渡し: |  #ref: https://x.com/Ts_Neko/status/1705382952455258286
             関数の引数に式を書かないのは和訳コメントぐらい余計だよな。
             関数定義（ヘルプ）を見ればわかるのに、どんな値を渡しているのか分からなくなる問題がある。
@@ -3054,13 +3060,14 @@
                 - 固定は期限付きの時間稼ぎとして使い、放置しない。セキュリティ修正が当たっていないなど問題があるため
                     本当に固定が必要な場面（再現性のための検証環境など）以外では最新を使うことをおすすめします。
             ステージング リポジトリ（ミラー）: #keyword: staging repository
+                構成図:  #ref: ${typrm_files}/ref/SoftwareDesign/Locked_repository_usage.html
                 ステージング:  #// staging repository
                     「本番を止める警報」ではなく「ステージングで鳴る警報」にする。
                     新バージョンはまず中間リポジトリには入れず、検証用の経路にだけ流す。
                     検証を通ったバージョンだけを中間リポジトリに「昇格」させ、本番はそこからしか取らない。
                     ステージングが参照する「最新受信用リポジトリ」と、本番が参照する「承認済みリポジトリ」に分けます。
                     reposync で同期するが、デフォルトで外部に合わせて古い RPM を削除しがち。（よくない）
-                プロダクト:  #// product repository
+                プロダクト:  #keyword: product repository  #// public repository ではない
                     本番は承認済みリポジトリを使います
                     staging repository を使ったテストと product repository を使ったテストの両方を実行します
                 versionlock.list, RPM_versions.lock:  #search: versionlock.list
@@ -3072,6 +3079,7 @@
                     適用前に必ず戻せる状態を用意しておく。
                     本番だけでなくステージングでもテストするほうがよい。
                 スクリプト:
+                    概要:  #ref: ${typrm_files}/ref/SoftwareDesign/Locked_repository_usage.html
                     インストーラー（最新・固定）:  #ref: ${GitHub}/MyPrivateCode/bash/RPM_version_lock/install-packages.sh
                         - 固定バージョンの場合、use-locked-repository.sh を先に実行してください。使うリポジトリを設定します
                         - 固定バージョンの install-packages.sh は、使うバージョンを設定して RPM をインストールします
@@ -3190,8 +3198,13 @@
                 Access Control（アクセス制御）特定の要素を非公開
                 Accommodation of Mistakes（誤りの許容）SBOMの消費者は（意図しない）エラーや脱落に寛容であること
     CVE: #keyword:  #ref: https://www.ipa.go.jp/security/vuln/CPE.html  #// 共通プラットフォーム一覧, Common Platform Enumeration
+        脆弱性の内容を見る:
+            #ref: https://euvd.enisa.europa.eu/vulnerability/CVE-____
+                または
+            #ref: https://euvd.enisa.europa.eu/  >> Search by ID（CVE番号や EUVD番号：右上）
         CPE名:
             cpe：/{種別}：{ベンダ名}：{製品名}：{バージョン}：{アップデート}：{エディション}：{言語}
+        CVSS ベクター:  #search: CVSS vector
     ライブラリの更新:  #keyword: library upgrade, library version up
         ElasticSearch:
             Rolling Upgrade:
@@ -3421,6 +3434,23 @@
                         #// 旧版フィールドをアクセスする（アクセスできない）コードは、旧版データソースが無くなるまで保持する
     テスト:
         #search: version up test
+ミドルウェアのバージョンアップ: #keyword: バージョンアップ アップグレード
+    アップグレードをするときの一般的な注意点:
+        #// 新規ホスト追加の場合に、🟢=省略可能, ⚠️=簡略化可能, 🟣=必要
+        本番前: 以下を本番前にも確認する ⚠️
+        バージョンアップ経路: バージョンアップの経路の条件があることを確認して、それに従う 🟢
+        周辺のバージョン番号: 周辺のバージョン番号の互換性を確認する。ベンダーのバージョン番号、実行基盤のバージョン、クライアント、プラグイン、監視・運用ツール側の互換性 🟣
+        設定ファイル: 設定ファイルの変更（名前の変更、デフォルト動作の変更）を列挙し、同じ設定値が継承されていることを確認する。削除(非対応化)があればそれも対応する ⚠️
+        フィーチャーフラグ: フィーチャーフラグに関する要求を満たしていることを確認する 🟢
+            新しいコードは配布されているが、まだ機能自体は有効化しないという中間状態を作るための仕組み
+            クラスタ内の全ノードが新バージョンに上がったことを確認してから、初めてフラグを有効化して新しい形式に切り替える
+            アップグレード前後に全てのフィーチャーフラグを有効化しておくという要求がある場合は、それに従う
+            フィーチャーフラグを有効化する順番に注意する
+        ロールバック: ロールバックの手段を確保して、動作確認する。新規ホストがクラスターの一部なら切り離す ⚠️
+        バージョン番号のチェック: サービスのバージョン番号がターゲットとなる番号になっていることを確認する 🟣
+        稼働状態: サービスが起動していて、（クラスター構成であれば）クラスター全体が healthy 状態であることを確認する 🟣
+        データの互換性: バージョンアップ前のデータが維持されていることを確認する 🟢
+        目的別検証: 可能なら脆弱性やバグや性能不足の再現を行い、それらの解消まで確認する ⚠️
 レガシー コード 対応: #keyword: レガシー コード, 移植,  version up
     並行運用期間を短くします: #keyword: version up 並行運用
         複数バージョンの並行運用（projectA は lib v1, projectB は lib v2）は技術的負債となりやすいため、

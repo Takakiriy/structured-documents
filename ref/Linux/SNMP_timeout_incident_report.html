@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=0.5">
+<title>SNMP タイムアウト連鎖 調査報告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    .reset-body {
+        margin: 0;
+        padding: 0;
+    }
+
+    .page {
+        background: #EEF3F1;
+        font-family: 'BIZ UDGothic', 'Arial', sans-serif;
+        color: #1B2430;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0 0 64px 0;
+    }
+
+    .code-font {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+    }
+
+    .header-band {
+        background: #1B2430;
+        color: #F3F6F5;
+        padding: 40px 6vw 34px 6vw;
+        border-bottom: 6px solid #C6491B;
+    }
+
+    .header-eyebrow {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 13px;
+        letter-spacing: 0.14em;
+        color: #8FB6A6;
+        margin: 0 0 14px 0;
+    }
+
+    .header-title {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.5;
+        margin: 0 0 18px 0;
+        max-width: 880px;
+    }
+
+    .header-meta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+    }
+
+    .header-badge {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 12px;
+        padding: 6px 12px;
+        border: 1px solid #3A5B7A;
+        color: #C7D6E0;
+        border-radius: 3px;
+        background: #24303F;
+    }
+
+    .header-badge-alert {
+        border-color: #C6491B;
+        color: #F3C3AC;
+        background: #3A2418;
+    }
+
+    .section {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 46px 6vw 0 6vw;
+        box-sizing: border-box;
+    }
+
+    .section-label {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .section-number {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 13px;
+        color: #C6491B;
+        border: 1px solid #C6491B;
+        border-radius: 3px;
+        padding: 2px 8px;
+    }
+
+    .section-title {
+        font-size: 21px;
+        font-weight: 700;
+        color: #1B2430;
+        margin: 0;
+    }
+
+    .lead-text {
+        font-size: 15.5px;
+        line-height: 1.9;
+        color: #2C3844;
+        max-width: 840px;
+    }
+
+    .fact-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-top: 26px;
+    }
+
+    .fact-card {
+        flex: 1 1 240px;
+        background: #FFFFFF;
+        border: 1px solid #D8DEE2;
+        border-left: 4px solid #3A5B7A;
+        border-radius: 4px;
+        padding: 18px 20px;
+    }
+
+    .fact-card-alert {
+        border-left-color: #C6491B;
+    }
+
+    .fact-card-ok {
+        border-left-color: #1F7A5C;
+    }
+
+    .fact-label {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 11.5px;
+        letter-spacing: 0.05em;
+        color: #5B6B76;
+        margin: 0 0 10px 0;
+    }
+
+    .fact-value {
+        font-size: 14.5px;
+        line-height: 1.75;
+        color: #1B2430;
+        margin: 0;
+    }
+
+    .diagram-frame {
+        background: #FFFFFF;
+        border: 1px solid #D8DEE2;
+        border-radius: 6px;
+        padding: 22px 4px;
+        margin-top: 28px;
+        overflow-x: auto;
+    }
+
+    .diagram-inner {
+        min-width: 640px;
+    }
+
+    .two-col {
+        display: flex;
+        gap: 22px;
+        margin-top: 28px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+    }
+
+    .two-col-item {
+        flex: 1 1 380px;
+        min-width: 380px;
+        background: #FFFFFF;
+        border: 1px solid #D8DEE2;
+        border-radius: 6px;
+        padding: 20px 22px;
+        box-sizing: border-box;
+    }
+
+    .col-heading {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: #1B2430;
+        margin: 0 0 6px 0;
+    }
+
+    .col-subheading {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 11.5px;
+        color: #5B6B76;
+        margin: 0 0 16px 0;
+    }
+
+    .timeline-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .timeline-row {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        padding: 9px 0;
+        border-bottom: 1px dashed #E1E6E9;
+    }
+
+    .timeline-row:last-child {
+        border-bottom: none;
+    }
+
+    .timeline-time {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 12.5px;
+        color: #5B6B76;
+        white-space: nowrap;
+        width: 74px;
+        flex-shrink: 0;
+    }
+
+    .timeline-state {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 3px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .state-d {
+        background: #3A2418;
+        color: #F3C3AC;
+    }
+
+    .state-r {
+        background: #16332A;
+        color: #9FD9C0;
+    }
+
+    .timeline-note {
+        font-size: 13px;
+        color: #2C3844;
+        line-height: 1.6;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .data-table th {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 11px;
+        text-align: left;
+        color: #5B6B76;
+        border-bottom: 1px solid #D8DEE2;
+        padding: 8px 10px 8px 0;
+        font-weight: 400;
+    }
+
+    .data-table td {
+        padding: 9px 10px 9px 0;
+        border-bottom: 1px dashed #E1E6E9;
+        color: #1B2430;
+    }
+
+    .data-table td.code-font {
+        font-size: 12.5px;
+    }
+
+    .row-flag {
+        color: #C6491B;
+        font-weight: 700;
+    }
+
+    .code-panel {
+        margin-top: 28px;
+        overflow-x: auto;
+    }
+
+    .code-panel pre {
+        background: #1B2430;
+        color: #DCE7E1;
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 13px;
+        line-height: 1.85;
+        padding: 20px 24px;
+        border-radius: 6px;
+        margin: 0;
+        white-space: pre;
+    }
+
+    .code-panel-title {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 12px;
+        color: #5B6B76;
+        margin: 0 0 8px 0;
+    }
+
+    .caution-box {
+        margin-top: 18px;
+        background: #FDF3EC;
+        border: 1px solid #E9C4A9;
+        border-radius: 5px;
+        padding: 14px 18px;
+        font-size: 13.5px;
+        line-height: 1.8;
+        color: #6B3A1F;
+    }
+
+    .step-list {
+        margin-top: 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .step-row {
+        display: flex;
+        gap: 18px;
+        background: #FFFFFF;
+        border: 1px solid #D8DEE2;
+        border-radius: 6px;
+        padding: 16px 20px;
+        align-items: flex-start;
+    }
+
+    .step-index {
+        font-family: 'Iosevka', 'SFMono-Regular', Consolas, 'Arial', monospace;
+        font-size: 15px;
+        color: #3A5B7A;
+        border: 1px solid #3A5B7A;
+        border-radius: 50%;
+        width: 26px;
+        height: 26px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .step-body-title {
+        font-size: 14.5px;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+        color: #1B2430;
+    }
+
+    .step-body-text {
+        font-size: 13.5px;
+        line-height: 1.8;
+        color: #2C3844;
+        margin: 0 0 10px 0;
+    }
+
+    .footer-note {
+        max-width: 1180px;
+        margin: 56px auto 0 auto;
+        padding: 20px 6vw 0 6vw;
+        font-size: 12px;
+        color: #5B6B76;
+        border-top: 1px solid #D8DEE2;
+        box-sizing: border-box;
+    }
+</style>
+</head>
+<body class="reset-body">
+<div class="page">
+
+    <div class="header-band">
+        <p class="header-eyebrow">INCIDENT REVIEW / snmpd タイムアウト連鎖の原因調査</p>
+        <p class="header-title">なぜ SNMP のタイムアウトは一度きりで終わらず、十分間鳴り続けたのか</p>
+        <div class="header-meta-row">
+            <span class="header-badge">対象: 本番 snmpd ホスト</span>
+            <span class="header-badge">監視判定: 十分間 未回復で異常</span>
+            <span class="header-badge header-badge-alert">根本原因: logarchive の I/O 飽和</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-label">
+            <span class="section-number">1</span>
+            <h2 class="section-title">概要</h2>
+        </div>
+        <p class="lead-text">
+            本番環境で SNMP 要求の応答なしが十分間続き、監視システムが異常と判定した。
+            個々の要求のタイムアウト自体は、exec で呼び出す find が長時間ディスク I/O 待ちになることによる想定内の挙動だったが、
+            それが十分間繰り返される点が未解明だった。ps・vmstat・iotop による段階的な切り分けの結果、
+            find のブロックは症状であり、同じディスク領域に大量の読み書きを行う logarchive が発生源であると特定した。
+        </p>
+        <div class="fact-grid">
+            <div class="fact-card fact-card-alert">
+                <p class="fact-label">直接の引き金</p>
+                <p class="fact-value">exec が呼ぶ find が D 状態で最大 120 秒ブロックし、対応する OID の SNMP 要求がタイムアウトする</p>
+            </div>
+            <div class="fact-card fact-card-alert">
+                <p class="fact-label">連鎖の仕組み</p>
+                <p class="fact-value">snmpd はシングルスレッドで exec の完了を同期的に待つため、find がブロックしている間は他の OID への要求もすべて待たされる</p>
+            </div>
+            <div class="fact-card fact-card-ok">
+                <p class="fact-label">特定できた発生源</p>
+                <p class="fact-value">systemd unit logarchive が find と同じパス配下で読み書き合計 700 メガバイト超を占有し、ページキャッシュとディスク帯域を圧迫していた</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-label">
+            <span class="section-number">2</span>
+            <h2 class="section-title">障害が十分間続く連鎖の流れ</h2>
+        </div>
+        <p class="lead-text">
+            find 単体のタイムアウトなら一過性で終わるはずだが、logarchive による I/O 飽和が続く限り、
+            find が休止している間も別の要求がブロックされ得るため、連鎖が繰り返される。
+        </p>
+        <div class="diagram-frame">
+            <div class="diagram-inner">
+<svg viewBox="0 0 1080 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="障害連鎖のフロー図" style="width:100%; height:auto; display:block;">
+    <defs>
+        <marker id="arrowSteel" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#3A5B7A"></path>
+        </marker>
+        <marker id="arrowAlert" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#C6491B"></path>
+        </marker>
+    </defs>
+
+    <text x="20" y="26" font-family="Iosevka, Consolas, monospace" font-size="12" fill="#5B6B76">発生源</text>
+    <rect x="16" y="36" width="168" height="76" rx="5" fill="#FDF3EC" stroke="#C6491B" stroke-width="1.4"></rect>
+    <text x="100" y="66" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="14" font-weight="700" fill="#6B3A1F">logarchive</text>
+    <text x="100" y="86" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#6B3A1F">sdb1 へ大量の読み書き</text>
+
+    <line x1="184" y1="74" x2="230" y2="74" stroke="#C6491B" stroke-width="1.6" marker-end="url(#arrowAlert)"></line>
+
+    <rect x="232" y="36" width="168" height="76" rx="5" fill="#FFFFFF" stroke="#D8DEE2" stroke-width="1.4"></rect>
+    <text x="316" y="60" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="13" font-weight="700" fill="#1B2430">ページキャッシュ圧迫</text>
+    <text x="316" y="78" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#2C3844">kswapd0 が回収に追われる</text>
+    <text x="316" y="96" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#2C3844">同一パスのメタデータも流出</text>
+
+    <line x1="400" y1="74" x2="446" y2="74" stroke="#3A5B7A" stroke-width="1.6" marker-end="url(#arrowSteel)"></line>
+
+    <rect x="448" y="36" width="168" height="76" rx="5" fill="#FDF3EC" stroke="#C6491B" stroke-width="1.4"></rect>
+    <text x="532" y="60" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="13" font-weight="700" fill="#6B3A1F">find が D 状態</text>
+    <text x="532" y="78" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#6B3A1F">exec 経由、最大 120 秒</text>
+    <text x="532" y="96" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#6B3A1F">ディスク I/O 待ちで停止</text>
+
+    <line x1="616" y1="74" x2="662" y2="74" stroke="#C6491B" stroke-width="1.6" marker-end="url(#arrowAlert)"></line>
+
+    <rect x="664" y="36" width="176" height="76" rx="5" fill="#FDF3EC" stroke="#C6491B" stroke-width="1.4"></rect>
+    <text x="752" y="60" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="13" font-weight="700" fill="#6B3A1F">snmpd 全体が停止</text>
+    <text x="752" y="78" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#6B3A1F">シングルスレッドで同期待ち</text>
+    <text x="752" y="96" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#6B3A1F">他の OID の要求も滞留</text>
+
+    <line x1="840" y1="74" x2="886" y2="74" stroke="#C6491B" stroke-width="1.6" marker-end="url(#arrowAlert)"></line>
+
+    <rect x="888" y="36" width="176" height="76" rx="5" fill="#3A2418" stroke="#C6491B" stroke-width="1.4"></rect>
+    <text x="976" y="60" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="13" font-weight="700" fill="#F3C3AC">監視システム異常判定</text>
+    <text x="976" y="78" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#F3C3AC">十分間 回復が見られない</text>
+
+    <line x1="976" y1="112" x2="976" y2="150" stroke="#5B6B76" stroke-width="1.4" stroke-dasharray="3,4"></line>
+    <line x1="100" y1="150" x2="976" y2="150" stroke="#5B6B76" stroke-width="1.4" stroke-dasharray="3,4"></line>
+    <line x1="100" y1="112" x2="100" y2="150" stroke="#5B6B76" stroke-width="1.4" stroke-dasharray="3,4"></line>
+    <line x1="100" y1="150" x2="100" y2="186" stroke="#5B6B76" stroke-width="1.4" marker-end="url(#arrowSteel)"></line>
+
+    <text x="538" y="140" text-anchor="middle" font-family="Iosevka, Consolas, monospace" font-size="11" fill="#5B6B76">find が休止しても logarchive の I/O 飽和が続く限り繰り返す</text>
+
+    <rect x="16" y="196" width="336" height="80" rx="5" fill="#FFFFFF" stroke="#D8DEE2" stroke-width="1.4"></rect>
+    <text x="184" y="222" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="13" font-weight="700" fill="#1B2430">find 休止中も別要因で継続</text>
+    <text x="184" y="242" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#2C3844">logarchive 自身が D 状態、または</text>
+    <text x="184" y="258" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#2C3844">別 OID の exec が新規に D 状態</text>
+
+    <line x1="352" y1="236" x2="398" y2="236" stroke="#3A5B7A" stroke-width="1.6" marker-end="url(#arrowSteel)"></line>
+
+    <rect x="400" y="196" width="336" height="80" rx="5" fill="#FFFFFF" stroke="#D8DEE2" stroke-width="1.4"></rect>
+    <text x="568" y="222" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="13" font-weight="700" fill="#1B2430">キャッシュ切れで再実行</text>
+    <text x="568" y="242" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#2C3844">extend のキャッシュが切れると</text>
+    <text x="568" y="258" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#2C3844">次のポーリングで同じ exec が再実行</text>
+
+    <line x1="736" y1="236" x2="782" y2="236" stroke="#3A5B7A" stroke-width="1.6" marker-end="url(#arrowSteel)"></line>
+
+    <rect x="784" y="196" width="280" height="80" rx="5" fill="#16332A" stroke="#1F7A5C" stroke-width="1.4"></rect>
+    <text x="924" y="222" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="13" font-weight="700" fill="#9FD9C0">サイクルの繰り返し</text>
+    <text x="924" y="242" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#9FD9C0">120 秒前後の周期で</text>
+    <text x="924" y="258" text-anchor="middle" font-family="BIZ UDGothic, Arial, sans-serif" font-size="11.5" fill="#9FD9C0">十分間 断続的にタイムアウト</text>
+</svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-label">
+            <span class="section-number">3</span>
+            <h2 class="section-title">証拠: プロセス状態と I/O 実測</h2>
+        </div>
+        <p class="lead-text">
+            ps の1秒間隔記録で find と logarchive の状態遷移を追い、iotop で実際の読み書き量を確認した。
+            find の休止中に logarchive が D 状態になっている点、および logarchive の I/O 量が他の全プロセスを圧倒している点が、連鎖の実体を裏づけている。
+        </p>
+        <p class="lead-text">
+            D 状態(ps の STAT 列に表示される D、uninterruptible sleep)は、プロセスがディスク I/O の完了をカーネル内で待っている状態を指す。
+            シグナルによる割り込みを受け付けないため、kill でも止められず、I/O が完了するまでプロセスはそのまま待ち続ける。
+            find がこの状態のとき、exec の完了を同期的に待つ snmpd 側から見ると「応答が返ってこない」ことと同義になる。
+        </p>
+        <div class="two-col">
+            <div class="two-col-item">
+                <p class="col-heading">プロセス状態の遷移</p>
+                <p class="col-subheading">ps -o pid,stat,wchan,comm -C snmpd,find,logarchive</p>
+                <ul class="timeline-list">
+                    <li class="timeline-row">
+                        <span class="timeline-time">13:00:56</span>
+                        <span class="timeline-state state-d">find D</span>
+                        <span class="timeline-note">exec 経由の find が起動、ブロック開始</span>
+                    </li>
+                    <li class="timeline-row">
+                        <span class="timeline-time">13:02:56</span>
+                        <span class="timeline-state state-d">find D</span>
+                        <span class="timeline-note">同一 find が2分後も D 状態を継続</span>
+                    </li>
+                    <li class="timeline-row">
+                        <span class="timeline-time">13:02:57</span>
+                        <span class="timeline-state state-r">find 消滅</span>
+                        <span class="timeline-note">find プロセスが終了、一見して休止に見える</span>
+                    </li>
+                    <li class="timeline-row">
+                        <span class="timeline-time">13:02:58</span>
+                        <span class="timeline-state state-d">logarchive D</span>
+                        <span class="timeline-note">find の休止中に logarchive 自身が D 状態、競合が継続している証拠</span>
+                    </li>
+                    <li class="timeline-row">
+                        <span class="timeline-time">13:04:07</span>
+                        <span class="timeline-state state-d">find D 再来</span>
+                        <span class="timeline-note">別 PID で find が再起動、周期的な連鎖を裏づける</span>
+                    </li>
+                </ul>
+            </div>
+            <div class="two-col-item">
+                <p class="col-heading">I/O 実測(合計とレートを併記)</p>
+                <p class="col-subheading">合計は過去の iotop -oPa による実測値、レートは iotop -b -t -oP による実測のうち負荷が高い代表例(19:00:26)</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>コマンド</th>
+                            <th>合計 読み込み</th>
+                            <th>合計 書き込み</th>
+                            <th>レート 読み込み</th>
+                            <th>レート 書き込み</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="code-font row-flag">logarchive (254358)</td>
+                            <td class="code-font row-flag">374.27 M</td>
+                            <td class="code-font row-flag">373.93 M</td>
+                            <td class="code-font row-flag">60.43 M/s</td>
+                            <td class="code-font row-flag">60.43 M/s</td>
+                        </tr>
+                        <tr>
+                            <td class="code-font">java (183687)</td>
+                            <td class="code-font">52.00 K</td>
+                            <td class="code-font">43.91 M</td>
+                            <td class="code-font">-</td>
+                            <td class="code-font">-</td>
+                        </tr>
+                        <tr>
+                            <td class="code-font">logarchive (255817)</td>
+                            <td class="code-font">340.00 K</td>
+                            <td class="code-font">2.21 M</td>
+                            <td class="code-font">808.65 K/s</td>
+                            <td class="code-font">312.49 K/s</td>
+                        </tr>
+                        <tr>
+                            <td class="code-font">external-archiver</td>
+                            <td class="code-font">52.00 K</td>
+                            <td class="code-font">596.00 K</td>
+                            <td class="code-font">-</td>
+                            <td class="code-font">-</td>
+                        </tr>
+                        <tr>
+                            <td class="code-font">jbd2/sdb1-8</td>
+                            <td class="code-font">0.00 B</td>
+                            <td class="code-font">2.14 M</td>
+                            <td class="code-font">-</td>
+                            <td class="code-font">-</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="fact-value" style="margin-top:16px;">
+                    logarchive (PID 254358) 単独で読み書き合計が他の全プロセスの合算を大きく上回り、find が読むパスとも同一であることを確認済み。
+                    レート列は 19:00:26 時点の実測値で、この時間帯だけで毎秒60メガバイト級の読み書きが継続していた。
+                </p>
+            </div>
+        </div>
+
+        <p class="col-heading" style="margin-top:30px;">現在の使用帯域を記録する</p>
+        <p class="lead-text">
+            vmstat と iotop のどちらも、上書きせずインターバルごとに行を追加していくバッチ表示にすれば、瞬間的な大きい値も見落とさず、
+            継続的に高いのか一時的なバーストかも時系列で判別できる。累積表示(-a)や画面を上書きするリアルタイム表示は使わない。
+        </p>
+        <div class="two-col">
+            <div class="two-col-item">
+                <p class="col-heading">host 全体のレート(vmstat バッチ表示)</p>
+                <p class="col-subheading">どのプロセスが優勢かの傍証、および負荷が続く時間帯の特定に使う</p>
+<pre>vmstat  1  |  awk  '{ print strftime( "%H:%M:%S" ), $0; fflush() }'</pre>
+                <p class="col-subheading" style="margin-top:14px;">出力例(1行のみ抜粋、19:00:26)</p>
+<pre>19:00:26  0  4      0 1143456 424568 8460268    0    0 104136 120412 8840 10684  6  5 74 15  0</pre>
+            </div>
+            <div class="two-col-item">
+                <p class="col-heading">全プロセスのレート(iotop バッチ表示)</p>
+                <p class="col-subheading">帯域制限値の算出、および logarchive が持続的に優勢であることの確認に使う。COMMAND が長いプロセスがあるため、行を160文字程度で切り詰める</p>
+<pre>iotop  -b  -t  -oP  -d 5  |  cut  -c -160</pre>
+                <p class="col-subheading" style="margin-top:14px;">出力例(サマリー2行 + プロセス行2件を抜粋、19:00:26)</p>
+<pre>19:00:26 Total DISK READ :      61.78 M/s | Total DISK WRITE :      69.04 M/s
+19:00:26 Actual DISK READ:      61.88 M/s | Actual DISK WRITE:      20.39 M/s
+    TIME    PID  PRIO  USER     DISK READ  DISK WRITE  SWAPIN      IO    COMMAND
+19:00:26  254358 be/4 user1      60.43 M/s   60.43 M/s              logarchive
+19:00:26  255817 be/4 user1     808.65 K/s  312.49 K/s              logarchive</pre>
+            </div>
+        </div>
+        <div class="caution-box">
+            ピーク時間帯(前回の vmstat で bi が毎秒 50から100メガバイトだった時間帯)に両方を記録し、iotop 側で logarchive が安定して出している値を「現在の使用帯域」として採用する。
+        </div>
+        <div class="caution-box" style="margin-top:14px;">
+            今回のキャプチャー時間帯(18:59:50〜19:09:59)は、本番レポートで確認した CMD 30000ms 台の3時刻(19:00:05・19:01:35・19:03:35)を含んでいる。
+            この間、logarchive(254358)は毎秒10〜60メガバイト規模の読み書きをほぼ継続し、find は PID 1110814・1110893・1110912・1110937 と複数回起動されている。
+            19:00:05 の直後にあたる 19:00:36 に find が新規起動している点も、最初の報告と時系列が一致する。
+        </div>
+
+        <p class="col-heading" style="margin-top:26px;">Total DISK READ と Actual DISK READ、どちらを採用するか</p>
+        <p class="lead-text">
+            上の iotop 出力例(19:00:26)の1行目・2行目(ホスト全体の合計値)には、性質の異なる2種類がある。制限値の算出には Actual を採用する。
+        </p>
+        <div class="fact-grid">
+            <div class="fact-card">
+                <p class="fact-label">Total DISK READ / WRITE</p>
+                <p class="fact-value">各プロセスの read/write システムコールから集計した値。ページキャッシュ経由の読み書きも含むため、ディスクへ実際に到達したバイト数とは限らない</p>
+            </div>
+            <div class="fact-card fact-card-ok">
+                <p class="fact-label">Actual DISK READ / WRITE</p>
+                <p class="fact-value">/proc/diskstats から取得した、ブロックデバイスへ実際に発行された I/O。IOReadBandwidthMax などの帯域制限が制御する対象と同じレイヤーの値</p>
+            </div>
+        </div>
+        <p class="lead-text" style="margin-top:18px;">
+            出力例の1行目・2行目はホスト全体の合計であり、-p でプロセスを絞っても Actual 側はプロセスごとに分かれない。iotop はプロセス単位で Actual 相当の値を出す機能を持たず、
+            出力例のプロセス行の DISK READ/WRITE は常に Total 相当(read/write システムコール由来、ページキャッシュ経由も含む)である点に注意する。
+            logarchive がホストの読み書きのほぼ全量を占めることは上表の合計列で確認済みのため、
+            ピーク時間帯の Actual DISK READ / WRITE をそのまま logarchive の実効レートとして扱ってよい。
+            80パーセントという割合は一例であり、logarchive の処理時間への影響や監視システムの許容時間に応じて調整してよい。
+        </p>
+
+        <p class="col-heading" style="margin-top:30px;">実測のサマリー</p>
+        <p class="lead-text">
+            logarchive(254358)の瞬間レートは、キャプチャー時間帯を通して毎秒10〜60メガバイト台まで大きく振れた。
+            19:00:26 時点で読み込み・書き込みともに 60.43 M/s という最大級の値が出ており、これを現在の使用帯域の代表値とする。
+        </p>
+        <div class="fact-grid">
+            <div class="fact-card">
+                <p class="fact-label">観測レンジ</p>
+                <p class="fact-value">毎秒 10〜60 メガバイト台で変動、常時ピークが出ているわけではない</p>
+            </div>
+            <div class="fact-card fact-card-alert">
+                <p class="fact-label">最大値(19:00:26)</p>
+                <p class="fact-value">読み込み 60.43 M/s、書き込み 60.43 M/s</p>
+            </div>
+            <div class="fact-card fact-card-ok">
+                <p class="fact-label">80パーセント換算</p>
+                <p class="fact-value">60.43 × 0.8 ≈ 48 M/s(初回の設定値の目安)</p>
+            </div>
+        </div>
+
+        <p class="col-heading" style="margin-top:26px;">推奨する段階的な絞り方</p>
+        <p class="lead-text">
+            ピークは常時ではなく、logarchive 自身の処理時間への影響も未知数であるため、初回からきつく絞らず、実測しながら段階的に絞る。
+        </p>
+        <table class="data-table" style="margin-top:12px;">
+            <thead>
+                <tr>
+                    <th>段階</th>
+                    <th>設定値</th>
+                    <th>目的</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="code-font">1回目</td>
+                    <td class="code-font row-flag">48 M/s</td>
+                    <td>実測ピークの80パーセント。影響を最小限にしつつ、制限が機能することを確認する</td>
+                </tr>
+                <tr>
+                    <td class="code-font">2回目</td>
+                    <td class="code-font row-flag">30 M/s</td>
+                    <td>実測ピークの50パーセント。find の D 状態時間・SNMP タイムアウトの改善度を見ながら絞る</td>
+                </tr>
+                <tr>
+                    <td class="code-font">3回目以降</td>
+                    <td class="code-font row-flag">20 M/s 前後まで</td>
+                    <td>logarchive 自身の処理時間が許容範囲に収まる下限を、実測しながら探る</td>
+                </tr>
+            </tbody>
+        </table>
+        <div class="caution-box">
+            各段階の間で、iotop -b -t による find の D 状態時間の再計測と、logarchive 自体の処理完了時刻(ログやジョブの所要時間)の両方を確認しながら進める。
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-label">
+            <span class="section-number">4</span>
+            <h2 class="section-title">ionice ではなく帯域制限を選ぶ理由</h2>
+        </div>
+        <p class="lead-text">
+            ionice によるプロセス優先度の変更は、I/O スケジューラーが bfq または cfq のときにのみ効果を持つ。
+            対象ディスクのスケジューラーを確認したところ mq-deadline が有効になっており、ionice の優先度はほぼ効かない。
+        </p>
+        <div class="code-panel">
+            <p class="code-panel-title">対象ディスクの I/O スケジューラーを確認する</p>
+<pre>cat  /sys/block/sdb/queue/scheduler
+#// [mq-deadline] kyber bfq none  ← 有効なのは mq-deadline、bfq は無効</pre>
+        </div>
+        <div class="fact-grid">
+            <div class="fact-card fact-card-alert">
+                <p class="fact-label">スケジューラー依存という弱点</p>
+                <p class="fact-value">ionice の優先度制御は bfq/cfq のキュー処理に組み込まれた機能で、mq-deadline や none では優先度そのものを参照しない</p>
+            </div>
+            <div class="fact-card fact-card-alert">
+                <p class="fact-label">効いても限定的</p>
+                <p class="fact-value">bfq が有効な場合でも、優先度が影響するのは次に発行される I/O からで、すでに発行済みの読み書きは完了まで止まらない</p>
+            </div>
+            <div class="fact-card fact-card-ok">
+                <p class="fact-label">cgroup v2 の帯域制限を選ぶ理由</p>
+                <p class="fact-value">io.max による帯域制限は blk-throttle が担い、スケジューラーの種類に関係なく確実に上限を強制できる</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-label">
+            <span class="section-number">5</span>
+            <h2 class="section-title">対策: logarchive のディスク帯域を制限する</h2>
+        </div>
+        <p class="lead-text">
+            対象ディスクの I/O スケジューラーは mq-deadline で、ionice の優先度制御は効果が薄い。
+            cgroup v2 の帯域制限はスケジューラーに依存せず確実に効くため、systemd unit である logarchive に直接適用する。
+            制限値には、前段で実測した Actual DISK READ / WRITE の一定割合(ここでは例として80パーセント)を使う。
+        </p>
+        <div class="code-panel">
+            <p class="code-panel-title">logarchive を停止せずに帯域制限を適用する(値は実測した割合、ここでは例として80パーセントに置き換える)</p>
+<pre>systemctl  set-property  logarchive.service  "IOReadBandwidthMax=/dev/sdb1 __ReadLimitM__M"  "IOWriteBandwidthMax=/dev/sdb1 __WriteLimitM__M"</pre>
+        </div>
+        <div class="code-panel" style="margin-top:16px;">
+            <p class="code-panel-title">適用結果を cgroup 上で確認する</p>
+<pre>systemctl  show  logarchive.service  -p IOReadBandwidthMax  -p IOWriteBandwidthMax
+cat  /sys/fs/cgroup/system.slice/logarchive.service/io.max</pre>
+        </div>
+        <div class="caution-box">
+            find の対象パスは logarchive と同一であるため、帯域制限はディスク全体の空きを増やすだけでなく、
+            同じ領域のページキャッシュ流出を抑える効果も見込める。ただし実測の80パーセントという値が logarchive 自身の処理時間をどこまで延ばすかは、適用後の実測で確認する必要がある。
+        </div>
+
+        <p class="col-heading" style="margin-top:26px;">設定を元に戻すには</p>
+        <p class="lead-text">
+            systemctl set-property は /etc/systemd/system.control/ 配下に drop-in ファイルを作成して恒久的に上書きする。
+            プロパティを空文字で再設定すれば、その drop-in の値が解除され、unit ファイル本来の設定(無制限)に戻る。
+        </p>
+        <div class="code-panel">
+            <p class="code-panel-title">帯域制限を解除する(値を空にして再設定)</p>
+<pre>systemctl  set-property  logarchive.service  "IOReadBandwidthMax="  "IOWriteBandwidthMax="</pre>
+        </div>
+        <div class="code-panel" style="margin-top:16px;">
+            <p class="code-panel-title">解除されたことを確認する</p>
+<pre>systemctl  show  logarchive.service  -p IOReadBandwidthMax  -p IOWriteBandwidthMax
+cat  /sys/fs/cgroup/system.slice/logarchive.service/io.max</pre>
+        </div>
+        <div class="caution-box">
+            io.max が "max max" に戻っていれば解除できている。drop-in ファイル自体を残したくない場合は、
+            /etc/systemd/system.control/logarchive.service.d/ 配下の該当ファイルを削除したうえで systemctl daemon-reload を実行する。
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-label">
+            <span class="section-number">6</span>
+            <h2 class="section-title">適用後に確認する手順</h2>
+        </div>
+        <div class="step-list">
+            <div class="step-row">
+                <span class="step-index">1</span>
+                <div>
+                    <p class="step-body-title">帯域制限を適用する</p>
+                    <p class="step-body-text">systemctl set-property で logarchive.service に IOReadBandwidthMax と IOWriteBandwidthMax を設定し、稼働中のまま反映させる。</p>
+                </div>
+            </div>
+            <div class="step-row">
+                <span class="step-index">2</span>
+                <div>
+                    <p class="step-body-title">iotop で負荷の変化を見る</p>
+                    <p class="step-body-text">logarchive の読み書きが設定した上限付近に抑えられているか、他プロセスの帯域が回復しているかを確認する。</p>
+                </div>
+            </div>
+            <div class="step-row">
+                <span class="step-index">3</span>
+                <div>
+                    <p class="step-body-title">find の D 状態時間を再計測する</p>
+                    <p class="step-body-text">ps の1秒間隔記録で、find が D 状態に留まる時間が 120 秒より大幅に短縮しているかを確認する。</p>
+                </div>
+            </div>
+            <div class="step-row">
+                <span class="step-index">4</span>
+                <div>
+                    <p class="step-body-title">監視システム側の連続タイムアウトが解消したか見る</p>
+                    <p class="step-body-text">十分間の異常判定が再発しないか、次回の logarchive 稼働タイミングに合わせて監視ログを確認する。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="footer-note">対象ホスト: 本番 snmpd 環境 / 参照ログ: top, vmstat, ps(1秒間隔), iotop -oPa</p>
+
+</div>
+</body>
+</html>

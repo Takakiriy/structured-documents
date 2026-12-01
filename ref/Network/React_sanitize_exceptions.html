@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>React の自動エスケープが効かない箇所</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&family=Iosevka:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+.Page {
+    margin: 0;
+    padding: 0;
+    background: #F3F4EF;
+    color: #202A2E;
+    font-family: 'BIZ UDGothic', Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+.En {
+    font-family: Arial, sans-serif;
+}
+
+.Code {
+    font-family: 'Iosevka', 'Consolas', monospace;
+}
+
+.Header {
+    background: #202A2E;
+    color: #F3F4EF;
+    padding: 44px 6vw 38px 6vw;
+}
+
+.Header_Eyebrow {
+    font-family: 'Iosevka', monospace;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: #E8A65C;
+    margin: 0 0 14px 0;
+}
+
+.Header_Title {
+    font-size: 30px;
+    font-weight: 700;
+    margin: 0 0 16px 0;
+    line-height: 1.5;
+}
+
+.Header_Lead {
+    max-width: 780px;
+    color: #C9CFC9;
+    font-size: 15.5px;
+    margin: 0;
+}
+
+.Header_Lead  strong {
+    color: #F3F4EF;
+}
+
+.Intro {
+    padding: 34px 6vw 10px 6vw;
+    max-width: 900px;
+}
+
+.Intro_Text {
+    font-size: 15px;
+    color: #3C474B;
+    margin: 0 0 14px 0;
+}
+
+.Legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 6px 6vw 30px 6vw;
+}
+
+.Legend_Item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #FFFFFF;
+    border: 1px solid #DBDFD6;
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    color: #3C474B;
+}
+
+.Legend_Dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.Legend_Dot--danger {
+    background: #C1543A;
+}
+
+.Legend_Dot--safe {
+    background: #2F6E62;
+}
+
+.Baseline {
+    margin: 0 6vw 44px 6vw;
+    background: #FFFFFF;
+    border: 1px solid #AFCFC7;
+    border-left: 4px solid #2F6E62;
+    border-radius: 6px;
+    padding: 24px 26px 26px 26px;
+}
+
+.Baseline_Title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #202A2E;
+    margin: 0 0 10px 0;
+}
+
+.Baseline_Text {
+    font-size: 14.5px;
+    color: #3C474B;
+    margin: 0 0 20px 0;
+    max-width: 760px;
+}
+
+.Sub_Label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #575F53;
+    margin: 22px 0 10px 0;
+    padding-top: 18px;
+    border-top: 1px dashed #DBDFD6;
+}
+
+.List {
+    padding: 0 6vw 60px 6vw;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.Card {
+    background: #FFFFFF;
+    border: 1px solid #DBDFD6;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.Card_Head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 16px;
+    padding: 22px 26px 12px 26px;
+    border-bottom: 1px solid #EAEDE5;
+}
+
+.Card_Name {
+    font-size: 19px;
+    font-weight: 700;
+    color: #202A2E;
+    margin: 0;
+}
+
+.Card_Path {
+    font-family: 'Iosevka', monospace;
+    font-size: 13px;
+    color: #7C6A3E;
+    background: #F6EEDB;
+    padding: 3px 9px;
+    border-radius: 3px;
+}
+
+.Card_Body {
+    padding: 6px 26px 24px 26px;
+}
+
+.Search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    margin: 0 0 20px 0;
+    padding: 10px 14px;
+    background: #F0EFE4;
+    border-radius: 4px;
+    font-size: 13.5px;
+    color: #5A4E2A;
+}
+
+.Search_Label {
+    font-weight: 700;
+    color: #4A4023;
+    flex-shrink: 0;
+}
+
+.Search_Keyword {
+    background: #FFFFFF;
+    border: 1px solid #E4DBB8;
+    border-radius: 3px;
+    padding: 1px 7px;
+}
+
+.Search_Note {
+    width: 100%;
+    color: #6B5F3A;
+    font-size: 12.8px;
+}
+
+.Card_Reason {
+    font-size: 14.5px;
+    color: #3C474B;
+    margin: 12px 0 20px 0;
+    max-width: 760px;
+}
+
+.Card_Reason  .Code {
+    font-size: 13.5px;
+    background: #F0F1EB;
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+.Diff {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.Diff_Col {
+    flex: 1 1 340px;
+    min-width: 0;
+    border-radius: 5px;
+    border: 1px solid #DBDFD6;
+    overflow: hidden;
+}
+
+.Diff_Col--danger {
+    border-color: #E3B8AC;
+}
+
+.Diff_Col--safe {
+    border-color: #AFCFC7;
+}
+
+.Diff_Tag {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.Diff_Tag--danger {
+    background: #FBEAE5;
+    color: #A6432B;
+}
+
+.Diff_Tag--safe {
+    background: #E8F2EF;
+    color: #245C51;
+}
+
+.Diff_Tag--neutral {
+    background: #EDEEE8;
+    color: #4B5349;
+}
+
+.Diff_Tag_Dot--neutral {
+    background: #8C9184;
+}
+
+.Diff_Tag_Dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.Diff_Tag_Dot--danger {
+    background: #C1543A;
+}
+
+.Diff_Tag_Dot--safe {
+    background: #2F6E62;
+}
+
+.Diff_Code_Wrap {
+    overflow-x: auto;
+    background: #1C2226;
+}
+
+.Diff_Code {
+    margin: 0;
+    padding: 16px 18px;
+    font-family: 'Iosevka', 'Consolas', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #E4E7DE;
+    white-space: pre;
+}
+
+.Point {
+    margin: 18px 0 0 0;
+    padding: 14px 16px;
+    background: #F6F7F1;
+    border-left: 3px solid #8C9184;
+    font-size: 13.8px;
+    color: #3C474B;
+}
+
+.Point_Label {
+    font-weight: 700;
+    color: #202A2E;
+}
+
+.TableWrap {
+    overflow-x: auto;
+    margin: 0 6vw 56px 6vw;
+}
+
+.Table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 640px;
+    background: #FFFFFF;
+    font-size: 14px;
+}
+
+.Table  caption {
+    text-align: left;
+    font-weight: 700;
+    font-size: 16px;
+    color: #202A2E;
+    padding-bottom: 12px;
+}
+
+.Table  th {
+    text-align: left;
+    background: #202A2E;
+    color: #F3F4EF;
+    padding: 10px 14px;
+    font-weight: 700;
+}
+
+.Table  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #EAEDE5;
+    color: #3C474B;
+    vertical-align: top;
+}
+
+.Table  td  .Code {
+    font-size: 12.8px;
+    background: #F0F1EB;
+    padding: 1px 5px;
+    border-radius: 3px;
+}
+
+.Foot {
+    padding: 30px 6vw 50px 6vw;
+    border-top: 1px solid #DBDFD6;
+    color: #6B7570;
+    font-size: 13px;
+}
+
+</style>
+</head>
+<body class="Page">
+
+<header class="Header">
+    <p class="Header_Eyebrow En">REACT &mdash; SANITIZE COVERAGE</p>
+    <h1 class="Header_Title">React の自動エスケープが効かない箇所</h1>
+    <p class="Header_Lead"><strong>{ children }</strong> として文字列をそのまま描画する経路だけが、React の自動エスケープの対象です。それ以外の経路は、React を使っていても各自でサニタイズする必要があります。</p>
+</header>
+
+<section class="Intro">
+    <p class="Intro_Text">最初に、children としての描画がどんな攻撃を防いでいるのかを示します。続けて、それ以外の「例外」となる箇所を一覧にしています。各項目には、React 側のコードと、それによって実際に出力される HTML の両方を、サニタイズされていない状態と対処後の状態で並べています。</p>
+    <p class="Point">ここで対象にしているのは、悪意あるユーザーが入力した攻撃文字列がそのまま出力されてしまうことです。式に展開している変数がユーザー入力ではなく、自分のコードが定めた固定値や、信頼できる情報源から来た値であれば、これから挙げる箇所であってもサニタイズは対象外です。</p>
+</section>
+
+<div class="Legend">
+    <div class="Legend_Item"><span class="Legend_Dot Legend_Dot--danger"></span>サニタイズされていない状態</div>
+    <div class="Legend_Item"><span class="Legend_Dot Legend_Dot--safe"></span>対処後の状態</div>
+</div>
+
+<div class="Baseline">
+    <h2 class="Baseline_Title">まず、children としての描画が防ぐもの</h2>
+    <p class="Baseline_Text">ユーザー入力を <span class="Code En">{ children }</span> としてそのまま渡した場合、React はテキストとして描画するため、HTML タグは実行されずただの文字として表示されます。</p>
+    <div class="Diff_Code_Wrap Code" style="background:#F0F1EB; border-radius:5px; padding:14px 18px; margin-bottom:20px; color:#202A2E;"><pre class="Code" style="margin:0; white-space:pre-wrap;">function Comment({ userInput }) {
+    return &lt;div&gt;{userInput}&lt;/div&gt;;
+}</pre></div>
+            <div class="Diff">
+                <div class="Diff_Col">
+                    <div class="Diff_Tag Diff_Tag--neutral"><span class="Diff_Tag_Dot Diff_Tag_Dot--neutral"></span>入力された攻撃文字列</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;img src=x onerror=alert(document.cookie)&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>実際に描画される HTML(無効化されている)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;div&gt;
+    &amp;lt;img src=x onerror=alert(document.cookie)&amp;gt;
+&lt;/div&gt;</pre></div>
+                </div>
+            </div>
+    <p class="Point"><span class="Point_Label">つまり　</span>タグを構成する <span class="Code">&lt;</span> <span class="Code">&gt;</span> が実体参照に置き換わるため、ブラウザはこれをタグではなく文字として扱います。この保護が働くのは children として渡した場合だけで、以降の項目はこの経路の外側にあります。</p>
+</div>
+
+<div class="List">
+
+    <article class="Card">
+        <div class="Card_Head">
+            <h2 class="Card_Name En">dangerouslySetInnerHTML</h2>
+            <span class="Card_Path En">html injection</span>
+        </div>
+        <div class="Card_Body">
+            <p class="Card_Reason">名前の通り、React のエスケープを迂回して文字列を生の HTML として DOM に挿入する API です。渡した文字列に <span class="Code">&lt;script&gt;</span> や <span class="Code">onerror</span> があれば、そのまま実行されます。</p>
+            <div class="Search">
+                <span class="Search_Label">検索キーワード　</span>
+                <span class="Search_Keyword Code">dangerouslySetInnerHTML</span>
+                <span class="Search_Note">この文字列自体が固有なので、そのまま検索すれば見つかります。</span>
+            </div>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function Comment({ html }) {
+    return (
+        &lt;div
+            dangerouslySetInnerHTML={{ __html: html }}
+        /&gt;
+    );
+}</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">import DOMPurify from 'dompurify';
+
+function Comment({ html }) {
+    const cleanHtml = useMemo(
+        () =&gt; DOMPurify.sanitize(html),
+        [html],
+    );
+
+    return (
+        &lt;div
+            dangerouslySetInnerHTML={{ __html: cleanHtml }}
+        /&gt;
+    );
+}</pre></div>
+                </div>
+            </div>
+            <p class="Sub_Label">実際に出力される HTML</p>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態(攻撃成立)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;div&gt;
+    &lt;img src="x" onerror="alert(document.cookie)"&gt;
+&lt;/div&gt;
+&lt;!-- 画像の読み込みに失敗した瞬間、onerror が実行される --&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態(無効化)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;div&gt;
+    &lt;img src="x"&gt;
+&lt;/div&gt;
+&lt;!-- onerror 属性そのものが取り除かれている --&gt;</pre></div>
+                </div>
+            </div>
+            <p class="Point"><span class="Point_Label">注意点　</span>クライアント側の <span class="Code">DOMPurify</span> はブラウザにしか存在しないため、<span class="En">SSR</span> では別途対応が必要です。</p>
+        </div>
+    </article>
+
+    <article class="Card">
+        <div class="Card_Head">
+            <h2 class="Card_Name En">href / src</h2>
+            <span class="Card_Path En">url scheme</span>
+        </div>
+        <div class="Card_Body">
+            <p class="Card_Reason">React は URL 属性の中身までは検証しません。<span class="Code">javascript:</span> のようなスキームでも、そのまま属性値として描画されます。</p>
+            <div class="Search">
+                <span class="Search_Label">検索キーワード　</span>
+                <span class="Search_Keyword Code">href={</span>
+                <span class="Search_Keyword Code">src={</span>
+                <span class="Search_Note"><span class="Code">href="/about"</span> のような固定文字列は対象外です。中身が変数のものだけ確認します。</span>
+            </div>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function ProfileLink({ url, children }) {
+    return (
+        &lt;a href={url}&gt;
+            {children}
+        &lt;/a&gt;
+    );
+}</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">export function  toSafeUrl(
+    // href や src にそのまま渡してよい URL だけを通す
+    rawUrl: string,  // 検証対象の URL 文字列
+): string | undefined  // 危険なスキームなら undefined
+{
+    let parsed: URL;
+    try {
+        parsed = new URL(rawUrl, window.location.origin);
+    } catch {
+        return undefined;
+    }
+
+    if (parsed.protocol !== 'http:' &amp;&amp; parsed.protocol !== 'https:') {
+        return undefined;
+    }
+    return parsed.href;
+}
+
+function ProfileLink({ url, children }) {
+    return (
+        &lt;a href={toSafeUrl(url) ?? '#'}&gt;
+            {children}
+        &lt;/a&gt;
+    );
+}</pre></div>
+                </div>
+            </div>
+            <p class="Sub_Label">実際に出力される HTML</p>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態(攻撃成立)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;a href="javascript:alert(document.cookie)"&gt;
+    プロフィールを見る
+&lt;/a&gt;
+&lt;!-- クリックした瞬間に実行される --&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態(無効化)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;a href="#"&gt;
+    プロフィールを見る
+&lt;/a&gt;
+&lt;!-- 許可されたスキームではないため既定値に置き換わる --&gt;</pre></div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="Card">
+        <div class="Card_Head">
+            <h2 class="Card_Name">style 属性の url() 値</h2>
+            <span class="Card_Path En">css injection</span>
+        </div>
+        <div class="Card_Body">
+            <p class="Card_Reason"><span class="Code">style</span> はオブジェクトで渡すため属性としての注入は防がれますが、値そのものは素通しされます。<span class="Code">url()</span> の中身にも <span class="Code">href</span> と同じスキーム検査が要ります。</p>
+            <div class="Search">
+                <span class="Search_Label">検索キーワード　</span>
+                <span class="Search_Keyword Code">style={{</span>
+                <span class="Search_Note">まずこれで絞り込み、その中に <span class="Code">url(</span> があるものを確認します。<span class="Code">url(</span> 単独で検索すると CSS ファイル側にも多数ヒットします。</span>
+            </div>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function Banner({ imageUrl }) {
+    return (
+        &lt;div
+            style={{ backgroundImage: `url(${imageUrl})` }}
+        /&gt;
+    );
+}</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function Banner({ imageUrl }) {
+    const safeUrl = toSafeUrl(imageUrl);
+        // href と同じ toSafeUrl を再利用する
+
+    if (safeUrl === undefined) {
+        return &lt;div /&gt;;
+    }
+
+    return (
+        &lt;div
+            style={{ backgroundImage: `url(${safeUrl})` }}
+        /&gt;
+    );
+}</pre></div>
+                </div>
+            </div>
+            <p class="Sub_Label">実際に出力される HTML</p>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態(攻撃成立の恐れ)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;div style="background-image:url(javascript:alert(1))"&gt;&lt;/div&gt;
+&lt;!-- 古いブラウザやプレビュー描画で解釈される経路が残る --&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態(無効化)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;div&gt;&lt;/div&gt;
+&lt;!-- 危険なスキームのため style 自体が付与されない --&gt;</pre></div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="Card">
+        <div class="Card_Head">
+            <h2 class="Card_Name En">JSX スプレッド</h2>
+            <span class="Card_Path En">prop injection</span>
+        </div>
+        <div class="Card_Body">
+            <p class="Card_Reason">外部由来のオブジェクトをそのままスプレッドすると、属性名ごと注入されます。<span class="Code">dangerouslySetInnerHTML</span> というキー自体が紛れ込む余地を作ってしまいます。</p>
+            <div class="Search">
+                <span class="Search_Label">検索キーワード　</span>
+                <span class="Search_Keyword Code">{...</span>
+                <span class="Search_Note">これだけでは大量にヒットします。次の3段階で絞り込めます。<br>
+                (1) atoms・molecules・organisms を除いた層(template・page の層や、共有の型定義を参照する箇所)に絞ります。外部データに最初に触れるのは多くの場合ここで、それ以外の層のスプレッドはコンポーネント間で型定義された props の受け渡しであることがほとんどです。<br>
+                (2) 正規表現 <span class="Code">\{\.\.\.[^{}]</span> を使うと、直後が <span class="Code">{</span> になる <span class="Code">{...{ name }}</span> のような、その場で組み立てたオブジェクトリテラルのスプレッド(安全)を除外できます。危険なのは、直後が変数名になる <span class="Code">{...cmsData}</span> のような、既存の変数のスプレッドです。<br>
+                (3) それでも量が多い場合は、ESLint の <span class="Code">react/jsx-props-no-spreading</span> ルールを使うと、テキスト検索より確実に洗い出せます。</span>
+                <div class="Diff_Code_Wrap" style="margin-top:10px; border-radius:4px;"><pre class="Diff_Code Code">rg '\{\.\.\.[^{}]' --glob '!**/atoms/**' --glob '!**/molecules/**' --glob '!**/organisms/**'</pre></div>
+            </div>
+            <div class="Point">
+                <span class="Point_Label">検索で見つからないケースが2つある　</span>ここまでの検索は、危険なキーが<span class="Code">any</span> の境界を経由して紛れ込む場合を対象にしています。しかしそれ以外にも、型チェッカー自身が見落とす<span class="Code">健全性の穴</span>(配列の共変性など)や、キーがコード上のどこにも現れないまま安全性が破れるケースがあり、これらはテキスト検索では見つけられません。健全性・完全性については、別の資料で扱っています。
+            </div>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function Widget({ propsFromApi }) {
+    return (
+        &lt;div {...propsFromApi} /&gt;
+    );
+}</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function Widget({ propsFromApi }) {
+    const { label, tooltip } = propsFromApi;
+        // 使うキーだけを明示的に取り出す
+
+    return (
+        &lt;div label={label} title={tooltip} /&gt;
+    );
+}</pre></div>
+                </div>
+            </div>
+            <p class="Sub_Label">実際に出力される HTML</p>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態(攻撃成立)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;div&gt;
+    &lt;img src="x" onerror="alert(1)"&gt;
+&lt;/div&gt;
+&lt;!-- propsFromApi に dangerouslySetInnerHTML が紛れ込んでいた --&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態(無効化)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;div label="hello" title="notice"&gt;&lt;/div&gt;
+&lt;!-- 未知のキーは取り出されず、画面に反映されない --&gt;</pre></div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="Card">
+        <div class="Card_Head">
+            <h2 class="Card_Name En">ref.current.innerHTML</h2>
+            <span class="Card_Path En">direct dom access</span>
+        </div>
+        <div class="Card_Body">
+            <p class="Card_Reason"><span class="Code">ref</span> 経由で DOM を直接書き換えると、React の管理を完全に迂回します。サードパーティのライブラリが内部で同じことをしていないかも確認が要ります。</p>
+            <div class="Search">
+                <span class="Search_Label">検索キーワード　</span>
+                <span class="Search_Keyword Code">.innerHTML</span>
+                <span class="Search_Keyword Code">.outerHTML</span>
+                <span class="Search_Keyword Code">insertAdjacentHTML</span>
+                <span class="Search_Note"><span class="Code">node_modules</span> 側もヒットするので、自分のコードに絞って検索します。</span>
+            </div>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function Preview({ html }) {
+    const boxRef = useRef(null);
+
+    useEffect(() =&gt; {
+        boxRef.current.innerHTML = html;
+    }, [html]);
+
+    return &lt;div ref={boxRef} /&gt;;
+}</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function Preview({ html }) {
+    const boxRef = useRef(null);
+
+    useEffect(() =&gt; {
+        boxRef.current.innerHTML = DOMPurify.sanitize(html);
+    }, [html]);
+
+    return &lt;div ref={boxRef} /&gt;;
+}</pre></div>
+                </div>
+            </div>
+            <p class="Sub_Label">実際に出力される HTML</p>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態(攻撃成立)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;div&gt;
+    &lt;img src="x" onerror="alert(1)"&gt;
+&lt;/div&gt;
+&lt;!-- React の diff/patch を経由せず DOM に直接書き込まれる --&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態(無効化)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;div&gt;
+    &lt;img src="x"&gt;
+&lt;/div&gt;</pre></div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="Card">
+        <div class="Card_Head">
+            <h2 class="Card_Name En">SSR の初期状態埋め込み</h2>
+            <span class="Card_Path En">script breakout</span>
+        </div>
+        <div class="Card_Body">
+            <p class="Card_Reason"><span class="Code">JSON.stringify</span> は <span class="Code">&lt;</span> や <span class="Code">/</span> をエスケープしないため、値の中に <span class="Code">&lt;/script&gt;</span> があると、そこで script タグが閉じられてしまいます。</p>
+            <div class="Search">
+                <span class="Search_Label">検索キーワード　</span>
+                <span class="Search_Keyword Code">&lt;script</span>
+                <span class="Search_Note">サーバー側のテンプレートで見つけたら、その付近に <span class="Code">JSON.stringify(</span> がないか確認します。</span>
+            </div>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">const html = `
+    &lt;script&gt;
+        window.__STATE__ = ${JSON.stringify(state)};
+    &lt;/script&gt;
+`;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">const safeJson = JSON
+    .stringify(state)
+    .replace(/&lt;/g, '\\u003c');
+        // "&lt;" を残さない
+
+const html = `
+    &lt;script type="application/json" id="state"&gt;
+        ${safeJson}
+    &lt;/script&gt;
+`;
+    // 受け取り側は JSON.parse(el.textContent) で読む</pre></div>
+                </div>
+            </div>
+            <p class="Sub_Label">state.name が &lt;/script&gt;&lt;script&gt;alert(1)&lt;/script&gt; のときに実際に出力される HTML</p>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態(攻撃成立)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;script&gt;
+    window.__STATE__ = {"name":"&lt;/script&gt;&lt;script&gt;alert(1)&lt;/script&gt;"};
+&lt;/script&gt;
+&lt;!-- 最初の &lt;/script&gt; でタグが閉じられ、続く &lt;script&gt; が新規に実行される --&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態(無効化)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;script type="application/json" id="state"&gt;
+    {"name":"\u003c/script\u003e\u003cscript\u003ealert(1)\u003c/script\u003e"}
+&lt;/script&gt;
+&lt;!-- "&lt;" が \u003c になっているため、途中でタグは閉じない --&gt;</pre></div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="Card">
+        <div class="Card_Head">
+            <h2 class="Card_Name En">Markdown の rehype-raw</h2>
+            <span class="Card_Path En">raw html revival</span>
+        </div>
+        <div class="Card_Body">
+            <p class="Card_Reason">既定の <span class="Code">react-markdown</span> は本文中の生 HTML を破棄しますが、<span class="Code">rehype-raw</span> を足すとそれが復元されます。復元した後は必ずサニタイズを通します。</p>
+            <div class="Search">
+                <span class="Search_Label">検索キーワード　</span>
+                <span class="Search_Keyword Code">rehypeRaw</span>
+                <span class="Search_Note">見つかった場合、同じ配列に <span class="Code">rehypeSanitize</span> があるかも合わせて確認します。</span>
+            </div>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;ReactMarkdown rehypePlugins={[rehypeRaw]}&gt;
+    {userMarkdown}
+&lt;/ReactMarkdown&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;ReactMarkdown
+    rehypePlugins={[rehypeRaw, rehypeSanitize]}
+&gt;
+    {userMarkdown}
+&lt;/ReactMarkdown&gt;
+    // rehypeRaw の後に rehypeSanitize を置く</pre></div>
+                </div>
+            </div>
+            <p class="Sub_Label">userMarkdown に &lt;img src=x onerror=alert(1)&gt; が含まれるときに実際に出力される HTML</p>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態(攻撃成立)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;img src="x" onerror="alert(1)"&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態(無効化)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;img src="x"&gt;</pre></div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <article class="Card">
+        <div class="Card_Head">
+            <h2 class="Card_Name">リッチテキストエディタの HTML エクスポート</h2>
+            <span class="Card_Path En">editor export</span>
+        </div>
+        <div class="Card_Body">
+            <p class="Card_Reason">エディタ自身が組み立てる HTML は、React のエスケープの外側で生成されます。エクスポート結果をそのまま信頼せず、表示前に通します。</p>
+            <div class="Search">
+                <span class="Search_Label">検索キーワード　</span>
+                <span class="Search_Keyword Code">.getHTML(</span>
+                <span class="Search_Keyword Code">.toHTML(</span>
+                <span class="Search_Keyword Code">generateHTML(</span>
+                <span class="Search_Keyword Code">transformPastedHTML</span>
+                <span class="Search_Note">使用しているエディタのライブラリによってメソッド名が異なるため、実際に使っているものに読み替えます。</span>
+            </div>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function ArticleBody({ editor }) {
+    const html = editor.getHTML();
+
+    return (
+        &lt;div dangerouslySetInnerHTML={{ __html: html }} /&gt;
+    );
+}</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">function ArticleBody({ editor }) {
+    const html = editor.getHTML();
+    const cleanHtml = DOMPurify.sanitize(html);
+
+    return (
+        &lt;div dangerouslySetInnerHTML={{ __html: cleanHtml }} /&gt;
+    );
+}</pre></div>
+                </div>
+            </div>
+            <p class="Sub_Label">貼り付け操作で外部サイトの HTML が紛れ込んだときに実際に出力される HTML</p>
+            <div class="Diff">
+                <div class="Diff_Col Diff_Col--danger">
+                    <div class="Diff_Tag Diff_Tag--danger"><span class="Diff_Tag_Dot Diff_Tag_Dot--danger"></span>サニタイズされていない状態(攻撃成立)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;p&gt;
+    hello&lt;img src="x" onerror="alert(1)"&gt;
+&lt;/p&gt;</pre></div>
+                </div>
+                <div class="Diff_Col Diff_Col--safe">
+                    <div class="Diff_Tag Diff_Tag--safe"><span class="Diff_Tag_Dot Diff_Tag_Dot--safe"></span>対処後の状態(無効化)</div>
+                    <div class="Diff_Code_Wrap"><pre class="Diff_Code Code">&lt;p&gt;
+    hello&lt;img src="x"&gt;
+&lt;/p&gt;</pre></div>
+                </div>
+            </div>
+        </div>
+    </article>
+
+</div>
+
+<div class="TableWrap">
+    <table class="Table">
+        <caption>一覧</caption>
+        <thead>
+            <tr>
+                <th>箇所</th>
+                <th>対処</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td class="En Code">dangerouslySetInnerHTML</td>
+                <td>DOMPurify を通してから渡す</td>
+            </tr>
+            <tr>
+                <td class="En Code">href / src</td>
+                <td>スキームをホワイトリストで検査する</td>
+            </tr>
+            <tr>
+                <td class="En Code">style</td>
+                <td><span class="Code">url()</span> の中身をスキーム検査する</td>
+            </tr>
+            <tr>
+                <td>JSX スプレッド</td>
+                <td>使うキーだけを明示的に取り出す</td>
+            </tr>
+            <tr>
+                <td class="En Code">ref.current.innerHTML</td>
+                <td>DOMPurify を通す、または使わない</td>
+            </tr>
+            <tr>
+                <td>SSR の初期状態</td>
+                <td><span class="Code">&lt;</span> をエスケープするか JSON 用の script タグに分ける</td>
+            </tr>
+            <tr>
+                <td class="En Code">rehype-raw</td>
+                <td>後段に <span class="Code">rehype-sanitize</span> を必ず置く</td>
+            </tr>
+            <tr>
+                <td>エディタの HTML エクスポート</td>
+                <td>出力後に DOMPurify を通す</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="Legend" style="padding-top:0;">
+    <div class="Legend_Item"><span class="Code">grep -rn "dangerouslySetInnerHTML" src/</span> のように、対象ディレクトリを指定して各キーワードを検索します。</div>
+</div>
+
+<footer class="Foot">
+    <p>この一覧は「{ children } として文字列を描画する経路以外は自分でサニタイズする」という一点から導いたものです。オープンリダイレクトや postMessage の検証といったバリデーションで対処すべき攻撃はここには含めていません。</p>
+</footer>
+
+</body>
+</html>

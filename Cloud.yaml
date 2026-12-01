@@ -54,20 +54,74 @@ SaaS:  #glossary:
     IaC: #// Infrastructure as Code
         HCL: #search:
         Ansible: #search:
-Azure: #keyword:  #// https://portal.azure.com/  #ref: ${MyDoc}/programming/ネットワーク・セキュリティ/Cloud/Cloud.svg#Azure
-    Invoice を保存します: #keyword: Azure invoice,  Azure 請求書
-        https://portal.azure.com/ >>（サブスクリプション名） >> (Billnig) Billing profile invoices（左）>>
-        （Invoice ID）>> ダウンロード（タブ）>> Download invoice
-        #// Billing account name を本名に変えたら、製品ごとの請求の詳細 に本名が書かれるようになりました  2025-03-12
-    アカウント:
-        https://portal.azure.com/ >>（サブスクリプション名）>> Settings >> Billing properties >> Billing account name >>
-            Access control (IAM)（左）>>（名前）
-    支払い方法:  #ref: https://portal.azure.com/#view/Microsoft_Azure_Billing/BillingMenuBlade/~/Overview
-        メニュー: Billing（左）>> Payment methods
-    サブスクリプションの支払いの設定:
-        #ref: https://portal.azure.com/#@tsnekosagep.onmicrosoft.com/resource/subscriptions/ea1f44ca-9843-4817-bae8-ca3f4f9862fb/invoices
-        メニュー: Billing（左）>> Billing profile invoices >> Pay 列（右）>> Select payment method
-        支払い失敗 2024-11-09: Sony も住友9もダメ。1円だから？
+Azure: #keyword:  #ref: https://portal.azure.com/  #ref: ${MyDoc}/programming/ネットワーク・セキュリティ/Cloud/Cloud.svg#Azure
+    アカウント: #keyword: Azure account
+        図:  #ref: ${typrm_files}/ref/Cloud/Azure_signup_structure.html
+        Azure にサインアップすると何が作られるか:  #ref: ${typrm_files}/ref/Cloud/Azure_signup_structure.html
+            テナント, ユーザー オブジェクト, 課金アカウント, サブスクリプション
+        Microsoft Account: #keyword: Azure IAM
+            開く:
+                https://portal.azure.com/ >>（サブスクリプション名）>> Service Menu（左上）>> Access control (IAM)（左）>>（名前）
+                https://portal.azure.com/ >>（サブスクリプション名）>> Settings >> Billing properties >> Billing account name >>
+                    Access control (IAM)（左）>>（名前）
+            ロール:  #keyword: Azure RBAC role
+                マネージド ID 共同作成者, （管理ID寄稿者）, Managed Identity Contributor:
+                    ユーザー割り当てマネージド ID という Azure リソースを作成・一覧・削除するための組み込みロール
+                マネージド ID オペレーター, Managed Identity Operator:
+                所有者, Owner:
+                共同作成者, Contributor:
+                ユーザー アクセス管理者, User Access Administrator:
+                閲覧者, Reader:
+        Entra ID: #keyword: Microsoft Entra ID,  旧 Azure Active Directory (Azure AD)  #ref: https://learn.microsoft.com/ja-jp/entra/fundamentals/whatis
+            概要:
+                - クラウドとオンプレミス全体のすべてのアプリに対する ID のサービス
+                - PAT は廃止されます  #ref: https://code.visualstudio.com/api/working-with-extensions/publishing-extension#publishing-extensions
+                #ref: https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra
+                #ref: https://learn.microsoft.com/en-us/azure/devops/integrate/get-started/authentication/entra?view=azure-devops
+        マネージド ID: #keyword: Azure managed identities
+            #↓ 共通。ユーザー割り当てマネージド ID と システム割り当てマネージド ID で共通
+            名前: id-__Workload__-__Environment__  #// Cloud Adoption Framework が推奨
+            開く:
+                https://portal.azure.com/ >> Managed Identities（を検索）
+            #↓ 種類別
+            ユーザー割り当てマネージド ID: #keyword: Azure user-assigned managed identities
+                #// それ自体が 1 つの Azure リソースとして独立して存在し、親を持ちません。発行者の身元が欲しいとき
+                （親）:  #search: Azure managed identities
+                作成:  #ref: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/manage-user-assigned-managed-identities-azure-portal
+                    新規・既存の リソース グループ と関連付けます:  #search: Azure resource group
+            システム割り当てマネージド ID:
+                #// VM や App Service などのリソースに付随して作られ、そのリソースと一緒に消えます。親となるリソースが必要です。
+                （親）:  #search: Azure managed identities
+            #↓ プロパティ
+            Resource group:
+            Subscription ID:
+            Client ID:
+            Object (principal) ID:
+            #↓ Settings プロパティ  #// Settings（左）>> Properties
+        リソース グループ:
+        Entra ID ロール:
+        Azure ロール, Azure RBAC:
+        課金ロール:
+    手順:
+        Invoice を保存します: #keyword: Azure invoice,  Azure 請求書
+            https://portal.azure.com/ >>（サブスクリプション名） >> (Billnig) Billing profile invoices（左）>>
+            （Invoice ID）>> ダウンロード（タブ）>> Download invoice
+            #// Billing account name を本名に変えたら、製品ごとの請求の詳細 に本名が書かれるようになりました  2025-03-12
+        支払い方法:  #ref: https://portal.azure.com/#view/Microsoft_Azure_Billing/BillingMenuBlade/~/Overview
+            メニュー: Billing（左）>> Payment methods
+        サブスクリプションの支払いの設定:
+            #ref: https://portal.azure.com/#@tsnekosagep.onmicrosoft.com/resource/subscriptions/ea1f44ca-9843-4817-bae8-ca3f4f9862fb/invoices
+            メニュー: Billing（左）>> Billing profile invoices >> Pay 列（右）>> Select payment method
+            支払い失敗 2024-11-09: Sony も住友9もダメ。1円だから？
+    構成:
+        リソース グループ: #keyword: Azure resource group
+            名前: rg-__Workload__-__Environment__  #// Cloud Adoption Framework が推奨
+            使用場所:  #search: Azure user-assigned managed identities
+        ワークロード: #keyword: Azure __Workload__
+            アプリケーション 1つ、サービス 1つ、あるいはそれらを支えるリソース一式のこと。
+            例：vscode-extensions-publish
+        環境: #keyword: Azure __Environment__
+            dev, stg, （なし）
 aws: #keyword:  #ref: ${MyDoc}/programming/ネットワーク・セキュリティ/Cloud/Cloud.svg#aws
     手順:
         アカウント、ユーザー、IAM:  #ref: https://console.aws.amazon.com/
@@ -1328,7 +1382,7 @@ RabbitMQ: #keyword:  #// メッセージ キュー  #ref: https://www.rabbitmq.c
                     一覧:
                         rabbitmqctl list_bindings
                     binding key: #keyword: RabbitMQ binding key  #// バインディングの属性
-                        キューに複数の binding key を持たせる: #keyword: RabbiMQ binding key
+                        キューに複数の binding key を持たせる: #keyword: RabbitMQ binding key
                             キューは複数の binding key を持つことができます
                             #// queue { key1, key2 }
                         同じ binding key を複数のキューが持っていた場合:
@@ -1451,6 +1505,11 @@ RabbitMQ: #keyword:  #// メッセージ キュー  #ref: https://www.rabbitmq.c
             #search: VSCode port forwarding
         Queues and Streams タブ: #search: RabbitMQ Queues and Streams tab
     コマンド: #glossary: RabbitMQ commands
+        （準備）:
+            （Docker 版）: コンテナーの中にあります
+                docker exec -it  __ContainerName__  rabbitmqctl  cluster_status
+            （RPM 版）:
+                /usr/lib/rabbitmq/bin/rabbitmqctl
         rabbitmqadmin: #keyword:
             （インストール）:  #search: install rabbitmqadmin
             connections:
@@ -1476,30 +1535,44 @@ RabbitMQ: #keyword:  #// メッセージ キュー  #ref: https://www.rabbitmq.c
                 rabbitmqadmin list consumers
                 rabbitmqadmin list consumers queue_name channel_details consumer_tag
         rabbitmqctl:
-            （Docker 版）: コンテナーの中にあります
-                docker exec -it  __ContainerName__  rabbitmqctl cluster_status
-            rabbitmqctl join_cluster: #search:
-                $ rabbitmqctl join_cluster
-            cluster_status, クラスターの状態: rabbitmqctl cluster_status
-            VHost の一覧: rabbitmqctl list_vhosts
-                Listing vhosts ...
-                name
-                __VHost__
-            list_queues, 現在のキュー: rabbitmqctl list_queues -p __VHost__
-                __QueueName__  __Count__
-            キューのクリア: rabbitmqctl purge_queue  __QueueName__  -p __VHost__
-            stop_app: rabbitmqctl stop_app
-            reset: rabbitmqctl reset    #// stop_app した後で reset できます
+            join_cluster: #search: rabbitmqctl join_cluster
+                rabbitmqctl  join_cluster
+            cluster_status:  #// クラスターの状態
+                rabbitmqctl  cluster_status
+            list_vhosts:  #// VHost の一覧
+                rabbitmqctl  list_vhosts
+                    Listing vhosts ...
+                    name
+                    __VHost__
+            list_queues:  #// 現在のキュー
+                rabbitmqctl list_queues -p __VHost__
+                    __QueueName__  __Count__
+            purge_queue:  #// キューのクリア
+                rabbitmqctl purge_queue  __QueueName__  -p __VHost__
+            stop_app:
+                rabbitmqctl stop_app
+            reset:
+                rabbitmqctl reset    #// stop_app した後で reset できます
             #ref: https://www.rabbitmq.com/rabbitmqctl.8.html
+        rabbitmq-plugins:
+            list:
+                サンプル:
+                    rabbitmq-plugins -e -m
+                -e: 有効なプラグインだけを出します
+                -m: プラグイン名だけを 1 行ずつ出します(minimal)
         rabbitmq-diagnostics: #keyword:
             log_tail, ログを表示します:
                 コマンドのサンプル: rabbitmq-diagnostics -n rabbit@__HostNameWithoutDomain__ log_tail -N __LineLength__
                 __HostNameWithoutDomain__: FQDN からドメインを除いた部分
                 __LineLength__: 表示する行数。例 300
                 #ref: https://www.rabbitmq.com/logging.html
-    概念:
+    API:
+        認証: #keyword: RabbitMQ 認証
+    構成:
         構造: publisher → exchange --(binding)→ queue → consumer
         チュートリアル:  #search: RabbitMQ official tutorial
+        クライアント:
+            pika: #keyword:  #// AMQP 0-9-1 プロトコルの Python 実装
         オブジェクト:  #// キュー
             キュー: #keyword: RabbitMQ queue  #// RabbiqMQ の主要素。メッセージを一時的にためる場所
                 概要:  #search: RabbitMQ work queue tutorial

@@ -38,6 +38,7 @@ CSS プロパティ:  #glossary: CSS
                 React: |
                     <div style={{height: '20px'}}></div>
             gap 属性を使う場合:
+        4方向: #search: margin, padding の 4方向
     text-wrap:
         pretty:  #ref: https://gigazine.net/news/20250409-safari-better-typography-text-wrap-pretty/
     overflow-wrap:  #// 単語の途中でも折り返します
@@ -200,7 +201,7 @@ CSS プロパティ:  #glossary: CSS
             クラス名のサンプル: search-form__button
             要素のサンプル: item, text, input, content
 値:
-    margin, padding の 4方向:
+    margin, padding の 4方向: #keyword:
         値が 4つの場合: 上右下左 または 12時→3時→6時→9時
         値が 2つの場合: 1番目：上下 (top, bottom), 2番目：左右 (left, right)
     CSS カラー: #keyword: CSS color

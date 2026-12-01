@@ -462,8 +462,8 @@ mac:  #keyword: mac  #ref: ${programming}/ユーザインターフェイス/iPho
             アプリを終了して開き直します。frameset タグの内容が更新されます
         PDF: #keyword: mac Safari PDF
             プレビュー表示:  #search: mac preview PDF
-            保存:  #search: mac print to PDF
-                （ページのどこかを右クリック）>> ページをプリント >> PDF（下）>> 場所＝デスクトップ
+            保存:  #keyword: mac print to PDF
+                （ページのどこかを右クリック）>> ページをプリント >> PDF（下）>> 場所＝ダウンロード
         開発: #keyword: mac Safari development,  Safari debug
             開発メニューを表示します:
                 Safari >> Safari メニュー >> 環境設定 >> 詳細（右上）>>
@@ -952,6 +952,11 @@ Swift 言語:  #// プログラミング言語  #keyword: Swift
                 型: Int, Int8, Int16, Int32, Int64
                 区切り記号: #keyword: Swift int _
                     1_234_567 == 1234567  #// _ は無視されます
+                乱数: |
+                    let intValue = Int.random(in: 0..<100)      // 0〜99
+                    let intValue2 = Int.random(in: 1...6)       // サイコロ
+                    let doubleValue = Double.random(in: 0..<1)  // 0.0以上1.0未満
+                    let boolValue = Bool.random()               // true / false
             文字列: #keyword: Swift String
                 基本: let  userName = "Taro"
                 文字数, 長さ: userName.count
@@ -1137,7 +1142,7 @@ Swift 言語:  #// プログラミング言語  #keyword: Swift
                     print(formatter.string(from: now))
                 1分後: |  #focus: value
                     let  now = Date()
-                    guard let  oneMinuteLater = calendar.date(value: +1, byAdding: .minute, to: now) {print("ERROR: oneMinuteLater")}
+                    guard let  tenSecondsFromPreviousTap = Calendar.current.date(byAdding: .minute, value: +1, to: now) else {return}
                 秒数: |  #focus: timeIntervalSinceNow
                     let  now = Date()
                     let  fiveMinutesLater = Calendar.current.date(byAdding: .minute, value: 5, to: now)!
@@ -2320,6 +2325,7 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
             自作アプリケーション:
                 もうすぐ通知:  #keyword: CommingSoonNotification, もうすぐ通知  #ref: ${GitHub}/comming-soon-notification
                     #ref: https://github.com/Takakiriy/comming-soon-notification
+                    チケット:  #search: もうすぐ通知 ticket
                     旧: #ref: ${GitHub}/MyPrivateCode/Swift/CommingSoonNotification_old
                 typrm for IOS: #keyword: typrm_iOS  #ref: ${GitHub}/typrm_iOS
                 ToDoSwicher:  #ref: ${GitHub}/MyPrivateCode/ToDoSwicher
@@ -2362,6 +2368,8 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                             Comment Here（の Key 列をダブルクリック）>> command + / >>
                             （Enter を押さずに Key 列以外をクリック）>>
                         #ref: https://stackoverflow.com/questions/41497913/is-it-possible-to-change-the-way-xcode-indents-comment-lines
+        更新: #keyword: update Xcode,  Xcode version up
+            mac >> AppStore >> アップデート >> Xcode
         #// ↓ ビルド チュートリアル
         ビルドします:  #search: Xcode run on device
         SwiftUI, Xcode で新規作成アプリをビルドします(Xcode 12.3):  #keyword: Xcode SwiftUI tutorial
@@ -4647,6 +4655,11 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                             #search: UNUserNotification-14-1
                             #ref: ${GitHub}/MyPrivateCode/Swift/1st/UNUserNotification-14-1/FirstUIKit-14-1/SceneDelegate.swift#UNNotificationRequest
                             #ref: ${GitHub}/MyPrivateCode/Swift/watch/2nd/LocalNotification-15.3
+                        時間になったとき:  #ref: ${GitHub}/FiveMint/specifications.yaml  >> userNotificationCenter
+                            フォアグランドなら:  #keyword: userNotificationCenter(willPresent)
+                                userNotificationCenter(willPresent) が呼ばれて、通知の種類を返すことができます。
+                                willPresent は、スリープ状態のときは 2回以上呼ばれることがあります。『結局見られなかった』と判定して再試行しています。
+                            バックグラウンドなら: (通知の種類はシステムの既定になります)
                         画像の添付:
                             #ref: ${GitHub}/MyPrivateCode/Swift/CommingSoonNotification/FirstUIKit-14-1/SceneDelegate.swift#UNNotificationAttachment
                             コード: |  #search: CommingSoonNotification
@@ -4703,6 +4716,12 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                                 - アプリを終了させても通知は繰り返します
                                 - 通知をタップしても通知は繰り返します
                                 - Apple Watch を再起動させても通知は繰り返します
+                    画面 >> Short-Look, Long-Look:
+                        通知受信
+                            ↓
+                        Short-Look (数秒、静的、タイトルのみ)
+                            ↓ (手首を上げ続ける/タップする)
+                        Long-Look (詳細、body・ボタン表示可、カスタムUI可)
                 プッシュ通知をエミュレーションします:  #// iPhone シミュレーターで通知を発生させます。ロック画面でも通知が表示されます
                     __Desktop__/test.apns ファイルを作ります: |  #// ファイル名や拡張子は何でも構いません
                         {
@@ -4982,12 +5001,12 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                             たとえば、Bundle ID が com.example.MyApp なら SKU は ComExampleMyApp にします
                         ターゲット表示名: #keyword: Xcode ターゲット表示名, Xcode target display name
                             #// アプリケーションやエクステンションの表示名
-                    PROJECT:  #// 同じ項目が TARGETS にもあるときは、TARGETS の設定が優先されます
-                        Info:
+                    PROJECT: #keyword: Xcode PROJECT  #// 同じ項目が TARGETS にもあるときは、TARGETS の設定が優先されます
+                        Info: #search: Xcode Info.plist screen
                             Deployment Target:
                             Configurations:
                             Localizations:
-                        Build Settings:
+                        Build Settings: #search: Xcode Build Settings screen
                             Architectures:
                             Build Options:
                             Deployment:
@@ -4998,7 +5017,7 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                             Swift Compiler - ____:
                             User-Defined:
                         Package Dependencies:
-                    TARGETS:
+                    TARGETS: #keyword: Xcode TARGETS
                         （ここに表示されるもの）:
                             アプリ, テスト, ウォッチ アプリ, （エクステンション？）, フレームワーク, ウィジェット
                         （追加, エクステンションの追加）: #keyword: add Xcode extension
@@ -5008,14 +5027,14 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                             #search: Xcode extension
                         General:
                             Supported Destinations:
-                            Minimum Deployments:  #keyword: Xcode target iOS version 
+                            Minimum Deployments:  #keyword: Xcode target iOS version
                                 iOS 16.1   #// 例
                             Identity: #keyword: Xcode target identity
                                 App Category: ____
                                 Display Name: ____
                                 Bundle Identifier: _____
-                                Version: ____
-                                Build: ____
+                                Version: ____  #keyword: Xcode App version  #search: upgrade App in App Store Connect
+                                Build: ____  #keyword: Xcode App build number  #// ビルド番号だけ増やしたときは、上書きリリースしかできません。新しいバージョンとしてリリースできません
                             Deployment Info:
                             App Icons and Launch Screen:
                             Supported Intents:
@@ -5024,8 +5043,8 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                         Signing & Capabilities:
                             Signing:
                         Resource Tags:
-                        Info: #search: Info.plist
-                        Build Settings:
+                        Info: #search: Xcode Info.plist screen
+                        Build Settings: #search: Xcode Build Settings screen
                             Deployment:
                             Info.plist Values:
                             Linking:
@@ -5049,14 +5068,39 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                                             let imagePath = Bundle.main.path(forResource: "__Name__", ofType: "__Extension__")
                         Build Rules:
                 Info.plist: #keyword: Xcode Info.plist screen  #// XML でも編集できます  #search: Info.plist
-                    メニュー: Xcode >> __Project__（をクリック）>> Info タブ
-                    Custom iOS Target Properties: #keyword:
-                        追加:
-                            Xcode14: 任意のキーを右クリック >> Add Row >>（キー名 または XML フィールド名）
-                            キー名 と XML フィールド名 のサンプル:
-                                Supports opening documents in place, LSSupportsOpeningDocumentsInPlace
-                        削除:
-                            キー名に マウス カーソル を合わせて(-)をクリック
+                    Info タブ:
+                        メニュー: Xcode >> __Project__（をクリック）>> Info タブ
+                        Custom iOS Target Properties: #keyword:
+                            追加:
+                                Xcode14: 任意のキーを右クリック >> Add Row >>（キー名 または XML フィールド名）
+                                キー名 と XML フィールド名 のサンプル:
+                                    Supports opening documents in place, LSSupportsOpeningDocumentsInPlace
+                            削除:
+                                キー名に マウス カーソル を合わせて(-)をクリック
+                    Build Settings タブ: #keyword: Xcode Build Settings screen
+                        メニュー:
+                            - Xcode >> __Project__（をクリック）>>（PROJECT）>> Build Settings タブ
+                            - Xcode >> __Project__（をクリック）>>（TARGETS）>> Build Settings タブ  #// 通常、こちらが多い
+                        項目を検索する:
+                            メニュー: Build Settings（上記）>> All（上中央）>>（検索ボックス:右上）
+                                #// All を選ばないと、検索範囲が狭くなってヒットしない可能性が高くなります
+                            #↓ 入力できるもの
+                            Info.plist のキー名: #keyword: Info.plist key
+                                UILaunchScreen  #// 例
+                            ビルド設定名: #keyword: Xcode ビルド設定名
+                                基本: GENERATE_INFOPLIST_FILE  #// 例
+                                接頭辞 INFOPLIST_KEY_:
+                                    Info.plist のキーに対応するビルド設定名に付ける接頭辞。
+                                    INFOPLIST_KEY_UILaunchScreen_Generation なら、UILaunchScreen という Info.plist のキー名に対応します
+                                接尾辞 _Generation:  #// GUI では __InfoPListKey__ (Generation)
+                                    空の辞書を作るかどうか。
+                                    INFOPLIST_KEY_UILaunchScreen_Generation なら、Info.plist の UILaunchScreen に空の辞書を作ります。
+                                    GUI では、UILaunchScreen (Generation) と表示されます。
+                        値:  #// 未設定に注意
+                            _: たとえば Boolean 型の場合、以下の 3つの状態があるので注意
+                            No: Info.plist にキーが無い
+                            No（太字）: 値が No のキーがある
+                            Yes（太字）: 値が Yes のキーがある
                 Quick Help:
                     command + クリック >> Show Quick Help >> Open in Developer Documentation >>
                     背景を右クリック >> Reveal in Navigator >> （別のページをクリック）>>（元のページをクリック）>>
@@ -5303,8 +5347,9 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                 許可のリセット:
                     アプリを削除してください
             補足: Configureによらない定数は、Info.plistに直接書いてもいい #ref: https://qiita.com/WisteriaWave/items/e72eab4b167a63d911ee
-        Build Settings: #keyword: Xcode Build Settings
-            #// config ごとに分かれています
+        Build Settings: #keyword: Xcode Build Settings,  Xcode Build ビルド設定
+            #// Info.plist を生成します。config ごとに分かれています
+            Xcode で編集する場合:  #search: Xcode Build Settings screen
             #ref: https://medium.com/@abhishek1nacc/user-defined-build-setting-f4bba59a5d6c
         XIBファイル: #keyword: XIB  #// ジブ と読む
             UIKit で UIを部品化したものを表現するファイル。SwiftUI では不要になる
@@ -5857,6 +5902,17 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
             UIKit:  #search: Xcode UIKit application life cycle
             Storyboard:
                 awakeFromNib:  #keyword:
+            スリープから復帰したとき: #keyword: Xcode end of sleep
+                _: Apple Watch には「スリープ解除」を直接通知するイベント API はありません。
+                自分のアプリが前面に復帰したこととのズレ:
+                    解除していないのに .active になる:
+                        アプリの初回起動時
+                        文字盤や他アプリからアプリに切り替えたとき
+                        通知を開いて閉じた直後
+                    解除したのに .active にならない:
+                        手首を上げたら文字盤が出た（アプリが前面に戻らない）
+                        アプリが既に終了している
+                        前面が他アプリだった
         参考: #// 書籍 iOSアプリ開発デザインパターン入門, 千葉 大志 (Japanese Edition):  #keyword: iOSデザパタ本 2018年, Xcode books
             #ref: ${GoogleDriveDownload}/takakiriy/books/2018_iOSデザパタ
             #// Kindle 2012-06-20 購入済み
@@ -6115,14 +6171,29 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
                 （画面の指示があれば）USB ケーブルを抜き差しします:
             対処B:  #// Apple Watch の場合
                 #// 対処A の後で
-                必要なら:
+                必要なら:  #// 以下の手順でうまくいかなかったら
                     Devices and Simulators:
                         Apple Watch（を右クリック）>> Unpair >>
                         iPhone（を右クリック）>> Unpair >>
-                    しばらく使わず、mac OS, Xcode, Watch OS の更新があった:
-                    Wi-Fi プライベート接続？をオフ:  #// Bluetooth で接続しているようですが
-                    ペアリング解除:
+                    #↓ しばらく使わず、mac OS, Xcode, Watch OS の更新があった場合
+                    Xcode を最新版にします:
+                    iPhone を USB ケーブルで Mac から一旦取り外し、再度接続します:
+                    iPhone 側で「このコンピュータを信頼しますか」の確認が出た場合は「信頼」を選びます:
+                    Xcode をいったん完全に終了し、再度開いて Window → Devices and Simulators を確認します:
+                    iPhone と Apple Watch の両方を再起動します:
+                        Watch はロック解除して画面を点灯させた状態、iPhone は Watch の近くに置いた状態で確認してください。
+                    Apple Watch がスリープ状態ならアクティブにします:  #search: AppleWatch sleep
+                        任意の場所をタップします
+                    Developer Mode がオンであることを確認します:
+                        iPhone と Apple Watch の両方で 設定 → プライバシーとセキュリティ → Developer Mode が有効になっているか確認します。
+                    iPhone を USB ケーブルで Mac から一旦取り外し、再度接続します (2):
+                    #↓ その他、効果がありそうな操作
+                    iPhone の 設定 → プライバシーとセキュリティ → Developer から「Clear Trusted Computers」を実行:
+                        Mac に再接続して「信頼」をやり直します。
+                    ペアリング解除:  #search: Apple Watch pairing
                     ペアリング:
+                    Wi-Fi プライベート接続？をオフ:  #// Bluetooth で接続しているようですが
+                        #ref: https://support.apple.com/ja-jp/102509
                     iPhone と mac を USB ケーブルで接続 >> 信頼する:
                     Apple Watch と mac を Bluetooth で接続 >> 信頼する:
                     mac に電源を繋ぎます:
@@ -6168,7 +6239,10 @@ Xcode:  #// IDE  #keyword: Xcode  #ref: ${programming}/ユーザインターフ�
             ログ: |
                 Could not get trait set for device Watch7,18 with version 26.2
             対処:
-                Xcode >> Product >> Clean Build Folder
+                Xcode を更新します:
+                    #search: update Xcode
+                Clean Build Folder:
+                    Xcode >> Product >> Clean Build Folder
         dyld_shared_cache_extract_dylibs failed:
             手順: Xcode (mac) と iPhone を接続するとき
             ログ: |
@@ -6484,18 +6558,21 @@ Apple Developer: #keyword: Apple Developer Program,  Xcode ライセンス,  App
                     App を追加します: #keyword: register to Apple Store Connect  #ref: https://help.apple.com/app-store-connect/ja.lproj/static.html
                         #↓ 画面構成
                         アイコン:  #// 左上にあるアプリのアイコン（App Store Connect のアイコン）の登録は #search: register to Apple Store Connect build
-                        提出準備中（など）:
+                        1.0 提出準備中（など）: #keyword:  #// ← アプリのバージョンの状態
                             準備:
                                 アプリのアイコンを設定します。設定しないとエラーになります  #search: Xcode App icon
                             Xcode の場合:
                                 アップロードします: #keyword: upload to Apple Developer
-                                    メニュー:
+                                    アーカイブを作ります:  #// パッケージを作ります
                                         - Xcode >>（ターゲット=）Any iOS Device (arm64) >>
                                         - Product メニュー >> Archive
                                         - もし Account Authentication Failure が表示されたら、もう一度 Archive します。
                                             成功したら Archive ウィンドウが開きます
+                                        - 状態によっては Select a Product や Grant Access が要求されます  #search: start Xcode Cloud TestFlight
+                                    ディストリビュート（アップロード）します:
                                         - Distribute App（右上）>> App Store Connect >> Distribute（右下）>> Upload >> Next（右下）
                                             #// 2回目以降？→ Distribute App（右上）>> App Store Connect >> Distribute（右下）
+                                    #// パッケージに問題があれば、ここでエラーが表示されるので、対処して、再度パッケージを作り直してください
                                     以下は初回のみ？:
                                         Upload your app's symbols: チェック
                                         Manage Version and Build Number: チェック
@@ -6505,9 +6582,17 @@ Apple Developer: #keyword: Apple Developer Program,  Xcode ライセンス,  App
                                         Uploadボタン（右下）:
                                         #// iPad 対応なのに iPad のスクショがないなどのチェックが行われます
                                 アップロードを確認します: #keyword: Apple Developer build number  #// アップロードしたアーカイブのビルド番号を調べます
+                                    アップロード日（時刻）をメモします:
                                     アップロード日が一致するビルドを探し、ビルド番号を確認します:  #// アップロードして数分後
-                                        https://appstoreconnect.apple.com/apps >>（アプリ名）>> TestFlight タブ >>
-                                        （括弧の中のビルド番号）>> ビルドのメタデータ タブ >> アップロード日
+                                        TestFlight がある場合:
+                                            https://appstoreconnect.apple.com/apps >>（アプリ名）>> TestFlight タブ >>
+                                            （括弧の中のビルド番号）>> ビルドのメタデータ タブ >> アップロード日
+                                        TestFlight がない場合:
+                                            メニュー:
+                                                提出準備中（など）>> ビルド（をページ内検索）  #search: 提出準備中（など）
+                                            表示されていない場合:
+                                                （アップロードがまだなら）:  #search: upload to Apple Developer
+                                                ビルドを追加 ボタン:
                                         #// アイコンが反映されるまで時間がかかります。30分以下
                             Web UI の場合:  #// 非推奨。App 追加画面。ID などが違うとアップロード時に使い物にならなくなります
                                 メニュー: App Store Connect >> マイApp >> App を追加
@@ -6565,7 +6650,8 @@ Apple Developer: #keyword: Apple Developer Program,  Xcode ライセンス,  App
                                 アップロードします: #search: upload to Apple Developer
                                 App Store Connect に暗号を使わない宣言を設定します:
                                     TestFlight タブ >>（ビルド >> ステータスの）管理 >> 上記のアルゴリズムのどれでもない >> 保存
-                        アップロードします: #search: upload to Apple Developer
+                        アップロードします:
+                            #search: upload to Apple Developer
                         ビルドに追加します:
                             提出準備中（左上）>>（少し下へスクロールして）ビルドを追加 ボタン >>（ビルド番号を選択）
                             #// ビルド番号は #search: Apple Developer build number
@@ -6578,7 +6664,7 @@ Apple Developer: #keyword: Apple Developer Program,  Xcode ライセンス,  App
                             連絡先情報:  #// 氏名、電話番号、メールアドレス
                                 電話番号: +819011112222 形式  #// 090-1111-2222 の場合
                         保存 ボタン（右上）:
-                        審査用に追加 ボタン（右上）:
+                        審査用に追加 ボタン（右上）: #keyword: AppStore Add Review
                             #// 最も上にスクロールして、エラーが発生していないか確認します
                         App Review に提出 ボタン（右上）:
                         #// 「審査待ち」と表示されます
@@ -6604,8 +6690,19 @@ Apple Developer: #keyword: Apple Developer Program,  Xcode ライセンス,  App
                                 https://itunes.apple.com/jp/app/id__AppleID__
                             もうすぐ通知: #ref: https://itunes.apple.com/jp/app/id1669937755
                             5mint Timer: #ref: https://itunes.apple.com/jp/app/id6504078117
+                    App を更新します: #keyword: upgrade App in App Store Connect
+                        アプリのページを開きます:
+                            App Store Connect >> アプリ >>（アプリ）
+                        新しいバージョンを追加します:
+                            iOSアプリ(+) >>（新規バージョン名を入力）
+                        バージョン番号を変える場合:
+                            1.0 提出準備中（など）>> バージョン（を入力）>> 保存（右上）
+                        アップロードします:
+                            #search: upload to Apple Developer
+                        審査用に追加したら、以降は追加時と同じです:  #search: AppStore Add Review
                     App を削除します: #keyword: remove App in App Store Connect,  delete App  #ref: https://developer.apple.com/help/app-store-connect/create-an-app-record/remove-an-app
-                        App Store Connect >> アプリ >>（アプリ）>> アプリ情報（左）>>（最も下へスクロール）>> アプリを削除
+                        _: App Store Connect >> アプリ >>（アプリ）>> アプリ情報（左）>>（最も下へスクロール）>> アプリを削除
+                        バージョン番号を変える場合: #search: upgrade App in App Store Connect
                     削除済み App 一覧:
                         App Store Connect >> アプリ >> 配信準備完了（右上）→ 削除済みアプリ
                     App を復元します: #keyword: restore App in App Store Connect  #ref: https://developer.apple.com/help/app-store-connect/create-an-app-record/remove-an-app
@@ -6645,6 +6742,7 @@ Apple Developer: #keyword: Apple Developer Program,  Xcode ライセンス,  App
                         -   提出準備中（など）>> 著作権
                         -   提出準備中（など）>> App Reviewに関する情報（をページ内検索）
         更新: #keyword: update Apple Developer Program  #// Apple Developer Program の契約を更新します
+            （関連）App の更新:  #search: upgrade App in App Store Connect
             注意: お金払えなくなると、登録してたアプリも消えてしまいます
             手動更新:
                 30日前から手続きできます
@@ -6899,7 +6997,7 @@ iPhone:
             M1 mac, mac mini 経由:
                 #ref: ${programming}/ユーザインターフェイス/iPhone/iPhone.svg#picture
                 進捗:
-                    M1 mac の場合: 2020-12 までコピー完了 2020-06 まで削除完了
+                    M1 mac の場合: 2023-11 までコピー完了 2022-12 まで削除完了  #ref: ${NAS}/Fotoclip_000_old/
                     mac mini の場合: バックアップがまだ
                 場所:  #// バックアップの場所
                     M1 mac の場合:  #// 2018年途中～現在
@@ -6911,8 +7009,8 @@ iPhone:
                 手順:  #// イメージキャプチャを使った取り出し手順  #keyword: mac image capture iPhone
                     #// iPhone のキャプションに付けた内容は、mac のタグやコメントには入りません
                     M1 mac の場合:
-                        iPhone >> M1 mac >> NAS へ移動します
-                        #// 以下に続きます
+                        iPhone >> M1 mac >> NAS の経路で移動します
+                        #// 詳細は以下に続きます
                         #// M1 mac では LaCie HDD を認識できません  #search: mac external HDD
                     mac mini の場合:
                         注意 2025-08-30:
@@ -6966,6 +7064,9 @@ iPhone:
                             すでにある場合: iPhoneキャプチャー/2021/01_new  #// コピーできた数を確認するための一時的な置き場所
                         イメージキャプチャから mac の中の一時フォルダーへドラッグ&ドロップします:
                         #// 削除はまだ行いません
+                        次の範囲をコピーします:
+                            上へ戻ります
+                        #// 以下は、上記のコピーを何回か行った後で、まとめてできます
                         一時フォルダーの内容をを HDD の中の種類と年別のフォルダーにコピーします:
                             #// 207項目 / 178GB　/ 60分
                             #// コピー中に削除やケーブルを抜くこと（下記）も並行して行うことができます。

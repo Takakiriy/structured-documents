@@ -1,0 +1,472 @@
+<!-- AI-generated code -->
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CVSSベクターの見方</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.0.5/index.css" rel="stylesheet">
+<style>
+    .Page {
+        margin: 0;
+        padding: 0;
+        background-color: #f6f5f1;
+        color: #1b1b1b;
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 1rem;
+        line-height: 1.8;
+    }
+
+    .Wrapper {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 960px;
+        margin-left: auto;
+        margin-right: auto;
+        padding-left: 1.2rem;
+        padding-right: 1.2rem;
+        padding-top: 1.6rem;
+        padding-bottom: 3rem;
+    }
+
+    .PageTitle {
+        font-size: 1.8rem;
+        margin-top: 0;
+        margin-bottom: 0.4rem;
+        color: #10263f;
+    }
+
+    .Section {
+        margin-bottom: 2.4rem;
+    }
+
+    .SectionTitle {
+        font-size: 1.3rem;
+        color: #10263f;
+        border-left: 0.3rem solid #2f6f9e;
+        padding-left: 0.6rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .BodyText {
+        margin-top: 0;
+        margin-bottom: 0.8rem;
+    }
+
+    .CardRow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.9rem;
+    }
+
+    .Card {
+        flex: 1 1 15rem;
+        min-width: 15rem;
+        box-sizing: border-box;
+        background-color: #ffffff;
+        border: 0.06rem solid #d7dde3;
+        border-radius: 0.5rem;
+        padding: 0.9rem 1rem;
+    }
+
+    .CardLabel {
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+        font-size: 1.05rem;
+        color: #2f6f9e;
+        margin-bottom: 0.2rem;
+    }
+
+    .CardName {
+        font-weight: bold;
+        margin-bottom: 0.3rem;
+    }
+
+    .CardValue {
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+        display: inline-block;
+        box-sizing: border-box;
+        background-color: #eef3f8;
+        border-radius: 0.3rem;
+        padding: 0.05rem 0.5rem;
+    }
+
+    .RiskHigh {
+        background-color: #f6c3b8;
+    }
+
+    .RiskMidHigh {
+        background-color: #fbdbae;
+    }
+
+    .RiskMid {
+        background-color: #fbedab;
+    }
+
+    .RiskLow {
+        background-color: #d3ecd1;
+    }
+
+    .ValueRow {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-sizing: border-box;
+        border: 0.25rem solid transparent;
+        border-radius: 0.4rem;
+        padding: 0.2rem 0.4rem;
+    }
+
+    .Highlighted {
+        border-color: #c0392b;
+    }
+
+    .CardText {
+        margin: 0;
+        color: #333c45;
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+    }
+
+    .InputRow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        align-items: center;
+    }
+
+    .VectorInput {
+        flex: 1 1 20rem;
+        min-width: 14rem;
+        box-sizing: border-box;
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+        font-size: 1rem;
+        color: #1b1b1b;
+        background-color: #ffffff;
+        border: 0.06rem solid #a9b4bd;
+        border-radius: 0.4rem;
+        padding: 0.5rem 0.7rem;
+    }
+
+    .InputHint {
+        font-size: 0.85rem;
+        color: #45505c;
+        margin-top: 0.5rem;
+        margin-bottom: 0;
+    }
+
+    .ScoreBox {
+        display: inline-block;
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #10263f;
+        background-color: #ffffff;
+        border: 0.06rem solid #d7dde3;
+        border-radius: 0.4rem;
+        padding: 0.4rem 0.8rem;
+        margin-top: 0.8rem;
+        min-height: 1.6rem;
+    }
+
+    .DiagramBox {
+        width: 100%;
+        box-sizing: border-box;
+        overflow-x: auto;
+        background-color: #ffffff;
+        border: 0.06rem solid #d7dde3;
+        border-radius: 0.5rem;
+        padding: 0.8rem;
+    }
+
+    .DiagramSvg {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-width: 28rem;
+        font-family: "Iosevka", "Iosevka Fallback", monospace;
+    }
+</style>
+</head>
+<body class="Page">
+<div class="Wrapper">
+
+    <h1 class="PageTitle">CVSSベクターの見方</h1>
+
+    <div class="Section">
+        <div class="DiagramBox">
+            <svg class="DiagramSvg" viewBox="0 0 1040 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CVSSベクター文字列の構造図">
+                <rect x="0" y="0" width="1040" height="260" fill="#ffffff"></rect>
+
+                <!-- AI-generated code: バージョン区分 -->
+                <rect x="10" y="30" width="110" height="46" rx="6" fill="#10263f"></rect>
+                <text x="65" y="59" text-anchor="middle" fill="#eef3f8" font-size="20">CVSS:3.1</text>
+
+                <!-- Exploitability 区分 -->
+                <rect x="130" y="30" width="80" height="46" rx="6" fill="#2f6f9e"></rect>
+                <text x="170" y="59" text-anchor="middle" fill="#eef3f8" font-size="20">AV:?</text>
+
+                <rect x="220" y="30" width="80" height="46" rx="6" fill="#2f6f9e"></rect>
+                <text x="260" y="59" text-anchor="middle" fill="#eef3f8" font-size="20">AC:?</text>
+
+                <rect x="310" y="30" width="80" height="46" rx="6" fill="#2f6f9e"></rect>
+                <text x="350" y="59" text-anchor="middle" fill="#eef3f8" font-size="20">PR:?</text>
+
+                <rect x="400" y="30" width="80" height="46" rx="6" fill="#2f6f9e"></rect>
+                <text x="440" y="59" text-anchor="middle" fill="#eef3f8" font-size="20">UI:?</text>
+
+                <rect x="490" y="30" width="70" height="46" rx="6" fill="#2f6f9e"></rect>
+                <text x="525" y="59" text-anchor="middle" fill="#eef3f8" font-size="20">S:?</text>
+
+                <!-- Impact 区分 -->
+                <rect x="570" y="30" width="70" height="46" rx="6" fill="#c25b2c"></rect>
+                <text x="605" y="59" text-anchor="middle" fill="#fdf3ee" font-size="20">C:?</text>
+
+                <rect x="650" y="30" width="70" height="46" rx="6" fill="#c25b2c"></rect>
+                <text x="685" y="59" text-anchor="middle" fill="#fdf3ee" font-size="20">I:?</text>
+
+                <rect x="730" y="30" width="70" height="46" rx="6" fill="#c25b2c"></rect>
+                <text x="765" y="59" text-anchor="middle" fill="#fdf3ee" font-size="20">A:?</text>
+
+                <!-- 下段の区分見出しと説明 -->
+                <line x1="130" y1="95" x2="559" y2="95" stroke="#2f6f9e" stroke-width="3"></line>
+                <text x="344" y="118" text-anchor="middle" fill="#2f6f9e" font-size="18" font-family="Arial, &quot;BIZ UDGothic&quot;, sans-serif">攻撃の起こしやすさ(Exploitability)</text>
+
+                <line x1="570" y1="95" x2="799" y2="95" stroke="#c25b2c" stroke-width="3"></line>
+                <text x="685" y="118" text-anchor="middle" fill="#c25b2c" font-size="18" font-family="Arial, &quot;BIZ UDGothic&quot;, sans-serif">影響(Impact)</text>
+
+                <text x="10" y="160" fill="#1b1b1b" font-size="17" font-family="Arial, &quot;BIZ UDGothic&quot;, sans-serif">左側のグループほど「攻撃がどれだけ起こしやすいか」、右側のグループは「成功した場合にどれだけ</text>
+                <text x="10" y="185" fill="#1b1b1b" font-size="17" font-family="Arial, &quot;BIZ UDGothic&quot;, sans-serif">の被害が出るか」を表す。各項目の値は、計算式に入れてスコアに変換される。</text>
+            </svg>
+        </div>
+    </div>
+
+    <div class="Section">
+        <h2 class="SectionTitle">ベクター文字列を調べる</h2>
+        <p class="BodyText">お手元のベクター文字列を貼り付けると、下の各項目のうち該当する値に赤い枠が付きます。8個すべての項目が揃うと、スコアも計算して表示します。</p>
+        <div class="InputRow">
+            <input class="VectorInput" id="VectorInput" type="text" placeholder="CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N" oninput="highlightVector()" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="ScoreBox" id="ScoreResult"></div>
+        <p class="InputHint">「項目:値」の組を「/」でつないだ部分だけを読み取ります。前後に付く文字列があっても構いません。スコアはCVSS v3.1の計算式をもとにこのページ内で計算しており、外部には送信されません。</p>
+    </div>
+
+    <div class="Section">
+        <h2 class="SectionTitle">攻撃の起こしやすさに関する項目(Exploitability)</h2>
+        <p class="BodyText">各カードの値は、上にあるものほど攻撃が起こしやすく危険度が高くなります(下にあるものほど、攻撃の条件が厳しく安全側になります)。背景の色も、赤に近いほど危険度が高いことを表します。</p>
+        <div class="CardRow">
+            <div class="Card">
+                <div class="CardLabel">AV</div>
+                <div class="CardName">Attack Vector(攻撃元の位置)</div>
+                <div class="CardText">
+                    <div class="ValueRow" data-metric="AV" data-value="N"><span class="CardValue RiskHigh">N</span> Network(ネットワーク越し)</div>
+                    <div class="ValueRow" data-metric="AV" data-value="A"><span class="CardValue RiskMidHigh">A</span> Adjacent(隣接ネットワーク)</div>
+                    <div class="ValueRow" data-metric="AV" data-value="L"><span class="CardValue RiskMid">L</span> Local(ローカル)</div>
+                    <div class="ValueRow" data-metric="AV" data-value="P"><span class="CardValue RiskLow">P</span> Physical(物理アクセス)</div>
+                </div>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">AC</div>
+                <div class="CardName">Attack Complexity(攻撃の難易度)</div>
+                <div class="CardText">
+                    <div class="ValueRow" data-metric="AC" data-value="L"><span class="CardValue RiskHigh">L</span> Low(特別な条件は不要)</div>
+                    <div class="ValueRow" data-metric="AC" data-value="H"><span class="CardValue RiskLow">H</span> High(特別な条件が必要)</div>
+                </div>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">PR</div>
+                <div class="CardName">Privileges Required(事前に必要な権限)</div>
+                <div class="CardText">
+                    <div class="ValueRow" data-metric="PR" data-value="N"><span class="CardValue RiskHigh">N</span> None(権限不要)</div>
+                    <div class="ValueRow" data-metric="PR" data-value="L"><span class="CardValue RiskMid">L</span> Low(限定的な権限)</div>
+                    <div class="ValueRow" data-metric="PR" data-value="H"><span class="CardValue RiskLow">H</span> High(高い権限)</div>
+                </div>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">UI</div>
+                <div class="CardName">User Interaction(被害者の操作要否)</div>
+                <div class="CardText">
+                    <div class="ValueRow" data-metric="UI" data-value="N"><span class="CardValue RiskHigh">N</span> None(操作不要)</div>
+                    <div class="ValueRow" data-metric="UI" data-value="R"><span class="CardValue RiskLow">R</span> Required(操作が必要)</div>
+                </div>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">S</div>
+                <div class="CardName">Scope(影響範囲が権限の境界を越えるか)</div>
+                <div class="CardText">
+                    <div class="ValueRow" data-metric="S" data-value="C"><span class="CardValue RiskHigh">C</span> Changed(境界を越える)</div>
+                    <div class="ValueRow" data-metric="S" data-value="U"><span class="CardValue RiskLow">U</span> Unchanged(境界内で完結)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="Section">
+        <h2 class="SectionTitle">影響に関する項目(Impact)</h2>
+        <p class="BodyText">こちらも背景の色は、赤に近いほど影響が大きいことを表します。</p>
+        <div class="CardRow">
+            <div class="Card">
+                <div class="CardLabel">C</div>
+                <div class="CardName">Confidentiality(機密性への影響)</div>
+                <div class="CardText">
+                    <div class="ValueRow" data-metric="C" data-value="H"><span class="CardValue RiskHigh">H</span> High(重大)</div>
+                    <div class="ValueRow" data-metric="C" data-value="L"><span class="CardValue RiskMid">L</span> Low(限定的)</div>
+                    <div class="ValueRow" data-metric="C" data-value="N"><span class="CardValue RiskLow">N</span> None(影響なし)</div>
+                </div>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">I</div>
+                <div class="CardName">Integrity(完全性への影響)</div>
+                <div class="CardText">
+                    <div class="ValueRow" data-metric="I" data-value="H"><span class="CardValue RiskHigh">H</span> High(重大)</div>
+                    <div class="ValueRow" data-metric="I" data-value="L"><span class="CardValue RiskMid">L</span> Low(限定的)</div>
+                    <div class="ValueRow" data-metric="I" data-value="N"><span class="CardValue RiskLow">N</span> None(影響なし)</div>
+                </div>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">A</div>
+                <div class="CardName">Availability(可用性への影響)</div>
+                <div class="CardText">
+                    <div class="ValueRow" data-metric="A" data-value="H"><span class="CardValue RiskHigh">H</span> High(重大)</div>
+                    <div class="ValueRow" data-metric="A" data-value="L"><span class="CardValue RiskMid">L</span> Low(限定的)</div>
+                    <div class="ValueRow" data-metric="A" data-value="N"><span class="CardValue RiskLow">N</span> None(影響なし)</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="Section">
+        <h2 class="SectionTitle">影響に関する項目が何を表すか</h2>
+        <div class="CardRow">
+            <div class="Card">
+                <div class="CardLabel">C</div>
+                <div class="CardName">Confidentiality(機密性)</div>
+                <p class="CardText">攻撃者が、アクセス権のないデータをどれだけ読み取れるようになるかを表す項目。</p>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">I</div>
+                <div class="CardName">Integrity(完全性)</div>
+                <p class="CardText">攻撃者が、データやシステムの内容をどれだけ改ざんできるようになるかを表す項目。</p>
+            </div>
+            <div class="Card">
+                <div class="CardLabel">A</div>
+                <div class="CardName">Availability(可用性)</div>
+                <p class="CardText">攻撃者が、システムやデータへの正常なアクセス・利用をどれだけ妨害できるようになるかを表す項目。</p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // AI-generated code
+    function  highlightVector() {
+        var  inputElement = document.getElementById("VectorInput");
+        var  inputText = inputElement.value.toUpperCase();
+        var  allValueElements = document.querySelectorAll(".ValueRow[data-metric]");
+
+        allValueElements.forEach(function(element) {
+            element.classList.remove("Highlighted");
+        });
+
+        var  metrics = { };
+        var  parts = inputText.split("/");
+        parts.forEach(function(part) {
+            var  pair = part.split(":");
+            if (pair.length === 2) {
+                var  metricName = pair[0].trim();
+                var  metricValue = pair[1].trim();
+                metrics[metricName] = metricValue;
+                var  selector = '.ValueRow[data-metric="' + metricName + '"][data-value="' + metricValue + '"]';
+                var  matchedElement = document.querySelector(selector);
+                if (matchedElement != null) {
+                    matchedElement.classList.add("Highlighted");
+                }
+            }
+        });
+
+        DisplayScore(metrics);
+    }
+
+    function  DisplayScore(metrics) {
+        var  scoreElement = document.getElementById("ScoreResult");
+        var  requiredMetricNames = ["AV", "AC", "PR", "UI", "S", "C", "I", "A"];
+        var  hasAllMetrics = requiredMetricNames.every(function(name) { return metrics[name] != null; });
+
+        if (!hasAllMetrics) {
+            scoreElement.textContent = "";
+            return;
+        }
+
+        var  baseScore = CalculateCvss31BaseScore(metrics);
+        if (baseScore == null) {
+            scoreElement.textContent = "値の組み合わせを確認してください";
+        } else {
+            scoreElement.textContent = "Base Score " + baseScore.toFixed(1);
+        }
+    }
+
+    function  CalculateCvss31BaseScore(metrics) {
+        // CVSS v3.1 の公式仕様書(First.org)に記載された基本式どおりに実装したもので、
+        // 実機では確認していない。計算結果はFIRSTのCVSS Calculatorで照合できる
+        // Implemented strictly from the CVSS v3.1 specification; not verified against a live tool, but reproducible via FIRST's CVSS Calculator.
+        var  attackVectorValues = { N: 0.85, A: 0.62, L: 0.55, P: 0.2 };
+        var  attackComplexityValues = { L: 0.77, H: 0.44 };
+        var  userInteractionValues = { N: 0.85, R: 0.62 };
+        var  impactValues = { H: 0.56, L: 0.22, N: 0 };
+        var  privilegesRequiredUnchangedValues = { N: 0.85, L: 0.62, H: 0.27 };
+        var  privilegesRequiredChangedValues = { N: 0.85, L: 0.68, H: 0.5 };
+
+        if (metrics.S !== "U" && metrics.S !== "C") {
+            return null;
+        }
+        var  isScopeChanged = metrics.S === "C";
+
+        var  attackVector = attackVectorValues[metrics.AV];
+        var  attackComplexity = attackComplexityValues[metrics.AC];
+        var  userInteraction = userInteractionValues[metrics.UI];
+        var  confidentialityImpact = impactValues[metrics.C];
+        var  integrityImpact = impactValues[metrics.I];
+        var  availabilityImpact = impactValues[metrics.A];
+        var  privilegesRequired = isScopeChanged
+            ? privilegesRequiredChangedValues[metrics.PR]
+            : privilegesRequiredUnchangedValues[metrics.PR];
+
+        var  allValuesFound = [attackVector, attackComplexity, userInteraction, confidentialityImpact, integrityImpact, availabilityImpact, privilegesRequired]
+            .every(function(value) { return value != null; });
+        if (!allValuesFound) {
+            return null;
+        }
+
+        var  impactSubScoreBase = 1 - ((1 - confidentialityImpact) * (1 - integrityImpact) * (1 - availabilityImpact));
+        var  impact = isScopeChanged
+            ? 7.52 * (impactSubScoreBase - 0.029) - 3.25 * Math.pow(impactSubScoreBase - 0.02, 15)
+            : 6.42 * impactSubScoreBase;
+        var  exploitability = 8.22 * attackVector * attackComplexity * privilegesRequired * userInteraction;
+
+        if (impact <= 0) {
+            return 0;
+        }
+
+        var  rawScore = isScopeChanged
+            ? 1.08 * (impact + exploitability)
+            : (impact + exploitability);
+
+        return  RoundUpToOneDecimal(Math.min(rawScore, 10));
+    }
+
+    function  RoundUpToOneDecimal(value) {
+        // CVSS仕様書のRoundup関数に合わせた丸め処理(浮動小数の誤差を避けるため整数化してから判定する)
+        // Matches the Roundup function defined in the CVSS specification.
+        var  scaledInt = Math.round(value * 100000);
+        if (scaledInt % 10000 === 0) {
+            return  scaledInt / 100000;
+        } else {
+            return  (Math.floor(scaledInt / 10000) + 1) / 10;
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>-ing と to 不定詞のどちらを取れるか</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* 本文は端末の標準的な Web ページと同じ 16px。図・表・コードだけ .fit で縮小する */
+.body {
+    margin: 0;
+    background: #fbfaf5;
+    color: #1a1a18;
+    font-family: Arial, "BIZ UDGothic", "BIZ UDPGothic", "Hiragino Sans", sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+}
+
+.page {
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 28px 16px 72px;
+}
+
+.title {
+    font-size: 26px;
+    line-height: 1.5;
+    margin: 0 0 8px;
+    color: #14161a;
+}
+
+.lead {
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    background: #ffffff;
+    border-left: 5px solid #3f6fa8;
+    color: #1a1a18;
+}
+
+.note {
+    margin: 0 0 32px;
+    padding: 12px 16px;
+    background: #f6f4ec;
+    border: 1px solid #cfccbd;
+    border-radius: 10px;
+}
+
+.note-heading {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #1d3b5c;
+}
+
+.note-text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.section {
+    margin: 0 0 40px;
+}
+
+.heading {
+    font-size: 20px;
+    line-height: 1.5;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #c9c6b6;
+    color: #14161a;
+}
+
+.text {
+    margin: 0 0 14px;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 0 0 14px;
+}
+
+.card {
+    flex: 1 1 280px;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #cfccbd;
+    border-radius: 10px;
+    padding: 12px 16px;
+}
+
+.card-heading {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: bold;
+    color: #1d3b5c;
+}
+
+.card-text {
+    margin: 0;
+}
+
+/* 折り返せない要素を包む。画面幅に応じて 16px から 33% (約 5.3px) まで縮み、
+   それでも入らないときは横スクロールになる */
+.fit {
+    font-size: clamp(5.3px, 2vw, 16px);
+    overflow-x: auto;
+    margin: 0 0 14px;
+}
+
+.table {
+    border-collapse: collapse;
+    width: 100%;
+    background: #ffffff;
+    font-size: 1em;
+    line-height: 1.7;
+}
+
+.table-head {
+    background: #e7eef7;
+    color: #14161a;
+    text-align: left;
+    font-weight: bold;
+    border: 1px solid #b9bfc9;
+    padding: 6px 8px;
+    white-space: nowrap;
+}
+
+.table-verb {
+    border: 1px solid #cfccbd;
+    padding: 6px 8px;
+    font-weight: bold;
+    white-space: nowrap;
+    background: #f6f4ec;
+}
+
+/* 1 列目の背景色は、4 分類の図の色と対応させる */
+.table-verb-ing {
+    background: #e8f2e7;
+}
+
+.table-verb-to {
+    background: #e7eef7;
+}
+
+.table-verb-change {
+    background: #fbeee0;
+}
+
+.table-verb-same {
+    background: #efeaf7;
+}
+
+.table-cell {
+    border: 1px solid #cfccbd;
+    padding: 6px 8px;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin: 0 0 24px;
+    font-size: 15px;
+    color: #33322c;
+}
+
+.legend-item {
+    white-space: nowrap;
+}
+
+.code {
+    margin: 0;
+    padding: 12px 14px;
+    background: #ffffff;
+    border: 1px solid #cfccbd;
+    border-radius: 8px;
+    color: #1a1a18;
+    font-family: Iosevka, "Iosevka Term", "Iosevka Fixed", Consolas, "Courier New", monospace;
+    font-size: 1em;
+    line-height: 1.8;
+    white-space: pre;
+    overflow-x: auto;
+}
+
+.figure {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 0 0 6px;
+}
+
+.caption {
+    margin: 0 0 18px;
+    font-size: 15px;
+    color: #43423a;
+    text-align: center;
+}
+
+.part {
+    font-size: 22px;
+    line-height: 1.5;
+    margin: 44px 0 14px;
+    padding: 8px 0 8px 14px;
+    border-left: 6px solid #3f6fa8;
+    background: #eef1f6;
+    color: #14161a;
+}
+
+.part-first {
+    margin-top: 28px;
+}
+
+.part-text {
+    margin: 0 0 32px;
+}
+
+/* 前置詞の to を目立たせる。後ろに原形を取る to 不定詞の to とは別物 */
+.preposition {
+    color: #8a3b12;
+    font-weight: bold;
+    border-bottom: 2px solid #d3893f;
+}
+
+/* 図の中の文字と枠。SVG は viewBox に合わせて全体が拡大縮小する */
+.svg-frame {
+    fill: #ffffff;
+    stroke: #cfccbd;
+    stroke-width: 1;
+}
+
+.svg-card-to {
+    fill: #e7eef7;
+    stroke: #7d9dc4;
+    stroke-width: 1;
+}
+
+.svg-card-ing {
+    fill: #e8f2e7;
+    stroke: #7fa87c;
+    stroke-width: 1;
+}
+
+.svg-card-change {
+    fill: #fbeee0;
+    stroke: #c99a63;
+    stroke-width: 1;
+}
+
+.svg-card-same {
+    fill: #efeaf7;
+    stroke: #9b8cc0;
+    stroke-width: 1;
+}
+
+.svg-card-top {
+    fill: #f6f4ec;
+    stroke: #a8a495;
+    stroke-width: 1;
+}
+
+.svg-head {
+    font-family: Arial, "BIZ UDGothic", "BIZ UDPGothic", sans-serif;
+    font-size: 15px;
+    font-weight: bold;
+    text-anchor: middle;
+    fill: #16314d;
+}
+
+.svg-title {
+    font-family: Arial, "BIZ UDGothic", "BIZ UDPGothic", sans-serif;
+    font-size: 16px;
+    font-weight: bold;
+    text-anchor: middle;
+    fill: #14161a;
+}
+
+.svg-verb {
+    font-family: Arial, "BIZ UDGothic", "BIZ UDPGothic", sans-serif;
+    font-size: 16px;
+    text-anchor: middle;
+    fill: #1a1a18;
+}
+
+.svg-sub {
+    font-family: Arial, "BIZ UDGothic", "BIZ UDPGothic", sans-serif;
+    font-size: 13px;
+    text-anchor: middle;
+    fill: #3c3b33;
+}
+
+.svg-note {
+    font-family: Arial, "BIZ UDGothic", "BIZ UDPGothic", sans-serif;
+    font-size: 12px;
+    text-anchor: middle;
+    fill: #3c3b33;
+}
+
+.svg-left {
+    font-family: Arial, "BIZ UDGothic", "BIZ UDPGothic", sans-serif;
+    font-size: 13px;
+    text-anchor: start;
+    fill: #3c3b33;
+}
+
+.svg-right {
+    font-family: Arial, "BIZ UDGothic", "BIZ UDPGothic", sans-serif;
+    font-size: 13px;
+    text-anchor: end;
+    fill: #3c3b33;
+}
+
+.svg-line {
+    fill: none;
+    stroke: #6d6a5c;
+    stroke-width: 2;
+}
+
+.svg-divider {
+    fill: none;
+    stroke: #b4b0a1;
+    stroke-width: 1;
+}
+
+.svg-arrow-head {
+    fill: #6d6a5c;
+}
+</style>
+</head>
+<body class="body">
+<div class="page">
+
+<h1 class="title">-ing と to 不定詞のどちらを取れるか</h1>
+
+<p class="lead">-ing と to 不定詞のどちらを取れるかは、まず左側の動詞によって決まり、両方取れる場合でも意味が変わることがあります。</p>
+
+<h2 class="part part-first">第 1 部　目的語の位置: -ing と to 不定詞のどちらを取れるか</h2>
+
+<p class="part-text">第 1 部で扱うのは、-ing や to + 動詞 が動詞の目的語そのものになっている位置です。この位置では、-ing も to + 動詞 も「〜すること」という意味を表し、名詞と同じ働きをします（reading = 読むこと、to read = 読むこと）。動詞ごとに取れる形の表で訳が分かれて見えるのは、そこに組み合わせる動詞の意味が加わるためです（enjoy reading = 読むことを楽しむ、want to read = 読むことを望む、つまり読みたい）。どちらの形を置けるかは左側の動詞によって決まります。名詞を説明する位置や主語の位置など、目的語以外の位置は別の決まり方をするため、第 2 部で分けて扱います。</p>
+
+<div class="section">
+<svg class="figure" viewBox="0 0 760 332" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="左側の動詞が 4 種類に分かれる図">
+    <defs>
+        <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path class="svg-arrow-head" d="M0 0 L6 3 L0 6 z"></path>
+        </marker>
+    </defs>
+
+    <rect class="svg-card-top" x="255" y="8" width="250" height="42" rx="10"></rect>
+    <text class="svg-title" x="380" y="35">左側の動詞</text>
+
+    <path class="svg-line" d="M380 50 V68 H97 V80" marker-end="url(#arrowHead)"></path>
+    <path class="svg-line" d="M380 50 V68 H282 V80" marker-end="url(#arrowHead)"></path>
+    <path class="svg-line" d="M380 50 V68 H467 V80" marker-end="url(#arrowHead)"></path>
+    <path class="svg-line" d="M380 50 V68 H652 V80" marker-end="url(#arrowHead)"></path>
+
+    <rect class="svg-card-ing" x="10" y="86" width="175" height="236" rx="10"></rect>
+    <text class="svg-head" x="97" y="112">-ing</text>
+    <text class="svg-head" x="97" y="132">だけを取る</text>
+    <path class="svg-divider" d="M24 144 H171"></path>
+    <text class="svg-verb" x="97" y="174">enjoy</text>
+    <text class="svg-verb" x="97" y="200">skip</text>
+    <text class="svg-note" x="97" y="292">enjoy reading</text>
+    <text class="svg-note" x="97" y="310">読むことを楽しむ</text>
+
+    <rect class="svg-card-to" x="195" y="86" width="175" height="236" rx="10"></rect>
+    <text class="svg-head" x="282" y="112">to + 動詞</text>
+    <text class="svg-head" x="282" y="132">だけを取る</text>
+    <path class="svg-divider" d="M209 144 H356"></path>
+    <text class="svg-verb" x="282" y="174">want</text>
+    <text class="svg-note" x="282" y="292">want to read</text>
+    <text class="svg-note" x="282" y="310">読みたい</text>
+
+    <rect class="svg-card-change" x="380" y="86" width="175" height="236" rx="10"></rect>
+    <text class="svg-head" x="467" y="112">両方取れるが</text>
+    <text class="svg-head" x="467" y="132">意味が変わる</text>
+    <path class="svg-divider" d="M394 144 H541"></path>
+    <text class="svg-verb" x="467" y="174">stop</text>
+    <text class="svg-verb" x="467" y="200">remember</text>
+    <text class="svg-verb" x="467" y="226">try</text>
+    <text class="svg-note" x="467" y="292">stop smoking と</text>
+    <text class="svg-note" x="467" y="310">stop to smoke は別</text>
+
+    <rect class="svg-card-same" x="565" y="86" width="175" height="236" rx="10"></rect>
+    <text class="svg-head" x="652" y="112">両方取れて</text>
+    <text class="svg-head" x="652" y="132">意味はほぼ同じ</text>
+    <path class="svg-divider" d="M579 144 H726"></path>
+    <text class="svg-verb" x="652" y="174">like</text>
+    <text class="svg-verb" x="652" y="200">prefer</text>
+    <text class="svg-verb" x="652" y="226">start</text>
+    <text class="svg-verb" x="652" y="252">begin</text>
+    <text class="svg-note" x="652" y="292">start reading ≒</text>
+    <text class="svg-note" x="652" y="310">start to read</text>
+</svg>
+<p class="caption">図　後ろに置ける形による動詞の 4 分類</p>
+
+<div class="fit">
+<table class="table">
+<thead>
+<tr>
+    <th class="table-head">左側の動詞</th>
+    <th class="table-head">-ing</th>
+    <th class="table-head">to + 動詞</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+    <td class="table-verb table-verb-ing">enjoy</td>
+    <td class="table-cell">✅ enjoy reading = 読むことを楽しむ</td>
+    <td class="table-cell">❌ enjoy to read</td>
+</tr>
+<tr>
+    <td class="table-verb table-verb-ing">skip</td>
+    <td class="table-cell">✅ skip reading = 読むことを省略する</td>
+    <td class="table-cell">❌ skip to read</td>
+</tr>
+<tr>
+    <td class="table-verb table-verb-to">want</td>
+    <td class="table-cell">❌ want reading</td>
+    <td class="table-cell">🔄 want to read = 読みたい</td>
+</tr>
+<tr>
+    <td class="table-verb table-verb-change">stop</td>
+    <td class="table-cell">✅ stop smoking = 喫煙をやめる</td>
+    <td class="table-cell">🔄 stop to smoke = 喫煙するために立ち止まる</td>
+</tr>
+<tr>
+    <td class="table-verb table-verb-change">remember</td>
+    <td class="table-cell">✅ remember locking = 鍵をかけたことを覚えている</td>
+    <td class="table-cell">🔄 remember to lock = 忘れずに鍵をかける</td>
+</tr>
+<tr>
+    <td class="table-verb table-verb-change">try</td>
+    <td class="table-cell">✅ try opening = 試しに開けてみる</td>
+    <td class="table-cell">🔄 try to open = 開けようと試みる</td>
+</tr>
+<tr>
+    <td class="table-verb table-verb-same">like</td>
+    <td class="table-cell">✅ like reading = 読むことが好き</td>
+    <td class="table-cell">✅ like to read = 読むのが好き／読むことを好む</td>
+</tr>
+<tr>
+    <td class="table-verb table-verb-same">prefer</td>
+    <td class="table-cell">✅ prefer reading = 読むほうを好む</td>
+    <td class="table-cell">✅ prefer to read = 読むほうを好む</td>
+</tr>
+<tr>
+    <td class="table-verb table-verb-same">start</td>
+    <td class="table-cell">✅ start reading = 読み始める</td>
+    <td class="table-cell">✅ start to read = 読み始める</td>
+</tr>
+<tr>
+    <td class="table-verb table-verb-same">begin</td>
+    <td class="table-cell">✅ begin reading = 読み始める</td>
+    <td class="table-cell">✅ begin to read = 読み始める</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="caption">表　動詞ごとに取れる形</p>
+
+<div class="legend">
+    <span class="legend-item">✅ 使える</span>
+    <span class="legend-item">❌ 使えない</span>
+    <span class="legend-item">🔄 使えるが、同じ行のもう一方とは意味が異なる</span>
+</div>
+</div>
+
+<div class="note">
+    <p class="note-heading">「-ing」と「動名詞」</p>
+    <p class="note-text">動詞ごとに取れる形の表に出てくる -ing は、どれも動詞の目的語の位置にあります。伝統的な文法はこれを動名詞と呼び、進行形（I am reading.）などの -ing を現在分詞と呼んで区別します。現代の記述文法には、形が同じで境界例の判定も揺れることから、両者を分けず一つの形として扱う立場もあります。どちらの立場でも、左側の動詞がどの形を取れるかは変わらないため、ここでは形の名前である「-ing」で書きます。</p>
+</div>
+
+<div class="note">
+    <p class="note-heading">「to 不定詞」と「to + 動詞」</p>
+    <p class="note-text">この 2 つは同じものを指します。「to 不定詞」は文法用語としての名前、「to + 動詞」は実際に置く形をそのまま書いたものです。正確には to + 動詞の原形で、三単現の s や過去形は付きません（to read, to be）。第 1 章より下では、動詞ごとに取れる形の表の見出しに合わせて「to + 動詞」と書きます。なお、名詞や -ing を従える前置詞の <span class="preposition">to</span> は、これとは別物です（第 4 章）。</p>
+</div>
+
+<div class="section">
+<h3 class="heading">第 1 章　左側の動詞が、後ろに置ける形を決める</h3>
+
+<p class="text">動詞は、目的語として受け取れる形を語ごとに決めています。その指定に合わない形を置くと文が成り立ちません。つまり、後ろの動詞を -ing にするか to + 動詞 にするかは、後ろ側の意味ではなく左側の動詞を見て決まります。結果として、動詞は冒頭の 4 分類の図のとおりに分かれます。</p>
+
+<p class="text">この性質を文法では「取る」と言います。英語の文法書の take a gerund、take a to-infinitive にあたる言い方で、その語が後ろにどんな形を従えられるかを指します。語ごとに決まっていて意味からは導けないため、近い場面で使う動詞どうしでも取れる形が逆になります。</p>
+
+<div class="fit">
+<pre class="code">I enjoy reading.   -&gt; enjoy は -ing を取る（× enjoy to read）
+I want to read.    -&gt; want は to + 動詞 を取る（× want reading）
+
+I enjoy.           -&gt; 成り立たない。enjoy は目的語を取る動詞
+I slept.           -&gt; 成り立つ。sleep は目的語を取らない動詞</pre>
+</div>
+
+<div class="row">
+    <div class="card">
+        <p class="card-heading">-ing しか取れない動詞</p>
+        <p class="card-text">enjoy と skip は、内容がすでに定まっている行為を目的語にします。これから起こることへ向かう意味を持たないので、to + 動詞 は置けません。</p>
+    </div>
+    <div class="card">
+        <p class="card-heading">to + 動詞 しか取れない動詞</p>
+        <p class="card-text">want は、まだ実現していないことへ向かう意味を持ちます。そのため向かう先を表す to + 動詞 だけを取り、-ing は置けません。</p>
+    </div>
+</div>
+</div>
+
+<div class="section">
+<h3 class="heading">第 2 章　両方取れて意味が変わる動詞</h3>
+
+<p class="text">remember と try は、-ing を「実際に起きた行為・実際にやってみる行為」として、to + 動詞 を「まだ起きていない、これから向かう行為」として受け取ります。この受け取り方の違いが、そのまま日本語訳の違いになります。</p>
+
+<svg class="figure" viewBox="0 0 760 262" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="-ing は実際の行為、to + 動詞 はこれからの行為を指す図">
+    <defs>
+        <marker id="axisHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path class="svg-arrow-head" d="M0 0 L6 3 L0 6 z"></path>
+        </marker>
+    </defs>
+
+    <text class="svg-title" x="380" y="26">同じ動詞でも、-ing は実際の行為、to + 動詞 はこれからの行為</text>
+
+    <rect class="svg-card-ing" x="30" y="44" width="320" height="140" rx="10"></rect>
+    <text class="svg-head" x="190" y="72">-ing</text>
+    <text class="svg-verb" x="190" y="104">remember locking</text>
+    <text class="svg-sub" x="190" y="124">鍵をかけたことを覚えている</text>
+    <text class="svg-verb" x="190" y="154">try opening</text>
+    <text class="svg-sub" x="190" y="174">試しに開けてみる</text>
+
+    <rect class="svg-card-to" x="410" y="44" width="320" height="140" rx="10"></rect>
+    <text class="svg-head" x="570" y="72">to + 動詞</text>
+    <text class="svg-verb" x="570" y="104">remember to lock</text>
+    <text class="svg-sub" x="570" y="124">忘れずに鍵をかける</text>
+    <text class="svg-verb" x="570" y="154">try to open</text>
+    <text class="svg-sub" x="570" y="174">開けようと試みる</text>
+
+    <path class="svg-line" d="M30 216 H724" marker-end="url(#axisHead)"></path>
+    <text class="svg-left" x="30" y="242">すでに起きた・実際に行う</text>
+    <text class="svg-right" x="730" y="242">まだ起きていない・これから行う</text>
+</svg>
+<p class="caption">図　-ing と to + 動詞 が指す時間の違い</p>
+
+<div class="fit">
+<pre class="code">I remember locking the door.   -&gt; 鍵をかけた事実を覚えている
+Remember to lock the door.     -&gt; これから、忘れずに鍵をかける
+
+Try opening the window.        -&gt; 実際に窓を開けてみる
+Try to open the window.        -&gt; 開けようと努力する（開くとは限らない）</pre>
+</div>
+
+<p class="text">stop は事情が違います。stop の目的語になれるのは -ing だけで、stop to smoke の to + 動詞 は目的語ではなく「何のために止まったか」を表す副詞の働きをしています。そのため stop smoking は続けていた喫煙をやめる意味、stop to smoke は別の動作を中断して喫煙しに行く意味になります。</p>
+
+<div class="fit">
+<pre class="code">He stopped smoking.   -&gt; 喫煙をやめた（smoking が stopped の目的語）
+He stopped to smoke.  -&gt; 喫煙するために立ち止まった（to smoke は目的）</pre>
+</div>
+</div>
+
+<div class="section">
+<h3 class="heading">第 3 章　両方取れて意味がほぼ同じ動詞</h3>
+
+<p class="text">like、prefer、start、begin は、-ing と to + 動詞 のどちらも目的語として受け取ります。訳し分けが必要になる場面はほとんどありませんが、形の選び方に次の傾向があります。</p>
+
+<div class="row">
+    <div class="card">
+        <p class="card-heading">start と begin</p>
+        <p class="card-text">進行形にすると -ing が重なるため、to + 動詞 が選ばれます。It is starting to rain. は自然ですが、It is starting raining. はほぼ使われません。</p>
+    </div>
+    <div class="card">
+        <p class="card-heading">like</p>
+        <p class="card-text">like -ing はその行為自体が楽しいこと、like to + 動詞 は習慣としてそうすることを選ぶ意味に寄る傾向があります。どちらでも通じる場面が大半です。</p>
+    </div>
+</div>
+
+<p class="text">prefer は、比べる相手を並べるときに形がそろいます。-ing どうしなら <span class="preposition">to</span> でつなぎ、to + 動詞 どうしなら rather than でつなぎます。このつなぎの <span class="preposition">to</span> は前置詞で、to + 動詞 の to とは別物です。</p>
+
+<div class="fit">
+<pre class="code">I prefer reading <span class="preposition">to</span> watching television.
+I prefer to read rather than watch television.</pre>
+</div>
+</div>
+
+<div class="section">
+<h3 class="heading">第 4 章　前置詞の to と見分ける</h3>
+
+<p class="text">to + 動詞（to 不定詞）の to は動詞の原形を従え、前置詞の <span class="preposition">to</span> は名詞か -ing を従えます。形を決めているのは to 自身なので、to の直後が原形かどうかで両者を見分けられます。look forward <span class="preposition">to</span>、object <span class="preposition">to</span>、be used <span class="preposition">to</span> はいずれも前置詞の to を含む言い方で、後ろは -ing になります。</p>
+
+<div class="fit">
+<pre class="code">I want to read.                    -&gt; to + 動詞。to の後ろは原形
+I prefer reading <span class="preposition">to</span> watching.      -&gt; 前置詞の to。後ろは -ing
+I look forward <span class="preposition">to</span> reading.         -&gt; 前置詞の to（× look forward to read）</pre>
+</div>
+
+<p class="text">この資料では、色を付けて下線を引いた語が前置詞です。to のほか、第 6 章の <span class="preposition">for</span> も同じ印を付けています。それ以外の to は、すべて後ろに原形を取る to + 動詞 の to です。</p>
+</div>
+
+<h2 class="part">第 2 部　目的語以外の位置: -ing と to 不定詞</h2>
+
+<div class="section">
+<h3 class="heading">第 5 章　動詞ごとの表が当てはまる位置と、当てはまらない位置</h3>
+
+<p class="text">動詞ごとの表が当てはまるのは、-ing や to + 動詞 が動詞の目的語そのものになっている位置だけです。名詞を説明する位置にあるときは、目的語はその名詞のほうで、-ing や to + 動詞 は目的語を取る動詞に取られていません。そのため、どちらの形を置けるかも動詞ごとの表とは別に決まります。</p>
+
+<svg class="figure" viewBox="0 0 760 348" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="目的語そのものになる位置と、名詞を説明する位置を比べた図">
+    <defs>
+        <marker id="structureHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path class="svg-arrow-head" d="M0 0 L6 3 L0 6 z"></path>
+        </marker>
+    </defs>
+
+    <text class="svg-title" x="380" y="24">動詞ごとの表が当てはまる位置: -ing と to + 動詞 が目的語そのもの</text>
+    <text class="svg-note" x="314" y="46">取る</text>
+
+    <rect class="svg-frame" x="40" y="52" width="60" height="44" rx="8"></rect>
+    <text class="svg-verb" x="70" y="80">I</text>
+
+    <rect class="svg-card-top" x="130" y="52" width="150" height="44" rx="8"></rect>
+    <text class="svg-verb" x="205" y="80">enjoy</text>
+    <text class="svg-note" x="205" y="118">目的語を取る動詞</text>
+
+    <path class="svg-line" d="M284 74 H344" marker-end="url(#structureHead)"></path>
+
+    <rect class="svg-card-ing" x="350" y="52" width="270" height="44" rx="8"></rect>
+    <text class="svg-verb" x="485" y="80">reading a book</text>
+    <text class="svg-note" x="485" y="118">目的語そのもの。動詞ごとの表が当てはまる</text>
+
+    <path class="svg-divider" d="M40 150 H720"></path>
+
+    <text class="svg-title" x="380" y="186">動詞ごとの表が当てはまらない位置: to + 動詞 が名詞を説明</text>
+    <text class="svg-note" x="145" y="204">取る</text>
+
+    <rect class="svg-card-top" x="40" y="210" width="80" height="44" rx="8"></rect>
+    <text class="svg-verb" x="80" y="238">Add</text>
+    <text class="svg-note" x="80" y="330">目的語を取る動詞</text>
+
+    <path class="svg-line" d="M124 232 H166" marker-end="url(#structureHead)"></path>
+
+    <rect class="svg-frame" x="170" y="210" width="130" height="44" rx="8"></rect>
+    <text class="svg-verb" x="235" y="238">a test</text>
+    <text class="svg-note" x="235" y="330">目的語（名詞）</text>
+
+    <rect class="svg-card-to" x="340" y="210" width="270" height="44" rx="8"></rect>
+    <text class="svg-verb" x="475" y="238">to post a ticket</text>
+    <text class="svg-note" x="475" y="330">a test を説明する</text>
+
+    <path class="svg-line" d="M475 254 C475 292 235 292 235 258" marker-end="url(#structureHead)"></path>
+    <text class="svg-note" x="355" y="308">掛かる</text>
+</svg>
+<p class="caption">図　目的語そのものになる位置と、名詞を説明する位置</p>
+
+<p class="text">位置を比べた図の下段では、a test が二役を持ちます。Add から見れば目的語、to post a ticket から見れば説明される相手です。Add も動詞ですが、to post a ticket を取っているわけではありません。第 1 部で「左側の動詞」と呼んだのは、-ing や to + 動詞 を目的語として取る動詞のことで、第 2 部ではこれを「目的語を取る動詞」と呼びます。</p>
+
+<div class="fit">
+<pre class="code">I enjoy reading.                  -&gt; reading が目的語そのもの（動詞ごとの表の範囲）
+Add a test that posts a ticket.   -&gt; 目的語は a test。that 以下はその説明（動詞ごとの表の範囲外）</pre>
+</div>
+
+<p class="text">目的語以外の位置も、同じ理由で動詞ごとの表の範囲外です。これらは目的語を取る動詞ではなく、置かれた位置そのものが形を決めています。</p>
+
+<div class="fit">
+<pre class="code">Reading is fun.            -&gt; 主語
+good at reading            -&gt; 前置詞 at の目的語（to + 動詞 は置けない）
+I am reading a book.       -&gt; be と組んで進行形
+a sleeping baby            -&gt; 名詞 baby を説明
+Walking home, I saw her.   -&gt; 文に掛かる（分詞構文）</pre>
+</div>
+</div>
+
+<div class="section">
+<h3 class="heading">第 6 章　名詞を説明する位置での書き分け</h3>
+
+<p class="text">名詞を説明する位置では、to + 動詞 が「まだ実現していないこと」、-ing が「今その動作をしていること」を表します。第 2 章で remember や try に見た時間の差が、この位置でも同じように効きます。</p>
+
+<div class="fit">
+<pre class="code">the man to help us   -&gt; これから手伝ってくれる人
+the man helping us   -&gt; 今手伝っている人</pre>
+</div>
+
+<p class="text">ただし、説明される名詞の前にある動詞が add A <span class="preposition">to</span> B のように to を伴う形を持つ場合、to + 動詞 の掛かり先が決まらなくなります。move、send、convert なども同じ振る舞いをします。</p>
+
+<div class="fit">
+<pre class="code">Add a test to post a ticket.
+    (1) a test に掛かる   -&gt; チケットを投稿するテストを足す
+    (2) Add に掛かる      -&gt; チケットを投稿するために、テストを足す
+    (3) add A to B の B   -&gt; 「post a ticket」にテストを足す</pre>
+</div>
+
+<p class="text">掛かり先を構造の側で固定するには、次の 3 つのどれかにします。いずれも名詞の前にある動詞が何であっても掛かり先が変わらないため、動詞ごとの判定が要りません。</p>
+
+<div class="fit">
+<pre class="code">Add a test that posts a ticket.    -&gt; 関係代名詞節は左隣の名詞にしか掛からない
+Add a test <span class="preposition">for</span> posting a ticket.   -&gt; for + -ing は動詞の目的語にならない
+Add a ticket-posting test.         -&gt; 説明が名詞の内部に入る</pre>
+</div>
+
+<p class="text">逆に、次の位置では to + 動詞 が定型で、関係代名詞にすると不自然に長くなります。</p>
+
+<div class="fit">
+<pre class="code">the first test to fail   -&gt; 序数・最上級の後ろ
+the only way to do it    -&gt; only の後ろ
+nothing to test          -&gt; something / anything / nothing の後ろ
+a place to stay          -&gt; 場所や時間を表す名詞</pre>
+</div>
+</div>
+
+</div>
+</body>
+</html>
