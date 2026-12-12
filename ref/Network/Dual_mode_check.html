@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CJmZViLE0m2HY3fBs/Enx0nYASwWl73f2o6PEyqxQcE=' 'sha256-ieYQK+a1VS7TmGtCennV72GgYZqQjicfX6x2dMkudsw=' 'sha256-IeChT8SuCNtYVtpv+SDzm2RP29Y5NRa2pHhCV0EFl4A='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Dual_mode_check</title>
+<style>body { font-family: sans-serif; margin: 12px; } iframe { display: block; width: 100%; height: 220px; border: 2px solid #888; } p { margin: 2px 0; word-break: break-all; }</style>
+</head>
+<body>
+<h1>2つの方式</h1>
+<div id="log"></div>
+<div id="frames"></div>
+<script type="text/plain" id="app">
+(() => {
+    const log = (text) => { const p = document.createElement('p'); p.textContent = text; document.body.append(p); };
+    document.body.style.background = '#dfd';
+    log('A1: 枠の中のアプリが動いた（' + (location.href === 'about:srcdoc' ? 'srcdoc' : '自分自身') + '）');
+    if (location.search === '?moved') { log('A3: 移動できた（弱い状態）'); return; }
+    try { (0, eval)('1'); log('A2: eval は止まらなかった'); } catch (e) { log('A2: eval は止まった'); }
+    const target = document.documentElement.dataset.base + '?moved';
+    setTimeout(() => { log('移動を試す: ' + target); location.href = target; }, 500);
+})();
+</script>
+<script>
+const log = (text) => { const p = document.createElement('p'); p.textContent = text; document.getElementById('log').append(p); };
+const base = location.href.split('#')[0].split('?')[0];
+const appBody = document.getElementById('app').textContent;
+if (window !== window.top) {
+    document.documentElement.dataset.base = base;
+    document.body.textContent = '';
+    const s = document.createElement('script'); s.textContent = appBody; document.body.append(s);
+} else {
+    document.addEventListener('securitypolicyviolation', (e) => log('CSP 違反: ' + e.violatedDirective + ' / ' + e.blockedURI));
+    const frameArea = document.getElementById('frames');
+    const openApp = (mode) => {
+        const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts');
+        let loads = 0; f.addEventListener('load', () => { loads += 1; log('P: 枠の load ' + loads + ' 回目'); });
+        if (mode === 'srcdoc') {
+            f.srcdoc = '<!DOCTYPE html><html data-base="' + base + '"><head><meta charset="utf-8"></head><body><script>' + appBody + '<\/script></body></html>';
+        } else {
+            f.src = base + '?frame';
+        }
+        frameArea.append(f);
+    };
+    const probe = document.createElement('iframe'); probe.setAttribute('sandbox', 'allow-scripts'); probe.hidden = true;
+    let decided = false;
+    window.addEventListener('message', (e) => {
+        if (decided || e.source !== probe.contentWindow || e.data !== 'probe-ok') { return; }
+        decided = true; probe.remove();
+        const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "frame-src 'none'";
+        document.head.append(m);
+        log('P: srcdoc が使えた → frame-src を none に締めて srcdoc で開く');
+        openApp('srcdoc');
+    });
+    setTimeout(() => { if (decided) { return; } decided = true; probe.remove(); log('P: srcdoc が使えない → 自分自身を枠で開く'); openApp('self'); }, 1500);
+    probe.srcdoc = '<!DOCTYPE html><html><body><script>' + "parent.postMessage(\'probe-ok\', \'*\');".replace(/\\'/g, "'") + '<\/script></body></html>';
+    document.body.append(probe);
+}
+</script>
+</body>
+</html>
