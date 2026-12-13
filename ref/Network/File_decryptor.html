@@ -198,9 +198,12 @@ safetyNoticeHeadMain();
         --text: light-dark(#1c1611, #f2ebe4);
         --sub: light-dark(#5a4d42, #c2b4a6);
         --panel: light-dark(#fff3e8, #2a1c11);
-        --line: light-dark(#eeb98c, #6e4424);
-        --accent: light-dark(#c2410c, #fb923c);
-        --accent-text: light-dark(#ffffff, #1c0e04);
+        --orange-line: light-dark(#eeb98c, #6e4424);
+        --orange-accent: light-dark(#c2410c, #fb923c);
+        --orange-accent-text: light-dark(#ffffff, #1c0e04);
+        --line: var(--orange-line);
+        --accent: var(--orange-accent);
+        --accent-text: var(--orange-accent-text);
         --danger: light-dark(#b3261e, #ff8a80);
         --page-shadow: light-dark(rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.6));
         --highlight: light-dark(#fff2a8, #5a4b00);
@@ -249,6 +252,13 @@ safetyNoticeHeadMain();
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: 10px;
+    }
+    /* 入力する部分の中で、パスワードの欄と「復号して表示する」のボタンはオレンジ系に戻す
+       Inside the input part, the password field and the decrypt button use orange again */
+    .panel .orange {
+        --line: var(--orange-line);
+        --accent: var(--orange-accent);
+        --accent-text: var(--orange-accent-text);
     }
     .field {
         margin: 0 0 1em;
@@ -440,14 +450,14 @@ safetyNoticeHeadMain();
             </div>
             <p class="hint" id="cipherInfo">Base64 のテキスト ファイルと、Base64 にしていない暗号文のファイル（先頭が Salted__）のどちらも選べます。</p>
         </div>
-        <div class="field">
+        <div class="field orange">
             <label for="password">パスワード</label>
             <div class="row">
                 <input id="password" type="password" autocomplete="current-password">
                 <button id="showPassword" type="button" aria-pressed="false">表示</button>
             </div>
         </div>
-        <button class="primary" id="decrypt" type="button" disabled>復号して表示する</button>
+        <button class="primary orange" id="decrypt" type="button" disabled>復号して表示する</button>
         <p class="status" id="status" role="status"></p>
     </div>
 
