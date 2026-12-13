@@ -112,7 +112,7 @@
      CSP: list in script-src the hashes of all script elements in this file (including the guard script and the app scripts in the template).
      Do not change the other directives (item 1 of [What this module guarantees]). The hashes can be filled in with python3 safety_check.py __File__ --update-csp -->
 <!-- ┌─ このファイル固有: CSP / File-specific: CSP -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-BLsyRwVzt4++giuW+k2sCz2q/MVJusheNTKzqJT5Hms=' 'sha256-HmTIJA5Uc17FkTs3rNUTR0d5nLjGuzd3xwrbwBIy0qo=' 'sha256-OohAKILPo+fnLCybUUn1Lw+IuvHFtiqhGkGr28IHJEA=' 'sha256-zOsD194vI1PmlAC0uvIR95wEbpfWcb/fJ/UR0mOpXrA=' 'sha256-WITpHTfk7/Gm2nKnn2wzH60lHMHOanXRCyjGzdFEyWQ=' 'sha256-mz6qgx8I12FTZeX0efjnqbf6ehVSnQ9QoEsJO/ycySE=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-5GC1feWFtxy5HwDApn/hvRCXNS0iY30yeEomaUXiBzA='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-BLsyRwVzt4++giuW+k2sCz2q/MVJusheNTKzqJT5Hms=' 'sha256-HmTIJA5Uc17FkTs3rNUTR0d5nLjGuzd3xwrbwBIy0qo=' 'sha256-OohAKILPo+fnLCybUUn1Lw+IuvHFtiqhGkGr28IHJEA=' 'sha256-zOsD194vI1PmlAC0uvIR95wEbpfWcb/fJ/UR0mOpXrA=' 'sha256-XHuHETZMOhs5XyIEW63uMjqviNwIOo0NLnfq3XvwL2g=' 'sha256-mz6qgx8I12FTZeX0efjnqbf6ehVSnQ9QoEsJO/ycySE=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-5GC1feWFtxy5HwDApn/hvRCXNS0iY30yeEomaUXiBzA='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <!-- └─ このファイル固有ここまで / End of file-specific -->
 <!-- CSP が効いているかを確かめるスクリプト。CSP が止めるはずの eval と、data: への同期の XMLHttpRequest（通信は起きない）を試し、
      どちらも止められたときだけ続ける。止められなければ、ページの解析を止め（後ろの script 要素は動かない）、警告だけを表示する
@@ -464,7 +464,7 @@ safetyNoticeHeadMain();
     <section class="viewer" id="viewer" hidden>
         <div class="viewer-head">
             <h2 id="viewerTitle">内容</h2>
-            <button id="clear" type="button">表示を消す</button>
+            <button id="clear" type="button">パスワードと表示を消す</button>
         </div>
         <p class="hint" id="viewerInfo"></p>
         <pre class="text-view" id="textView" hidden></pre>
@@ -636,7 +636,7 @@ function  main(
     document.getElementById("password").addEventListener("input", updateForm);
     document.getElementById("showPassword").addEventListener("click", togglePasswordVisibility);
     document.getElementById("decrypt").addEventListener("click", runDecryption);
-    document.getElementById("clear").addEventListener("click", clearViewer);
+    document.getElementById("clear").addEventListener("click", clearPasswordAndViewer);
     setupReferences(document.getElementById("main"));
     installEmbeddedCMapFetch(embeddedCMapBaseURL, JSON.parse(document.getElementById("embeddedCMaps").textContent));
     if ( ! window.crypto  ||  ! window.crypto.subtle) {
@@ -775,6 +775,17 @@ async function  showPdf(
         view.append(canvas);
     }
     setStatus("復号しました。", false);
+}
+
+function  clearPasswordAndViewer(
+    // 「パスワードと表示を消す」のボタンの処理。パスワードの欄を空にし、表示している内容を消す
+    // Handler of the "Clear password and display" button. Empties the password field and clears the shown content
+)
+{
+    document.getElementById("password").value = "";
+    clearViewer();
+
+    updateForm();
 }
 
 function  clearViewer(
