@@ -239,6 +239,16 @@ safetyNoticeHeadMain();
         border: 1px solid var(--line);
         border-radius: 10px;
     }
+    /* 最初の入力項目の上の注意書き
+       Note above the first input item */
+    .network-note {
+        margin: 0 0 1em;
+        padding: 0.4em 0.8em;
+        font-weight: bold;
+        background: var(--background);
+        border-left: 4px solid var(--accent);
+        border-radius: 4px;
+    }
     .field {
         margin: 0 0 1em;
     }
@@ -436,6 +446,7 @@ safetyNoticeHeadMain();
     <p class="lead">選んだファイルをパスワードで暗号化し、暗号文を Base64 の文字列にして表示します。ファイルの中身とパスワードは外へ送りません。</p>
 
     <div class="panel">
+        <p class="network-note">iPhone では、このページを閉じるまで機内モード・Wi-Fi オフ にしてください。</p>
         <div class="field">
             <strong>暗号化するファイル</strong>
             <div class="row">

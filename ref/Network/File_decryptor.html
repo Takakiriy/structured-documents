@@ -260,6 +260,16 @@ safetyNoticeHeadMain();
         --accent: var(--orange-accent);
         --accent-text: var(--orange-accent-text);
     }
+    /* 最初の入力項目の上の注意書き
+       Note above the first input item */
+    .network-note {
+        margin: 0 0 1em;
+        padding: 0.4em 0.8em;
+        font-weight: bold;
+        background: var(--background);
+        border-left: 4px solid var(--accent);
+        border-radius: 4px;
+    }
     .field {
         margin: 0 0 1em;
     }
@@ -441,6 +451,7 @@ safetyNoticeHeadMain();
     <p class="lead">File_encryptor.html で暗号化した暗号文（openssl enc の形式）を復号し、テキストか PDF として表示します。復号した内容は画面に表示するだけで、保存もコピーもしません。</p>
 
     <div class="panel">
+        <p class="network-note">iPhone では、このページを閉じるまで機内モード・Wi-Fi オフ にしてください。</p>
         <div class="field">
             <label for="cipherText">暗号文</label>
             <textarea id="cipherText" spellcheck="false" autocomplete="off" placeholder="Base64 の暗号文を貼り付けます"></textarea>
