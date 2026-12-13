@@ -108,7 +108,7 @@
      CSP: list in script-src the hashes of all script elements in this file (including the guard script and the app scripts in the template).
      Do not change the other directives (item 1 of [What this module guarantees]). The hashes can be filled in with python3 safety_check.py __File__ --update-csp -->
 <!-- ┌─ このファイル固有: CSP / File-specific: CSP -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-BLsyRwVzt4++giuW+k2sCz2q/MVJusheNTKzqJT5Hms=' 'sha256-v5YOjPFmOjnfBDxkv5RvifWQ38m5yDuVzRw6P/Sp/+E=' 'sha256-mz6qgx8I12FTZeX0efjnqbf6ehVSnQ9QoEsJO/ycySE=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-5GC1feWFtxy5HwDApn/hvRCXNS0iY30yeEomaUXiBzA='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-BLsyRwVzt4++giuW+k2sCz2q/MVJusheNTKzqJT5Hms=' 'sha256-jyoBFpjuKPf1ahR1AAWh3EQHffL5hUm5vkX8obvV7Sk=' 'sha256-mz6qgx8I12FTZeX0efjnqbf6ehVSnQ9QoEsJO/ycySE=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-5GC1feWFtxy5HwDApn/hvRCXNS0iY30yeEomaUXiBzA='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <!-- └─ このファイル固有ここまで / End of file-specific -->
 <!-- CSP が効いているかを確かめるスクリプト。CSP が止めるはずの eval と、data: への同期の XMLHttpRequest（通信は起きない）を試し、
      どちらも止められたときだけ続ける。止められなければ、ページの解析を止め（後ろの script 要素は動かない）、警告だけを表示する
@@ -242,6 +242,10 @@ safetyNoticeHeadMain();
     .field {
         margin: 0 0 1em;
     }
+    .field > strong {
+        display: block;
+        margin-bottom: 0.3em;
+    }
     .field > label {
         display: block;
         margin-bottom: 0.3em;
@@ -251,6 +255,7 @@ safetyNoticeHeadMain();
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
+        align-items: center;
     }
     .row > input {
         flex: 1 1 14em;
@@ -264,9 +269,29 @@ safetyNoticeHeadMain();
         border: 1px solid var(--line);
         border-radius: 8px;
     }
-    input[type="file"] {
-        max-width: 100%;
-        font-size: 16px;
+    /* ファイルの選択は、ブラウザーの部品の代わりに「ファイルを選ぶ」のボタン（label）を見せる。
+       ブラウザーの部品もファイル名を表示し、横の表示と重複するため
+       File selection shows a "Choose file" button (label) instead of the browser's control,
+       because the browser's control also shows the file name and duplicates the text next to it */
+    .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+    .file-button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 16px;
+        background: var(--background);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .file-input:focus-visible + .file-button {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
     }
     button {
         min-height: 44px;
@@ -293,6 +318,19 @@ safetyNoticeHeadMain();
         outline: 3px solid var(--accent);
         outline-offset: 2px;
     }
+    /* ファイル名の強調。色は、置かれた枠の色（オレンジ系か青系）の --accent になる
+       Emphasis for file names. The color is --accent of the box it is in (orange or blue) */
+    .copy-notice {
+        font-weight: bold;
+        color: var(--accent);
+    }
+    .copy-notice.bad {
+        color: var(--danger);
+    }
+    .file-name {
+        font-weight: bold;
+        color: var(--accent);
+    }
     .hint {
         margin: 0.3em 0 0;
         font-size: 0.9em;
@@ -304,6 +342,19 @@ safetyNoticeHeadMain();
     .status {
         min-height: 1.7em;
         margin: 0.6em 0 0;
+    }
+    /* 暗号文を表示する部分は青系。.result の中では色の変数を青系に置き換える
+       The part showing the ciphertext is blue. Inside .result, the color variables are replaced with blue ones */
+    .result {
+        --panel: light-dark(#eaf3ff, #0f1e2e);
+        --line: light-dark(#9cc0ec, #2f5378);
+        --accent: light-dark(#1d5fbf, #6aa8ff);
+        --accent-text: light-dark(#ffffff, #06121f);
+        margin-top: 1em;
+        padding: 0.8em 1em 1em;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
     }
     .result[hidden] {
         display: none;
@@ -382,13 +433,16 @@ safetyNoticeHeadMain();
 
 <main class="content references-on" id="main">
     <h1>ファイルの暗号化</h1>
-    <p class="lead">選んだファイルをパスワードで暗号化し、暗号文を Base64 の文字としてコピーします。ファイルの中身とパスワードは外へ送りません。</p>
+    <p class="lead">選んだファイルをパスワードで暗号化し、暗号文を Base64 の文字列にして表示します。ファイルの中身とパスワードは外へ送りません。</p>
 
     <div class="panel">
         <div class="field">
-            <label for="fileInput">暗号化するファイル</label>
-            <input id="fileInput" type="file">
-            <p class="hint" id="fileInfo">ファイルは まだ選ばれていません</p>
+            <strong>暗号化するファイル</strong>
+            <div class="row">
+                <input class="file-input" id="fileInput" type="file">
+                <label class="file-button" for="fileInput">ファイルを選ぶ</label>
+                <span id="fileInfo">まだ選ばれていません</span>
+            </div>
         </div>
         <div class="field">
             <label for="password">パスワード</label>
@@ -396,7 +450,7 @@ safetyNoticeHeadMain();
                 <input id="password" type="password" autocomplete="new-password">
                 <button id="showPassword" type="button" aria-pressed="false">表示</button>
             </div>
-            <p class="hint" id="passwordHint">6文字以上で、推測されにくいものを使ってください。長いほど破られにくくなります。忘れると元に戻せません。</p>
+            <p class="hint" id="passwordHint">4文字以上で、推測されにくいものを使ってください。長いほど破られにくくなります。忘れると元に戻せません。</p>
         </div>
         <div class="field">
             <label for="confirm">パスワード（確認）</label>
@@ -407,15 +461,16 @@ safetyNoticeHeadMain();
         </div>
         <button class="primary" id="encrypt" type="button" disabled>暗号化する</button>
         <p class="status" id="status" role="status"></p>
+    </div>
 
-        <div class="result" id="result" hidden>
-            <label for="output"><strong>暗号文（Base64）</strong></label>
-            <textarea id="output" readonly spellcheck="false"></textarea>
-            <div class="row">
-                <button id="copy" type="button">コピー</button>
-            </div>
-            <p class="hint">保存するファイル名の例: <code id="suggestedName"></code>（暗号文には元のファイル名が入らないので、名前で分かるようにします）</p>
+    <div class="result" id="result" hidden>
+        <label for="output"><strong>暗号文（Base64）</strong></label>
+        <textarea id="output" readonly spellcheck="false"></textarea>
+        <div class="row">
+            <button id="copy" type="button">コピー</button>
+            <span class="copy-notice" id="copyNotice" role="status"></span>
         </div>
+        <p class="hint">保存するファイル名の例: <code class="file-name" id="suggestedName"></code>（暗号文には元のファイル名が入らないので、名前で分かるようにします）</p>
     </div>
 
     <h2>コピーした暗号文をファイルにする</h2>
@@ -475,10 +530,15 @@ const  pbkdf2Iterations = 600000;
 
 // パスワードの最小の文字数。変えるときは、画面の passwordHint の初期の文も同じ値にする
 // Minimum password length in characters. When changing it, also change the initial text of passwordHint on screen
-const  minimumPasswordLength = 6;
+const  minimumPasswordLength = 4;
+
+// 「コピーしました」を表示しておく時間（ミリ秒）
+// How long "Copied" stays shown (milliseconds)
+const  copyNoticeMilliseconds = 1500;
 
 const  state = {
-    file: null,  // 選ばれた File / The chosen File
+    file: null,              // 選ばれた File / The chosen File
+    copyNoticeTimer: null,   // 「コピーしました」を消すタイマー / Timer that hides "Copied"
 };
 
 main();
@@ -516,9 +576,15 @@ function  setFile(
     clearOutput();
     setStatus("", false);
 
-    document.getElementById("fileInfo").textContent = file
-        ? "選んだファイル: " + file.name + "（" + formatSize(file.size) + "）"
-        : "ファイルは まだ選ばれていません";
+    const  fileInfo = document.getElementById("fileInfo");
+    if (file === null) {
+        fileInfo.textContent = "まだ選ばれていません";
+    } else {
+        const  name = document.createElement("span");
+        name.className = "file-name";
+        name.textContent = file.name;
+        fileInfo.replaceChildren(name, "（" + formatSize(file.size) + "）");
+    }
     updateForm();
 }
 
@@ -600,14 +666,33 @@ function  copyOutput(
     }
     output.readOnly = true;
 
-    setStatus(copied
-        ? "コピーしました。テキスト ファイルとして保存してください。"
-        : "コピーできませんでした。暗号文の欄の文字を選択して、手でコピーしてください。", ! copied);
+    showCopyNotice(copied);
+}
+
+function  showCopyNotice(
+    // 「コピー」のボタンの横に結果を表示する。コピーできたときは copyNoticeMilliseconds の後に消す。できなかったときは消さない
+    // Shows the result next to the "Copy" button. On success it disappears after copyNoticeMilliseconds. On failure it stays
+    copied,  // コピーできたなら true / true if copied
+)
+{
+    const  notice = document.getElementById("copyNotice");
+    clearTimeout(state.copyNoticeTimer);
+    notice.textContent = copied
+        ? "コピーしました"
+        : "コピーできませんでした。暗号文の欄の文字を選択して、手でコピーしてください。";
+    notice.classList.toggle("bad", ! copied);
+    if (copied) {
+        state.copyNoticeTimer = setTimeout(() => {
+            notice.textContent = "";
+        }, copyNoticeMilliseconds);
+    }
 }
 
 function  clearOutput() {
     document.getElementById("output").value = "";
     document.getElementById("suggestedName").textContent = "";
+    clearTimeout(state.copyNoticeTimer);
+    document.getElementById("copyNotice").textContent = "";
     document.getElementById("result").hidden = true;
 }
 
