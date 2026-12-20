@@ -112,7 +112,7 @@
      CSP: list in script-src the hashes of all script elements in this file (including the guard script and the app scripts in the template).
      Do not change the other directives (item 1 of [What this module guarantees]). The hashes can be filled in with python3 safety_check.py __File__ --update-csp -->
 <!-- ┌─ このファイル固有: CSP / File-specific: CSP -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-BLsyRwVzt4++giuW+k2sCz2q/MVJusheNTKzqJT5Hms=' 'sha256-HmTIJA5Uc17FkTs3rNUTR0d5nLjGuzd3xwrbwBIy0qo=' 'sha256-OohAKILPo+fnLCybUUn1Lw+IuvHFtiqhGkGr28IHJEA=' 'sha256-zOsD194vI1PmlAC0uvIR95wEbpfWcb/fJ/UR0mOpXrA=' 'sha256-XHuHETZMOhs5XyIEW63uMjqviNwIOo0NLnfq3XvwL2g=' 'sha256-mz6qgx8I12FTZeX0efjnqbf6ehVSnQ9QoEsJO/ycySE=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-5GC1feWFtxy5HwDApn/hvRCXNS0iY30yeEomaUXiBzA='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-BLsyRwVzt4++giuW+k2sCz2q/MVJusheNTKzqJT5Hms=' 'sha256-HmTIJA5Uc17FkTs3rNUTR0d5nLjGuzd3xwrbwBIy0qo=' 'sha256-OohAKILPo+fnLCybUUn1Lw+IuvHFtiqhGkGr28IHJEA=' 'sha256-zOsD194vI1PmlAC0uvIR95wEbpfWcb/fJ/UR0mOpXrA=' 'sha256-FmH1M7ri0ip43Xq30NLeLMsO/HASd3Lacj81oHIVWqY=' 'sha256-mz6qgx8I12FTZeX0efjnqbf6ehVSnQ9QoEsJO/ycySE=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-5GC1feWFtxy5HwDApn/hvRCXNS0iY30yeEomaUXiBzA='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <!-- └─ このファイル固有ここまで / End of file-specific -->
 <!-- CSP が効いているかを確かめるスクリプト。CSP が止めるはずの eval と、data: への同期の XMLHttpRequest（通信は起きない）を試し、
      どちらも止められたときだけ続ける。止められなければ、ページの解析を止め（後ろの script 要素は動かない）、警告だけを表示する
@@ -381,7 +381,7 @@ safetyNoticeHeadMain();
     }
     .pdf-view canvas {
         display: block;
-        max-width: 100%;
+        width: 100%;
         height: auto;
         margin: 0 auto 16px;
         background: #ffffff;
@@ -623,10 +623,26 @@ const  wrongPasswordDelayMilliseconds = 3000;
 // The CMap location given to PDF.js. A host that does not exist (.invalid); only fetch calls to this URL are answered with the embedded CMaps
 const  embeddedCMapBaseURL = "https://embedded-cmaps.invalid/";
 
+// PDF のページを、画面の画素数の何倍で描くか。2 なら、2倍まで拡大してもぼやけない
+// How many times the screen pixels a PDF page is drawn at. With 2, it stays sharp when zoomed up to 2x
+const  pdfRenderQuality = 2;
+
+// 1ページ の canvas の画素数の上限。iPhone の Safari の canvas の上限とされる値（確かめていない）。超えるときは画質を下げる
+// Maximum pixels of one page canvas. The value said to be the canvas limit of Safari on iPhone (not verified). Quality is lowered above it
+const  maximumCanvasPixels = 16777216;
+
+// 描いたまま持っておく、見えていないページの数の上限。超えたら古いものから画素を捨てる（メモリーを使いすぎないため）
+// Maximum number of off-screen pages kept drawn. Beyond it, the oldest lose their pixels (to limit memory)
+const  maximumKeptPdfPages = 4;
+
 const  state = {
     cipherBytes: null,  // ファイルから読んだ暗号文（Uint8Array）。貼り付けた文字を使うときは null / Ciphertext read from a file (Uint8Array), or null when using pasted text
     pdfLoadingTask: null,  // 表示中の PDF.js の読み込みの処理。destroy() で文書ごと片付ける / The PDF.js loading task being shown. destroy() cleans up the document too
     renderID: 0,        // 描画の世代。表示を消したり新しく復号したりしたら増やし、古い描画を止める / Render generation. Incremented on clear or new decryption to stop old rendering
+    pdfPages: [ ],      // 表示中の PDF のページ。{ page, canvas, visible, renderedKey, pending, lastUsed } / Pages of the PDF being shown
+    pdfObserver: null,  // ページが画面に入ったかを見る IntersectionObserver / IntersectionObserver that watches whether pages are on screen
+    renderChain: Promise.resolve(),  // ページを 1つずつ描くための Promise の列 / Promise chain to draw pages one at a time
+    useCounter: 0,      // ページを描いた順番を数える / Counts the order in which pages were drawn
 };
 
 main();
@@ -648,6 +664,11 @@ function  main(
     document.getElementById("showPassword").addEventListener("click", togglePasswordVisibility);
     document.getElementById("decrypt").addEventListener("click", runDecryption);
     document.getElementById("clear").addEventListener("click", clearPasswordAndViewer);
+    let  resizeTimer = null;
+    window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(redrawVisiblePdfPages, 300);
+    });
     setupReferences(document.getElementById("main"));
     installEmbeddedCMapFetch(embeddedCMapBaseURL, JSON.parse(document.getElementById("embeddedCMaps").textContent));
     if ( ! window.crypto  ||  ! window.crypto.subtle) {
@@ -747,8 +768,8 @@ function  showText(
 }
 
 async function  showPdf(
-    // PDF.js で PDF を読み、ページを canvas に順に描く。表示を消すか新しく復号したら、途中でやめる
-    // Loads the PDF with PDF.js and draws the pages on canvases in order. Stops midway on clear or new decryption
+    // PDF.js で PDF を読み、ページごとに空の canvas を並べる。canvas が画面に入ったときに、そのページを描く（schedulePdfPage）
+    // Loads the PDF with PDF.js and lays out an empty canvas per page. A page is drawn when its canvas comes on screen (schedulePdfPage)
     data,  // PDF のバイト列（Uint8Array） / PDF bytes (Uint8Array)
 )
 {
@@ -771,19 +792,31 @@ async function  showPdf(
     document.getElementById("viewerInfo").textContent = pdfDocument.numPages + "ページ、" + formatSize(size)
         + (pdfDocument.numPages > maximumPdfPages ? "（最初の " + maximumPdfPages + "ページ だけを表示します）" : "");
     document.getElementById("viewer").hidden = false;
-    setStatus("復号しました。PDF のページを描いています…", false);
+    state.pdfObserver = new IntersectionObserver((entries) => {
+        for (const  entry of entries) {
+            const  item = state.pdfPages.find((pageItem) => pageItem.canvas === entry.target);
+            if (item) {
+                item.visible = entry.isIntersecting;
+                schedulePdfPage(item);
+            }
+        }
+    });
 
     for (let pageNumber = 1;  pageNumber <= pageCount;  pageNumber += 1) {
-        if (renderID !== state.renderID) {
-            return;
-        }
         const  page = await pdfDocument.getPage(pageNumber);
-        const  canvas = await renderPdfPage(page, view.clientWidth);
         if (renderID !== state.renderID) {
             return;
         }
-
+        const  baseViewport = page.getViewport({ scale: 1 });
+        const  canvas = document.createElement("canvas");
+        canvas.width = 0;
+        canvas.height = 0;
+        canvas.style.aspectRatio = baseViewport.width + " / " + baseViewport.height;
+        const  item = { page: page, canvas: canvas, visible: false, renderedKey: "", pending: false, lastUsed: 0 };
+        state.pdfPages.push(item);
         view.append(canvas);
+
+        state.pdfObserver.observe(canvas);
     }
     setStatus("復号しました。", false);
 }
@@ -805,6 +838,11 @@ function  clearViewer(
 )
 {
     state.renderID += 1;
+    if (state.pdfObserver !== null) {
+        state.pdfObserver.disconnect();
+        state.pdfObserver = null;
+    }
+    state.pdfPages = [ ];
     if (state.pdfLoadingTask !== null) {
         state.pdfLoadingTask.destroy();
         state.pdfLoadingTask = null;
@@ -876,23 +914,102 @@ function  installEmbeddedCMapFetch(
     };
 }
 
-async function  renderPdfPage(
-    page,        // PDF.js のページ / A PDF.js page
-    cssWidth,    // 表示する幅（CSS ピクセル） / Display width (CSS pixels)
-)  // ページを描いた canvas / Canvas with the page drawn
+function  redrawVisiblePdfPages(
+    // 窓の大きさや表示の倍率（devicePixelRatio）が変わったときに、見えているページを描き直す。
+    // 見えていないページは、次に画面に入ったときに描き直す（renderedKey が合わなくなるため）
+    // Redraws visible pages when the window size or the display scale (devicePixelRatio) changes.
+    // Off-screen pages are redrawn the next time they come on screen (because renderedKey no longer matches)
+)
 {
-    const  baseViewport = page.getViewport({ scale: 1 });
-    const  pixelRatio = window.devicePixelRatio || 1;
-    const  scale = Math.max(cssWidth, 200) / baseViewport.width;
-    const  viewport = page.getViewport({ scale: scale * pixelRatio });
-    const  canvas = document.createElement("canvas");
-    canvas.width = Math.floor(viewport.width);
-    canvas.height = Math.floor(viewport.height);
-    canvas.style.width = Math.floor(viewport.width / pixelRatio) + "px";
-    await page.render({ canvas: canvas, canvasContext: canvas.getContext("2d"), viewport: viewport }).promise;
-    page.cleanup();
+    for (const  item of state.pdfPages) {
 
-    return  canvas;
+        schedulePdfPage(item);
+    }
+}
+
+function  schedulePdfPage(
+    // 見えているページを、まだ今の大きさで描いていなければ、描く順番の列に入れる
+    // Queues a visible page for drawing if it is not yet drawn at the current size
+    item,  // state.pdfPages の要素 / An element of state.pdfPages
+)
+{
+    if ( ! item.visible  ||  item.pending  ||  item.renderedKey === pdfRenderKey(item.canvas)) {
+        return;
+    }
+    const  renderID = state.renderID;
+    item.pending = true;
+
+    state.renderChain = state.renderChain
+        .then(() => drawPdfPage(item, renderID))
+        .catch(() => { })
+        .then(() => {
+            item.pending = false;
+        });
+}
+
+async function  drawPdfPage(
+    // ページを、表示の幅 × devicePixelRatio × pdfRenderQuality の画素数で描く。
+    // 描いている間は前の画像を残すため、別の canvas に描いてから写す。描いた後、見えていないページの画素を捨てる
+    // Draws a page at display width × devicePixelRatio × pdfRenderQuality pixels.
+    // To keep the previous image while drawing, it draws on another canvas and then copies. Afterwards, off-screen pages lose their pixels
+    item,      // state.pdfPages の要素 / An element of state.pdfPages
+    renderID,  // 描く順番の列に入れたときの描画の世代 / Render generation when queued
+)
+{
+    if (renderID !== state.renderID  ||  ! item.visible) {
+        return;
+    }
+    const  key = pdfRenderKey(item.canvas);
+    const  baseViewport = item.page.getViewport({ scale: 1 });
+    const  cssWidth = Math.max(item.canvas.clientWidth, 200);
+    let  scale = cssWidth / baseViewport.width * (window.devicePixelRatio || 1) * pdfRenderQuality;
+    const  pixels = baseViewport.width * baseViewport.height * scale * scale;
+    if (pixels > maximumCanvasPixels) {
+        scale = scale * Math.sqrt(maximumCanvasPixels / pixels);
+    }
+    const  viewport = item.page.getViewport({ scale: scale });
+    const  work = document.createElement("canvas");
+    work.width = Math.floor(viewport.width);
+    work.height = Math.floor(viewport.height);
+    await item.page.render({ canvas: work, canvasContext: work.getContext("2d"), viewport: viewport }).promise;
+    item.page.cleanup();
+    if (renderID !== state.renderID) {
+        return;
+    }
+    item.canvas.width = work.width;
+    item.canvas.height = work.height;
+    item.canvas.getContext("2d").drawImage(work, 0, 0);
+    work.width = 0;
+    work.height = 0;
+    state.useCounter += 1;
+    item.lastUsed = state.useCounter;
+    item.renderedKey = key;
+
+    releaseHiddenPdfPages(maximumKeptPdfPages);
+}
+
+function  releaseHiddenPdfPages(
+    // 描いたまま持っている、見えていないページの数を keepCount 以下にする。最後に描いたのが古いものから、画素を捨てる
+    // Keeps at most keepCount off-screen pages drawn. Pixels are dropped from the ones drawn longest ago
+    keepCount,  // 持っておくページの数 / Number of pages to keep
+)
+{
+    const  hidden = state.pdfPages
+        .filter((item) => ! item.visible  &&  item.renderedKey !== "")
+        .sort((a, b) => a.lastUsed - b.lastUsed);
+
+    for (const  item of hidden.slice(0, Math.max(hidden.length - keepCount, 0))) {
+        item.canvas.width = 0;
+        item.canvas.height = 0;
+        item.renderedKey = "";
+    }
+}
+
+function  pdfRenderKey(
+    canvas,  // ページの canvas / The page canvas
+)  // 表示の幅と devicePixelRatio を並べた文字列。変わったら描き直す / Display width and devicePixelRatio; a change means redraw
+{
+    return  Math.round(canvas.clientWidth) + "x" + (window.devicePixelRatio || 1);
 }
 
 //#endregion:
