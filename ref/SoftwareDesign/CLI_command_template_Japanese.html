@@ -126,14 +126,16 @@
        only the YAML of the variable values; with "Copy" of the source popup, only the content source. No other values mixed in
      画面の表示: 本文、コマンド、変数の値、内容のソース。「(秘密)」扱いの変数の値は、フォーカスが無いときは「•」で隠す
        On-screen display: the body, commands, variable values, and the content source. Values of "(secret)" variables are hidden with "•" when they do not have the focus
-     保存: YAML のポップアップの「ダウンロード (保存)」では変数の値の YAML だけ（拡張子 .yaml、ファイル名 command_variables.yaml）。「(秘密)」扱いの変数の値も含む（YAML のポップアップに注意を表示する）。
-       ソースのポップアップの「ダウンロード (保存)」では編集欄の内容のソースだけ（拡張子 .cli-template、ファイル名は本文の最初の # の見出し）。ほかの値は混ぜない
-       Save: with "Download (Save)" of the YAML popup, only the YAML of the variable values (extension .yaml, file name command_variables.yaml). Values of "(secret)" variables are included (a caution is shown in the YAML popup).
-       With "Download (Save)" of the source popup, only the content source in the editing area (extension .cli-template, file name from the first # heading of the body). No other values mixed in
+     保存: YAML のダイアログの「ファイルに保存」では変数の値の YAML だけ（拡張子 .yaml、ファイル名 command_variables.yaml）。「(秘密)」扱いの変数の値も含む（YAML のポップアップに注意を表示する）。
+       ソースのダイアログの「ファイルに保存」では編集欄の手順書のソースだけ（拡張子 .cli-template、ファイル名は本文の最初の # の見出し）。ほかの値は混ぜない
+       Save: with "Save to file" of the YAML dialog, only the YAML of the variable values (extension .yaml, file name command_variables.yaml). Values of "(secret)" variables are included (a caution is shown in the YAML popup).
+       With "Save to file" of the source dialog, only the procedure source in the editing area (extension .cli-template, file name from the first # heading of the body). No other values mixed in
      アドレス: 章の位置（例: 1-1-5）と、コピーしたコマンドの位置（例: copied=1-1-5(2)）だけ。変数の値は書かない
        Address: Only the position of a section (e.g. 1-1-5) and the position of a copied command (e.g. copied=1-1-5(2)). Variable values are not written
-     離れるときの確認: プリセットのプルダウンが「(メモリー)」か「(メモリー) (変更)」のときだけ（画面の値がファイルにある値でないとき）
-       Leave confirmation: Only when the preset pull-down is "(Memory)" or "(Memory) (changed)" (when the values on the screen are not values in a file)
+     離れるときの確認: プリセットのドロップダウン リストが「（変更）」のときだけ（画面の値がファイルにある値でないとき）
+       Leave confirmation: Only when the preset drop-down list is "(changed)" (when the values on the screen are not values in a file)
+     タブの題名: 本文の Markdown の最初の # の見出しだけ（文中のコードの変数は、値に置き換えない __Name__ のまま）。変数の値は入れない
+       Tab title: Only the first # heading of the Markdown body (variables in inline code stay as __Name__, not replaced with values). Variable values are not included
      その他: 内容のソースの Markdown に書いた外部へのリンクは、リンクにせず文字で表示する
        Other: Links to outside written in the Markdown of the content source are shown as text, not as links
      └─ このファイル固有ここまで / End of file-specific -->
@@ -146,7 +148,7 @@
      The targets are script elements with no type or a JavaScript type, plus the type="text/plain" guard script (id="safety-guard") and the srcdoc test script (id="safety-probe").
      Each value is the text between the start and end tags, as is, hashed with SHA-256 in UTF-8 and encoded in Base64 (written as 'sha256-…') -->
 <!-- ┌─ このファイル固有: CSP / File-specific: CSP -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-BLsyRwVzt4++giuW+k2sCz2q/MVJusheNTKzqJT5Hms=' 'sha256-x/r0DXPTtfiAw4cq3km48moMFJd9qki7jxQWeMunOfM=' 'sha256-jPYWFRuQJikashXf+z8zO2piakDhhH47xQ1hCOlc6qw=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-5PYk6mjUerVCjD8ttmjIQjc4TIIsIBojShZIpmsIs7U=' 'sha256-B2/IIgWLELIET/EyipBl8pXV/EIjqaRKXSg2kFbRvMU=' 'sha256-0CQMZyRpaN7XQaLOd8RP7WdsoJnqNWVFEbUs6Se//0s=' 'sha256-8i/JIx+9BEiLmi3IT1BZu/Z0n9p8nKGxZlcBALUq6cQ='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-BLsyRwVzt4++giuW+k2sCz2q/MVJusheNTKzqJT5Hms=' 'sha256-hVUhD0upXwtr5DrLQgZ360HdxGR1OWUpRYv0zPsFKX0=' 'sha256-jPYWFRuQJikashXf+z8zO2piakDhhH47xQ1hCOlc6qw=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-bQnfw1pQe7qKHtRawK99dYSatgejNFMoKljtL/8yUTM=' 'sha256-LFU4lDAy2hf2YEaP23P107Hr0syW85V7MBY4kUNlsyA=' 'sha256-0CQMZyRpaN7XQaLOd8RP7WdsoJnqNWVFEbUs6Se//0s=' 'sha256-8i/JIx+9BEiLmi3IT1BZu/Z0n9p8nKGxZlcBALUq6cQ=' 'sha256-2SoQ7SWEnzRJmBD7VNk0iGC7ncOKEoSuEf9ozS7XStE='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
 <!-- └─ このファイル固有ここまで / End of file-specific -->
 <!-- CSP が効いているかを確かめるスクリプト。CSP が止めるはずの eval と、data: への同期の XMLHttpRequest（通信は起きない）を試し、
      どちらも止められたときだけ続ける。止められなければ、ページの解析を止め（後ろの script 要素は動かない）、警告だけを表示する
@@ -230,10 +232,11 @@ safetyNoticeHeadMain();
 <main class="content">
 
 <content-source>
+
 <script type="text/markdown" id="markdown">
 # CLI コマンド テンプレート
 
-> **Tips:** このページは、入力していくコマンドの一部を、プリセットから選んだ値や入力した値に置き換えて表示する手順書のテンプレートです。以下の章はサンプルです。このテンプレートの形式の手順書のソース (本文・プリセット・変数の説明のセット) を持っているときは、画面の上端の「ソース」ボタンを押し、編集欄の中身を置き換えて「閉じる (反映)」を押してください。Markdown で自分の手順書を作ることもできます。
+> **Tips:** このページは、実行するコマンドの一部（変数）を、プリセットの値や入力した値に置き換えて表示する手順書のテンプレートです。以下の章はサンプルです。手順書のソースのファイル（.cli-template）を持っているときは、「プリセット」の「（開く）」で開いてください。画面の上端の「ソース」ボタンで、Markdown で書いた自分の手順書を入れて、変数を値に置き換えて表示することもできます。
 
 ## コマンド
 
@@ -270,7 +273,7 @@ cd  "__LocalFolder__"
 docker build --build-arg HTTPS_PROXY="__ProxyURL__"  -t __ImageName__  "."
 ```
 
-> 注意: `--build-arg` に渡したプロキシの値は、イメージの履歴 (`docker history` の出力) に残ります。プロキシの URL に認証情報が含まれる場合、このイメージを他の人や環境に渡すと認証情報も渡ります。
+> 注意: `--build-arg` に渡したプロキシの値は、イメージの履歴（`docker history` の出力）に残ります。プロキシの URL に認証情報が含まれる場合、このイメージを他の人や環境に渡すと認証情報も渡ります。
 
 ### データベースに接続する
 
@@ -318,7 +321,7 @@ xdg-open  "__LocalFolder__"
 
 ### プロキシの方式を確認する
 
-プロキシの URL の先頭 (`http` や `https` などの方式) を、次のコマンドで確認できます。
+プロキシの URL の先頭（`http` や `https` などの方式）を、次のコマンドで確認できます。
 
 ```bash
 echo  "__ProxyURL__"
@@ -328,6 +331,7 @@ echo  "__ProxyURL__"
 > 注意: プロキシの URL の方式が `http` です。プロキシまでの通信は暗号化されないので、URL に認証情報を含めると、同じネットワークの他の人に読まれる可能性があります。
 
 </script>
+
 <script type="text/yaml" id="preset:デフォルト" data-type="exampleType">
 ServerName: server1
 UserName:
@@ -345,6 +349,7 @@ RemoteScript: |-
     df -h
     free -m
 </script>
+
 <script type="text/yaml" id="preset:検証環境" data-type="exampleType">
 ServerName: server2
 UserName: tester
@@ -360,6 +365,7 @@ RemoteScript: |-
     hostname
     uname -a
 </script>
+
 <script type="application/json" id="schema">
 {
     "type": "exampleType",
@@ -371,15 +377,16 @@ RemoteScript: |-
         "RemoteFolder": { "description": "サーバー上のコピー先フォルダーのパス" },
         "ImageName":    { "description": "作る Docker イメージの名前" },
         "ProxyURL":     { "description": "プロキシの URL。認証情報を含む場合があります", "secret": true },
-        "IdentityFile": { "description": "SSH の秘密鍵のファイルのパス (例: ~/.ssh/id_ed25519)。ファイル ssh_config だけで使う変数の例" },
+        "IdentityFile": { "description": "SSH の秘密鍵のファイルのパス（例: ~/.ssh/id_ed25519）。ファイル ssh_config だけで使う変数の例" },
         "OS":           { "description": "手元の PC の OS。この値によって、表示する章が変わります", "choices": [ "windows", "macos", "linux", "wsl" ] },
-        "Region":       { "description": "クラウドのリージョン (このページのコマンドでは使っていない変数の例)" },
+        "Region":       { "description": "クラウドのリージョン（このページのコマンドでは使っていない変数の例）" },
         "DatabaseName": { "description": "データベースの名前" },
         "DbPassword":   { "description": "データベースのパスワード", "insteadOfValue": "パスワード管理アプリの「データベース」の項目を見て、実行するときに入力してください" },
-        "RemoteScript": { "description": "サーバーで実行するコマンド (複数行)", "multiline": true }
+        "RemoteScript": { "description": "サーバーで実行するコマンド（複数行）", "multiline": true }
     }
 }
 </script>
+
 <script type="text/plain" id="file:ssh_config">
 Host __ServerName__
     HostName __ServerName__
@@ -387,6 +394,7 @@ Host __ServerName__
     Port __Port__
     IdentityFile __IdentityFile__
 </script>
+
 <script type="text/plain" id="file:init_database.sql">
 -- Database initialization for __DatabaseName__ on __ServerName__
 -- Run: psql -h __ServerName__ -U __UserName__ -d __DatabaseName__ -f init_database.sql
@@ -493,6 +501,7 @@ INSERT INTO products (sku, name, price, stock) VALUES
 
 COMMIT;
 </script>
+
 </content-source>
 <!-- 内容のソース (ページの内容)。このファイルをテキストエディターで開いて、上の content-source 要素の中の script 要素の中を編集する。
      id が markdown・preset:名前・schema・file:名前 の <script type="…" id="…"> 要素に分ける (type、id の順に書く。id は先頭が小文字のキャメル ケース)。
@@ -641,6 +650,12 @@ This is also shown if the script of this file was changed without regenerating t
        Offline Pledge の見張りのスクリプトが入れる) の分だけ下げる */
     body {
         padding-top: var(--safety-bar-height, 0px);
+    }
+    /* Offline Pledge の見張りのスクリプトは、scroll-padding-top の既定を帯の高さにする。このページの見出しは、scroll-margin-top に
+       上端にとどめた行の下端 (--sticky-top。帯の高さを含む) を入れてあるので、そのままだと帯の高さを 2回空けて、見出しが本来の位置より下に止まる。
+       そこで、このページでは 0 にする (この style 要素は、見張りのスクリプトが head の先頭に足す style 要素より後にあるので、こちらが効く) */
+    :root {
+        scroll-padding-top: 0;
     }
     :root {
         --page-background: #fbfbf8;  /* ページの背景 */
@@ -934,6 +949,84 @@ This is also shown if the script of this file was changed without regenerating t
         flex-wrap: wrap;
         align-items: center;
         gap: 0.3em;
+    }
+    /* アウトラインの欄。変数の欄を隠しているときに、本文の右に置く (updateOutlineVisibility() が .show-outline を付ける)。
+       変数の欄を上や下に置く配置でも、アウトラインを出す間は横に並べる */
+    .outline-column {
+        display: none;
+        flex: 0 0 15em;
+        box-sizing: border-box;
+        position: sticky;
+        top: calc(var(--sticky-top, 0px) + 0.5em);
+        max-height: calc(100vh - var(--sticky-top, 0px) - 4em);  /* 変数の列を右に置くときと同じ */
+        margin-top: 0.8em;
+        overflow-y: auto;
+        border-left: 1px solid var(--border-light);
+        padding: 0 0.3em 0.6em 0.8em;
+        font-size: 0.9em;
+    }
+    .layout.show-outline {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+    .layout.show-outline .main-column {
+        flex: 3 1 36em;
+    }
+    .layout.show-outline .outline-column {
+        display: block;
+    }
+    /* アウトラインの欄の先頭の行 (「アウトライン」と ✖)。欄の中をスクロールしても残す */
+    .outline-tools {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.3em 0;
+        background: var(--page-background);
+    }
+    .outline-title {
+        font-weight: bold;
+    }
+    .outline-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    /* アウトラインの項目。マウスを乗せた (キーボードで選んだ) 項目と、本文でマウスを乗せている章か読んでいる章の項目 (.is-current) は、太字にして色を付ける */
+    .outline-link {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.25em 0 0.25em 0.6em;
+        border: none;
+        border-left: 2px solid transparent;
+        background: none;
+        color: var(--text);
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+    }
+    .outline-link:hover,
+    .outline-link:focus-visible,
+    .outline-link.is-current {
+        font-weight: bold;
+        color: var(--accent-text);
+        border-left-color: var(--accent-border);
+    }
+    .outline-level-3 .outline-link {
+        padding-left: 1.6em;
+    }
+    .outline-level-4 .outline-link {
+        padding-left: 2.6em;
+    }
+    /* 条件に合わない章 (薄く表示している章) の項目は、薄くする */
+    .outline-link.is-condition-off {
+        color: var(--text-muted);
+    }
+    .outline-toggle-button.is-hidden {
+        display: none;  /* 画面の幅が狭いときは、アウトラインを出さないので、ボタンも隠す (updateOutlineVisibility()) */
     }
     .side-toggle-button.is-hidden {
         display: none;  /* 画面の幅が狭いときは「変数を表示」「変数を隠す」のボタンを隠す (applyLayoutMode())。変数の列は、コマンドの変数を押すと表示する */
@@ -1631,10 +1724,18 @@ This is also shown if the script of this file was changed without regenerating t
         flex-shrink: 0;
     }
     /* ポップアップ (dialog) の右上の閉じるボタン (✖) */
+    /* ポップアップの中をスクロールしても、ポップアップの右上 (上と右から 0.5em) から動かさない。
+       ポップアップの余白 (1em。ボタンの文字の大きさ 1.4em では 1em / 1.4) の分を負の margin で詰めて、スクロールする前から同じ位置に置き、
+       下の margin でボタンの高さ (1em + 上下の padding 0.2em + 上下の枠 2px) を打ち消して、後に続くものの位置を変えない。
+       sticky の top は、ブラウザー (Chromium で確認) がポップアップの余白の内側から測るので、余白の分を引く */
     .dialog-close-button {
-        position: absolute;
-        top: 0.5em;
-        right: 0.5em;
+        position: sticky;
+        top: calc(0.5em - 1em / 1.4);
+        z-index: 2;
+        display: block;
+        width: fit-content;
+        margin: calc(0.5em - 1em / 1.4) calc(0.5em - 1em / 1.4) calc(-1.2em - 2px - (0.5em - 1em / 1.4)) auto;
+        background: var(--surface);  /* スクロールした中身の上に重なるので、背景で隠す */
     }
     .source-dialog .dialog-area {
         flex: 1 1 auto;
@@ -1649,6 +1750,13 @@ This is also shown if the script of this file was changed without regenerating t
        iPhone の Safari は、文字が 16px より小さい入力欄にフォーカスが移ると、ページを拡大し、閉じても元に戻さないため */
     .source-dialog.is-narrow.is-touch .dialog-area {
         font-size: 16px;
+    }
+    /* ソースのダイアログの説明を開閉する行 */
+    .source-guide-summary,
+    .guide-summary {
+        cursor: pointer;
+        color: var(--accent-text);
+        margin: 0.4em 0;
     }
     /* ソースのポップアップの説明。見出しと段落の間を詰める */
     .source-dialog-text h4 {
@@ -1797,10 +1905,10 @@ This is also shown if the script of this file was changed without regenerating t
         display: none;
     }
     /* アドレスの指定 (#1-1-5、#copied=1-1-5(2)) で章を閉じたことを知らせるカード (showPositionNotice())。
-       画面の上端に固定し、初めは画面の上の外に置き、is-shown でスライドして出す。transition の時間は positionNoticeSlideTime と同じにする */
+       画面の下端に固定し、初めは画面の下の外に置き、is-shown でスライドして出す。transition の時間は positionNoticeSlideTime と同じにする */
     .position-notice {
         position: fixed;
-        top: calc(var(--safety-bar-height, 0px) + 0.6em);  /* 上端の帯の下 */
+        bottom: 0.6em;  /* 画面の下端。上端に出すと、URL の指定で移った先の見出しに重なる */
         left: 50%;
         z-index: 15;  /* 上端にとどめた行 (z-index: 10) より前、安全性の説明 (z-index: 20) より後ろ */
         box-sizing: border-box;
@@ -1815,7 +1923,7 @@ This is also shown if the script of this file was changed without regenerating t
         border: 1px solid var(--border);
         border-radius: 6px;
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-        transform: translate(-50%, calc(-100% - 1em));
+        transform: translate(-50%, calc(100% + 1em));  /* 初めは画面の下の外 */
         transition: transform 0.3s ease;
         will-change: transform;  /* スライドを、ページの描画とは別の層で動かす */
     }
@@ -2120,13 +2228,16 @@ This is also shown if the script of this file was changed without regenerating t
 {
     "copy": "コピー",
     "copied": "コピーしました",
-    "copiedWithEmpty": "コピーしました (未入力の変数あり)",
+    "copiedWithEmpty": "コピーしました（未入力の変数あり）",
     "copyFailed": "コピーできませんでした",
-    "changedMark": "(変更)",
-    "secretMark": "(秘密)",
-    "circularMark": "(循環参照)",
+    "changedMark": "（変更）",
+    "secretMark": "（秘密）",
+    "circularMark": "（循環参照）",
     "hideSide": "変数を隠す",
     "showSide": "変数を表示",
+    "hideOutline": "アウトラインを隠す",
+    "showOutline": "アウトラインを表示",
+    "outlineTitle": "アウトライン",
     "foldAll": "すべて折り畳む",
     "unfoldAll": "すべて開く",
     "source": "ソース",
@@ -2142,51 +2253,50 @@ This is also shown if the script of this file was changed without regenerating t
     "toolPresetLabel": "プリセット:",
     "presetLabel": "プリセット",
     "save": "開く/保存",
-    "otherOption": "(開く)",
-    "memoryOption": "(メモリー)",
-    "downloadedOption": "(ダウンロード済み)",
-    "memoryChangedOption": "(メモリー) (変更)",
+    "otherOption": "（開く）",
+    "downloadedOption": "（保存済み）",
+    "memoryChangedOption": "（変更）",
     "templateTitle": "テンプレート:",
     "close": "閉じる",
     "cancel": "キャンセル",
-    "closeApply": "閉じる (反映)",
-    "download": "ダウンロード (保存)",
+    "closeApply": "閉じる(反映)",
+    "download": "ファイルに保存",
     "open": "開く",
     "jsonTitle": "YAML",
-    "jsonText": "画面の変数の値です。「(秘密)」扱いの変数の値も含みます。「閉じる (反映)」・編集欄の上のコピーのボタン・「ダウンロード (保存)」を押すと、ここの値が画面の値とメモリーにある変数の値になります。",
-    "jsonChanged": "(変更あり)",
-    "jsonSecret": "⚠ 「(秘密)」扱いの変数の値があります",
+    "jsonText": "画面の変数の値です。「（秘密）」扱いの変数の値も含みます。「閉じる(反映)」と、編集欄の上のコピーのボタンを押すと、ここの値が画面の値になります。「ファイルに保存」を押すと、ここの値を画面の値にして、ファイルに保存します。",
+    "jsonChanged": "（変更あり）",
+    "jsonSecret": "⚠ 「（秘密）」扱いの変数の値があります",
     "titleWarning": "⚠ <title> が見出しと違います",
-    "titleWarningDetail": "HTML の <title> (「{title}」) が、本文の Markdown の最初の # の見出し (「{heading}」) と違います。スクリプトが動かない環境では、タブやブックマークの名前が <title> になります。わざと違えるときは、<title data-heading-check=\"off\"> と書くと、この警告を出しません",
-    "positionNoticeCopied": "URL の指定 ({address}) により、「{title}」より前の章を閉じ、「{title}」の {number}番目のコマンドまでのコピー ボタンに ✓ を付けました。",
-    "positionNoticeCopiedOnly": "URL の指定 ({address}) により、その位置のコマンドまでのコピー ボタンに ✓ を付けました。",
-    "positionNoticeFolded": "URL の指定 ({address}) により、「{title}」より前の章を閉じました。",
+    "titleWarningDetail": "HTML の <title>（「{title}」）が、本文の Markdown の最初の # の見出し（「{heading}」）と違います。スクリプトが動かない環境では、タブやブックマークの名前が <title> になります。わざと違えるときは、<title data-heading-check=\"off\"> と書くと、この警告を出しません",
+    "positionNoticeCopied": "URL の指定（{address}）により、「{title}」より前の章を閉じ、「{title}」の {number}番目のコマンドまでのコピー ボタンに ✓ を付けました。",
+    "positionNoticeCopiedOnly": "URL の指定（{address}）により、その位置のコマンドまでのコピー ボタンに ✓ を付けました。",
+    "positionNoticeFolded": "URL の指定（{address}）により、「{title}」より前の章を閉じました。",
     "positionNoticeRestore": "元に戻す",
-    "positionNoticeOpenFile": "変数ファイルを開く",
+    "positionNoticeOpenFile": "変数の値のファイルを開く",
     "positionNoticeClose": "このお知らせを閉じる",
     "excess": "余分: {names}",
     "shortage": "不足: {names}",
     "listSeparator": "、",
     "applyFailed": "反映できませんでした: {error}",
     "applied": "反映しました。",
-    "unknownNotApplied": " このページに無い変数 (反映しない): {names}",
+    "unknownNotApplied": " このページに無い変数（反映しない）: {names}",
     "jumpTitle": "この変数を使っているコマンドへ移る",
     "targetInline": "文中: {title}",
     "targetFile": "ファイル: {name}",
     "targetCondition": "条件: {title}",
     "targetRangeIn": "条件: {title} の中の範囲",
-    "targetRange": "条件: 範囲 ({condition})",
+    "targetRange": "条件: 範囲（{condition}）",
     "noTargets": "この変数を使っているコマンドや条件はありません",
     "presetApplied": "プリセット「{name}」を適用しました。",
     "importedRestored": "インポートしたファイル「{name}」の値に戻しました。",
-    "changeStatus": "メモリーにある値と {count} 個異なります: {names}",
-    "conditionOffRange": "条件に合わない部分 ({condition})",
+    "changeStatus": "プリセットかファイルの値から {count}個変えています: {names}",
+    "conditionOffRange": "条件に合わない部分（{condition}）",
     "conditionExpected": "「{expected}」が必要なところに「{found}」があります",
-    "conditionEnd": "(終わり)",
+    "conditionEnd": "（終わり）",
     "conditionUnfinished": "条件が途中で終わっています",
     "conditionNotHere": "「{token}」は、ここには書けません",
     "conditionTrailing": "「{token}」から後ろを読めません",
-    "conditionRegex": "正規表現 {regex} を読めません ({error})",
+    "conditionRegex": "正規表現 {regex} を読めません（{error}）",
     "conditionInvalid": "「{text}」は使えません",
     "thisPart": "この部分",
     "thisChapter": "この章",
@@ -2200,49 +2310,59 @@ This is also shown if the script of this file was changed without regenerating t
     "fileTitle": "ファイル: {name}",
     "noFileData": "ファイルのデータがありません。",
     "foldFromHere": "この章から後を開き、前の章を閉じる",
-    "foldChildren": "この章を開き、子の見出しだけを一覧する (孫以下を閉じる)",
-    "dropRefused": "メモリーにある値と異なる変数があるため、ドロップできません。先に「開く/保存」で反映するか、値を戻してください",
-    "dropHint": "ドロップすると、変数の値のファイル (YAML) か、手順書のソースのファイル (.cli-template) として読み込みます",
+    "foldChildren": "この章を開き、子の見出しだけを一覧する（孫以下を閉じる）",
+    "dropRefused": "プリセットかファイルの値から変えた変数があるため、ドロップできません。先に「開く/保存」の「ファイルに保存」で保存するか、値を戻してください",
+    "dropHint": "ドロップすると、変数の値のファイル（YAML）か、手順書のソースのファイル（.cli-template）として読み込みます",
     "sourceLoaded": "手順書のソース「{name}」を、ページに反映しました。",
     "sourceUnreadable": "ソースを読めないので、保存しませんでした: {error}",
-    "dropOneFile": "ファイルを1つだけドロップしてください。",
-    "loadedIntoEditor": "「{name}」の中身を入れました。「閉じる (反映)」などで反映します。",
-    "dropOneValuesFile": "変数の値のファイルを1つだけドロップしてください。",
+    "dropOneFile": "ファイルを 1つだけドロップしてください。",
+    "loadedIntoEditor": "「{name}」の中身を入れました。「閉じる(反映)」などで反映します。",
+    "dropOneValuesFile": "変数の値のファイルを 1つだけドロップしてください。",
     "readFailed": "読み込めませんでした: {error}",
     "imported": "「{name}」をインポートしました。",
     "unknownVariables": " このページに無い変数: {names}",
-    "noValueVariables": " / 値を入れない変数 (読み込まない): {names}",
+    "noValueVariables": " / 値を入れない変数（読み込まない）: {names}",
     "yamlIndented": "{line} 行目: 字下げした行は、| か > の後の複数行の値の中にだけ書けます",
     "yamlUnreadable": "{line} 行目を「変数名: 値」として読めません: {text}",
     "yamlDuplicate": "{line} 行目: 変数「{name}」が 2回書かれています",
-    "yamlFlow": "{line} 行目: [ ] と { } (配列や入れ子) は書けません。値は文字列にしてください",
-    "yamlUnsupported": "{line} 行目: & * ! (アンカー・別名・タグ) は書けません",
-    "yamlUnclosed": "{line} 行目: 引用符が閉じていません (引用符の中の値は 1行に書きます。複数行は | を使います)",
+    "yamlFlow": "{line} 行目: [ ] と { }（配列や入れ子）は書けません。値は文字列にしてください",
+    "yamlUnsupported": "{line} 行目: & * !（アンカー・別名・タグ）は書けません",
+    "yamlUnclosed": "{line} 行目: 引用符が閉じていません（引用符の中の値は 1行に書きます。複数行は | を使います）",
     "yamlEscape": "{line} 行目: 「{escape}」は使えないエスケープです",
-    "sourceLoadError": "このファイルの内容のソース (content-source 要素の中の script 要素) を読めません: {error}",
-    "typeMismatch": "内容のソースの schema の type ({schema}) と、プリセット {names} の data-type が異なります。",
+    "sourceLoadError": "このファイルの手順書のソース（content-source 要素の中の script 要素）を読めません: {error}",
+    "typeMismatch": "手順書のソースの schema の type（{schema}）と、プリセット {names} の data-type が異なります。",
     "presetUnreadable": "プリセット「{name}」: {error}",
     "sourceTitle": "ソース",
+    "sourceGuideSummary": "ソースの書き方",
+    "variablesGuideSummary": "変数の欄の使い方",
     "sourceText": [
-        "#### 内容のソース",
+        "#### このソースについて",
         "",
-        "本文の Markdown、プリセット、スキーマ、ファイルと、それらの翻訳をまとめた、内容のソースです。",
+        "上の編集欄には、手順書の本文（Markdown）・プリセット・スキーマ・ファイルと、それらの翻訳が入っています。",
         "",
         "#### 変数の書き方",
         "",
-        "変数は `__ServerName__` のように、アンダーバー 2 つで名前を囲んで書きます。名前は英大文字で始め、英字と数字だけを使います (アンダーバーやハイフンは使えません)。",
+        "変数は `__ServerName__` のように、アンダーバー 2つで名前を囲んで書きます。名前は英大文字で始め、英字と数字だけを使います（アンダーバーやハイフンは使えません）。",
+        "",
+        "`${ServerName}` のような書き方にしないのは、コマンドの中のシェル変数の参照（`${HOME}` など）と区別がつかないためです。シェル変数の参照は、置き換えずにそのまま表示します。",
         "",
         "本文のコマンド、文中のコード、条件、ファイルの中の変数が、入力した値に置き換わります。",
         "",
+        "#### 枠（Tips・注意）の書き方",
+        "",
+        "本文で行頭に `> ` を付けた行は、枠になります。`> Tips:` で始めると緑、`> 注意:` で始めると橙、それ以外は青の枠です。",
+        "",
         "#### 反映と保存",
         "",
-        "編集して閉じると、ページに反映します。反映した内容はファイルには保存されないので、残すときは「ダウンロード (保存)」で、拡張子 .cli-template のファイルに保存してください。",
+        "編集して閉じると、ページに反映します。反映した内容を残すときは、「ファイルに保存」で、拡張子 .cli-template のファイルに保存してください。",
         "",
-        "保存したファイルは、このページにドロップするか、「プリセット」のプルダウンの「(開く)」で選ぶと、ページに反映します。",
+        "保存したファイルは、このページにドロップするか、「プリセット」のドロップダウン リストの「（開く）」で選ぶと、ページに反映します。",
         "",
-        "このファイルの HTML と同じ形なので、保存するときは、コピーして、このファイルの `<content-source>` から `</content-source>` までと置き換えます。",
+        "保存したファイルには、プリセットの値もそのまま入ります。パスワードやプロキシの認証情報はプリセットに書かず、その変数をスキーマの `insteadOfValue` で値を入れない変数にして、値を取得する方法（パスワード管理アプリの項目名など）を書いてください。",
         "",
-        "#### 要素の足し方",
+        "このページの HTML ファイルに組み込むときは、コピーして、`<content-source>` から `</content-source>` までと置き換えます。",
+        "",
+        "#### 要素の追加",
         "",
         "`{fileTag}` の要素を足すとファイルが増え、消すと減ります。",
         "",
@@ -2250,17 +2370,17 @@ This is also shown if the script of this file was changed without regenerating t
         "",
         "言語ごとの本文は `{languageTag}` に、プリセットの名前と変数の説明の訳は `{translationTag}` に書きます。",
         "",
-        "#### script 要素の終わりのタグを書くとき",
+        "#### script 要素の終了タグを書くとき",
         "",
-        "中に `{endTag}` を書くときは、`{escapedEndTag}` と書きます (読むときに `<` の後の `\\` を1つ減らします)。"
+        "中に `{endTag}` を書くときは、`{escapedEndTag}` と書きます（読むときに `<` の後の `\\` を 1つ減らします）。"
     ],
-    "outsideText": "script 要素の外に、読めない文字があります: {text} (id が markdown・markdown:言語・preset:名前・schema・file:名前・i18n:言語 の {openTag} type=\"…\" id=\"…\"> と {endTag} で囲んでください。中に {endTag} を書くときは、{escapedEndTag} と書いてください)",
+    "outsideText": "script 要素の外に、読めない文字があります: {text}（id が markdown・markdown:言語・preset:名前・schema・file:名前・i18n:言語 の {openTag} type=\"…\" id=\"…\"> と {endTag} で囲んでください。中に {endTag} を書くときは、{escapedEndTag} と書いてください）",
     "executableType": "id が {id} の script 要素の type=\"{type}\" は、ブラウザーが実行する type です。text/plain・text/markdown・application/json など、実行されない type にしてください",
-    "duplicateId": "id が {id} の script 要素が2つあります",
+    "duplicateId": "id が {id} の script 要素が 2つあります",
     "missingId": "id が {name} の script 要素がありません",
-    "noPresets": "プリセット (id が preset:名前 の script 要素) がありません",
-    "noSchema": "schema に schema がありません",
-    "jsonUnreadable": "{name} の JSON を読めません ({error})",
+    "noPresets": "プリセット（id が preset:名前 の script 要素）がありません",
+    "noSchema": "id が schema の script 要素に、\"schema\" の項目がありません",
+    "jsonUnreadable": "{name} の JSON を読めません（{error}）",
     "notJsonObject": "{name} が JSON のオブジェクトではありません",
     "sideColumn": [
         "## 変数",
@@ -2270,31 +2390,35 @@ This is also shown if the script of this file was changed without regenerating t
         "[[VariablesGuide]]"
     ],
     "variablesGuide": [
-        "### 変数とこの欄",
+        "### 変数と変数の欄",
         "",
-        "このページのコマンドに含まれる `__Name__` の形の部分は、環境によって変わる値 (変数) です。",
+        "このページのコマンドに含まれる `__Name__` の形の部分は、環境によって変わる値（変数）です。",
         "",
-        "ページを開いたときは、この欄を隠しています。ページの右上の「変数を表示」でこの欄を表示し、「変数を隠す」か、この欄の右上の ✖ で隠せます。画面の幅が狭いときは「変数を表示」「変数を隠す」のボタンは無いので、コマンドの変数を押して表示し、✖ で隠します。",
+        "`${Name}` のような書き方にしないのは、コマンドの中のシェル変数の参照（`${HOME}` など）と区別がつかないためです。シェル変数の参照は、置き換えずにそのまま表示します。",
         "",
-        "「ソース」を押すと、本文の Markdown・プリセット・スキーマ・ファイルをまとめた内容のソースを編集でき、閉じるとページに反映します (ファイルには保存されません)。",
+        "ページを開いたときは、変数の欄（この欄）を隠しています。ページの右上の「変数を表示」で変数の欄を表示し、「変数を隠す」か、変数の欄の右上の ✖ で隠せます。画面の幅が狭いときは「変数を表示」「変数を隠す」のボタンは無いので、コマンドの変数を押して表示し、✖ で隠します。",
         "",
-        "隠している間にコマンドの変数を押すと、この欄を表示して、その入力欄に移ります。この欄に値を入力するかインポートすると、本文のコマンドの該当部分が置き換わり、コピー ボタンでそのまま CLI に貼り付けられる形になります。",
+        "「ソース」を押すと、本文の Markdown・プリセット・スキーマ・ファイルをまとめた手順書のソースを編集でき、閉じるとページに反映します。",
         "",
-        "この欄は、初期状態では画面の幅が広いときは右側、狭いときは上端にあります。欄の先頭のボタンで、この欄の位置を変えられます。この欄の、本文に面した太い辺をマウスでドラッグすると、高さ (上下に置いたとき) や幅 (左右に置いたとき) を変えられます。",
+        "変数の欄を隠している間にコマンドの変数を押すと、変数の欄を表示して、その入力欄に移ります。変数の欄に値を入力するかインポートすると、本文のコマンドの該当部分が置き換わり、コピー ボタンでそのままターミナルに貼り付けられる形になります。",
+        "",
+        "変数の欄は、初期状態では画面の幅が広いときは右側、狭いときは上端にあります。変数の欄の先頭のボタンで、位置を変えられます。変数の欄の、本文に面した太い辺をマウスでドラッグすると、高さ（上下に置いたとき）や幅（左右に置いたとき）を変えられます。",
         "",
         "### 変数の色と入力欄への移動",
         "",
-        "変数ごとに背景色を変えています。変数一覧の変数名と、コマンドとテンプレートの中の同じ変数は、同じ色です。赤い下線を引いた部分は、まだ値が無い変数です。赤い下線の部分が残っているときは、コピー時に注意を表示します。",
+        "変数ごとに背景色を変えています。変数の欄の変数名と、コマンドとテンプレートの中の同じ変数は、同じ色です。赤い下線を引いた部分は、まだ値が無い変数です。赤い下線の部分が残っているときは、コピー時に注意を表示します。",
         "",
-        "コマンドやテンプレートの変数の部分を押すと、その変数の入力欄に移ります。反対に、この欄の変数名を押すと、その変数を使っているコマンドか、本文の中のコードか、条件か、ファイルに移り、コマンドならテンプレート、条件なら条件のポップアップも表示し、ファイルならその内容のポップアップの中のその変数を表示します。複数あるときは、題名のメニューから選びます。",
+        "コマンドやテンプレートの変数の部分を押すと、その変数の入力欄に移ります。",
         "",
-        "この欄の変数は、スキーマに書いた順に並びます。このページのコマンドで使っていない変数も、スキーマに書いてあれば表示します。",
+        "反対に、変数の欄の変数名を押すと、その変数を使っている場所（コマンド、文中のコード、条件、ファイル）に移ります。移動先が複数あるときは、移動先の一覧から選びます。移った先がコマンドならテンプレートのポップアップを、条件なら条件のポップアップを表示します。ファイルなら、ファイルの内容のポップアップを開いて、その中の変数を表示します。",
         "",
-        "「(秘密)」の付いた変数の値は、入力欄とコマンドの中で赤字で表示し、入力欄・コマンドの枠・文中のコードを押してフォーカスがあるときだけ見せます。それ以外では「•」で隠します。画面を共有するときは注意してください。",
+        "変数の欄の変数は、スキーマに書いた順に並びます。このページのコマンドで使っていない変数も、スキーマに書いてあれば表示します。",
+        "",
+        "「（秘密）」の付いた変数の値は、入力欄とコマンドの中で赤字で表示します。入力欄・コマンドの枠・文中のコードを押して、そこにフォーカスがある間だけ値を表示し、それ以外では「•」で隠します。画面を共有するときは注意してください。",
         "",
         "パスワードなど、このページに値を入れない変数は、入力欄の代わりに、値の入手方法などの説明を表示します。コマンドの中は `__Name__` のまま残り、コピーのときも注意を出しません。",
         "",
-        "複数行の値の変数は、値を 3行まで表示し、押すと値を編集するポップアップを出します。編集すると、すぐにコマンドに反映されます。その変数を使うコマンドは 3行だけ表示し、押すとコマンド全体をポップアップで表示します。その中の変数を押すと、ポップアップを閉じて変数の列のその変数に移ります。文中のコードでは、値の改行を \\n と表示します。",
+        "複数行の値の変数は、値を 3行まで表示し、押すと値を編集するダイアログを出します。編集すると、すぐにコマンドに反映されます。その変数を使うコマンドは 3行だけ表示し、押すとコマンド全体をダイアログで表示します。その中の変数を押すと、ダイアログを閉じて変数の欄のその変数に移ります。文中のコードでは、値の改行を \\n と表示します。",
         "",
         "コマンドとテンプレートは文字を縮めないので、入りきらない右側は、横スクロールするか、文字を選択しながら右へドラッグして表示します。",
         "",
@@ -2302,43 +2426,39 @@ This is also shown if the script of this file was changed without regenerating t
         "",
         "### 値で変わる章とファイルの内容",
         "",
-        "章の中には、変数の値によって表示が変わるもの (例: `__OS__` によって変わる、フォルダーを開くコマンド) があります。",
+        "章の中には、変数の値によって表示が変わるもの（例: `__OS__` によって変わる、フォルダーを開くコマンド）があります。",
         "",
         "本文の中のファイル名のリンクを押すと、そのファイルの内容をポップアップで表示します。中の変数も、コマンドと同じく値に置き換わります。値にマウスを合わせると、変数名を表示します。",
         "",
         "条件に合わない章は、折り畳んで薄く小さい文字で表示します。押すと開けます。",
         "",
-        "条件がある章の見出しと、条件に合わない部分にマウスを合わせると、条件と、その変数を今の値に置き換えた式と、真偽 (偽なら折り畳んで薄く表示) をポップアップで表示します。条件に `match` があるときは、その結果の文字列に置き換えた式も表示します。テンプレートのポップアップと同じく、ポップアップの中の文字を選択でき、変数を押すとその入力欄に移ります。",
+        "条件がある章の見出しと、条件に合わない部分にマウスを合わせると、条件と、その変数を今の値に置き換えた式と、真偽（偽なら折り畳んで薄く表示）をポップアップで表示します。条件に `match` があるときは、その結果の文字列に置き換えた式も表示します。テンプレートのポップアップと同じく、ポップアップの中の文字を選択でき、変数を押すとその入力欄に移ります。",
         "",
         "### 値の入力",
         "",
-        "値を入力すると、すぐにコマンドに反映されます。値の中に `__Name__` の形で別の変数を書くと、その変数の値に置き換わります。たどると自分に戻る (循環参照する) ときは置き換えず、変数名の右に赤い「(循環参照)」を表示します。",
+        "値を入力すると、すぐにコマンドに反映されます。値の中に `__Name__` の形で別の変数を書くと、その変数の値に置き換わります。たどると自分に戻る（循環参照する）ときは置き換えず、変数名の右に赤い「（循環参照）」を表示します。",
         "",
-        "入力した値はどこにも保存しないので、ページを開き直すと初期値 (最初のプリセットの値) に戻ります。値を残すときは、「開く/保存」を押して出るポップアップでダウンロードするか、「ソース」でプリセットに加えてファイルに保存してください。",
-        "",
-        "### プリセット",
-        "",
-        "プリセットを選ぶと、すぐにそのプリセットの値を、画面の変数の値と、メモリーにある変数の値にします。プリセットに書かれていない変数は空になります。最初のプリセットが初期値です。",
-        "",
-        "どのプリセットとも異なるときは、画面の変数の値がメモリーにある値と同じなら「(メモリー)」、異なるなら「(メモリー) (変更)」になります。ダウンロードした値と同じときは「(ダウンロード済み)」になります。",
-        "",
-        "ページを開き直したり離れたりするときは、「(メモリー)」と「(メモリー) (変更)」のときだけ確認します (ファイルにある値ではないので、開き直すと失われます)。",
-        "",
-        "### メモリーにある値",
-        "",
-        "メモリーにある変数の値は、最後にインポートした値、プリセットを適用した値、または「開く/保存」を押して出る YAML のポップアップで反映した値です。どれもしていなければ、初期値 (最初のプリセットの値) です。",
+        "入力した値はどこにも保存しないので、ページを開き直すと初期値（最初のプリセットの値）に戻ります。値を残すときは、「開く/保存」を押して出るダイアログの「ファイルに保存」で保存するか、「ソース」でプリセットに加えて、手順書のソースのファイルに保存してください。",
         "",
         "入力欄が空のときは、初期値を入力欄の中に薄い文字で表示します。",
         "",
-        "画面の変数の値がメモリーにある値と異なる変数は、変数の欄で名前の右に青い「(変更)」が付き、入力欄の左に青い線が付きます。「開く/保存」ボタンは太字になり、ボタンの下に異なる変数の名前を表示します。",
+        "### プリセットと「（変更）」",
         "",
-        "### 変数の値のファイル (インポート)",
+        "プリセットを選ぶと、すぐにそのプリセットの値を画面の変数の値にします。プリセットに書かれていない変数は空になります。最初のプリセットが初期値です。",
         "",
-        "変数の値をファイルから読み込む (インポートする) ときは、変数の値のファイル (YAML のポップアップでダウンロードしたファイルなど) を、このページにドラッグ＆ドロップするか、「プリセット」のプルダウンで「(開く)」を選び、ファイルを選ぶ画面で選びます。手順書のソースのファイル (拡張子 .cli-template) も、同じ方法で読み込むと、ページに反映します。",
+        "「プリセット」のドロップダウン リストには、画面の値の元になったプリセットか、インポートしたファイルの名前を表示します。そこから値を変えると「（変更）」になります。「ファイルに保存」で保存した値と同じときは「（保存済み）」になります。",
         "",
-        "インポートすると、「プリセット」にファイル名が表示されます (ほかのプリセットを選ぶと、ファイル名の項目は消えます)。ファイルに書かれていない変数の値は変わりません。",
+        "ページを開き直したり離れたりするときは、「（変更）」のときだけ確認します（ファイルにある値ではないので、開き直すと失われます）。",
         "",
-        "ファイルの中は、次のように変数名と値を並べた YAML です。中身は、このファイルの HTML のソースにある内容のソース (content-source 要素の中) の、id が preset:名前 の script 要素の中身と同じ形です。",
+        "プリセットかファイルの値から変えた変数は、変数の欄で名前の右に青い「（変更）」が付き、入力欄の左に青い線が付きます。「開く/保存」ボタンは太字になり、ボタンの下に変えた変数の名前を表示します。",
+        "",
+        "### 変数の値のファイル（インポート）",
+        "",
+        "変数の値をファイルから読み込む（インポートする）ときは、変数の値のファイル（「ファイルに保存」で保存したファイルなど）を、このページにドラッグ＆ドロップするか、「プリセット」のドロップダウン リストで「（開く）」を選び、ファイルを選ぶ画面で選びます。手順書のソースのファイル（拡張子 .cli-template）も、同じ方法で読み込むと、ページに反映します。",
+        "",
+        "インポートすると、「プリセット」にファイル名が表示されます（ほかのプリセットを選ぶと、ファイル名の項目は消えます）。ファイルに書かれていない変数の値は変わりません。",
+        "",
+        "ファイルの中は、次のように変数名と値を並べた YAML です。プリセット（ソースの `preset:名前` の要素）の中身と同じ形です。",
         "",
         "```yaml",
         "ServerName: \"example.com\"",
@@ -2348,27 +2468,27 @@ This is also shown if the script of this file was changed without regenerating t
         "    uptime",
         "```",
         "",
-        "ファイルは YAML 1.2 の、変数名をキーにしたマッピング1つです。",
+        "ファイルの中身は、変数名をキーにした YAML 1.2 のマッピング 1つです。",
         "",
-        "複数行の値は `|` のブロックで書きます (最後の改行を含めないときは `|-`)。",
+        "複数行の値は `|` のブロックで書きます（最後の改行を含めないときは `|-`）。",
         "",
-        "`\"…\"` で囲まない値は YAML の規則で読むので、`22` は数値として読んでから文字列 `22` にし、空の値・`null`・`~` は空にします。`[ ]` と `{ }` の書き方、アンカー (`&` `*`)、タグ (`!`) は使えません。",
+        "`\"…\"` で囲まない値は YAML の規則で読むので、`22` は数値として読んでから文字列 `22` にし、空の値・`null`・`~` は空にします。`[ ]` と `{ }` の書き方、アンカー（`&` `*`）、タグ（`!`）は使えません。",
         "",
-        "### 「開く/保存」と YAML のポップアップ",
+        "### 「開く/保存」と YAML のダイアログ",
         "",
-        "「開く/保存」を押すと、画面の変数の値を、上の形で YAML のポップアップに表示します。ポップアップの中は編集できます。",
+        "「開く/保存」を押すと、画面の変数の値を、上の形で YAML のダイアログに表示します。ダイアログの中は編集できます。",
         "",
-        "「開く」で選ぶか、ポップアップを表示している間にドロップしたファイルの中身は、編集欄に入ります。",
+        "「閉じる(反映)」と、編集欄の上のコピーのボタンを押すと、ダイアログの中の値が画面の値になります。Esc キーやダイアログの外を押して閉じたときは、編集していれば反映します。「キャンセル」と右上の ✖ では反映しません。",
         "",
-        "「閉じる (反映)」・編集欄の上のコピーのボタン・「ダウンロード (保存)」を押すと、ポップアップの中の値が、画面の値とメモリーにある変数の値になります。Esc キーやポップアップの外を押して閉じたときは、編集していれば反映します。「キャンセル」と右上の ✖ では反映しません。",
+        "「ファイルに保存」を押すと、ダイアログの中の値を画面の値にして、ファイル（command_variables.yaml）に保存します。保存したファイルは、次回インポートできます。",
         "",
-        "ポップアップの中の値がメモリーにある値と異なるときは、編集欄のすぐ下に「(変更あり)」と表示します。",
+        "「開く」で選んだファイルは、すぐにインポートして、ダイアログを閉じます。ダイアログを表示している間にドロップしたファイルの中身は、編集欄に入ります。",
         "",
-        "「ダウンロード (保存)」を押すと、ファイルに保存します。押してから時間がたったときなどは、画面の上端の帯に、保存するファイルの名前と「保存」ボタンが出るので、その「保存」を押すと保存します。ダウンロードしたファイル (command_variables.yaml) は、次回インポートできます。",
+        "ダイアログの中の値が、プリセットかファイルの値と異なるときは、編集欄のすぐ下に「（変更あり）」と表示します。",
         "",
-        "「ソース」で、<script type=\"text/yaml\" id=\"preset:名前\" data-type=\"…\"> の要素を足し、表示した変数の値をそのまま中に貼れば、プリセットとして選べるようになります。data-type には、ほかのプリセットと同じ値を書きます。プリセットの要素の中で最初に置けば、ページを開いたときの値になります。",
+        "「ソース」で、`<script type=\"text/yaml\" id=\"preset:名前\" data-type=\"…\">` の要素を足し、表示した変数の値をそのまま中に貼れば、プリセットとして選べるようになります。data-type には、ほかのプリセットと同じ値を書きます。プリセットの要素の中で最初に置けば、ページを開いたときの値になります。",
         "",
-        "> 注意: YAML のポップアップで表示した変数の値とダウンロードしたファイルには、「(秘密)」扱いの変数を含むすべての値がそのまま入ります。他の人や AI に渡す前や、ソースのプリセットに追加する前に、パスワードやプロキシの認証情報が含まれていないか確認してください。"
+        "> **注意:** YAML のダイアログで表示した変数の値と保存したファイルには、「（秘密）」扱いの変数を含むすべての値がそのまま入ります。他の人や AI に渡す前や、ソースのプリセットに追加する前に、パスワードやプロキシの認証情報が含まれていないか確認してください。"
     ]
 }
 </script>
@@ -2394,7 +2514,7 @@ const sideMinimumHeight = 80;  // 縦積みのときの変数の列の最小の�
 const sideMaximumHeightRatio = 0.9;  // 縦積みのときの変数の列の最大の高さ (画面の高さに対する割合)
 const foldOptionEmoji = "⏬";  // 「以降を展開、上を閉じる」のボタンの絵文字
 const foldChildrenEmoji = "🔽";  // 「子の見出しを一覧する (孫以下を閉じる)」のボタンの絵文字
-const positionNoticeShowTime = 4000;  // アドレスの指定で章を閉じたことを知らせるカード (showPositionNotice()) を、出しきってから出しておく時間 (ミリ秒)
+const positionNoticeShowTime = 3000;  // アドレスの指定で章を閉じたことを知らせるカード (showPositionNotice()) を、出しきってから出しておく時間 (ミリ秒)
 const positionNoticeSlideTime = 300;  // そのカードがスライドする時間 (ミリ秒)。CSS の .position-notice の transition と同じにする
 const positionNoticeStartDelay = 400;  // ページを作ってから、そのカードを出し始めるまでの時間 (ミリ秒)。ページを作る処理と重なって、スライドがとぎれないようにする
 const titleFlashTime = 1200;  // 開いた見出しと、スクロールして移った先の見出しに色を付ける時間 (ミリ秒)
@@ -2410,15 +2530,14 @@ const inlineTemplates = new Map();  // 本文の中のコード (` で囲んだ�
 const definitions = new Map();  // 変数名 → 内容のソースの schema の schema の項目 ({ description, secret, insteadOfValue })
 const values = new Map();  // 変数名 → 画面の値 (入力値)
 let downloadedValues = null;  // 最後に「ダウンロード (保存)」で保存した値 (変数名 → 値 の Map)。プリセットのプルダウンの「(ダウンロード済み)」(presetSelectionValue()) に使う
-const memory = new Map();  // 変数名 → メモリーの値 (最後にインポートまたはプリセットを適用した値、または YAML のポップアップで反映した値)
+const memory = new Map();  // 変数名 → プリセットかファイルの値 (最後に適用したプリセット、インポートしたファイル、「ファイルに保存」で保存した値)。画面の値と違えば「(変更)」
 const defaultValues = new Map();  // 変数名 → 初期値 (内容のソースの最初のプリセットの値)
 const presets = new Map();  // プリセットの名前 → { 変数名: 値 }
 let importedPreset = null;  // 最後にインポートしたファイル { name (ファイル名), values (変数名 → 値 の Map。インポートした直後の画面の値) }。プリセットのプルダウンに、ファイル名の項目として出す。ほかのプリセットを選ぶと null
 const otherOptionValue = "\u0001other";        // プリセットのプルダウンの「(開く)」の value (プリセットの名前と重ならない文字)
 const importedOptionValue = "\u0001imported";  // プリセットのプルダウンの、インポートしたファイルの項目の value
-const memoryOptionValue = "\u0001memory";      // プリセットのプルダウンの「(メモリー)」の value。画面の値がメモリーと同じで、どのプリセットにも当たらないときだけ出す
 const downloadedOptionValue = "\u0001downloaded";  // プリセットのプルダウンの「(ダウンロード済み)」の value。画面の値とメモリーが、最後に「ダウンロード (保存)」で保存した値と同じで、プリセットにもインポートしたファイルにも当たらないときだけ出す
-const memoryChangedOptionValue = "\u0001memoryChanged";  // プリセットのプルダウンの「(メモリー) (変更)」の value。画面の値がメモリーと違うとき (画面だけで変えた値があるとき) だけ出す
+const changedOptionValue = "\u0001changed";  // プリセットのプルダウンの「(変更)」の value。画面の値が、プリセットかファイルの値 (メモリー) と違うときだけ出す
 const variableColors = new Map();  // 変数名 → 背景色の class (var-color-N)
 const filePopupSideMargin = 1.5;  // ファイルの内容のポップアップの左右に空ける幅 (本文の文字の高さの倍数)
 const sourceTagOpen = "<script";  // 内容のソースの要素のタグ
@@ -2525,10 +2644,10 @@ function  notifyLeaveConfirmation(
     // 画面の値がファイルに無い値なら、ページを離れるとき (再読み込み、ほかのページへ移る、表示の言語の切り替え) に確認が要ることを、
     // 追加モジュール「離れるときの確認」に知らせる。ファイルに無い値が消えるのを防ぐため。
     // ファイルにある値とは、プリセットのプルダウンが、プリセット (この HTML ファイルの中)、インポートしたファイルの名前、「(ダウンロード済み)」のときの値。
-    // 「(メモリー)」と「(メモリー) (変更)」のときは確認する。確認の文はブラウザーが決める (ページの文字は出せない)
+    // 「(変更)」のときは確認する。確認の文はブラウザーが決める (ページの文字は出せない)
     selected,  // presetSelectionValue() の戻り値
 ) {
-    const isNeeded = (selected === memoryOptionValue || selected === memoryChangedOptionValue);
+    const isNeeded = (selected === changedOptionValue);
     if (isNeeded === leaveConfirmationNotified) { return; }
     leaveConfirmationNotified = isNeeded;
 
@@ -2725,7 +2844,7 @@ function  applyPositionHash(
     // URL の # の後が章の位置 (#1-1-5、「この章から後を開き、前の章を閉じる」で付ける) かコピーした位置 (#copied=1-1-5(2)、コピー ボタンで付ける) なら、
     // その章より前の章を閉じ、その章から後を開いて、その章の見出しへ移る (openFromFold())。位置の書き方は headingAndCommandPositions()。
     // コピーした位置なら、さらに、そのコマンドとそれより前のコマンドのコピー ボタンに ✓ を付ける。
-    // 変えたことは、画面の上端から出すカードで知らせる (showPositionNotice())。渡された URL で開いた人が、前の手順を済ませたと思い込まないようにするため
+    // 変えたことは、画面の下端から出すカードで知らせる (showPositionNotice())。渡された URL で開いた人が、前の手順を済ませたと思い込まないようにするため
 ) // # の後が章の位置かコピーした位置なら true
 {
     const match = ("#" + currentAddress).match(positionHashPattern);
@@ -2752,7 +2871,7 @@ function  applyPositionHash(
     if (fold !== null) {
         openFromFold(fold, allFolds);
     }
-    heading?.scrollIntoView();  // 見出しの scroll-margin-top で、上端にとどめた行に隠れないようにする
+    if (heading !== null) { scrollToHashElement(heading); }  // 見出しの scroll-margin-top で、上端にとどめた行に隠れないようにする
     if (heading !== null) {
         flashTitle(heading);
     }
@@ -2776,7 +2895,7 @@ function  applyPositionHash(
 }
 
 function  showPositionNotice(
-    // 知らせるカードを、positionNoticeStartDelay 後に画面の上端からスライドして出し、出しきってから positionNoticeShowTime 後にスライドして消す。
+    // 知らせるカードを、positionNoticeStartDelay 後に画面の下端からスライドして出し、出しきってから positionNoticeShowTime 後にスライドして消す。
     // 「元に戻す」を押すと restore() を呼んで消し、✖ を押すと消すだけにする。本文には何も足さない。
     // 「変数ファイルを開く」を押すと、カードを消して、ファイルを選ぶ画面を出す。選んだファイルは、ドロップしたときと同じく読み込み (importValuesFromFile())、変数の列は隠す。
     // URL で途中の章から開いたときは、前に保存した変数の値を読み込み直したいことが多いため
@@ -2810,7 +2929,7 @@ function  showPositionNotice(
     const close = () => {
         if (notice.classList.contains("is-closing")) { return; }
         notice.classList.add("is-closing");
-        notice.classList.remove("is-shown");  // 画面の上の外へスライドする (CSS の transition)
+        notice.classList.remove("is-shown");  // 画面の下の外へスライドする (CSS の transition)
         setTimeout(() => { notice.remove(); }, positionNoticeSlideTime);
     };
     restoreButton.addEventListener("click", () => {
@@ -2839,7 +2958,7 @@ function  showPositionNotice(
     });
 
     document.body.append(notice);
-    setTimeout(() => {  // 画面の上の外にある初めの位置を描いてから動かす (同じフレームだとスライドしない)
+    setTimeout(() => {  // 画面の下の外にある初めの位置を描いてから動かす (同じフレームだとスライドしない)
         notice.classList.add("is-shown");
         setTimeout(close, positionNoticeSlideTime + positionNoticeShowTime);
     }, positionNoticeStartDelay);
@@ -2897,7 +3016,22 @@ function  scrollToHashTarget(
     if (!target) { return; }
     openEnclosingFolds(target);  // 折り畳んだ章 (条件に合わない章を含む) の中にあれば開く
 
-    target.scrollIntoView();
+    scrollToHashElement(target);
+}
+
+function  scrollToHashElement(
+    // URL の # の後で指定した要素へ移り、使う人がページを操作するか hashScrollKeepTime がたつまで、その要素を覚えておく。
+    // 上端の帯の高さ (Offline Pledge の見張りのスクリプトが知らせる) が後から分かると、本文が帯の高さだけ下がり、要素が本来の位置からずれるので、
+    // その後の placeFoldTools() で、もう一度移る
+    element,  // 移る先の要素 (見出しなど)
+) {
+    element.scrollIntoView();
+    hashScrollTarget = element;
+    const forget = () => { hashScrollTarget = null; };
+    for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+        window.addEventListener(type, forget, { "once": true, "capture": true, "passive": true });
+    }
+    setTimeout(forget, hashScrollKeepTime);
 }
 
 function  renderPage(
@@ -2951,7 +3085,14 @@ function  renderPage(
     const body = makeLayout(mainFragment, sideFragment);
     content.append(body);
     const titleElement = body.querySelector(".page-title");
-    if (titleElement) { document.title = titleElement.textContent; }
+    if (titleElement) {
+        // 見出しの文字を、iframe の中の題名と、タブの題名 (追加モジュール「タブの題名」に頼む) にする。
+        // 見出しの中のコード (` で囲んだ部分) の変数は、値に置き換える前の文字 (inlineTemplates) を使い、変数の値をタブの題名に出さない
+        const titleText = [...titleElement.childNodes].map((node) => inlineTemplates.get(node) ?? node.textContent).join("").trim();
+        document.title = titleText;
+
+        parent.postMessage({ "safetyTitle": titleText }, "*");
+    }
     const titleWarning = checkTitle(contentSource.markdown);
     if (titleWarning !== null) {
         tools.append(titleWarning);
@@ -3014,11 +3155,22 @@ function  renderPage(
     buildFields(names);
     buildPresetSelect();
     renderAll();
+    buildOutline();
     moveMemoryDialogToBody();
     connectButtons();
     connectFolds();
     document.querySelector(".side-toggle-button")?.addEventListener("click", () => {
         setSideVisible(document.querySelector(".layout")?.classList.contains("is-side-hidden") ?? false);
+    });
+    document.querySelector(".outline-toggle-button")?.addEventListener("click", () => {
+        // 出ていれば隠す。出ていなければ出す (変数の欄を表示していれば、変数の欄を隠してアウトラインに切り替える)
+        if (document.querySelector(".layout.show-outline")) {
+            setOutlineVisible(false);
+        } else {
+            isOutlineVisible = true;
+
+            setSideVisible(false);
+        }
     });
     const mismatchedNames = [...contentSource.presets].filter(([, preset]) => preset.dataType !== schemaJson.type).map(([presetName]) => presetName);
     if (mismatchedNames.length > 0) {
@@ -3034,6 +3186,21 @@ function  renderPage(
         applyLayoutMode(layoutModeChosen ? currentLayoutMode : chooseInitialLayoutMode());  // 幅が変われば、配置と「配置:」の表示を合わせ直す
         fitAll();
     }, { signal: renderController.signal });
+    // ページを開いた直後は、iframe の幅が決まる前に測ることがあり、その後に window の resize が来ないことがある。
+    // 本文と変数の列を並べる要素の幅が変わったら、resize と同じく合わせ直す (幅が変わったときだけ。配置を変えても幅は変わらないので、繰り返さない)
+    const layout = document.querySelector(".layout");
+    if (layout) {
+        let measuredWidth = layout.clientWidth;
+        const observer = new ResizeObserver(() => {
+            if (layout.clientWidth === measuredWidth) { return; }
+            measuredWidth = layout.clientWidth;
+
+            applyLayoutMode(layoutModeChosen ? currentLayoutMode : chooseInitialLayoutMode());
+            fitAll();
+        });
+        observer.observe(layout);
+        renderController.signal.addEventListener("abort", () => { observer.disconnect(); });  // ページを作り直すときに外す
+    }
 }
 
 //#region Markdown
@@ -3224,8 +3391,8 @@ function  renderQuote(
 {
     const text = joinLines(quote.map((line) => line.trim()));
     let className = "note";
-    if (/^(注意|note|warning|caution)\s*[:：]/i.test(text)) {
-        className = "warning";  // 「注意:」(英語では Note: など) で始まる引用は、警告の色にする
+    if (/^(\*\*)?(注意|note|warning|caution)\s*[:：]/i.test(text)) {
+        className = "warning";  // 「注意:」(英語では Note: など。太字の **注意:** も) で始まる引用は、警告の色にする
     } else if (/^(\*\*)?(tips?|ヒント)\s*[:：]/i.test(text)) {
         className = "tip";  // 「Tips:」(太字の **Tips:** も) で始まる引用は、Tips の色にする
     }
@@ -3292,7 +3459,9 @@ function  renderPart(
         // 翻訳の variablesGuide の Markdown を HTML にする。その中の [[VariablesGuide]] の行は、繰り返しを避けるため取り除く
         // Renders the Markdown in variablesGuide of the translation. [[VariablesGuide]] lines in it are removed to avoid recursion
         const guide = findMessage("variablesGuide");
-        return renderMarkdown((typeof guide === "string" ? guide : "").replace(/^\[\[VariablesGuide\]\]\s*$/gm, ""));
+        const html = renderMarkdown((typeof guide === "string" ? guide : "").replace(/^\[\[VariablesGuide\]\]\s*$/gm, ""));
+        // 説明は長いので、最初は閉じた details に入れる (ソースのダイアログの説明と同じ)
+        return `<details class="variables-guide"><summary class="guide-summary">${escapeHtml(t("variablesGuideSummary"))}</summary>${html}</details>`;
     }
     const parts = {
         "VariableButtons": `<div class="button-row preset-row">
@@ -3483,6 +3652,10 @@ function  makeFoldTools(
     button.textContent = t("foldAll");
     tools.append(button);
     if (hasSide) {
+        const outlineButton = document.createElement("button");
+        outlineButton.className = "button outline-toggle-button";  // 文字は updateOutlineVisibility() が入れる
+        outlineButton.type = "button";
+        tools.append(outlineButton);
         const sideButton = document.createElement("button");
         sideButton.className = "button side-toggle-button";
         sideButton.type = "button";
@@ -3597,6 +3770,7 @@ function  localizeStatic(
         xButton.title = t("cancel");
         xButton.setAttribute("aria-label", t("cancel"));
         dialog.querySelector(".source-title").textContent = t("sourceTitle");
+        dialog.querySelector(".source-guide-summary").textContent = t("sourceGuideSummary");
         const sourceGuide = t("sourceText", {  // 説明の Markdown。置き換える部分は、Markdown の ` の中に書いてある
             "fileTag": '<script type="text/plain" id="file:name">',
             "presetTag": '<script type="text/yaml" id="preset:name" data-type="…">',
@@ -4138,7 +4312,7 @@ function  buildPresetSelect(
 function  syncExtraOption(
     // プリセットのプルダウン (変数の列と、上端にとどめた行) の、プリセット以外の項目 (インポートしたファイル、「(ダウンロード済み)」、「(メモリー)」、「(メモリー) (変更)」) を足すか消す。
     // 足すときは、「(開く)」の項目の上に足す
-    value,  // 項目の value (importedOptionValue、downloadedOptionValue、memoryOptionValue、memoryChangedOptionValue)
+    value,  // 項目の value (importedOptionValue、downloadedOptionValue、changedOptionValue)
     label,  // 項目の表示。null なら項目を消す
 ) {
     for (const target of document.querySelectorAll(".preset-select, .tool-preset-select")) {
@@ -4170,8 +4344,8 @@ function  selectPreset(
         setTimeout(chooseOpenFile, 0);
     } else if (value === importedOptionValue) {
         applyImportedPreset();
-    } else if (value === memoryOptionValue || value === memoryChangedOptionValue || value === downloadedOptionValue) {
-        // 「(メモリー)」「(メモリー) (変更)」「(ダウンロード済み)」は、今の状態を表す項目で、選び直しても変わらない
+    } else if (value === changedOptionValue || value === downloadedOptionValue) {
+        // 「(変更)」「(保存済み)」は、今の状態を表す項目で、選び直しても変わらない
     } else {
         importedPreset = null;
 
@@ -4246,6 +4420,9 @@ function  renderAll(
     if (filePopup) {
         renderFilePopup(filePopup);  // 表示しているファイルの変数も、値に合わせて置き換え直す
         placeFilePopup(filePopup);   // 値によって幅が変わるので、中央に置き直す
+    }
+    for (const [link, heading] of outlineHeadings) {
+        link.textContent = heading.textContent.trim();  // アウトラインの項目の文字も、見出しの中の変数の値に合わせる
     }
     fitAll();
 }
@@ -4345,8 +4522,7 @@ function  showChanges(
     const selected = presetSelectionValue();
     syncExtraOption(importedOptionValue, importedPreset?.name ?? null);
     syncExtraOption(downloadedOptionValue, (selected === downloadedOptionValue) ? t("downloadedOption") : null);
-    syncExtraOption(memoryOptionValue, (selected === memoryOptionValue) ? t("memoryOption") : null);
-    syncExtraOption(memoryChangedOptionValue, (selected === memoryChangedOptionValue) ? t("memoryChangedOption") : null);
+    syncExtraOption(changedOptionValue, (selected === changedOptionValue) ? t("memoryChangedOption") : null);
     const select = document.querySelector(".preset-select");
     if (select) {
         select.value = selected;
@@ -4360,11 +4536,11 @@ function  showChanges(
 
 function  presetSelectionValue(
     // プリセットのプルダウンで選ぶ項目。画面の値とメモリーの値、プリセット、インポートしたファイル、ダウンロードした値から決める
-) // プリセットの名前、importedOptionValue、downloadedOptionValue、memoryOptionValue、memoryChangedOptionValue のどれか
+) // プリセットの名前、importedOptionValue、downloadedOptionValue、changedOptionValue のどれか
 {
     const hasScreenChanges = [...values].some(([name, value]) => value !== (memory.get(name) ?? ""));
     if (hasScreenChanges) {
-        return  memoryChangedOptionValue;  // 画面の値をメモリーと違うものに変えているときは「(メモリー) (変更)」
+        return  changedOptionValue;  // 画面の値を、プリセットかファイルの値と違うものに変えているときは「(変更)」
     }
     if (importedPreset !== null && [...memory].every(([name, value]) => importedPreset.values.get(name) === value)) {
         return  importedOptionValue;  // メモリーがインポートした値のまま
@@ -4376,7 +4552,7 @@ function  presetSelectionValue(
     if (downloadedValues !== null && [...memory].every(([name, value]) => downloadedValues.get(name) === value)) {
         return  downloadedOptionValue;  // メモリーが、最後に「ダウンロード (保存)」で保存した値のまま
     }
-    return  memoryOptionValue;  // どれにも当たらなければ「(メモリー)」
+    return  changedOptionValue;  // どれにも当たらなければ (ファイルに無い値なので)「(変更)」
 }
 
 function  findPresetName(
@@ -4395,7 +4571,7 @@ function  findPresetName(
 }
 
 function  setMemoryFromValues(
-    // 画面の値をメモリーの値にする (インポート、プリセットの適用、YAML のポップアップで反映した後)
+    // 画面の値をメモリー (プリセットかファイルの値) にする (インポート、プリセットの適用、「ファイルに保存」の後)
 ) {
     for (const [name, value] of values) {
         memory.set(name, value);
@@ -5128,6 +5304,7 @@ function  connectButtons(
         }
     });
     document.querySelector(".memory-dialog")?.addEventListener("cancel", (event) => {
+        if (event.target !== event.currentTarget) { return; }  // 「開く」で出した、ファイルを選ぶ画面のキャンセル (input の cancel が伝わってきたもの) では閉じない
         event.preventDefault();  // Esc キーでも、編集していれば反映してから閉じる
         closeMemoryDialog(false);
     });
@@ -5139,7 +5316,7 @@ function  connectButtons(
     }
     document.querySelector(".memory-copy-button")?.addEventListener("click", async (event) => {
         const button = event.currentTarget;
-        if (!applyMemoryText()) { return; }  // 反映してメモリーを更新する。読めない YAML はコピーしない
+        if (!applyMemoryText()) { return; }  // 画面の値に反映する。読めない YAML はコピーしない
         const text = document.querySelector(".memory-text").value;
         let copied = false;
         copied = copyBySelection(text);  // Offline Pledge の iframe の中では、Clipboard API (navigator.clipboard) は使えない
@@ -5151,10 +5328,13 @@ function  connectButtons(
     document.querySelector(".memory-open-input")?.addEventListener("change", (event) => {
         const fileList = [...event.target.files];
         event.target.value = "";  // 同じファイルをもう一度選んでも change が来るようにする
-        if (fileList.length > 0) { loadFileIntoMemoryText(fileList); }  // ドロップしたときと同じく、編集欄に入れるだけで、反映は閉じるときなどに行う
+        if (fileList.length === 0) { return; }
+        document.querySelector(".memory-dialog").close();
+
+        importValuesFromFile(fileList);  // 選んだらすぐにインポートする (プリセットのプルダウンにファイル名が出る)。ドロップしたときは、編集欄に入れるだけ
     });
     document.querySelector(".memory-download-button")?.addEventListener("click", () => {
-        if (!applyMemoryText()) { return; }  // 編集した YAML が読めなければ、ダウンロードしない
+        if (!applyMemoryText(true)) { return; }  // 画面の値とメモリーにする。編集した YAML が読めなければ、保存しない
         const blob = new Blob([makeValuesYaml()], { type: "application/yaml" });
         parent.postMessage({ "safetySave": { "blob": blob, "name": "command_variables.yaml" } }, "*");  // 追加モジュール「保存」に渡す。ボタンを押した直後なので、すぐに保存される (時間がたっていれば、上端の帯の「保存」を待つ)
         document.querySelector(".memory-message").textContent = "";  // 前のエラーなどを消す。保存したことは、ブラウザーが示す
@@ -5260,7 +5440,10 @@ function  setSideVisible(
     const layout = document.querySelector(".layout");
     if (!layout) { return; }
     const mainColumn = layout.querySelector(".main-column");
-    const change = () => { layout.classList.toggle("is-side-hidden", !isVisible); };
+    const change = () => {
+        layout.classList.toggle("is-side-hidden", !isVisible);
+        updateOutlineVisibility();  // 変数の欄を隠せば、アウトラインに切り替わる
+    };
     if (mainColumn) {
         keepOnScreen(mainColumn, change);
     } else {
@@ -6000,7 +6183,7 @@ function  chooseOpenFile(
 }
 
 async function  openValuesOrSourceFile(
-    // ドロップしたか「(開く)」で選んだファイルを、拡張子が .cli-template か、中身が <content-source> で始まれば手順書のソースとしてページに反映し、
+    // ドロップしたか「(開く)」で選んだファイルを、拡張子が .cli-template か、中身が <content-source> で始まれば手順書のソースとしてページに反映して URL の # 以下を消し、
     // そうでなければ変数の値の YAML としてインポートする (importValuesFromFile())
     fileList,  // ドロップしたか選んだ File の配列
 ) {
@@ -6025,6 +6208,7 @@ async function  openValuesOrSourceFile(
     }
     writeSourceParts(parsed.parts);
     renderPage();
+    recordPositionHash("");  // 章の位置 (#1-1-5 など) は前の本文のものなので、URL の # 以下を消す
 
     if (document.querySelector(".layout.is-side-hidden")) { setSideVisible(true); }
     document.querySelector(".import-message").textContent = t("sourceLoaded", { "name": file.name });
@@ -6045,7 +6229,8 @@ async function  loadFileIntoMemoryText(
 }
 
 async function  loadFileIntoSourceText(
-    // 「ソース」のポップアップを表示している間にドロップしたか、「開く」で選んだファイルの中身を、編集欄に入れる。反映は、閉じるときに行う
+    // 「ソース」のポップアップを表示している間にドロップしたか、「開く」で選んだファイルの中身を、編集欄に入れる。
+    // 反映は、ドロップしたときは閉じるときに、「開く」で選んだときはすぐ後に行う (connectSourceDialog())
     fileList,  // ドロップしたか選んだ File の配列
 ) {
     const dialog = document.querySelector(".source-dialog");
@@ -6055,6 +6240,7 @@ async function  loadFileIntoSourceText(
         return;
     }
     dialog.querySelector(".source-text").value = await fileList[0].text();
+    isSourceFileLoaded = true;  // 閉じて反映するときに、URL の # 以下を消す (closeSourceDialog())
     message.textContent = t("loadedIntoEditor", { "name": fileList[0].name });
 }
 
@@ -6067,6 +6253,9 @@ async function  importValuesFromFile(
     const message = document.querySelector(".import-message");
     if (!message) { return  false; }  // 変数の列が無いページ
     if (document.querySelector(".layout.is-side-hidden")) { setSideVisible(true); }  // 結果が見えるように
+    const sideColumn = document.querySelector(".side-column");
+    if (sideColumn) { sideColumn.scrollTop = 0; }  // 結果のメッセージ (変数の欄の上の方) が見えるように、変数の欄のスクロール位置を先頭に戻す
+    message.scrollIntoView({ "block": "nearest" });  // 変数の欄が画面の外にあれば (上や下に置いたとき)、ページも動かす
     if (fileList.length !== 1) {
         message.textContent = t("dropOneValuesFile");
         return  false;
@@ -6304,8 +6493,9 @@ function  showMemoryChangedMark(
 }
 
 function  applyMemoryText(
-    // YAML のポップアップの編集欄の YAML を読み、画面の値とメモリーにある値にする。編集欄は、反映した後の画面の値の YAML に書き直す。
-    // 読めなければ、ポップアップのメッセージ欄にエラーを出し、値を変えない
+    // YAML のダイアログの編集欄の YAML を読み、画面の値にする。ファイルに保存するときは、メモリー (プリセットかファイルの値) にもする。
+    // 編集欄は、反映した後の画面の値の YAML に書き直す。読めなければ、ダイアログのメッセージ欄にエラーを出し、値を変えない
+    isSaving = false,  // 「ファイルに保存」なら true
 ) // 反映したら true
 {
     const area = document.querySelector(".memory-text");
@@ -6319,7 +6509,11 @@ function  applyMemoryText(
     }
     const unknown = Object.keys(edited).filter((name) => !isNoValue(name) && !values.has(name));
     setScreenValues((name) => (Object.hasOwn(edited, name) && !isNoValue(name)) ? String(edited[name]) : undefined);
-    setMemoryFromValues();
+    if (isSaving) {
+        setMemoryFromValues();
+    } else {
+        renderAll();
+    }
     area.value = makeValuesYaml();
     area.dataset.original = area.value;  // 反映した後は、Esc キーなどで閉じるときにもう一度反映しない
     showMemoryChangedMark();
@@ -6377,7 +6571,8 @@ function  makeSourceDialog(
             <button class="button open-file-button source-open-button" type="button"></button>
             <input class="source-open-input" type="file" accept=".cli-template" hidden>
         </div>
-        <div class="dialog-text source-dialog-text"></div>`;  // 説明 (見出しと段落のある Markdown) は、編集欄とボタンの行の下に置く
+        <details class="source-guide"><summary class="source-guide-summary"></summary><div class="dialog-text source-dialog-text"></div></details>`;
+        // 説明 (見出しと段落のある Markdown) は、編集欄とボタンの行の下に、最初は閉じて置く (編集欄を高くするため)
     return dialog;
 }
 
@@ -6391,10 +6586,13 @@ function  connectSourceDialog(
     dialog.querySelector(".source-open-button").addEventListener("click", () => {
         dialog.querySelector(".source-open-input").click();  // ポップアップの外の要素は操作できない (inert) ので、ポップアップの中の input を使う
     });
-    dialog.querySelector(".source-open-input").addEventListener("change", (event) => {
+    dialog.querySelector(".source-open-input").addEventListener("change", async (event) => {
         const fileList = [...event.target.files];
         event.target.value = "";  // 同じファイルをもう一度選んでも change が来るようにする
-        if (fileList.length > 0) { loadFileIntoSourceText(fileList); }  // ドロップしたときと同じく、編集欄に入れるだけで、反映は閉じるときに行う
+        if (fileList.length === 0) { return; }
+        await loadFileIntoSourceText(fileList);
+
+        closeSourceDialog();  // 選んだらすぐに閉じて本文に反映する。読めないソースなら、理由を表示して閉じない
     });
     dialog.querySelector(".source-download-button").addEventListener("click", () => {
         // 編集欄の中身を、手順書のソースのファイル (.cli-template) として保存する。読めないソースは保存しない。ページへの反映は、閉じるときに行う
@@ -6418,6 +6616,7 @@ function  connectSourceDialog(
         showCopyResult(button, copied);
     });
     dialog.addEventListener("cancel", (event) => {
+        if (event.target !== dialog) { return; }  // 「開く」で出した、ファイルを選ぶ画面のキャンセル (input の cancel が伝わってきたもの) では閉じない
         event.preventDefault();  // Esc キーでも、反映してから閉じる
         closeSourceDialog();
     });
@@ -6437,6 +6636,7 @@ function  openSourceDialog(
     const area = dialog.querySelector(".source-text");
     area.value = makeSourceText();
     area.dataset.original = area.value;
+    isSourceFileLoaded = false;
     dialog.querySelector(".source-message").textContent = "";
     dialog.classList.toggle("is-touch", lastPointerType === "touch");  // タッチなら編集欄の文字を 16px にする (CSS の .source-dialog.is-touch)
     dialog.showModal();
@@ -6453,6 +6653,9 @@ function  closeSourceDialog(
     const area = dialog.querySelector(".source-text");
     if (area.value === area.dataset.original) {
         dialog.close();
+        if (isSourceFileLoaded) {
+            recordPositionHash("");  // 今と同じ内容のファイルを開いたときも、開いたときの扱いを同じにする (下の反映するときと同じく、URL の # 以下を消す)
+        }
         return;
     }
     let parsed;
@@ -6466,6 +6669,9 @@ function  closeSourceDialog(
     dialog.close();
 
     renderPage();
+    if (isSourceFileLoaded) {
+        recordPositionHash("");  // ファイルを開いて本文を入れ替えたときは、章の位置 (#1-1-5 など) は前の本文のものなので、URL の # 以下を消す
+    }
 }
 
 function  makeSourceText(
@@ -6473,10 +6679,10 @@ function  makeSourceText(
     // 「ソース」のポップアップに表示し、parseSourceText() で読む形式。コピーして、このファイルの content-source 要素 と置き換えられる
 ) // テキスト
 {
-    const lines = [ sourceStartTag ];
+    const lines = [ sourceStartTag, "" ];  // 要素の前後に空行を入れ、要素の境目を見やすくする
     for (const element of document.querySelectorAll("content-source > script")) {
         const dataType = element.hasAttribute("data-type") ? ` data-type="${element.getAttribute("data-type")}"` : "";  // プリセットの種類
-        lines.push(`${sourceTagOpen} type="${element.getAttribute("type") ?? ""}" id="${element.id}"${dataType}>`, plainSourceText(element).replace(/\s+$/, ""), sourceTagClose);  // type は要素に書いてあるまま
+        lines.push(`${sourceTagOpen} type="${element.getAttribute("type") ?? ""}" id="${element.id}"${dataType}>`, plainSourceText(element).replace(/\s+$/, ""), sourceTagClose, "");  // type は要素に書いてあるまま
     }
     lines.push(sourceEndTag);
     return lines.join("\n") + "\n";
@@ -6635,11 +6841,194 @@ function  makeLayout(
         mainColumn.className = "main-column";
         mainColumn.append(fragment);
         layout.className = "layout";
-        layout.append(mainColumn, sideColumn);
+        layout.append(mainColumn, sideColumn, makeOutlineColumn());
     } else {
         layout.append(fragment);
     }
     return layout;
+}
+
+function  makeOutlineColumn(
+    // 本文の見出しを並べるアウトラインの欄を作る。項目は buildOutline() が入れる
+) // nav.outline-column
+{
+    const column = document.createElement("nav");
+    column.className = "outline-column";
+    column.setAttribute("aria-label", t("outlineTitle"));
+    const tools = document.createElement("div");
+    tools.className = "outline-tools";
+    const title = document.createElement("span");
+    title.className = "outline-title";
+    title.textContent = t("outlineTitle");
+    const closeButton = document.createElement("button");
+    closeButton.className = "popup-close-button outline-close-button";
+    closeButton.type = "button";
+    closeButton.textContent = "✖";
+    closeButton.title = t("hideOutline");
+    closeButton.setAttribute("aria-label", t("hideOutline"));
+    closeButton.addEventListener("click", () => { setOutlineVisible(false); });
+    tools.append(title, closeButton);
+    const list = document.createElement("ul");
+    list.className = "outline-list";
+    column.append(tools, list);
+    return column;
+}
+
+function  buildOutline(
+    // アウトラインの欄に、本文の ## から #### までの見出しを、本文の順に並べる。項目を押すと、その見出しを囲む章を開いて、見出しへ移る
+) {
+    const list = document.querySelector(".outline-column .outline-list");
+    if (!list) { return; }
+    list.replaceChildren();
+    outlineHeadings.clear();
+    for (const heading of document.querySelectorAll(".main-column :is(.chapter-title, .item-title, .minor-title)")) {
+        const item = document.createElement("li");
+        item.className = "outline-level-" + heading.tagName.slice(1);  // h2 → outline-level-2 (字下げの深さ)
+        const link = document.createElement("button");
+        link.className = "outline-link";
+        link.type = "button";
+        link.textContent = heading.textContent.trim();
+        link.classList.toggle("is-condition-off", heading.closest(".is-condition-off") !== null);
+        link.addEventListener("click", () => {
+            openEnclosingFolds(heading);
+            scrollToPositionTarget(heading);
+            flashTitle(heading);
+        });
+        item.append(link);
+        list.append(item);
+        outlineHeadings.set(link, heading);
+    }
+    updateOutlineVisibility();
+    connectOutlineCurrent();
+}
+
+function  connectOutlineCurrent(
+    // 本文の今の章を、アウトラインの項目で太字にする (.is-current)。
+    // マウスが本文の上にあるときは、マウスの高さにかかっている章 (その高さより上で最後の見出しの章) の項目にする (マウスを動かしたときも、スクロールしてマウスの下の本文が変わったときも)。
+    // マウスが本文の上に無いとき (マウスが無い環境や、タッチの操作を含む) は、上端にとどめた行のすぐ下にかかっている章 (その位置より上で最後の見出しの章) の項目にする。
+    // マウスがあるかを matchMedia の hover で見分けないのは、タッチ画面のある PC では、マウスがあっても hover: none になることがあるため
+) {
+    const mainColumn = document.querySelector(".main-column");
+    if (!mainColumn || outlineHeadings.size === 0) { return; }
+    const signal = renderController.signal;  // ページを作り直すときに外す
+    let mouse = null;  // 本文の上にあるマウスの位置 { x, y }。無ければ null
+    let isMouseOnOutline = false;  // マウスがアウトラインの欄の上にあるか。その間は、どの項目も太字にしない (マウスを乗せた項目の太字だけになる)
+    let isScheduled = false;
+    const isBodyArea = (element) => !element.closest(".side-column, .outline-column, .fold-tools, dialog");
+    // 本文の列だけでなく、その下の余白 (ページの最後の章の下) なども本文の上とみなす。変数の欄・アウトライン・上端の行・ダイアログの上は除く
+    const headingAbove = (line) => {
+        // 画面の上から line の位置より上にある、最後の見出し (本文の順)。その位置にかかっている章の見出し
+        let current = null;
+        for (const heading of outlineHeadings.values()) {
+            if (heading.getClientRects().length === 0) { continue; }  // 閉じた章の中で見えない見出し
+            if (heading.getBoundingClientRect().top > line) { break; }
+            current = heading;
+        }
+        return current;
+    };
+    const headingAtMouse = () => {
+        // 章を囲む要素 (details) からたどると、章と章の間の余白は親の章の中なので、親の章になってしまう。
+        // そこで、マウスの高さより上にある最後の見出しの章にする (章と章の間では、上の章になる)
+        const target = document.elementFromPoint(mouse.x, mouse.y);
+        if (!target) { return null; }
+        if (target.closest(outlinePopupSelector)) { return undefined; }  // 本文の上に重ねたポップアップの上では、太字の項目を変えない (ポップアップの位置は、元の章と別の章の上のことがあるため)
+        if (!isBodyArea(target)) { return null; }
+        const isPopupShown = [...document.querySelectorAll(outlinePopupSelector)].some((popup) => !popup.classList.contains("is-hidden"));
+        if (isPopupShown && !target.closest("summary, .command")) { return undefined; }
+        // ポップアップを出している間は、ポップアップを出すもの (見出しの行とコマンド) の上でだけ変える。
+        // ポップアップが見出しの上 (前の章の上) に出たとき、ポップアップへ動かす途中で前の章の項目にならないようにするため
+        const summaryHeading = target.closest("summary")?.querySelector(":scope > :is(.chapter-title, .item-title, .minor-title)") ?? null;
+        if (summaryHeading !== null && outlineHeadings.size > 0 && [...outlineHeadings.values()].includes(summaryHeading)) {
+            return summaryHeading;  // 見出しの行の上では、その見出しの章にする (行の上の余白は、見出しの文字より上にあるので、高さで決めると前の章になる)
+        }
+        return headingAbove(mouse.y);
+    };
+    const headingAtTop = () => {
+        const stickyTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-top")) || 0;
+        return headingAbove(stickyTop + parseFloat(getComputedStyle(document.documentElement).fontSize) * 2);  // 上端の行の下から 2文字分の所にかかっている章
+    };
+    const markCurrent = () => {
+        isScheduled = false;
+        const current = isMouseOnOutline ? null : ((mouse !== null) ? headingAtMouse() : headingAtTop());
+        if (current === undefined) { return; }
+
+        for (const [link, heading] of outlineHeadings) {
+            const isCurrent = (heading === current);
+            const isNew = isCurrent && !link.classList.contains("is-current");
+            link.classList.toggle("is-current", isCurrent);
+            if (isNew) { scrollOutlineToLink(link); }
+        }
+    };
+    const schedule = () => {
+        if (isScheduled) { return; }
+        isScheduled = true;
+        requestAnimationFrame(markCurrent);  // マウスの移動とスクロールは続けて来るので、描画ごとに 1回にまとめる
+    };
+    document.addEventListener("pointermove", (event) => {
+        if (!(event.target instanceof Element) || !isBodyArea(event.target) || event.target.closest(outlinePopupSelector)) { return; }
+        mouse = (event.pointerType === "mouse") ? { "x": event.clientX, "y": event.clientY } : null;
+        isMouseOnOutline = false;
+        schedule();
+    }, { "signal": signal, "passive": true });
+    document.addEventListener("pointerover", (event) => {
+        // マウスが本文の外へ出たら、スクロール位置で決める。ただし、本文の上に重ねたポップアップ (body の直下にある) に入ったときは、本文の上にあるものとして、太字の項目を変えない
+        if (!(event.target instanceof Element) || isBodyArea(event.target)) { return; }
+        if (event.target.closest(outlinePopupSelector)) { return; }
+        mouse = null;
+        isMouseOnOutline = (event.pointerType === "mouse" && event.target.closest(".outline-column") !== null);
+        schedule();
+    }, { signal });
+    window.addEventListener("scroll", schedule, { "signal": signal, "passive": true });
+    markCurrent();
+}
+
+function  scrollOutlineToLink(
+    // アウトラインの欄の中だけをスクロールして、項目を見えるようにする (ブラウザーの高さが低く、欄にスクロール バーがあるとき)。
+    // scrollIntoView() はページ全体もスクロールしてしまうので使わない。欄の先頭の行 (「アウトライン」と ✖) に隠れる分も空ける
+    link,  // アウトラインの項目 (button.outline-link)
+) {
+    const column = link.closest(".outline-column");
+    if (!column || column.scrollHeight <= column.clientHeight) { return; }
+    const columnBox = column.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    const toolsHeight = column.querySelector(".outline-tools")?.getBoundingClientRect().height ?? 0;
+    const top = columnBox.top + column.clientTop + toolsHeight;  // 項目が見える範囲の上端 (欄の先頭の行の下)
+    const bottom = columnBox.top + column.clientTop + column.clientHeight;
+    if (linkBox.top < top) {
+        column.scrollTop -= top - linkBox.top;
+    } else if (linkBox.bottom > bottom) {
+        column.scrollTop += linkBox.bottom - bottom;
+    }
+}
+
+function  setOutlineVisible(
+    // アウトラインを出すかを決めて、表示を合わせる
+    isVisible,  // 出すなら true
+) {
+    const layout = document.querySelector(".layout");
+    isOutlineVisible = isVisible;
+    if (layout) {
+        keepOnScreen(layout.querySelector(".main-column"), updateOutlineVisibility);  // 本文の幅が変わっても、読んでいた所を画面の同じ位置に残す
+    }
+    fitAll();
+}
+
+function  updateOutlineVisibility(
+    // アウトラインを、出す設定 (isOutlineVisible) で、変数の欄を隠していて、画面の幅が狭くなく、項目があるときだけ出す。
+    // 変数の欄を表示している間は、変数の欄を重ねて表示するので、アウトラインは出さない。上端の行のボタンの文字と表示も合わせる
+) {
+    const layout = document.querySelector(".layout");
+    if (!layout) { return; }
+    const isNarrow = layout.classList.contains("is-narrow");
+    const hasItems = layout.querySelector(".outline-column .outline-link") !== null;
+    const isShown = isOutlineVisible && !isNarrow && hasItems && layout.classList.contains("is-side-hidden");
+    layout.classList.toggle("show-outline", isShown);
+    const button = document.querySelector(".outline-toggle-button");
+    if (button) {
+        button.textContent = isShown ? t("hideOutline") : t("showOutline");
+
+        button.classList.toggle("is-hidden", isNarrow || !hasItems);
+    }
 }
 
 function  makeSideTools(
@@ -6845,6 +7234,7 @@ function  applyLayoutMode(
     } else {
         expandButton.textContent = isExpanded ? t("shrinkDown") : t("expandUp");
     }
+    updateOutlineVisibility();
     fitAll();
 }
 
@@ -6888,6 +7278,7 @@ function  schedulePlaceFoldTools(
         isFoldToolsPlacementScheduled = false;
 
         placeFoldTools();
+        hashScrollTarget?.scrollIntoView();  // URL の # で移った直後なら、帯と上端の行の高さが変わった後の位置で、移り直す (scrollToHashElement())
     });
 }
 
@@ -6953,8 +7344,14 @@ function  connectAddress(
 }
 
 const sideToggleWidthRatio = 0.8;  // 「変数を表示」「変数を隠す」のボタンを、本文と変数の列が横に並ぶ幅 (isNarrowLayout()) のこの割合まで、狭くても表示する
+const outlinePopupSelector = ".condition-popup, .template-popup, .file-popup, .command-menu";  // 本文の上に重ねるポップアップ。マウスがこの上にある間は、アウトラインの太字の項目を変えない (connectOutlineCurrent())
+const outlineHeadings = new Map();  // アウトラインの項目 (button) → 本文の見出し。値を入力したら、項目の文字を見出しに合わせ直す (renderAll())
+let isOutlineVisible = true;  // アウトラインを出す設定。ページを開いたときは出す。変数の欄を表示している間は、この設定でも出さない (updateOutlineVisibility())
 let layoutBeforeEditing = null;  // 入力する間だけ変数の列を上に置いたときの、元の配置 ("bottom")。置いていなければ null (focusVariableField())
+let hashScrollTarget = null;  // URL の # の後で移った要素。帯の高さが分かった後に移り直すために覚えておく (scrollToHashElement())
+const hashScrollKeepTime = 3000;  // その要素を覚えておく時間 (ミリ秒)
 let isFoldToolsPlacementScheduled = false;  // schedulePlaceFoldTools() が placeFoldTools() を呼ぶ予定か
+let isSourceFileLoaded = false;  // 「ソース」のポップアップを開いてから、ファイルの中身を編集欄に入れたか (「開く」かドロップ。loadFileIntoSourceText())
 let currentAddress = "";  // アドレスの # の後ろ (# を含まない)。追加モジュール「アドレス」が知らせる (connectAddress())
 let leaveConfirmationNotified = false;  // 離れるときの確認が要ると、追加モジュール「離れるときの確認」に知らせているか (notifyLeaveConfirmation())
 
@@ -6999,15 +7396,11 @@ main();
     <!-- 開き方の案内: 制限環境（拡張機能がこのファイルを読めず、プリロードがオフのプロファイル。説明の「秘密の値を扱うときの開き方（制限環境）」）で開くよう勧める。どのアプリでも出す。アプリの側で出すかどうかを決めると、
          悪意のあるアプリや判断を誤ったアプリで消えるため、コアモジュールに固定で書く。リンクにしない（説明の「秘密の値を扱うときの開き方（制限環境）」にガイドのファイル名がある）
          How to open: recommends opening in a restricted setup (a profile where extensions cannot read this file and preloading is off; see "How to open when handling secret values (restricted setup)" in the notice). Shown for every app. If the app side decided whether to show it,
-         it would disappear in malicious or misjudging apps, so it is fixed in the core module. Not a link (the notice section "How to open when handling secret values (restricted setup)" names the guide file) -->
-    <!-- iPhone の案内: iPhone の Safari では DNS プリフェッチを止められないので、iPhone のときだけ（起動のスクリプトが hidden を外す）機内モードと Wi-Fi のオフを勧める。
-         帯は wrap-reverse なので、最初に置き、幅いっぱいの区切り（.safety-link-line-break）で行を分けると、2行目（下の行）の右詰めになる
-         Guide for iPhone: Safari on iPhone cannot stop DNS prefetching, so only on iPhone (the start script removes hidden) it recommends airplane mode and Wi-Fi off.
-         The bar uses wrap-reverse, so placing it first and splitting the row with a full-width break (.safety-link-line-break) puts it right-aligned in the second (lower) row -->
-    <span class="safety-guide safety-airplane" hidden>機内モード・Wi-Fi オフ推奨</span>
-    <span class="safety-link-line-break" hidden></span>
+         it would disappear in malicious or misjudging apps, so it is fixed in the core module. Not a link (the notice section "How to open when handling secret values (restricted setup)" names the guide file).
+         iPhone のときだけ（起動のスクリプトが hidden を外す）、前に ✈️（機内モード）🛜（Wi-Fi オフ）👤（プロファイル）の印を付ける。iPhone の Safari では DNS プリフェッチを止められないため。印の意味は、説明の同じ節に書く
+         Only on iPhone (the start script removes hidden), the marks ✈️ (Airplane Mode), 🛜 (Wi-Fi off), and 👤 (profile) are put in front, because Safari on iPhone cannot stop DNS prefetching. The same section of the notice explains the marks -->
     <a class="safety-link" href="#safety">このファイルの安全性</a>
-    <span class="safety-guide">制限環境推奨</span>
+    <span class="safety-guide"><span class="safety-iphone-marks" hidden>✈️🛜👤</span>制限環境推奨</span>
 </div>
 
 <!-- 安全性の説明（#safety）。:target で開き、#safety-closed へ移って閉じる。JavaScript が無くても動く
@@ -7054,6 +7447,7 @@ main();
 
         <p class="safety-heading">秘密の値を扱うときの開き方（制限環境）</p>
         <ul class="safety-list">
+            <li>iPhone で右上に出る印: ✈️ は機内モードにすること、🛜 は Wi-Fi を切ること、👤 はプロファイルを用意することを表します</li>
             <li>ブラウザー: Windows、Mac、Linux では Chrome、iPhone では Safari を使います</li>
             <li>普段のプロファイルの設定を変える（お勧め。最初に 1回）: Chrome では「ページをプリロードする」をオフにし（DNS プリフェッチが止まります）、拡張機能ごとに「ファイルの URL へのアクセスを許可する」をオフ、「サイトへのアクセス」を「クリック時」にします。iPhone の Safari では、拡張機能ごとに、このファイルを置いたサイトを許可しないようにします。プロファイルを切り替えずに済むので、切り替え忘れのミスが起きません。拡張機能を入れたり更新したりしたときは、その拡張機能の設定を確かめます</li>
             <li>または、専用のプロファイルを作る（最初に 1回）: 拡張機能を 1つも入れないプロファイルを作ります。Chrome では「ページをプリロードする」もオフにします。開くときは、このプロファイルに切り替えます</li>
@@ -7235,7 +7629,7 @@ parent.postMessage("safety-probe-ok", "*");
         }
         return;
     }
-    safetyNoticeShowAirplaneGuide(navigator.userAgent);
+    safetyNoticeShowIphoneMarks(navigator.userAgent);
 
     safetyNoticeTestSrcdoc(probe, (srcdocWorks) => {
         if (srcdocWorks) {
@@ -7363,18 +7757,18 @@ function  safetyNoticeOpenAppFrame(
     template.after(frame);
 }
 
-function  safetyNoticeShowAirplaneGuide(
-    // iPhone のときだけ、帯の「機内モード・Wi-Fi オフ推奨」と、その行を分ける区切りを出す。iPhone かどうかは、ブラウザーの User-Agent に iPhone があるかで決める
-    // Shows "Airplane mode / Wi-Fi off recommended" in the bar and the break that splits its row, only on iPhone. Whether it is an iPhone is decided by iPhone in the browser's User-Agent
+function  safetyNoticeShowIphoneMarks(
+    // iPhone のときだけ、帯の「制限環境推奨」の前の印（✈️🛜👤）を出す。iPhone かどうかは、ブラウザーの User-Agent に iPhone があるかで決める
+    // Shows the marks (✈️🛜👤) in front of "Restricted setup recommended" in the bar, only on iPhone. Whether it is an iPhone is decided by iPhone in the browser's User-Agent
     userAgent,  // navigator.userAgent
 )
 {
     if (! userAgent.includes("iPhone")) {
         return;
     }
-    for (const  element of document.querySelectorAll(".safety-airplane, .safety-link-line-break")) {
+    for (const  marks of document.querySelectorAll(".safety-iphone-marks")) {
 
-        element.hidden = false;
+        marks.hidden = false;
     }
 }
 
@@ -7606,12 +8000,7 @@ function  safetyNoticeShowAppHere(
         color: var(--safety-resolved-link);
         background: var(--safety-resolved-page-background);
     }
-    /* 帯の行を分ける、幅いっぱいの区切り。高さは無い / A full-width break that splits the bar rows. It has no height */
-    .safety-link-line-break {
-        flex-basis: 100%;
-        height: 0;
-    }
-    .safety-link-line-break[hidden], .safety-airplane[hidden] {
+    .safety-iphone-marks[hidden] {
         display: none;
     }
     .safety-guide {
@@ -7890,8 +8279,8 @@ function  safetySaveCreateBar(
     button.textContent = (language === "ja") ? "保存" : "Save";
     area.append(label, name, size, button);
 
-    document.querySelector(".safety-link-line-break").after(area);  // 帯の 1行目の最初（「このファイルの安全性」の左）に置く。帯は wrap-reverse なので、最後の「制限環境推奨」が右上の端に残る
-                                                                    // Placed first in the bar's first row (left of "Safety of this file"). The bar uses wrap-reverse, so the last item "Restricted setup recommended" stays at the top right corner
+    document.querySelector(".safety-link-line").prepend(area);  // 帯の最初に置く。帯は wrap-reverse なので、最後の「制限環境推奨」が右上の端に残る
+                                                                // Placed first in the bar. The bar uses wrap-reverse, so the last item "Restricted setup recommended" stays at the top right corner
     return  { "area": area, "label": label, "name": name, "size": size, "button": button };
 }
 
@@ -8364,6 +8753,114 @@ safetyLeaveConfirmationMain();  // 上の定数を定義した後で呼ぶ / Cal
 <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
      Offline Pledge 3.0 追加モジュール: 離れるときの確認（body の塊）ここまで
      Offline Pledge 3.0 additional module: leave confirmation (body block) ends
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Offline Pledge 3.0 追加モジュール: タブの題名（body の塊）ここから
+     Offline Pledge 3.0 additional module: tab title (body block) begins
+     【要る理由】ブラウザーのタブに出るのは、いちばん外側の文書（親のページ）の題名なので、アプリが iframe の中で document.title を変えても、タブの題名は変わらない。
+     この追加モジュールは、アプリが渡した文字列を、親のページの題名にする
+     [Why it is needed] The browser tab shows the title of the outermost document (the parent page), so changing document.title inside the iframe does not change the tab title.
+     This additional module sets the string passed by the app as the title of the parent page
+     【開ける穴】アプリが決めた文字列が、iframe の外（タブの題名）に出る。題名は、閲覧履歴とブックマークに残り、ブラウザーの同期で送られることがある。
+     そのため、アプリのチェック項目に「タブの題名:」の行を書き、何を題名にするか、何を入れないかを示す
+     [Hole opened] A string decided by the app goes outside the iframe (the tab title). The title remains in the browsing history and bookmarks, and may be sent by browser sync.
+     So write a "タブの題名:" line in the app check items, stating what is used as the title and what is not included
+     【仕組みで防ぐこと】/ [What the mechanism prevents]
+     - アプリの iframe 以外からの依頼は受け付けない / Requests from anything other than the app iframe are not accepted
+     - 目に見えない制御文字・書式文字（表示の向きを変える U+202E など）を取り除き、改行と続いた空白は空白 1つにし、100文字までにする
+       Invisible control and format characters (such as U+202E, which changes the display direction) are removed, line breaks and repeated spaces become one space, and the title is cut to 100 characters
+     【仕組みで防げないこと】/ [What the mechanism cannot prevent]
+     - 題名が、閲覧履歴、ブックマーク、それらの同期先に残ること。また、"tabs" 権限を持つ拡張機能は、ページの中身を読む許可が無くても題名を読める。
+       秘密の値は題名に入れないことを、アプリのチェック項目の「タブの題名:」の行に書く
+       The title remains in the browsing history, bookmarks, and where they are synced. Also, extensions with the "tabs" permission can read the title even without permission to read the page content.
+       State in the "タブの題名:" line of the app check items that secret values are not included in the title
+     - 悪いアプリは、ほかのサイトに見せかけた題名を出せる。タブを開けば、上端の帯の「このファイルの安全性」が見える
+       A bad app can show a title that looks like another site. When the tab is opened, "Safety of this file" is visible in the top bar
+     【アプリから使う方法】/ [How the app uses it]
+     - 変える: parent.postMessage({ "safetyTitle": __Title__ }, "*");
+       Change
+     - 元に戻す: __Title__ を空文字列にすると、ファイルを開いたときの題名（head の title 要素）に戻る
+       Restore: an empty string for __Title__ returns to the title at the time of opening the file (the title element in head)
+     - 題名は、印刷のヘッダーと、PDF に保存するときのファイル名にも使われる / The title is also used in print headers and as the file name when saving as PDF
+     - 自分自身を読み込む方式でも同じように使える / Works the same in the self-loading method
+     - アプリのチェック項目（head の塊の「このファイル固有: アプリのチェック項目」）に書く行の例。「タブの題名:」の行が無いと safety_check.py が NG にする
+       Example lines for the app check items ("File-specific: app check items" in the head block). safety_check.py reports NG if the "タブの題名:" line is missing
+         タブの題名: 本文の Markdown の最初の # の見出しだけ。変数の値は入れない
+           Tab title: Only the first # heading of the Markdown body. Variable values are not included
+     関数は safetyTitle で始める / Functions start with safetyTitle
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<script>
+function  safetyTitleMain() {
+    // 親のページで、アプリから届いた文字列をタブの題名にする。自分自身を読み込む方式の枠の中（アプリの側）では何もしない
+    // In the parent page, sets the string from the app as the tab title. Does nothing inside the frame of the self-loading method (the app side)
+    if (window !== window.top) {
+        return;
+    }
+    const  originalTitle = document.title;
+    window.addEventListener("message", (event) => {
+        const  frame = document.querySelector(".safety-app-frame");
+        if (frame === null  ||  event.source !== frame.contentWindow  ||  event.data === null  ||  typeof event.data !== "object"  ||  typeof event.data.safetyTitle !== "string") {
+            return;
+        }
+
+        document.title = safetyTitleSanitize(event.data.safetyTitle)  ||  originalTitle;
+    });
+    safetyTitleAddNotice();
+}
+
+function  safetyTitleSanitize(
+    // 題名から、目に見えない文字を取り除き、改行と続いた空白を空白 1つにし、100文字までにする
+    // Removes invisible characters from the title, turns line breaks and repeated spaces into one space, and cuts to 100 characters
+    rawTitle,  // アプリが渡した文字列 / The string passed by the app
+)  // 題名に使う文字列。残る文字が無ければ "" / The string used as the title. "" if no characters remain
+{
+    let  title = rawTitle.slice(0, 10000).replace(/\s+/g, " ");
+    title = title.replace(/[\u0000-\u001F\u007F-\u009F\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "");
+    return  Array.from(title.trim()).slice(0, 100).join("");
+}
+
+function  safetyTitleAddNotice() {
+    // 説明の画面（.safety-box）の最後に、この追加モジュールの説明を足す。言語は、それぞれの説明の lang に合わせる
+    // Adds the explanation of this additional module at the end of the notice (.safety-box). The language follows the lang of each notice
+    for (const  box of document.querySelectorAll(".safety-box")) {
+        const  texts = safetyTitleNoticeTexts[box.getAttribute("lang")]  ||  safetyTitleNoticeTexts["en"];
+        const  heading = document.createElement("p");
+        heading.className = "safety-heading";
+        heading.textContent = texts.heading;
+        const  list = document.createElement("ul");
+        list.className = "safety-list";
+        for (const  item of texts.items) {
+            const  line = document.createElement("li");
+            line.textContent = item;
+            list.append(line);
+        }
+
+        box.querySelector(".safety-footer").before(heading, list);
+    }
+}
+
+const  safetyTitleNoticeTexts = {
+    "ja": {
+        "heading": "追加モジュール: タブの題名",
+        "items": [
+            "このファイルは、タブの題名の追加モジュールを使っています。アプリは、ブラウザーのタブの題名を変えられます。何を題名にするかは、アプリのコードで決まります",
+            "題名は、閲覧履歴とブックマークに残ります。これらは、ブラウザーの同期（iPhone の Safari の iCloud など）で送られることがあります。また、拡張機能の中には、ページの中身を読む許可が無くても題名を読めるものがあります"
+        ]
+    },
+    "en": {
+        "heading": "Additional module: tab title",
+        "items": [
+            "This file uses the tab title additional module. The app can change the title of the browser tab. What is used as the title is decided by the app code",
+            "The title remains in the browsing history and bookmarks, which may be sent by browser sync (such as iCloud for Safari on iPhone). Some extensions can also read the title even without permission to read the page content"
+        ]
+    }
+};
+
+safetyTitleMain();  // 上の定数を定義した後で呼ぶ / Called after the constants above are defined
+</script>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Offline Pledge 3.0 追加モジュール: タブの題名（body の塊）ここまで
+     Offline Pledge 3.0 additional module: tab title (body block) ends
      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
 </body>
 </html>
