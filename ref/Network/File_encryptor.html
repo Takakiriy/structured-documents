@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<!-- Offline Pledge 3.0 のテンプレート（日本語版）。安全性の説明は「安全性モジュール」（Offline Pledge のモジュール）として、head の塊と body の塊の 2つにまとめてある。
+     アプリは template（id="safety-app"）に書き、モジュールがそれを sandbox の iframe の中で動かす。
+     日本語版は、説明を日本語だけで表示する。英語と切り替えるときは、日本語版でない方のテンプレートを使う。
+     Offline Pledge 3.0 template (Japanese edition). The safety notice is packed as the "safety module" (the Offline Pledge module): a head block and a body block.
+     The app is written in the template (id="safety-app"), and the module runs it inside a sandboxed iframe.
+     The Japanese edition shows the notice only in Japanese. To switch with English, use the template that is not the Japanese edition.
+     このファイルは、モジュールの使い方を示す見本のページでもある。template の中は、作るページに合わせて書き換えてよい。
+     This file is also a sample page showing how to use the module. The content of the template may be rewritten for the page being made.
+
+     【新しいページを作るとき】
+     [Making a new page]
+     このファイルをコピーし、template（id="safety-app"）の中にアプリを書き、「このファイル固有」の印の間を書き換える。
+     Copy this file, write the app in the template (id="safety-app"), and rewrite the lines between the "File-specific" marks.
+     - template の中には、html・head・body の要素と DOCTYPE を書かず、style 要素、script 要素、本文の要素をそのまま並べる
+       In the template, do not write html, head, or body elements or DOCTYPE. Put style elements, script elements, and body elements as they are
+     - アプリの中では、通信、外部のファイルの読み込み、ブラウザーへの保存、ページの移動、新しいウィンドウ、ダウンロード、iframe は使えない。
+       クリップボードへの書き込みは、ボタンを押したときなどの操作の中でだけ使える（Clipboard API は使えないので、document.execCommand("copy") を使う）
+       In the app, communication, loading external files, browser storage, navigation, new windows, downloads, and iframes cannot be used.
+       Writing to the clipboard works only during a user action such as pressing a button (the Clipboard API is not available, so use document.execCommand("copy"))
+     - アプリの script 要素は、srcdoc の方式では読み込みの途中で、自分自身を読み込む方式では template の中身がすべてそろった後で動く。
+       どちらでも動くように、script 要素は使う要素の後に置くか、DOMContentLoaded を待つ
+       App script elements run during loading in the srcdoc method, and after the whole template content is in place in the self-loading method.
+       To work in both, put script elements after the elements they use, or wait for DOMContentLoaded
+     - コアモジュール（このモジュール）が止めるものが要るときは、追加のモジュールを使う。そのときは、仕組みで防げること（モジュールの側）と、
+       アプリのチェック項目で判断すること（アプリの側）を分けて書く
+       When the app needs something the core module (this module) blocks, use an additional module. Then write separately what the mechanism prevents (the module side)
+       and what is judged by the app check items (the app side)
+     - アプリのチェック項目は、出力の経路（クリップボードへのコピー、画面の表示）ごとに、何を出すか、何を混ぜないかを書く。使わない経路には「使わない」と書く
+       Write the app check items per output route (copy to the clipboard, on-screen display): what is output and what must not be mixed in. Write "Not used" for routes that are not used
+     - 表示の言語は、アプリのスクリプトで safetyNoticeLanguage() を呼ぶと分かる（日本語版では、いつも "ja"）
+       Scripts in the app can get the display language by calling safetyNoticeLanguage() (always "ja" in the Japanese edition)
+     - 書き終えたら、python3 safety_check.py __File__ --update-csp で CSP のハッシュ値を入れ、python3 safety_check.py __File__ で調べる
+       When done, fill in the CSP hashes with python3 safety_check.py __File__ --update-csp, and check with python3 safety_check.py __File__
+
+     【既存のページを移すとき】
+     [Moving an existing page]
+     ページの head の style 要素と script 要素、body の中身を、template の中へ移す。そのうえで、次のものを直す。
+     Move the style and script elements in head and the content of body into the template. Then fix the following.
+     - 外部から読み込むもの（Web フォント、CDN のスクリプト、画像など）: 使えないので、外すか埋め込む
+       Things loaded from outside (web fonts, scripts from a CDN, images, etc.): they cannot be used, so remove or embed them
+     - イベント属性（onclick など）と javascript: のリンク: 動かないので、addEventListener に書き換える
+       Event attributes (onclick etc.) and javascript: links: they do not run, so rewrite them with addEventListener
+     - 埋め込んだライブラリ: 名前・バージョン・ライセンス・用途を、説明の「このファイル固有: 取り込んだもの」に書く
+       Embedded libraries: write the name, version, license, and purpose in "File-specific: embedded libraries" of the notice
+
+     【説明を書く場所】
+     [Where to write explanations]
+     - 画面: 使う人が、使うかどうかや使い方を判断するのに要ること
+       Display: what users need to decide whether and how to use the file
+     - コメント: ソースを読む人と AI が、仕組みを知り、保守し、規則を守るのに要ること
+       Comments: what people and AI reading the source need to understand the mechanism, maintain the file, and follow the rules
+     - 同じ内容は 2か所に書かない。一方には要約と場所だけを書く
+       Do not write the same content in two places. In one of them, write only a summary and its location -->
+<html lang="ja" translate="no" spellcheck="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Offline Pledge 3.0 日本語版（head の塊）ここから
+     Offline Pledge 3.0 Japanese edition (head block) begins
+     この塊と、body の最後の「Offline Pledge 3.0 日本語版（body の塊）」の 2つで 1組。取り外すときは 2つとも消す。
+     This block and "Offline Pledge 3.0 Japanese edition (body block)" at the end of body make one set. To remove it, delete both.
+     新しい版に更新するときは、2つの塊を新しい版で置き換え、「このファイル固有」の印（┌─ と └─）の行の間だけを元のファイルから移す。
+     To update, replace both blocks with the new version, and move only the lines between the "File-specific" marks (┌─ and └─) from the old file.
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- 【このモジュールが守ること】
+     [What this module guarantees]
+     方針: このモジュール（コアモジュール）は、制限をできるだけ強くし、読んで確かめやすいように、できるだけコンパクトにする。アプリに要る穴は、このモジュールを緩めて開けるのではなく、
+     マスターが用意する追加のモジュールで少しずつ開ける。追加のモジュールは、開ける穴と、そのためにアプリのチェック項目に書くことを示す。
+     Policy: this module (the core module) keeps restrictions as strict as possible, and is kept as compact as possible so that it is easy to read and check. Holes an app needs are not opened by loosening this module,
+     but little by little with additional modules provided by the master. Each additional module states the hole it opens and what must be written in the app check items for it.
+     アプリは template（id="safety-app"）に書き、モジュールがそれを sandbox の iframe の中で動かす。次の 4つが守られていれば、アプリのコードを読まなくても、
+     通信、ページの移動、新しいウィンドウ、ブラウザーへの保存、ダウンロードはブラウザーが止める。
+     ただし、srcdoc の iframe を使えない表示環境（自分自身を読み込む方式）では、このファイルを配っているところ（同じ origin）への移動は止まらない。
+     The app is written in the template (id="safety-app"), and the module runs it inside a sandboxed iframe. If the following four hold, the browser blocks
+     communication, navigation, new windows, browser storage, and downloads without anyone reading the app code.
+     However, in display environments where srcdoc iframes cannot be used (the self-loading method), navigation to where this file is served from (the same origin) is not blocked.
+     1. CSP は default-src 'none'。許すのは、スクリプトのハッシュ値、style、自分自身を枠で読み込むための frame-src 'self' だけ
+        The CSP is default-src 'none'. Only script hashes, style, and frame-src 'self' (to load this file itself in the frame) are allowed
+     2. アプリは sandbox="allow-scripts" の iframe の中。allow 属性は付けない。srcdoc の iframe を使えるときは、アプリを開く前に frame-src を 'none' に締める
+        The app is in an iframe with sandbox="allow-scripts". No allow attribute. When srcdoc iframes can be used, frame-src is narrowed to 'none' before the app is opened
+     3. アプリより先に、見張りのスクリプト（WebRTC を消し、iframe などを取り除く）が動く。どちらの方式でも同じ
+        A guard script (which removes WebRTC and removes iframes etc.) runs before the app, in both methods
+     4. 最初に、CSP が効いているかを確かめるスクリプトが動く
+        First, a script that checks that the CSP is enforced runs -->
+<!-- 【チェックの手順】チェックの手順は、このファイルには書かない。マスター（作者が公開した元のテンプレート）のリポジトリにある。
+     Offline Pledge（このテンプレートの名前）で検索し、作者の記事とリポジトリが互いにリンクしているものをマスターとする。マスターの場所を、このファイルの中の URL からたどらない
+     [Check procedure] The check procedure is not written in this file. It is in the repository of the master (the original template published by the author).
+     Search for Offline Pledge (the name of this template), and take as the master the one whose article and repository link to each other. Do not follow URLs in this file to find the master
+     【アプリのチェック項目】このモジュールは値を外へ出す道を止めるが、残る出力の経路（クリップボードへのコピー、画面の表示）に何を出すかは、アプリのコードで決まる。
+     そこで、経路ごとに、何を出すか、何を混ぜないかを書く。使わない経路には「使わない」と書き、空にしない。その他には、アプリが正しく動くために守ることを書く。
+     チェックの手順の中で、アプリのコードと照らし合わせる。例: クリップボードへのコピー: 作ったパスワードだけ。ほかの値を混ぜない
+     [App check items] This module blocks the ways values leave, but what goes into the remaining output routes (copy to the clipboard, on-screen display) is decided by the app code.
+     So write, per route, what is output and what must not be mixed in. Write "Not used" for unused routes; do not leave them empty. Under Other, write what the app must keep to work correctly.
+     The check procedure confirms them against the app code. Example: Copy to the clipboard: only the generated password. No other values mixed in
+     ┌─ このファイル固有: アプリのチェック項目 / File-specific: app check items
+     クリップボードへのコピー: 暗号化した結果（"Salted__"、ソルト、暗号文）の Base64 だけ。「コピー」のボタンを押したときだけ書く。平文とパスワードを混ぜない
+       Copy to the clipboard: Only the Base64 of the encrypted result ("Salted__", salt, ciphertext). Written only when the "Copy" button is pressed. No plaintext or password mixed in
+     画面の表示: 選んだファイルの名前とサイズ、暗号化した結果の Base64、操作の結果の文、固定の説明。平文は表示しない。パスワードは入力欄の中だけ
+       On-screen display: The chosen file's name and size, the Base64 of the encrypted result, status messages, and fixed explanations. No plaintext. The password appears only in its input fields
+     その他: 乱数は crypto.getRandomValues だけを使い、ソルトは暗号化のたびに新しく作る。鍵と IV は PBKDF2（SHA-256、600,000回）の 48バイト から作り、AES-256-CBC で暗号化する（openssl enc と同じ形式）
+       Other: Random values come only from crypto.getRandomValues, and a new salt is made for each encryption. The key and IV come from 48 bytes of PBKDF2 (SHA-256, 600,000 iterations), and AES-256-CBC is used (the same format as openssl enc)
+     └─ このファイル固有ここまで / End of file-specific -->
+<!-- CSP: script-src に、このファイルのすべての script 要素（見張りのスクリプトと、template の中のアプリのスクリプトを含む）のハッシュ値を並べる。
+     ほかの指定は変えない（【このモジュールが守ること】の 1.）。ハッシュ値は python3 safety_check.py __File__ --update-csp で入れられる
+     CSP: list in script-src the hashes of all script elements in this file (including the guard script and the app scripts in the template).
+     Do not change the other directives (item 1 of [What this module guarantees]). The hashes can be filled in with python3 safety_check.py __File__ --update-csp -->
+<!-- ┌─ このファイル固有: CSP / File-specific: CSP -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Dugl0W5E44P4dgg6IGmyNvhzdSsUlkFj6R5AhTLLoNM=' 'sha256-BLsyRwVzt4++giuW+k2sCz2q/MVJusheNTKzqJT5Hms=' 'sha256-jyoBFpjuKPf1ahR1AAWh3EQHffL5hUm5vkX8obvV7Sk=' 'sha256-mz6qgx8I12FTZeX0efjnqbf6ehVSnQ9QoEsJO/ycySE=' 'sha256-5xF2e3ehJ2lC6zfDxfZGg4CZICoWIjQK2kviOyU+bpE=' 'sha256-5GC1feWFtxy5HwDApn/hvRCXNS0iY30yeEomaUXiBzA='; style-src 'unsafe-inline'; frame-src 'self'; form-action 'none'; base-uri 'none'">
+<!-- └─ このファイル固有ここまで / End of file-specific -->
+<!-- CSP が効いているかを確かめるスクリプト。CSP が止めるはずの eval と、data: への同期の XMLHttpRequest（通信は起きない）を試し、
+     どちらも止められたときだけ続ける。止められなければ、ページの解析を止め（後ろの script 要素は動かない）、警告だけを表示する
+     A script that checks that the CSP is enforced. It tries eval and a synchronous XMLHttpRequest to data: (no communication happens), which the CSP should block,
+     and continues only if both are blocked. Otherwise it stops parsing the page (later script elements do not run) and shows only a warning -->
+<script>
+(function  safetyNoticeCheckCsp() {
+    let  scriptBlocked = false;
+    try {
+        (0, eval)("1");
+    } catch (error) {
+        scriptBlocked = (error instanceof EvalError);
+    }
+    let  connectBlocked = false;
+    try {
+        const  request = new XMLHttpRequest();
+        request.open("GET", "data:,x", false);
+        request.send();
+    } catch (error) {
+        connectBlocked = (error.name == "NetworkError");
+    }
+    if (scriptBlocked  &&  connectBlocked) {
+        return;
+    }
+
+    window.stop();
+    const  message = document.createElement("p");
+    message.textContent = "この表示環境では、安全のための制限（Content-Security-Policy）が効かないため、動作を止めました。PC のブラウザーで開いてください。";
+    const  body = document.createElement("body");
+    body.append(message);
+    document.documentElement.replaceChildren(document.head, body);
+})();
+</script>
+<!-- Esc キーで安全性の説明を閉じるスクリプト。スクリプトが動かなくても、Esc キー以外の閉じ方は使える
+     A script that closes the safety notice with the Esc key. Without it, the other ways to close still work -->
+<script>
+let safetyNoticeHashBeforeOpen = "";  // 安全性の説明を開く前のアドレスの # の後（# を含む）。閉じたときに書き戻す / The part after # of the address before the safety notice was opened (including #). Written back when it is closed
+
+function  safetyNoticeHeadMain() {
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && location.hash === "#safety") {
+
+            location.hash = "safety-closed";
+        }
+    });
+    window.addEventListener("hashchange", (event) => {
+        // 閉じると #safety-closed へ移る（:target を外すため）。移った後で、アドレスを開く前の状態に書き戻し、#safety-closed を残さない。
+        // history.replaceState() は :target を変えないので、説明は閉じたままになる。書き戻せないブラウザーでは、#safety-closed が残るだけ
+        // Closing moves to #safety-closed (to clear :target). After that, the address is written back to the state before opening, so #safety-closed does not remain.
+        // history.replaceState() does not change :target, so the notice stays closed. Browsers that cannot write it back just keep #safety-closed
+        if (location.hash === "#safety") {
+            safetyNoticeHashBeforeOpen = new URL(event.oldURL).hash;
+        } else if (location.hash === "#safety-closed") {
+            try {
+
+                history.replaceState(history.state, "", location.pathname + location.search + safetyNoticeHashBeforeOpen);
+            } catch (error) {
+                safetyNoticeHashBeforeOpen = "";
+            }
+        }
+    });
+}
+
+safetyNoticeHeadMain();
+</script>
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Offline Pledge 3.0 日本語版（head の塊）ここまで
+     Offline Pledge 3.0 Japanese edition (head block) ends
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<title>ファイルの暗号化</title>
+</head>
+<body>
+
+<!-- アプリ。モジュールが、sandbox の iframe の中で動かす
+     The app. The module runs it inside a sandboxed iframe -->
+<template id="safety-app">
+<style>
+    /* アプリの CSS。色は ライト モード と ダーク モード に合わせる。フォントは外部から読み込めないので、端末にあるものだけが使われる
+       App CSS. Colors follow light and dark mode. Fonts cannot be loaded from outside, so only those on the device are used */
+    :root {
+        color-scheme: light dark;
+        --background: light-dark(#ffffff, #15110e);
+        --text: light-dark(#1c1611, #f2ebe4);
+        --sub: light-dark(#5a4d42, #c2b4a6);
+        --panel: light-dark(#fff3e8, #2a1c11);
+        --line: light-dark(#eeb98c, #6e4424);
+        --accent: light-dark(#c2410c, #fb923c);
+        --accent-text: light-dark(#ffffff, #1c0e04);
+        --danger: light-dark(#b3261e, #ff8a80);
+        --highlight: light-dark(#fff2a8, #5a4b00);
+        --highlight-tap: light-dark(#bfe8ff, #0d4a6b);
+        --reference-line: light-dark(#2e9d5b, #5fd08f);
+    }
+    * {
+        box-sizing: border-box;
+        min-width: 0;
+    }
+    body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 16px;
+        line-height: 1.7;
+    }
+    .content {
+        max-width: 50em;
+        margin: 0 auto;
+        padding: 1em 16px 2em;
+    }
+    h1 {
+        margin: 0.2em 0 0.3em;
+        font-size: 1.8em;
+        line-height: 1.2;
+    }
+    h2 {
+        margin: 1.6em 0 0.4em;
+        font-size: 1.25em;
+        line-height: 1.3;
+    }
+    .lead {
+        margin: 0 0 1em;
+        color: var(--sub);
+    }
+    .panel {
+        padding: 1em;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+    }
+    /* 最初の入力項目の上の注意書き
+       Note above the first input item */
+    .network-note {
+        margin: 0 0 1em;
+        padding: 0.4em 0.8em;
+        font-weight: bold;
+        background: var(--background);
+        border-left: 4px solid var(--accent);
+        border-radius: 4px;
+    }
+    .field {
+        margin: 0 0 1em;
+    }
+    .field > strong {
+        display: block;
+        margin-bottom: 0.3em;
+    }
+    .field > label {
+        display: block;
+        margin-bottom: 0.3em;
+        font-weight: bold;
+    }
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+    .row > input {
+        flex: 1 1 14em;
+    }
+    input[type="password"], input[type="text"] {
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 16px;
+        color: var(--text);
+        background: var(--background);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+    }
+    /* ファイルの選択は、ブラウザーの部品の代わりに「ファイルを選ぶ」のボタン（label）を見せる。
+       ブラウザーの部品もファイル名を表示し、横の表示と重複するため
+       File selection shows a "Choose file" button (label) instead of the browser's control,
+       because the browser's control also shows the file name and duplicates the text next to it */
+    .file-input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+    .file-button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 16px;
+        background: var(--background);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    .file-input:focus-visible + .file-button {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+    button {
+        min-height: 44px;
+        padding: 0 16px;
+        font-size: 16px;
+        color: var(--text);
+        background: var(--background);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    button.primary {
+        width: 100%;
+        font-weight: bold;
+        color: var(--accent-text);
+        background: var(--accent);
+        border-color: var(--accent);
+    }
+    button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+    :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+    }
+    /* ファイル名の強調。色は、置かれた枠の色（オレンジ系か青系）の --accent になる
+       Emphasis for file names. The color is --accent of the box it is in (orange or blue) */
+    .copy-notice {
+        font-weight: bold;
+        color: var(--accent);
+    }
+    .copy-notice.bad {
+        color: var(--danger);
+    }
+    .file-name {
+        font-weight: bold;
+        color: var(--accent);
+    }
+    .hint {
+        margin: 0.3em 0 0;
+        font-size: 0.9em;
+        color: var(--sub);
+    }
+    .bad {
+        color: var(--danger);
+    }
+    .status {
+        min-height: 1.7em;
+        margin: 0.6em 0 0;
+    }
+    /* 暗号文を表示する部分は青系。.result の中では色の変数を青系に置き換える
+       The part showing the ciphertext is blue. Inside .result, the color variables are replaced with blue ones */
+    .result {
+        --panel: light-dark(#eaf3ff, #0f1e2e);
+        --line: light-dark(#9cc0ec, #2f5378);
+        --accent: light-dark(#1d5fbf, #6aa8ff);
+        --accent-text: light-dark(#ffffff, #06121f);
+        margin-top: 1em;
+        padding: 0.8em 1em 1em;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+    }
+    .result[hidden] {
+        display: none;
+    }
+    .result textarea {
+        display: block;
+        width: 100%;
+        height: 10em;
+        margin: 0.4em 0;
+        padding: 8px;
+        font-family: Iosevka, Consolas, monospace;
+        font-size: 13px;
+        color: var(--text);
+        background: var(--background);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+    }
+    pre {
+        margin: 0.4em 0;
+        padding: 0.7em 0.9em;
+        overflow-x: auto;
+        font-family: Iosevka, Consolas, monospace;
+        font-size: 0.9em;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+    }
+    code {
+        font-family: Iosevka, Consolas, monospace;
+    }
+    ul {
+        padding-left: 1.4em;
+    }
+    li {
+        margin: 0.25em 0;
+    }
+    .table-scroll {
+        overflow-x: auto;
+    }
+    table {
+        border-collapse: collapse;
+        margin: 0 auto;
+    }
+    th, td {
+        padding: 0.3em 0.8em;
+        text-align: left;
+        border: 1px solid var(--line);
+    }
+    caption {
+        caption-side: top;
+        padding-bottom: 0.3em;
+        text-align: center;
+        font-size: 0.95em;
+        color: var(--sub);
+    }
+
+    /* 本文と、コードや表の中の同じ文字列の対応（data-ref が同じものどうし）。
+       どれかを強調している間は、本文の引用文字列すべてに破線の下線を付ける。初期状態も下線を付ける
+       Links between the same strings in the body text and in code or tables (same data-ref).
+       While any is highlighted, all quoted strings in the body text get a dashed underline. The initial state also shows underlines */
+    .references-on .text-ref {
+        text-decoration: underline dashed var(--reference-line);
+        text-underline-offset: 3px;
+    }
+    [data-ref] {
+        cursor: pointer;
+        border-radius: 3px;
+    }
+    .highlight-hover {
+        background: var(--highlight);
+    }
+    .highlight-tap {
+        background: var(--highlight-tap);
+    }
+</style>
+
+<main class="content references-on" id="main">
+    <h1>ファイルの暗号化</h1>
+    <p class="lead">選んだファイルをパスワードで暗号化し、暗号文を Base64 の文字列にして表示します。ファイルの中身とパスワードは外へ送りません。</p>
+
+    <div class="panel">
+        <p class="network-note">iPhone では、このページを閉じるまで機内モード・Wi-Fi オフ にしてください。</p>
+        <div class="field">
+            <strong>暗号化するファイル</strong>
+            <div class="row">
+                <input class="file-input" id="fileInput" type="file">
+                <label class="file-button" for="fileInput">ファイルを選ぶ</label>
+                <span id="fileInfo">まだ選ばれていません</span>
+            </div>
+        </div>
+        <div class="field">
+            <label for="password">パスワード</label>
+            <div class="row">
+                <input id="password" type="password" autocomplete="new-password">
+                <button id="showPassword" type="button" aria-pressed="false">表示</button>
+            </div>
+            <p class="hint" id="passwordHint">4文字以上で、推測されにくいものを使ってください。長いほど破られにくくなります。忘れると元に戻せません。</p>
+        </div>
+        <div class="field">
+            <label for="confirm">パスワード（確認）</label>
+            <div class="row">
+                <input id="confirm" type="password" autocomplete="new-password">
+            </div>
+            <p class="hint" id="confirmHint"></p>
+        </div>
+        <button class="primary" id="encrypt" type="button" disabled>暗号化する</button>
+        <p class="status" id="status" role="status"></p>
+    </div>
+
+    <div class="result" id="result" hidden>
+        <label for="output"><strong>暗号文（Base64）</strong></label>
+        <textarea id="output" readonly spellcheck="false"></textarea>
+        <div class="row">
+            <button id="copy" type="button">コピー</button>
+            <span class="copy-notice" id="copyNotice" role="status"></span>
+        </div>
+        <p class="hint">保存するファイル名の例: <code class="file-name" id="suggestedName"></code>（暗号文には元のファイル名が入らないので、名前で分かるようにします）</p>
+    </div>
+
+    <h2>コピーした暗号文をファイルにする</h2>
+    <ul>
+        <li>PC: テキスト エディター に貼り付け、上の名前の例のような名前のテキスト ファイルとして保存します。</li>
+        <li>iPhone: テキストを保存できる App に貼り付け、テキスト ファイルとして保存します。例: ショートカット App で「クリップボードを取得」と「ファイルを保存」をつなぎます（この例は実機で試していません）。</li>
+    </ul>
+    <p>暗号文はパスワードが無ければ読めないので、貼り付けた App に読まれても中身は漏れません。</p>
+
+    <h2>復号のしかた（PC）</h2>
+    <p>openssl のコマンドがある PC で、保存したテキスト ファイルがあるフォルダーへ移動してから、次のコマンドを実行します。パスワードは、実行後に聞かれたときに入れます（コマンドに書くと履歴に残るため）。</p>
+    <pre><code>openssl enc <span class="code-ref" data-ref="decrypt">-d</span> <span class="code-ref" data-ref="cipher">-aes-256-cbc</span> <span class="code-ref" data-ref="kdf">-pbkdf2 -iter 600000 -md sha256</span> <span class="code-ref" data-ref="base64">-a</span> -in ./__EncryptedFile__ -out ./__OutputFile__  #// (*1)</code></pre>
+    <p>(*1) __EncryptedFile__ は保存した暗号文のファイルの名前、__OutputFile__ は戻したいファイルの名前（元のファイル名）に置き換えます。置き換えたら、上のコマンドを実行します。</p>
+    <ul>
+        <li><span class="text-ref" data-ref="decrypt">-d</span>: 暗号化ではなく復号を行うよう、openssl enc に指示します。</li>
+        <li><span class="text-ref" data-ref="cipher">-aes-256-cbc</span>: このアプリが使った暗号の方式（AES-256 の CBC モード）に合わせます。</li>
+        <li><span class="text-ref" data-ref="kdf">-pbkdf2 -iter 600000 -md sha256</span>: パスワードから鍵を作る方法を、このアプリと同じにします。省くと openssl の版ごとの既定の値が使われ、復号できなくなることがあるため、すべて書きます。</li>
+        <li><span class="text-ref" data-ref="base64">-a</span>: ファイルを Base64 の文字として読み、バイトに戻してから復号します。暗号文は 64文字ごとに改行してあるので、この指定だけで読めます。</li>
+    </ul>
+    <p>このコマンドで復号できることは、OpenSSL 3.0.13 で確かめています。<code>openssl version</code> で、使う openssl の版を確かめられます。-pbkdf2 と -iter が無い古い版（1.1.1 より前と思われます）では復号できません。</p>
+    <p>パスワードを間違えると、多くの場合「bad decrypt」のエラーになります。まれに、エラーにならずに壊れた中身が出てくることがあります（下の「暗号文の形式」の、含まないもの）。</p>
+
+    <h2>暗号文の形式</h2>
+    <p>openssl のコマンドの既定が変わっても、次の情報があれば、どのツールでも復号できます。</p>
+    <p>コピーする文字は、バイトの列を Base64（RFC 4648 の標準の文字。+ と / を使い、= で埋める）にし、64文字ごとに改行（LF）を入れたものです。Base64 を戻した後のバイトは、次の並びです。</p>
+    <div class="table-scroll">
+        <table>
+            <caption>表: Base64 を戻した後のバイトの並びの表</caption>
+            <thead>
+                <tr><th>位置</th><th>長さ</th><th>中身</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>0</td><td>8バイト</td><td>ASCII の文字列 <span class="code-ref" data-ref="magic">Salted__</span></td></tr>
+                <tr><td>8</td><td>8バイト</td><td><span class="code-ref" data-ref="salt">ソルト</span>（暗号化のたびに乱数で作る）</td></tr>
+                <tr><td>16</td><td>残り</td><td><span class="code-ref" data-ref="body">暗号文</span>（AES-256-CBC、PKCS#7 の パディング）</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <ul>
+        <li>先頭の <span class="text-ref" data-ref="magic">Salted__</span> は、openssl enc がソルトを付けたことを示す印です。</li>
+        <li>鍵と IV の作り方: PBKDF2（HMAC-SHA-256）で、パスワード（UTF-8 のバイト列）と<span class="text-ref" data-ref="salt">ソルト</span>から、600,000回の反復で 48バイト を作ります。前の 32バイト が AES-256 の鍵、後ろの 16バイト が CBC の IV です。</li>
+        <li><span class="text-ref" data-ref="body">暗号文</span>は、元のファイルのバイト列を AES-256-CBC で暗号化したものです。最後のブロックは PKCS#7 で埋めてあります。</li>
+        <li>含まないもの: 元のファイル名と、改ざんを検出するための値（MAC）。改ざんされても、復号のときに必ず気付けるとは限りません。</li>
+    </ul>
+</main>
+
+<script>
+"use strict";
+// 暗号化のアプリ。形式は openssl enc（-aes-256-cbc -pbkdf2 -iter 600000 -md sha256）と同じ。
+// 出力の経路はクリップボードへのコピーと画面の表示だけ（アプリのチェック項目を参照）
+// Encryption app. The format is the same as openssl enc (-aes-256-cbc -pbkdf2 -iter 600000 -md sha256).
+// The only output routes are copy to the clipboard and on-screen display (see the app check items)
+
+// PBKDF2 の反復回数。変えるときは、画面の説明とコマンドの -iter も同じ値にする
+// PBKDF2 iteration count. When changing it, also change the explanation on screen and -iter in the command
+const  pbkdf2Iterations = 600000;
+
+// パスワードの最小の文字数。変えるときは、画面の passwordHint の初期の文も同じ値にする
+// Minimum password length in characters. When changing it, also change the initial text of passwordHint on screen
+const  minimumPasswordLength = 4;
+
+// 「コピーしました」を表示しておく時間（ミリ秒）
+// How long "Copied" stays shown (milliseconds)
+const  copyNoticeMilliseconds = 1500;
+
+const  state = {
+    file: null,              // 選ばれた File / The chosen File
+    copyNoticeTimer: null,   // 「コピーしました」を消すタイマー / Timer that hides "Copied"
+};
+
+main();
+
+function  main(
+    // 画面の イベント を登録する
+    // Registers UI events
+)
+{
+    document.getElementById("fileInput").addEventListener("change", (event) => {
+        setFile(event.target.files[0] || null);
+    });
+    document.getElementById("password").addEventListener("input", updateForm);
+    document.getElementById("confirm").addEventListener("input", updateForm);
+    document.getElementById("showPassword").addEventListener("click", togglePasswordVisibility);
+    document.getElementById("encrypt").addEventListener("click", runEncryption);
+    document.getElementById("copy").addEventListener("click", copyOutput);
+    setupReferences(document.getElementById("main"));
+    if ( ! window.crypto  ||  ! window.crypto.subtle) {
+        setStatus("この表示環境では Web Crypto API が使えないため、暗号化できません。", true);
+        document.getElementById("encrypt").hidden = true;
+        return;
+    }
+
+    updateForm();
+}
+
+//#region: UserInterface
+
+function  setFile(
+    file,  // 選ばれた File。選択を外したときは null / The chosen File, or null when cleared
+)
+{
+    state.file = file;
+    clearOutput();
+    setStatus("", false);
+
+    const  fileInfo = document.getElementById("fileInfo");
+    if (file === null) {
+        fileInfo.textContent = "まだ選ばれていません";
+    } else {
+        const  name = document.createElement("span");
+        name.className = "file-name";
+        name.textContent = file.name;
+        fileInfo.replaceChildren(name, "（" + formatSize(file.size) + "）");
+    }
+    updateForm();
+}
+
+function  updateForm(
+    // 入力の状態から、ヒントと「暗号化する」のボタンの有効・無効を変える
+    // Updates the hints and enables or disables the encrypt button from the inputs
+)
+{
+    const  password = document.getElementById("password").value;
+    const  confirm = document.getElementById("confirm").value;
+    const  passwordHint = document.getElementById("passwordHint");
+    const  confirmHint = document.getElementById("confirmHint");
+    const  isShort = (password !== ""  &&  [...password].length < minimumPasswordLength);
+    const  isMismatch = (confirm !== ""  &&  confirm !== password);
+    passwordHint.textContent = isShort
+        ? minimumPasswordLength + "文字以上にしてください。"
+        : minimumPasswordLength + "文字以上で、推測されにくいものを使ってください。長いほど破られにくくなります。忘れると元に戻せません。";
+    passwordHint.classList.toggle("bad", isShort);
+    confirmHint.textContent = isMismatch ? "パスワードが一致しません。" : "";
+    confirmHint.classList.toggle("bad", isMismatch);
+
+    document.getElementById("encrypt").disabled = (state.file === null  ||  [...password].length < minimumPasswordLength  ||  confirm !== password);
+}
+
+function  togglePasswordVisibility() {
+    const  button = document.getElementById("showPassword");
+    const  isShown = (button.getAttribute("aria-pressed") === "true");
+    const  type = isShown ? "password" : "text";
+    document.getElementById("password").type = type;
+    document.getElementById("confirm").type = type;
+    button.setAttribute("aria-pressed", String( ! isShown));
+    button.textContent = isShown ? "表示" : "隠す";
+}
+
+async function  runEncryption(
+    // 選ばれたファイルを暗号化し、暗号文の Base64 を表示する
+    // Encrypts the chosen file and shows the Base64 of the ciphertext
+)
+{
+    const  button = document.getElementById("encrypt");
+    const  file = state.file;
+    const  password = document.getElementById("password").value;
+    button.disabled = true;
+    clearOutput();
+    setStatus("暗号化しています…（パスワードから鍵を作るのに数秒かかります）", false);
+
+    try {
+        const  data = new Uint8Array(await file.arrayBuffer());
+        const  encrypted = await encryptOpensslFormat(data, password, pbkdf2Iterations);
+        const  base64 = toBase64Lines(encrypted);
+        document.getElementById("output").value = base64;
+        document.getElementById("suggestedName").textContent = file.name + ".enc.txt";
+        document.getElementById("result").hidden = false;
+
+        setStatus("暗号化しました。「コピー」を押して、暗号文をコピーしてください。", false);
+    } catch (error) {
+        setStatus("暗号化できませんでした: " + (error.message || String(error)), true);
+    }
+    updateForm();
+}
+
+function  copyOutput(
+    // 暗号文の Base64 をクリップボードへ書く。Clipboard API は使えないので、選択して execCommand("copy") を使う。
+    // iPhone では readonly の欄を選択できないことがあるため、コピーの間だけ readonly を外す（実機では試していない）
+    // Writes the Base64 of the ciphertext to the clipboard. The Clipboard API is not available, so it selects the text and uses execCommand("copy").
+    // On iPhone a readonly field may not be selectable, so readonly is removed only during the copy (not tested on a device)
+)
+{
+    const  output = document.getElementById("output");
+    output.readOnly = false;
+    output.focus();
+    output.select();
+    output.setSelectionRange(0, output.value.length);
+    let  copied = false;
+    try {
+        copied = document.execCommand("copy");
+    } catch (error) {
+        copied = false;
+    }
+    output.readOnly = true;
+
+    showCopyNotice(copied);
+}
+
+function  showCopyNotice(
+    // 「コピー」のボタンの横に結果を表示する。コピーできたときは copyNoticeMilliseconds の後に消す。できなかったときは消さない
+    // Shows the result next to the "Copy" button. On success it disappears after copyNoticeMilliseconds. On failure it stays
+    copied,  // コピーできたなら true / true if copied
+)
+{
+    const  notice = document.getElementById("copyNotice");
+    clearTimeout(state.copyNoticeTimer);
+    notice.textContent = copied
+        ? "コピーしました"
+        : "コピーできませんでした。暗号文の欄の文字を選択して、手でコピーしてください。";
+    notice.classList.toggle("bad", ! copied);
+    if (copied) {
+        state.copyNoticeTimer = setTimeout(() => {
+            notice.textContent = "";
+        }, copyNoticeMilliseconds);
+    }
+}
+
+function  clearOutput() {
+    document.getElementById("output").value = "";
+    document.getElementById("suggestedName").textContent = "";
+    clearTimeout(state.copyNoticeTimer);
+    document.getElementById("copyNotice").textContent = "";
+    document.getElementById("result").hidden = true;
+}
+
+function  setStatus(
+    text,     // 表示する文 / Text to show
+    isError,  // エラーとして表示するなら true / true to show it as an error
+)
+{
+    const  status = document.getElementById("status");
+    status.textContent = text;
+    status.classList.toggle("bad", isError);
+}
+
+//#endregion:
+
+//#region: OpensslFormat
+
+async function  encryptOpensslFormat(
+    // openssl enc -aes-256-cbc -pbkdf2 -iter __Iterations__ -md sha256 と同じ形式で暗号化する。
+    // 形式: "Salted__"（8バイト） + ソルト（8バイト） + 暗号文。PBKDF2 の 48バイト の前 32バイト が鍵、後ろ 16バイト が IV
+    // Encrypts in the same format as openssl enc -aes-256-cbc -pbkdf2 -iter __Iterations__ -md sha256.
+    // Format: "Salted__" (8 bytes) + salt (8 bytes) + ciphertext. Of the 48 bytes from PBKDF2, the first 32 are the key and the last 16 are the IV
+    data,        // 暗号化するバイト列（Uint8Array） / Bytes to encrypt (Uint8Array)
+    password,    // パスワード / Password
+    iterations,  // PBKDF2 の反復回数 / PBKDF2 iteration count
+)  // 暗号化した結果の Uint8Array / Uint8Array of the result
+{
+    const  encoder = new TextEncoder();
+    const  salt = crypto.getRandomValues(new Uint8Array(8));
+    const  baseKey = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, [ "deriveBits" ]);
+    const  bits = new Uint8Array(await crypto.subtle.deriveBits(
+        { name: "PBKDF2", hash: "SHA-256", salt: salt, iterations: iterations }, baseKey, 384));
+    const  key = await crypto.subtle.importKey("raw", bits.slice(0, 32), "AES-CBC", false, [ "encrypt" ]);
+    const  cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-CBC", iv: bits.slice(32, 48) }, key, data));
+    const  result = new Uint8Array(16 + cipher.length);
+    result.set(encoder.encode("Salted__"), 0);
+    result.set(salt, 8);
+    result.set(cipher, 16);
+
+    return  result;
+}
+
+function  toBase64Lines(
+    // バイト列を Base64 にし、64文字ごとに改行（LF）を入れる。大きいデータでも動くように、48バイト の倍数ごとに分けて変換する
+    // Converts bytes to Base64 with a line feed every 64 characters. Converts in chunks of a multiple of 48 bytes so it works with large data
+    bytes,  // Uint8Array
+)  // Base64 の文字列（最後も改行で終わる） / Base64 text (ends with a line feed)
+{
+    const  chunkSize = 48 * 1024;
+    const  lines = [ ];
+    for (let start = 0;  start < bytes.length;  start += chunkSize) {
+        const  base64 = btoa(toBinaryString(bytes.subarray(start, start + chunkSize)));
+        for (let i = 0;  i < base64.length;  i += 64) {
+            lines.push(base64.slice(i, i + 64));
+        }
+    }
+
+    return  lines.join("\n") + "\n";
+}
+
+function  toBinaryString(
+    bytes,  // Uint8Array
+)  // 1バイト を 1文字にした文字列（btoa に渡す形） / A string with one character per byte (the form btoa takes)
+{
+    const  parts = [ ];
+    for (let i = 0;  i < bytes.length;  i += 0x8000) {
+        parts.push(String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)));
+    }
+
+    return  parts.join("");
+}
+
+//#endregion:
+
+//#region: References
+
+function  setupReferences(
+    // 本文とコードや表の中で data-ref が同じ文字列どうしを、マウスを乗せたときとタップしたときに一緒に強調する。
+    // タップはトグルで、ほかの場所をタップすると強調をやめる
+    // Highlights strings with the same data-ref in the body text and in code or tables together, on hover and on tap.
+    // Taps toggle, and tapping anywhere else ends the highlight
+    root,  // 対象の要素。強調中は class の references-on を付ける / The target element. Gets the class references-on while highlighting
+)
+{
+    const  references = [ ...root.querySelectorAll("[data-ref]") ];
+    let  hovered = "";
+    let  tapped = "";
+    const  update = () => {
+        for (const  element of references) {
+            const  key = element.dataset.ref;
+            element.classList.toggle("highlight-tap", key === tapped);
+            element.classList.toggle("highlight-hover", key === hovered  &&  key !== tapped);
+        }
+
+        root.classList.toggle("references-on", hovered !== ""  ||  tapped !== "");
+    };
+    for (const  element of references) {
+        element.addEventListener("pointerenter", (event) => {
+            if (event.pointerType === "mouse") {
+                hovered = element.dataset.ref;
+                update();
+            }
+        });
+        element.addEventListener("pointerleave", (event) => {
+            if (event.pointerType === "mouse") {
+                hovered = "";
+                update();
+            }
+        });
+        element.addEventListener("click", (event) => {
+            event.stopPropagation();
+            tapped = (tapped === element.dataset.ref) ? "" : element.dataset.ref;
+            update();
+        });
+    }
+
+    document.addEventListener("click", () => {
+        if (tapped !== "") {
+            tapped = "";
+            update();
+        }
+    });
+}
+
+//#endregion:
+
+//#region: Format
+
+function  formatSize(
+    bytes,  // バイト数 / Number of bytes
+)  // 「1.2 MB」のような表示用の文字列 / Display text such as "1.2 MB"
+{
+    const  units = [ "B", "KB", "MB", "GB" ];
+    let  value = bytes;
+    let  unit = 0;
+    while (value >= 1024  &&  unit < units.length - 1) {
+        value /= 1024;
+        unit += 1;
+    }
+
+    return  (unit === 0 ? String(value) : value.toFixed(1)) + " " + units[unit];
+}
+
+//#endregion:
+</script>
+</template>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Offline Pledge 3.0 日本語版（body の塊）ここから
+     Offline Pledge 3.0 Japanese edition (body block) begins
+     head の「Offline Pledge 3.0 日本語版（head の塊）」と 2つで 1組。取り外すときは 2つとも消す。
+     One set with "Offline Pledge 3.0 Japanese edition (head block)" in head. To remove it, delete both.
+     class・id・CSS の変数は safety- で、関数は safetyNotice で始める。
+     Classes, ids, and CSS variables start with safety-, and functions start with safetyNotice.
+     アプリの中から使える名前 / Names the app can use:
+     - 関数 safetyNoticeLanguage(): 表示の言語の記号（"en" か "ja"）。見張りのスクリプトが定義する
+       The function safetyNoticeLanguage(): the display language code ("en" or "ja"), defined by the guard script
+     ページの側から使える名前 / Names the page can use:
+     - CSS の変数 --safety-text、--safety-link、--safety-page-background、--safety-box-background、--safety-border、--safety-backdrop、
+       --safety-warning-background、--safety-warning-border、--safety-button-background: 定義すると、上端の帯と説明の色を変えられる。定義しなければ既定の色になる
+       CSS variables --safety-text, --safety-link, --safety-page-background, --safety-box-background, --safety-border, --safety-backdrop,
+       --safety-warning-background, --safety-warning-border, --safety-button-background: defining them changes the colors of the top bar and the notice. Without them, the default colors are used
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+
+<noscript>
+    <p class="safety-noscript">JavaScript が動いていないため、このファイルのアプリを表示できません。PC のブラウザーで開いてください。</p>
+</noscript>
+
+<!-- 安全性の説明を閉じるときの移り先。固定位置なので、ここへ移ってもスクロールしない
+     Where to move when closing the safety notice. It is fixed, so moving to it does not scroll -->
+<span class="safety-closed-anchor" id="safety-closed"></span>
+
+<!-- 画面の上端の帯。アプリの iframe と重ならないので、アプリはここに描けない
+     The bar at the top of the screen. It does not overlap the app iframe, so the app cannot draw here -->
+<div class="safety-link-line">
+    <a class="safety-link" href="#safety">このファイルの安全性</a>
+    <!-- 開き方の案内: アプリが秘密の値を扱うときは、専用のプロファイル（拡張機能なし、プリロード オフ）で開くよう勧める短い案内を書く。リンクにしない。例: <span class="safety-guide">専用プロファイル推奨</span>
+         How to open: when the app handles secret values, write a short guide recommending opening it in a dedicated profile (no extensions, preloading off). Do not make it a link. Example: <span class="safety-guide">Dedicated profile recommended</span> -->
+    <!-- ┌─ このファイル固有: 開き方の案内 / File-specific: how to open -->
+    <span class="safety-guide">専用プロファイル推奨</span>
+    <!-- └─ このファイル固有ここまで / End of file-specific -->
+</div>
+
+<!-- 安全性の説明（#safety）。:target で開き、#safety-closed へ移って閉じる。JavaScript が無くても動く
+     Safety notice (#safety). It opens with :target and closes by moving to #safety-closed. It works without JavaScript -->
+<div class="safety-popup" id="safety" role="dialog" aria-label="このファイルの安全性">
+    <a class="safety-backdrop" href="#safety-closed" aria-label="閉じる"></a>
+    <div class="safety-box" lang="ja">
+        <div class="safety-header">
+            <p class="safety-title">このファイルの安全性</p>
+            <a class="safety-x-button" href="#safety-closed" title="閉じる" aria-label="閉じる">✖</a>
+        </div>
+        <p class="safety-version">Offline Pledge 3.0 日本語版</p>
+        <p class="safety-version safety-mode-srcdoc">方式: srcdoc（ほかのページへの移動もすべて止めています）</p>
+
+        <!-- 取り込んだもの（日本語）: 埋め込んだライブラリごとに 1行書く。使う人が既知の脆弱性やライセンスを調べられるように、説明の先頭に置く。URL はリンクにしない。無ければ空にする。
+             例: <p class="safety-heading">このファイルに取り込んだもの</p><ul class="safety-list"><li>__LibraryName__ __Version__（__License__）: __Purpose__</li></ul>
+             Embedded libraries (Japanese): one line per embedded library, at the top of the notice so users can look up known vulnerabilities and licenses. Do not make URLs links. Leave empty if none -->
+        <!-- ┌─ このファイル固有: 取り込んだもの（日本語） / File-specific: embedded libraries (Japanese) -->
+        <!-- └─ このファイル固有ここまで / End of file-specific -->
+
+        <p class="safety-warning">このファイルを他の人から受け取ったときや、書き換えられた可能性があるときは、<strong>AI などを使ってチェックしてから使ってください。</strong>AI には、Offline Pledge のマスター（作者が公開した元のテンプレート）を検索し、マスターのリポジトリにあるチェックの手順に沿うよう頼んでください。マスターの場所を、このファイルの中の URL からたどらないでください。</p>
+
+        <!-- ┌─ このファイル固有: 概要（日本語） / File-specific: summary (Japanese) -->
+        <p class="safety-text">このファイルはネットワークに一切アクセスしません。ブラウザーにも端末にも、何も保存しません。暗号文は、「コピー」のボタンを押したときだけクリップボードに書きます。</p>
+        <!-- └─ このファイル固有ここまで / End of file-specific -->
+        <p class="safety-text safety-mode-self">方式: 自分自身を読み込む（この表示環境では srcdoc が使えないため。このファイルを配っているところへの移動は止まりません）。ページを表示しているアプリが、入力や表示の中身を読める可能性があります。Safari などのブラウザーで開いてください</p>
+
+        <!-- 操作したときだけ保存するもの（日本語）。無ければ空にする。例: <p class="safety-heading">操作したときだけ保存するもの</p><ul class="safety-list"><li>__WhatIsSaved__: __WhenItIsSaved__</li></ul>
+             Saved only by user actions (Japanese). Leave empty if none -->
+        <!-- ┌─ このファイル固有: 操作したときだけ保存するもの（日本語） / File-specific: saved by user actions (Japanese) -->
+        <!-- └─ このファイル固有ここまで / End of file-specific -->
+
+        <p class="safety-heading">ブラウザーが止めるもの</p>
+        <ul class="safety-list">
+            <li>外への通信と、外部のファイルの読み込み（fetch、XMLHttpRequest、WebSocket、sendBeacon、画像、フォント、スタイル シート、スクリプトなど）: Content-Security-Policy の default-src 'none' で止めています。DNS プリフェッチは除きます（下の「このファイルでは止められないもの」を参照）</li>
+            <li>登録していないスクリプトの実行（後から足したスクリプト、javascript: のリンク、onclick などのイベント属性、eval）: Content-Security-Policy のハッシュ値で止めています</li>
+            <li>ほかのページへの移動、新しいウィンドウ、ブラウザーへの保存（localStorage、IndexedDB、Cookie など）、アドレスや閲覧履歴への書き込み、ダウンロード: アプリを sandbox の iframe の中で動かして止めています。自分自身を読み込む方式では、このファイルを配っているところへの移動だけは止まりません</li>
+            <li>クリップボードへの書き込み: アプリの中では、ボタンを押したときなどの操作のときだけ書けます</li>
+            <li>WebRTC（ブラウザーどうしの直接の通信）と、アプリの中に作る iframe: アプリより先に動く見張りのスクリプトが取り除きます</li>
+            <li>Content-Security-Policy が効かない表示環境: 最初に確かめ、効かなければ動作を止めます</li>
+            <li>ブラウザーの翻訳とスペル チェック: ページに translate="no" と spellcheck="false" を指定し、文字が送られないようにしています</li>
+        </ul>
+
+        <p class="safety-heading">このファイルでは止められないもの</p>
+        <ul class="safety-list">
+            <li>拡張機能: ページの中身を読み取れる拡張機能があり、読み取った値を外へ送る通信は Content-Security-Policy では止まりません（下の「秘密の値を扱うときの開き方」）</li>
+            <li>DNS プリフェッチ: アプリのコードが入力値を入れたホスト名をブラウザーに DNS プリフェッチ（DNS の先読み）させると、そのホスト名が DNS サーバーに届くことがあります。アプリのコードと「このファイルに取り込んだもの」のライブラリをすべて信頼できる（自分で書いた、または中身を確かめた）なら起きません（下の「秘密の値を扱うときの開き方」）</li>
+            <li>アプリが正しく動くこと（例: 乱数の作り方）: このモジュールが保証するのは、値を外へ出さないことだけです</li>
+            <li>偽の表示: 本物の「このファイルの安全性」は、画面の一番上の帯にだけあります。アプリの画面の中の似た表示は、アプリが描いたものです</li>
+        </ul>
+
+        <p class="safety-heading">秘密の値を扱うときの開き方</p>
+        <ul class="safety-list">
+            <li>専用のプロファイルを作る（最初に 1回）: Windows、Mac、Linux では Chrome、iPhone では Safari で、拡張機能を止めたプロファイルを作ります。Chrome では「ページをプリロードする」もオフにします（DNS プリフェッチが止まります）。作り方は、Offline Pledge のリポジトリにある Offline_Pledge_opening_guide.html を見てください</li>
+            <li>開くとき: 専用のプロファイルに切り替えてから、このファイルを開きます</li>
+            <li>iPhone で、アプリのコードとライブラリを信頼できないとき: iPhone の Safari では DNS プリフェッチを止められないので、このファイルを開いた後に機内モードにします（Wi-Fi も切れたことを確かめます）。使い終わったら、タブを閉じてから機内モードを解除します</li>
+        </ul>
+
+        <div class="safety-footer">
+            <a class="safety-close" href="#safety-closed">閉じる</a>
+        </div>
+    </div>
+</div>
+
+<!-- 見張りのスクリプト。type="text/plain" なので、ここでは動かない。下のスクリプトが、アプリの文書の先頭に入れ、アプリより先に動かす。
+     WebRTC（CSP の対象外で外と通信できる）を消し、iframe などが足されたらすぐ取り除く（子の文書には見張りが入らないため）。
+     アプリが後から関数を書き換えても効くように、使う関数を最初に取っておく。
+     また、帯をページと一緒にスクロールさせるため、アプリの文書の高さを親のページに知らせる（親はこの数を iframe の高さにだけ使う）
+     The guard script. Because of type="text/plain", it does not run here. The script below puts it at the top of the app document and runs it before the app.
+     It removes WebRTC (which can communicate outside regardless of CSP), and removes iframes etc. as soon as they are added (because child documents have no guard).
+     It keeps the functions it uses first, so it works even if the app rewrites them later.
+     It also tells the parent page the height of the app document so that the top bar scrolls with the page (the parent uses the number only for the iframe height) -->
+<script type="text/plain" id="safety-guard">
+"use strict";
+(function  safetyGuardMain() {
+    const  apply = Reflect.apply;
+    const  remove = Element.prototype.remove;
+    const  query = Document.prototype.querySelectorAll;
+    const  length = Object.getOwnPropertyDescriptor(NodeList.prototype, "length").get;
+    const  item = NodeList.prototype.item;
+    const  Observer = MutationObserver;
+    const  observe = MutationObserver.prototype.observe;
+    const  selector = "iframe, frame, object, embed, portal, fencedframe";
+    delete window.RTCPeerConnection;
+    delete window.webkitRTCPeerConnection;
+    delete window.RTCDataChannel;
+
+    function  sweep() {
+        const  nodes = apply(query, document, [ selector ]);
+        for (let i = apply(length, nodes, [ ]) - 1;  i >= 0;  i -= 1) {
+            apply(remove, apply(item, nodes, [ i ]), [ ]);
+        }
+    }
+    apply(observe, new Observer(sweep), [ document, { "childList": true, "subtree": true } ]);
+})();
+
+(function  safetyGuardReportHeight() {
+    const  root = document.documentElement;
+    const  report = () => {
+        parent.postMessage({ "safetyFrameHeight": Math.ceil(root.getBoundingClientRect().height) }, "*");
+    };
+    new ResizeObserver(report).observe(root);
+})();
+
+function  safetyNoticeLanguage() {
+    return  document.documentElement.dataset.safetyNoticeLanguage;
+}
+</script>
+
+<!-- srcdoc の iframe でスクリプトが動くかを試すスクリプト。type="text/plain" なので、ここでは動かない。下のスクリプトが、試しの iframe の中で動かす
+     A script that tests whether scripts run in a srcdoc iframe. Because of type="text/plain", it does not run here. The script below runs it in the test iframe -->
+<script type="text/plain" id="safety-probe">
+parent.postMessage("safety-probe-ok", "*");
+</script>
+
+<!-- template（id="safety-app"）の中のアプリを、sandbox="allow-scripts" の iframe の中で動かすスクリプト。2つの方式がある。
+     - srcdoc の方式: 試しの srcdoc の iframe から 1.5 秒以内に知らせが来たら、CSP の meta を足して frame-src を 'none' に締め（CSP は足すと厳しくなるだけで、緩められない）、
+       アプリを srcdoc の iframe で開く。アプリの文書の先頭に、表示の言語と、見張りのスクリプトを入れる
+     - 自分自身を読み込む方式: 知らせが来なければ、このファイル自身を ?safety-frame=1 を付けて sandbox の iframe で開く。枠の中のこのスクリプトは、
+       ページを template の中のアプリだけに置き換え、見張りのスクリプトを先に動かす。枠の中でブラウザーへの保存が止まらない（sandbox が効いていない）ときは、アプリを出さない
+     A script that runs the app in the template (id="safety-app") inside an iframe with sandbox="allow-scripts". There are two methods.
+     - srcdoc method: if the test srcdoc iframe reports within 1.5 seconds, it adds a CSP meta that narrows frame-src to 'none' (adding CSP only makes it stricter, never looser),
+       and opens the app in a srcdoc iframe. It puts the display language and the guard script at the top of the app document
+     - Self-loading method: if no report comes, it opens this file itself with ?safety-frame=1 in a sandboxed iframe. This script inside the frame
+       replaces the page with only the app in the template, and runs the guard script first. If browser storage is not blocked inside the frame (sandbox not in effect), it does not show the app -->
+<script>
+(function  safetyNoticeStartMain() {
+    const  template = document.getElementById("safety-app");
+    const  guard = document.getElementById("safety-guard").textContent;
+    const  probe = document.getElementById("safety-probe").textContent;
+    const  language = "ja";
+    const  languageStyle = "";  // アプリの中で、表示の言語でない方の本文を隠す CSS。言語が 1つの版では空 / CSS that hides the body text not in the display language inside the app. Empty in single-language editions
+    if (window !== window.top  &&  new URLSearchParams(location.search).has("safety-frame")) {
+        if (safetyNoticeStorageBlocked()) {
+
+            safetyNoticeShowAppHere(template, guard, language, languageStyle);
+        } else {
+            document.body.replaceChildren();
+        }
+        return;
+    }
+
+    safetyNoticeTestSrcdoc(probe, (srcdocWorks) => {
+        if (srcdocWorks) {
+            safetyNoticeNarrowFrameSource();
+
+            safetyNoticeOpenAppFrame(template, "srcdoc", safetyNoticeAppDocument(template, guard, language, languageStyle));
+        } else {
+
+            safetyNoticeOpenAppFrame(template, "self", location.href.split("#")[0].split("?")[0] + "?lang=" + language + "&safety-frame=1");
+        }
+    });
+})();
+
+function  safetyNoticeTestSrcdoc(
+    // 見えない srcdoc の iframe（sandbox="allow-scripts"）で、probe のスクリプトが動くかを試す
+    // Tests whether the probe script runs in an invisible srcdoc iframe (sandbox="allow-scripts")
+    probe,       // 試しの iframe の中で動かすスクリプト（id="safety-probe" の中身） / The script to run in the test iframe (the content of id="safety-probe")
+    onDecided,   // 結果を受け取る関数。1.5 秒以内に知らせが来れば true、来なければ false / Receives the result: true if a report comes within 1.5 seconds, otherwise false
+)
+{
+    const  frame = document.createElement("iframe");
+    let  decided = false;
+    const  decide = (works) => {
+        if (decided) {
+            return;
+        }
+        decided = true;
+        window.removeEventListener("message", onMessage);
+        frame.remove();
+
+        onDecided(works);
+    };
+    const  onMessage = (event) => {
+        if (event.source === frame.contentWindow  &&  event.data === "safety-probe-ok") {
+            decide(true);
+        }
+    };
+    frame.hidden = true;
+    frame.setAttribute("sandbox", "allow-scripts");
+    frame.srcdoc = "<!DOCTYPE html><html><head><script>" + probe + "<\/script></head></html>";
+    window.addEventListener("message", onMessage);
+    setTimeout(() => decide(false), 1500);
+
+    document.body.append(frame);
+}
+
+function  safetyNoticeNarrowFrameSource() {
+    // CSP の meta を足して、iframe で開けるものを無くす。srcdoc の iframe は frame-src の対象にならないので、この後も開ける
+    // Adds a CSP meta so that nothing can be opened in an iframe. srcdoc iframes are not subject to frame-src, so they can still be opened after this
+    const  policy = document.createElement("meta");
+    policy.httpEquiv = "Content-Security-Policy";
+    policy.content = "frame-src 'none'";
+
+    document.head.append(policy);
+}
+
+function  safetyNoticeAppDocument(
+    // srcdoc の方式で iframe に渡す文書。先頭に表示の言語と見張りのスクリプトを入れ、その後に template の中身を続ける
+    // The document given to the iframe in the srcdoc method: the display language and the guard script at the top, followed by the template content
+    template,       // アプリの template 要素 / The template element of the app
+    guard,          // 見張りのスクリプト / The guard script
+    language,       // 表示の言語の記号 / The display language code
+    languageStyle,  // 言語を選ぶ CSS / CSS that chooses the language
+)  // HTML の文字列 / HTML text
+{
+    let  style = "";
+    if (languageStyle !== "") {
+        style = "<style>" + languageStyle + "</style>";
+    }
+
+    return  "<!DOCTYPE html>"
+        + '<html lang="' + language + '" data-safety-notice-language="' + language + '" translate="no" spellcheck="false">'
+        + '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' + style
+        + "<script>" + guard + "<\/script>"
+        + template.innerHTML;
+}
+
+function  safetyNoticeOpenAppFrame(
+    // アプリの iframe（sandbox="allow-scripts"）を template の後に置き、<html> の data-safety-frame-mode に方式を書く（説明の「方式」の表示に使う）。
+    // 見張りのスクリプトが知らせるアプリの文書の高さを、iframe の高さにする（数でないものや、ほかの窓からの知らせは使わない）
+    // Puts the app iframe (sandbox="allow-scripts") after the template, and writes the method to data-safety-frame-mode of <html> (used for "Method" in the notice).
+    // Sets the iframe height to the app document height reported by the guard script (ignores non-numbers and reports from other windows)
+    template,  // アプリの template 要素 / The template element of the app
+    mode,      // "srcdoc" か "self" / "srcdoc" or "self"
+    source,    // srcdoc の方式では文書、自分自身を読み込む方式では URL / The document in the srcdoc method, the URL in the self-loading method
+)
+{
+    const  frame = document.createElement("iframe");
+    frame.className = "safety-app-frame";
+    frame.title = document.title;
+    frame.setAttribute("sandbox", "allow-scripts");
+    if (mode === "srcdoc") {
+        frame.srcdoc = source;
+    } else {
+        frame.src = source;
+    }
+    document.documentElement.dataset.safetyFrameMode = mode;
+    window.addEventListener("message", (event) => {
+        if (event.source !== frame.contentWindow  ||  event.data === null  ||  typeof event.data !== "object") {
+            return;
+        }
+        const  height = event.data.safetyFrameHeight;
+        if (typeof height !== "number"  ||  ! Number.isFinite(height)) {
+            return;
+        }
+
+        frame.style.height = Math.min(Math.max(height, 0), 1000000) + "px";
+    });
+
+    template.after(frame);
+}
+
+function  safetyNoticeStorageBlocked(
+    // ブラウザーへの保存（localStorage）が SecurityError で止まるか。sandbox で opaque origin になっていれば止まる
+    // Whether browser storage (localStorage) is blocked with SecurityError. It is blocked when sandbox makes the origin opaque
+)  // true / false
+{
+    try {
+        window.localStorage;
+    } catch (error) {
+        return  error.name === "SecurityError";
+    }
+    return  false;
+}
+
+function  safetyNoticeShowAppHere(
+    // 自分自身を読み込む方式の枠の中で、ページを template の中のアプリだけにする。親のページの帯・説明・style は body ごと消す。
+    // CSP の meta は head に残す（消しても効き続ける）。見張りのスクリプトを先に動かし、次に template の中身を入れる（中の script 要素は、入れたときに順に動く）
+    // Inside the frame of the self-loading method, makes the page only the app in the template. The top bar, notice, and styles of the parent page are removed with the body.
+    // The CSP meta stays in head (it keeps working even if removed). The guard script runs first, then the template content is inserted (its script elements run in order when inserted)
+    template,       // アプリの template 要素 / The template element of the app
+    guard,          // 見張りのスクリプト / The guard script
+    language,       // 表示の言語の記号 / The display language code
+    languageStyle,  // 言語を選ぶ CSS / CSS that chooses the language
+)
+{
+    const  content = document.importNode(template.content, true);
+    const  root = document.documentElement;
+    root.lang = language;
+    root.dataset.safetyNoticeLanguage = language;
+    document.body.replaceWith(document.createElement("body"));
+    if (languageStyle !== "") {
+        const  style = document.createElement("style");
+        style.textContent = languageStyle;
+        document.head.append(style);
+    }
+    const  guardScript = document.createElement("script");
+    guardScript.textContent = guard;
+    document.head.append(guardScript);
+
+    document.body.append(content);
+}
+</script>
+
+<style>
+    /* 上端の帯と説明で使う色。ページが --safety-text などを定義していればそれを使い、無ければ既定の色にする。
+       ダーク モード の既定の色は light-dark() で指定する。light-dark() が使えないブラウザーでは、ライト モード の色になる
+       Colors used in the top bar and the notice. If the page defines --safety-text etc., they are used; otherwise the default colors.
+       Default dark mode colors use light-dark(). Browsers without light-dark() get the light mode colors */
+    :root {
+        color-scheme: light dark;
+    }
+    .safety-link-line, .safety-popup, .safety-noscript {
+        --safety-resolved-text: var(--safety-text, #1b1b1b);
+        --safety-resolved-link: var(--safety-link, #1f4f8f);
+        --safety-resolved-page-background: var(--safety-page-background, #fbfbf8);
+        --safety-resolved-box-background: var(--safety-box-background, #ffffff);
+        --safety-resolved-border: var(--safety-border, #9a9a90);
+        --safety-resolved-backdrop: var(--safety-backdrop, rgba(0, 0, 0, 0.35));
+        --safety-resolved-warning-background: var(--safety-warning-background, #fff4e0);
+        --safety-resolved-warning-border: var(--safety-warning-border, #c77700);
+        --safety-resolved-button-background: var(--safety-button-background, #f0f0ea);
+    }
+    @supports (color: light-dark(#000000, #ffffff)) {
+        .safety-link-line, .safety-popup, .safety-noscript {
+            --safety-resolved-text: var(--safety-text, light-dark(#1b1b1b, #e6e6e3));
+            --safety-resolved-link: var(--safety-link, light-dark(#1f4f8f, #8db8f0));
+            --safety-resolved-page-background: var(--safety-page-background, light-dark(#fbfbf8, #1c1d1f));
+            --safety-resolved-box-background: var(--safety-box-background, light-dark(#ffffff, #26272a));
+            --safety-resolved-border: var(--safety-border, light-dark(#9a9a90, #5c5d60));
+            --safety-resolved-backdrop: var(--safety-backdrop, light-dark(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.6)));
+            --safety-resolved-warning-background: var(--safety-warning-background, light-dark(#fff4e0, #3a2d14));
+            --safety-resolved-warning-border: var(--safety-warning-border, light-dark(#c77700, #d9a040));
+            --safety-resolved-button-background: var(--safety-button-background, light-dark(#f0f0ea, #34353a));
+        }
+    }
+
+    /* ページ全体: 上端の帯と、アプリの iframe を縦に並べる。ページ全体がスクロールする
+       Whole page: the top bar and the app iframe stacked vertically. The whole page scrolls */
+    html, body {
+        margin: 0;
+    }
+    body {
+        display: flex;
+        flex-direction: column;
+    }
+    /* アプリの iframe。高さは、アプリの文書の高さの知らせが来るまでは画面の高さ。来たら、その高さにする（ページ全体がスクロールし、帯も一緒に流れる）
+       The app iframe. Its height is the screen height until the app document height is reported, then that height (the whole page scrolls, and the top bar scrolls with it) */
+    .safety-app-frame {
+        display: block;
+        flex: none;
+        width: 100%;
+        height: 100vh;
+        border: 0;
+    }
+    .safety-noscript {
+        margin: 16px;
+        padding: 0.6em 0.8em;
+        color: var(--safety-resolved-text);
+        background: var(--safety-resolved-warning-background);
+        border-left: 4px solid var(--safety-resolved-warning-border);
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+    }
+    .safety-closed-anchor {
+        position: fixed;
+        top: 0;
+        left: 0;
+    }
+
+    /* 上端の帯。body の最後にあるが、order で一番上に表示する
+       The top bar. It is at the end of body, but order shows it at the very top */
+    .safety-link-line {
+        order: -1;
+        flex: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        column-gap: 0.8em;
+        margin: 0;
+        padding: 0.2em 16px;
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 0.92em;
+        line-height: 1.7;
+        color: var(--safety-resolved-text);
+        background: var(--safety-resolved-page-background);
+        border-bottom: 1px solid var(--safety-resolved-border);
+    }
+    .safety-link {
+        color: var(--safety-resolved-link);
+    }
+    .safety-guide {
+        padding: 0 0.5em;
+        background: var(--safety-resolved-warning-background);
+        border: 1px solid var(--safety-resolved-warning-border);
+        border-radius: 4px;
+    }
+
+    /* :target のときだけ、画面全体に重ねて表示する
+       Shown over the whole screen only when it is the :target */
+    .safety-popup {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        box-sizing: border-box;
+        padding: 16px;
+        overflow-y: auto;
+        color: var(--safety-resolved-text);
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        line-height: 1.7;
+        background: var(--safety-resolved-backdrop);
+    }
+    .safety-popup:target {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .safety-popup a {
+        color: var(--safety-resolved-link);
+    }
+    /* 枠の外を押したときに閉じるための、画面全体のリンク
+       A link over the whole screen, to close the popup when clicking outside the box */
+    .safety-backdrop {
+        position: fixed;
+        inset: 0;
+    }
+    .safety-box {
+        position: relative;  /* .safety-backdrop より前に出す / Bring it in front of .safety-backdrop */
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 40em;
+        margin: auto;
+        padding: 1em;
+        background: var(--safety-resolved-box-background);
+        border: 1px solid var(--safety-resolved-border);
+        border-radius: 8px;
+    }
+    .safety-header {
+        display: flex;
+        align-items: center;
+        column-gap: 0.8em;
+        margin: 0 0 0.6em;
+    }
+    .safety-title {
+        flex: 1;
+        margin: 0;
+        font-weight: bold;
+        font-size: 1.1em;
+    }
+    .safety-x-button {
+        flex: none;
+        text-decoration: none;
+    }
+
+    .safety-warning {
+        margin: 0.4em 0 0.8em;
+        padding: 0.6em 0.8em;
+        background: var(--safety-resolved-warning-background);
+        border-left: 4px solid var(--safety-resolved-warning-border);
+        border-radius: 4px;
+    }
+    .safety-text {
+        margin: 0.4em 0;
+    }
+    .safety-heading {
+        margin: 1em 0 0.2em;
+        font-weight: bold;
+    }
+    .safety-list {
+        margin: 0.2em 0;
+        padding-left: 1.4em;
+        font-size: 0.95em;
+    }
+    /* 見出しの行のすぐ下の、モジュールの版。ページを見ただけでどの版のモジュールかを分かるようにするため
+       The module version just below the header line. It shows which module version the page has, just by looking */
+    .safety-version {
+        margin: -0.4em 0 0.6em;
+        font-size: 0.85em;
+        opacity: 0.75;
+    }
+    /* 方式の行。起動のスクリプトが <html> に書いた data-safety-frame-mode に合う行だけを表示する
+       The method line. Only the line matching data-safety-frame-mode, which the start script writes to <html>, is shown */
+    .safety-mode-srcdoc, .safety-mode-self {
+        display: none;
+    }
+    :root[data-safety-frame-mode="srcdoc"] .safety-mode-srcdoc, :root[data-safety-frame-mode="self"] .safety-mode-self {
+        display: block;
+    }
+    /* 枠の下端の行。右に「閉じる」を置く
+       The bottom line of the box. "Close" is on the right */
+    .safety-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1em;
+        margin: 0.8em 0 0;
+    }
+    .safety-close {
+        display: inline-block;
+        padding: 0.2em 1em;
+        color: var(--safety-resolved-text) !important;
+        text-decoration: none;
+        background: var(--safety-resolved-button-background);
+        border: 1px solid var(--safety-resolved-border);
+        border-radius: 4px;
+    }
+</style>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     Offline Pledge 3.0 日本語版（body の塊）ここまで
+     Offline Pledge 3.0 Japanese edition (body block) ends
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+</body>
+</html>

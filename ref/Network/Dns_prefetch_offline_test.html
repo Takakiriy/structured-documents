@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<!-- ネットワークを切っている間に DNS の先読みを求めたとき、つなぎ直した後に問い合わせが出るかを確かめるページ。
+     「今すぐ足す」は押したときに、「つながったら足す」はネットワークがつながったとき（online イベント）に、毎回違う名前の dns-prefetch の link を足す
+     A page to check whether DNS queries appear after reconnecting, when DNS prefetching is requested while the network is off.
+     "Add now" adds a dns-prefetch link when pressed, and "Add when online" adds one when the network comes back (online event), with a different name each time -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/gylEn7krTLH2kndelhjl4uoQ3FXTIJTJN1PdYN3zQc='; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Dns_prefetch_offline_test</title>
+<style>body { font-family: Arial, "BIZ UDGothic", sans-serif; margin: 16px; line-height: 1.6; } button { font-size: 1em; margin: 4px 8px 4px 0; padding: 6px 12px; } #log p { margin: 2px 0; overflow-wrap: anywhere; }</style>
+</head>
+<body>
+<h1>ネットワークを切ったときの DNS の先読み</h1>
+<p><button id="now">今すぐ足す / Add now</button><button id="later">つながったら足す / Add when online</button></p>
+<div id="log"></div>
+<script>
+const log = (text) => { const p = document.createElement('p'); p.textContent = new Date().toLocaleTimeString() + ' ' + text; document.getElementById('log').append(p); };
+const addPrefetch = (label) => {
+    const name = label + '-' + Math.random().toString(36).slice(2, 8) + '.dnstest.example.com';
+    const link = document.createElement('link'); link.rel = 'dns-prefetch'; link.href = 'https://' + name; document.head.append(link);
+    log('足した / added: ' + name + '（navigator.onLine = ' + navigator.onLine + '）');
+};
+document.getElementById('now').addEventListener('click', () => addPrefetch('offline-now'));
+document.getElementById('later').addEventListener('click', () => {
+    log('つながるのを待つ / waiting for the online event');
+    window.addEventListener('online', () => addPrefetch('after-online'), { once: true });
+});
+window.addEventListener('online', () => log('online イベント / online event'));
+window.addEventListener('offline', () => log('offline イベント / offline event'));
+</script>
+</body>
+</html>
