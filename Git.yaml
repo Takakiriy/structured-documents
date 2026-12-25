@@ -458,10 +458,15 @@
                     理由: 内部構造がそうであるため。ドキュメントでは Gitの歴史を時間の経過として追う場合に直感的。
                         #ref: ${typrm_files}/ref/Git-AI.yaml#arrow
             HEAD: #keyword: Git HEAD  #// 最新コミットのステージング（git add したもの）
-                HEAD:
+                HEAD:  #// コミットした状態
                     clean 状態の場合: 現在のコミット
                     編集中の場合: 前回コミットしたときのコミット
-                    git add した場合: 現在のワークの内容
+                    diff:
+                        Working Tree と HEAD の比較: git diff HEAD
+                        Index と HEAD の比較: git diff --staged
+                Index:  #// git add した状態
+                    git add した場合: git add したもの。ステージングにあるもの
+                    Working Tree と Index の比較: git diff
                 ORIG_HEAD: #keyword: Git ORIG_HEAD  #// マージ実行前の HEAD の位置
                     その他: git merge, git reset, git rebase の実行前
                     サンプル: git reset --hard ORIG_HEAD  #// マージ前に戻します。コードも戻します
@@ -2072,7 +2077,7 @@
                     親プロジェクトの __Project__/.components で独自に管理します:  #keyword: .components
                         参考: #search: .gitmodules
         早期結合テスト, feature-with ブランチ: #search: feature-with ブランチ
-    ワーキング ツリー: #keyword: Git working tree  #// git clone してローカルにできたフォルダー。 Worktree とは異なります  #search: Git worktree
+    ワーキング ツリー: #keyword: Git working tree,  local Git folder  #// git clone してローカルにできたフォルダー。 Worktree とは異なります  #search: Git worktree
     Worktree: #keyword: Git worktree  #// ワーキング ツリーとは異なります  #search: Git working tree
         サンプル:
             フォルダー構成:  #// 下記のコマンドでできるフォルダーの構成
@@ -2753,13 +2758,13 @@ Git: #keyword: git
                     - https://git-scm.com/ >> Install for Windows（赤）>> Standalone Installer
                     - ダウンロードしたファイル（例：Git-2.33.0.2-64-bit.exe）を開く
                     - Next を9回押す
-                    - Configuring the line ending conversions: Checkout as-is, commit as-is
+                    - Configuring the line ending conversions: Checkout as-is, commit as-is    #search: .gitattributes * -text
                     - 他のインストール オプションはデフォルトを使用
                 Windows >> Install Git for Windows:  #// 上記の英訳
                     - https://git-scm.com/ >> Downloads >> Windows
                     - Open the downloaded file (e.g. Git-2.33.0.2-64-bit.exe)
                     - Press Next button 9 times
-                    - Configuring the line ending conversions: Checkout as-is, commit as-is
+                    - Configuring the line ending conversions: Checkout as-is, commit as-is    #search: .gitattributes * -text
                     - Other installation options are defaults
                 Linux Ubuntu: #keyword: Linux Ubuntu Git
                     最新:  #search: update Ubuntu git
@@ -3580,7 +3585,7 @@ Git: #keyword: git
                     #ref: ${typrm_files}/ref/Git/Git_cherry-pick_partial_restore.html
                     #ref: https://claude.ai/chat/730e66ff-2441-47be-b73b-01665469ddae
             コンフリクトした場合: #keyword: Git conflict
-                ours と theirs:  #ref: ${typrm_files}/ref/Git/Git_rebase_ours_theirs.html
+                ours と theirs: #keyword:  #ref: ${typrm_files}/ref/Git/Git_rebase_ours_theirs.html
                 コンフリクトの一覧:
                     git diff --name-only --diff-filter=U  #// または  git diff --check
                 ファイル全体に片方を採用する場合:
@@ -3761,8 +3766,13 @@ Git: #keyword: git
     コマンド, オプション: #keyword: git commands  #glossary:  #ref: https://git-scm.com/docs/
         git コマンド:  #glossary:
             git add:  #// ファイルをステージに入れます。ファイルの内容を git のインデックスに反映します
-            git archive:  #// コミットの全体または更新差分が入った .zip ファイルを作ります
-                基本: git archive __CommitOrBranch__  [__RelativePath__]  -o __OutputZipPath__  [__Options__]
+            git archive: #keyword: git archive,  git folder zip  #// コミットの全体または更新差分が入った .zip ファイルを作ります
+                内容, どこから:
+                    - カレント フォルダー に関連するリポジトリから取ってきます
+                    - git status が clean でなくても使えます。 HEAD の内容を取ってきます  #search: Git HEAD
+                基本:
+                    cd  __RootOfProject__
+                    git archive __CommitOrBranch__  [__RelativePath__]  -o __OutputZipPath__  [__Options__]
                     #// __RelativePath__ は zip ファイルの中にも格納されます。
                     #// 格納したくないときは、cd で移動してから "__RelativePath__" = "." にして実行してください。
                 すべて取り出す: #// .git フォルダー以外のすべてを圧縮します。.gitignore に指定されたファイルも圧縮されません
@@ -7157,6 +7167,7 @@ Git: #keyword: git
                     #ref: https://www-creators.com/archives/6144
         .gitattributes:  #keyword:
             サンプル: |
+                *           -text    #// 改行の自動調整をしない。text 属性をオフにする  #keyword: .gitattributes * -text
                 *           text=auto    #// 改行の自動調整。Git がテキストと判定するファイルのみ(?)
                 *.txt       text
                 *.vcproj    text eol=crlf  #// チェックアウトするときでもコミットするときでも、改行コードをCRLFに自動調整
@@ -7582,6 +7593,11 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
             アカウント設定: #search: GitHub account
             認証:  #search: git clone authentication
             新規リポジトリ: #keyword: GitHub new repository
+                新規リポジトリ:
+                    自分の GitHub を開きます:
+                        https://github.com/Takakiriy/  #// 例
+                    メニュー:
+                        Repositories タブ >> New（右上：緑）
                 LICENSE ファイル の編集部分:
                     Copyright [yyyy] [name of copyright owner]
             プルリクなど:  #search: GitHub pull requests
@@ -8605,7 +8621,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                     curl  -H "Authorization: token $( cat ~/.github/pat-API )" \
                         "https://api.github.com/repos/__Owner__/__Repository__/pulls/__PullNum__/reviews"
         gh コマンド: #keyword: gh command
-        概念, 構成:
+        構成:
             （構成）:
                 URL:  #search: GitHub code
                 画面, タブ: #search: GitHub screen
@@ -9923,7 +9939,7 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
             #↓ 構成
             URL: #keyword: GitHub Pages URL  #// サイトの URL で見ると、ソース ファイル まで表示されないので見やすいです
                 #// .com ではないことに注意
-                GitHub Pages サイト:
+                GitHub Pages サイト:  #// URL は Settings >> Pages に表示されます。要リロード
                     - https://__Account__.github.io/__Repository__/  #// .com ではないことに注意。README.md の内容
                     - https://__Account__.github.io/__Repository__/index.html  #// README.md の内容
                     - https://__Account__.github.io/__Repository__/__FileName__.html
@@ -10006,6 +10022,10 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
             #↓ ファイル  #keyword: GitHub Pages files
             Markdown 文書:  #search: edit GitHub Pages
             HTML:
+            ファイル一覧:
+                - 右記の index.html ファイルを配置します  #ref: ${typrm_files}/ref/Git/GitHub_Pages_index.html
+                - folder, title の設定を編集します
+                - layout は null のまま
             図解:  #// .drawio ファイル
                 ファイルの配置:
                     - files/figure1.drawio  #// 編集用ファイル  #search: draw.io
@@ -10230,7 +10250,6 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                     GitLabAccessToken=""
                 トークンを破棄します:
                     Revoke ボタン（ゴミ箱ボタン）
-
         コマンド:
             glab:
                 glab コマンドをインストールします:  #ref: https://docs.gitlab.co.jp/ee/integration/glab/
@@ -10341,6 +10360,8 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                                 curl  --request DELETE  --header "PRIVATE-TOKEN: ${PAT}" \
                                         https://gitlab.com/api/v4/projects/${projectID}/packages/${packageID}
                                     #// 何も表示されなければ成功
+                        バージョン固定方法:  #ref: ${typrm_files}/ref/Git/Python_package_environment.html
+                            #ref: https://claude.ai/chat/88796189-5e8d-3a56-a96e-eb770f8c89cd
                     Ruby gems: #keyword: GitLab Ruby gems  #ref: https://docs.gitlab.com/user/packages/rubygems_registry/
                         gem push:  認証できます
                         ダウンロード: git clone などで download してから ローカル リポジトリ が使えます
@@ -11760,7 +11781,16 @@ GitHub, サーバー、リポジトリ:  #// GitHub, プロジェクトボード
                         パスワード: __________________________
                     .git.zip を別のPCにコピーします:
             （必要になったら）リポジトリを GitHub にインポートします:  #ref: https://docs.github.com/ja/github/importing-your-projects-to-github/importing-source-code-to-github/adding-an-existing-project-to-github-using-the-command-line
-            リモートと接続するように変更します:  #search: git remote set-url
+            リモートと接続するように変更する:
+                新規 GitHub リポジトリに git push する:
+                    （準備）git add/commit:
+                    新しくリポジトリを作ります:  #search: GitHub new repository
+                        「Add a README」「.gitignore」「license」は選ばないでください。
+                        内容は空で。
+                    接続します:  #// Git working と GitHub の間の関連を設定します
+                        git remote add  origin  https://github.com/__UserName__/__RepoName__.git
+                    git push:
+                プロトコル (ssh/https) を変える:  #search: git remote set-url
         ローカルにリポジトリ（サーバー）を作ります: #keyword: Git local repository  #// リポジトリを MyPrivateCode やその他クラウド等に置けないとき
             注意: リポジトリを使う実験用。それ以外は、サーバーなしの .git フォルダーが簡単です  #search: Git local work
             設定: #settings:

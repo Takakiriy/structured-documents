@@ -1,0 +1,534 @@
+<!doctype html>
+<!-- AI-generated code -->
+<!-- PC のブラウザーや iPhone のファイルアプリで開くことを想定。フォントはネットワーク接続時のみ読み込まれる -->
+<!-- Intended for PC browsers and the iPhone Files app. Web fonts load only when online. -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code のコンテキストの構成</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5/index.css">
+<style>
+    .page {
+        margin: 0;
+        background: #f6f7f9;
+        color: #161616;
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 1rem;
+        line-height: 1.75;
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+    .main {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+    }
+    .title {
+        font-size: 1.6rem;
+        line-height: 1.4;
+        margin: 0 0 8px;
+    }
+    .lead {
+        margin: 0;
+    }
+    .section {
+        box-sizing: border-box;
+        background: #ffffff;
+        border: 1px solid #cfd5de;
+        border-radius: 12px;
+        padding: 20px 16px;
+        margin-top: 20px;
+    }
+    .heading {
+        font-size: 1.25rem;
+        line-height: 1.4;
+        margin: 0 0 10px;
+    }
+    .text {
+        margin: 0 0 12px;
+    }
+    .text-last {
+        margin: 0;
+    }
+    .note {
+        margin: 12px 0 0;
+        font-size: 0.95rem;
+    }
+
+    /* 横並び。幅が足りないときは縦積みに折り返す */
+    /* Side-by-side layout that wraps to a vertical stack when narrow. */
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .card {
+        box-sizing: border-box;
+        flex: 1 1 260px;
+        min-width: 0;
+        border: 1px solid #cfd5de;
+        border-radius: 10px;
+        padding: 14px 14px;
+    }
+    .card-seen {
+        background: #eaf3ea;
+    }
+    .card-unseen {
+        background: #f7ecec;
+    }
+    .card-title {
+        font-size: 1.05rem;
+        margin: 0 0 6px;
+    }
+    .list {
+        margin: 0;
+        padding-left: 1.3em;
+    }
+
+    /* 折り返せない要素(図・コード・表)を含むセクション。要素の幅を基準に縮小する */
+    /* Sections holding non-wrapping elements (figures, code, tables); they shrink to the section width. */
+    .fit {
+        container-type: inline-size;
+    }
+    .scroller {
+        overflow-x: auto;
+    }
+    .figure {
+        display: block;
+        width: 100%;
+        height: auto;
+        min-width: 212px;
+    }
+    .code {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 12px;
+        background: #f2f4f7;
+        border: 1px solid #cfd5de;
+        border-radius: 8px;
+        color: #161616;
+        font-family: "Iosevka", "BIZ UDGothic", monospace;
+        line-height: 1.5;
+        overflow-x: auto;
+        font-size: clamp(0.33rem, 2.9vw, 0.95rem);
+        font-size: clamp(0.33rem, calc((100cqi - 26px) / 34), 0.95rem);
+    }
+    .table {
+        width: 100%;
+        min-width: 300px;
+        border-collapse: collapse;
+        font-size: clamp(0.33rem, 3.4vw, 1rem);
+        font-size: clamp(0.33rem, calc(100cqi / 30), 1rem);
+    }
+    .cell-head {
+        background: #e8edf4;
+        border: 1px solid #b9c2cf;
+        padding: 6px 8px;
+        text-align: left;
+        vertical-align: top;
+    }
+    .cell {
+        border: 1px solid #b9c2cf;
+        padding: 6px 8px;
+        vertical-align: top;
+    }
+    .inline-code {
+        font-family: "Iosevka", "BIZ UDGothic", monospace;
+        background: #eef1f5;
+        border-radius: 4px;
+        padding: 0 4px;
+    }
+
+    /* SVG の中の文字と図形。font-size は viewBox の単位なので、図と一緒に縮小される */
+    /* Text and shapes inside SVG. font-size is in viewBox units, so it scales with the figure. */
+    .svg-text {
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 14px;
+        fill: #161616;
+    }
+    .svg-title {
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        fill: #161616;
+    }
+    .svg-small {
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 13px;
+        fill: #161616;
+    }
+    .svg-frame {
+        fill: #ffffff;
+        stroke: #4b5563;
+        stroke-width: 1.5;
+    }
+    .svg-project {
+        fill: #f3f5f8;
+        stroke: #4b5563;
+        stroke-width: 1.5;
+    }
+    .svg-file {
+        fill: #ffffff;
+        stroke: #4b5563;
+        stroke-width: 1.2;
+    }
+    .svg-file-unread {
+        fill: #ffffff;
+        stroke: #4b5563;
+        stroke-width: 1.2;
+        stroke-dasharray: 5 4;
+    }
+    .svg-system {
+        fill: #d9e6f6;
+        stroke: #4b5563;
+        stroke-width: 1;
+    }
+    .svg-tools {
+        fill: #e0ebd5;
+        stroke: #4b5563;
+        stroke-width: 1;
+    }
+    .svg-memory {
+        fill: #f5e3c3;
+        stroke: #4b5563;
+        stroke-width: 1;
+    }
+    .svg-user {
+        fill: #e6def5;
+        stroke: #4b5563;
+        stroke-width: 1;
+    }
+    .svg-assistant {
+        fill: #f4dbe3;
+        stroke: #4b5563;
+        stroke-width: 1;
+    }
+    .svg-result {
+        fill: #d3eee7;
+        stroke: #4b5563;
+        stroke-width: 1;
+    }
+    .svg-summary {
+        fill: #fbf1b8;
+        stroke: #4b5563;
+        stroke-width: 1;
+    }
+    .svg-free {
+        fill: #ffffff;
+        stroke: #4b5563;
+        stroke-width: 1;
+        stroke-dasharray: 6 4;
+    }
+    .svg-arrow {
+        fill: none;
+        stroke: #374151;
+        stroke-width: 1.6;
+    }
+    .svg-arrow-head {
+        fill: #374151;
+    }
+    .svg-limit {
+        stroke: #b42318;
+        stroke-width: 2;
+        stroke-dasharray: 6 4;
+    }
+    .svg-limit-text {
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        fill: #b42318;
+    }
+</style>
+</head>
+<body class="page">
+<main class="main">
+
+    <h1 class="title">Claude Code のコンテキストの構成</h1>
+    <p class="lead">画面では「会話」と「プロジェクト」が分かれて見えますが、モデルに渡される入力は一本のトークン列です。プロジェクトの情報は、ツールで読まれた部分だけがテキストとしてその列に入ります。</p>
+
+    <section class="section fit">
+        <h2 class="heading">1. 全体の構成</h2>
+        <p class="text">プロジェクトのフォルダーはディスク上にあるだけで、モデルからは見えません。CLAUDE.md はセッション開始時に、その他のファイルはモデルが Read や Grep を呼び出したときに、その実行結果としてコンテキストに入ります。</p>
+        <div class="scroller">
+            <svg class="figure" viewBox="0 0 640 610" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="プロジェクトのファイルがコンテキストウィンドウに入る経路">
+                <defs>
+                    <marker id="arrowHead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                        <path class="svg-arrow-head" d="M 0 0 L 10 5 L 0 10 z"/>
+                    </marker>
+                </defs>
+
+                <!-- プロジェクト(ディスク上) -->
+                <text class="svg-title" x="20" y="26">プロジェクト(ディスク上のフォルダー)</text>
+                <rect class="svg-project" x="20" y="38" width="600" height="112" rx="10"/>
+                <rect class="svg-file" x="40" y="60" width="160" height="44" rx="6"/>
+                <text class="svg-text" x="120" y="87" text-anchor="middle">CLAUDE.md</text>
+                <rect class="svg-file" x="240" y="60" width="160" height="44" rx="6"/>
+                <text class="svg-text" x="320" y="87" text-anchor="middle">src/app.ts</text>
+                <rect class="svg-file-unread" x="440" y="60" width="160" height="44" rx="6"/>
+                <text class="svg-text" x="520" y="87" text-anchor="middle">README.md</text>
+                <text class="svg-small" x="40" y="132">点線のファイルはまだ読まれていないので、コンテキストに入っていない</text>
+
+                <!-- 経路 -->
+                <path class="svg-arrow" d="M 120 104 L 120 182 L 596 182 L 596 315 L 444 315" marker-end="url(#arrowHead)"/>
+                <path class="svg-arrow" d="M 320 104 L 320 168 L 618 168 L 618 455 L 444 455" marker-end="url(#arrowHead)"/>
+                <text class="svg-small" x="452" y="306">開始時に読み込み</text>
+                <text class="svg-small" x="452" y="446">Read の実行結果</text>
+
+                <!-- コンテキストウィンドウ -->
+                <text class="svg-title" x="20" y="212">コンテキストウィンドウ(1 回の推論で渡せる入力の上限)</text>
+                <rect class="svg-frame" x="20" y="222" width="420" height="356" rx="8"/>
+                <rect class="svg-system" x="20" y="222" width="420" height="44"/>
+                <text class="svg-text" x="32" y="249">システムプロンプト(作業フォルダー、git の状態など)</text>
+                <rect class="svg-tools" x="20" y="266" width="420" height="34"/>
+                <text class="svg-text" x="32" y="288">ツール定義(Read、Grep、Bash など)</text>
+                <rect class="svg-memory" x="20" y="300" width="420" height="34"/>
+                <text class="svg-text" x="32" y="322">メモリファイル(CLAUDE.md の内容)</text>
+                <rect class="svg-user" x="20" y="334" width="420" height="34"/>
+                <text class="svg-text" x="32" y="356">ユーザーのメッセージ「バグを直して」</text>
+                <rect class="svg-assistant" x="20" y="368" width="420" height="34"/>
+                <text class="svg-text" x="32" y="390">アシスタントの応答(Read の呼び出し)</text>
+                <rect class="svg-result" x="20" y="402" width="420" height="70"/>
+                <text class="svg-text" x="32" y="428">ツールの実行結果</text>
+                <text class="svg-text" x="32" y="452">(src/app.ts の中身)</text>
+                <rect class="svg-assistant" x="20" y="472" width="420" height="34"/>
+                <text class="svg-text" x="32" y="494">アシスタントの応答(修正内容)</text>
+                <rect class="svg-free" x="20" y="506" width="420" height="72"/>
+                <text class="svg-text" x="230" y="547" text-anchor="middle">空き容量</text>
+
+                <text class="svg-small" x="20" y="600">上から順に一本のトークン列として、応答を求めるたびに全体がモデルに送られる</text>
+            </svg>
+        </div>
+        <p class="note">図の区分は Claude Code の <span class="inline-code">/context</span> コマンドで表示される区分に合わせています。区分の名前と、実際に列の中でどの順に並ぶかは版によって異なりえます(私の知識に基づく内容。<span class="inline-code">/context</span> の表示で確認できます)。</p>
+    </section>
+
+    <section class="section">
+        <h2 class="heading">2. モデルに見えるものと見えないもの</h2>
+        <div class="row">
+            <div class="card card-seen">
+                <h3 class="card-title">見えるもの(コンテキスト内)</h3>
+                <ul class="list">
+                    <li>システムプロンプトとツール定義</li>
+                    <li>CLAUDE.md の内容</li>
+                    <li>これまでのメッセージ</li>
+                    <li>ツールで読んだファイルやコマンドの出力</li>
+                </ul>
+            </div>
+            <div class="card card-unseen">
+                <h3 class="card-title">見えないもの(コンテキスト外)</h3>
+                <ul class="list">
+                    <li>まだ読んでいないファイル</li>
+                    <li>読んだ後にディスク上で変更された内容</li>
+                    <li>テキストとして書かれていない目的や制約</li>
+                    <li>compact で要約に置き換えられた部分の詳細</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="section fit">
+        <h2 class="heading">3. 使用量が増える仕組み</h2>
+        <p class="text">LLM は前回までのやり取りを内部に保持していません。Claude Code は応答を求めるたびに会話全体を送り直すので、会話が進むほど送る列が長くなります。上限に近づくと、古いやり取りを要約に置き換えます(compact)。</p>
+        <div class="scroller">
+            <svg class="figure" viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="リクエストごとにコンテキストの使用量が増え、compact で減る様子">
+                <line class="svg-limit" x1="600" y1="30" x2="600" y2="292"/>
+                <text class="svg-limit-text" x="600" y="22" text-anchor="middle">上限</text>
+
+                <text class="svg-text" x="20" y="63">1 回目</text>
+                <rect class="svg-system" x="110" y="40" width="120" height="36"/>
+                <text class="svg-small" x="170" y="63" text-anchor="middle">固定部分</text>
+                <rect class="svg-user" x="230" y="40" width="50" height="36"/>
+                <text class="svg-small" x="255" y="63" text-anchor="middle">依頼1</text>
+
+                <text class="svg-text" x="20" y="123">2 回目</text>
+                <rect class="svg-system" x="110" y="100" width="120" height="36"/>
+                <text class="svg-small" x="170" y="123" text-anchor="middle">固定部分</text>
+                <rect class="svg-user" x="230" y="100" width="50" height="36"/>
+                <text class="svg-small" x="255" y="123" text-anchor="middle">依頼1</text>
+                <rect class="svg-assistant" x="280" y="100" width="50" height="36"/>
+                <text class="svg-small" x="305" y="123" text-anchor="middle">応答1</text>
+                <rect class="svg-user" x="330" y="100" width="50" height="36"/>
+                <text class="svg-small" x="355" y="123" text-anchor="middle">依頼2</text>
+
+                <text class="svg-text" x="20" y="183">3 回目</text>
+                <rect class="svg-system" x="110" y="160" width="120" height="36"/>
+                <text class="svg-small" x="170" y="183" text-anchor="middle">固定部分</text>
+                <rect class="svg-user" x="230" y="160" width="50" height="36"/>
+                <text class="svg-small" x="255" y="183" text-anchor="middle">依頼1</text>
+                <rect class="svg-assistant" x="280" y="160" width="50" height="36"/>
+                <text class="svg-small" x="305" y="183" text-anchor="middle">応答1</text>
+                <rect class="svg-user" x="330" y="160" width="50" height="36"/>
+                <text class="svg-small" x="355" y="183" text-anchor="middle">依頼2</text>
+                <rect class="svg-assistant" x="380" y="160" width="50" height="36"/>
+                <text class="svg-small" x="405" y="183" text-anchor="middle">応答2</text>
+                <rect class="svg-result" x="430" y="160" width="100" height="36"/>
+                <text class="svg-small" x="480" y="183" text-anchor="middle">実行結果</text>
+                <rect class="svg-user" x="530" y="160" width="50" height="36"/>
+                <text class="svg-small" x="555" y="183" text-anchor="middle">依頼3</text>
+
+                <text class="svg-text" x="20" y="263">compact 後</text>
+                <rect class="svg-system" x="110" y="240" width="120" height="36"/>
+                <text class="svg-small" x="170" y="263" text-anchor="middle">固定部分</text>
+                <rect class="svg-summary" x="230" y="240" width="90" height="36"/>
+                <text class="svg-small" x="275" y="263" text-anchor="middle">要約</text>
+                <rect class="svg-user" x="320" y="240" width="50" height="36"/>
+                <text class="svg-small" x="345" y="263" text-anchor="middle">依頼3</text>
+
+                <text class="svg-small" x="20" y="320">固定部分 = システムプロンプト、ツール定義、CLAUDE.md</text>
+            </svg>
+        </div>
+        <p class="note">compact はドキュメントに記載されている機能です。自動で行われる使用量の閾値は版によって変わりえます。</p>
+    </section>
+
+    <section class="section fit">
+        <h2 class="heading">4. API に送られる形</h2>
+        <p class="text">Claude の Messages API のリクエストを簡略化した形です。会話もファイルの中身も、同じリクエストの中のテキストとして送られます(リクエストの形式はドキュメントで確認できる内容。Claude Code が実際に送る内容はこれより多くの項目を含みます)。</p>
+        <pre class="code">{
+  "system": "…指示、環境情報…",
+  "tools": [ { "name": "Read", … } ],
+  "messages": [
+    { "role": "user", "content": "バグを直して" },
+    { "role": "assistant", "content": [
+        { "type": "tool_use", "name": "Read",
+          "input": { "file_path": "src/app.ts" } } ] },
+    { "role": "user", "content": [
+        { "type": "tool_result",
+          "content": "…src/app.ts の中身…" } ] }
+  ]
+}</pre>
+    </section>
+
+    <section class="section fit">
+        <h2 class="heading">5. CLI のみと VS Code 拡張機能の違い</h2>
+        <p class="text">「CLI のみ」は、外部のターミナルで <span class="inline-code">claude</span> を動かし、<span class="inline-code">/ide</span> で VS Code に接続していない状態を指します。</p>
+        <div class="scroller">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="cell-head">機能</th>
+                        <th class="cell-head">CLI のみ</th>
+                        <th class="cell-head">VS Code 拡張機能</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="cell">選択範囲と開いているファイルの自動添付</td>
+                        <td class="cell">No(<span class="inline-code">/ide</span> 接続時は Yes)</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">「問題」パネルの診断の取得</td>
+                        <td class="cell">No(接続時は Yes)</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">VS Code の差分ビューで確認</td>
+                        <td class="cell">No(接続時は Yes)</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">差分を 1 か所ずつ受け入れ・却下</td>
+                        <td class="cell">No</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">プランを Markdown で開いて行内コメント</td>
+                        <td class="cell">No</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell"><span class="inline-code">@terminal:名前</span> で出力を参照</td>
+                        <td class="cell">No</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">会話をタブやウィンドウで並べる</td>
+                        <td class="cell">別のターミナルで代用</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">プロンプトキャッシュの残り時間表示</td>
+                        <td class="cell">No</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">ブックマーク</td>
+                        <td class="cell">No</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">すべてのコマンドとスキル</td>
+                        <td class="cell">Yes</td>
+                        <td class="cell">一部</td>
+                    </tr>
+                    <tr>
+                        <td class="cell"><span class="inline-code">!</span> で Bash を直接実行</td>
+                        <td class="cell">Yes</td>
+                        <td class="cell">No</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">Tab 補完</td>
+                        <td class="cell">Yes</td>
+                        <td class="cell">No</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">チェックポイント(巻き戻し)</td>
+                        <td class="cell">Yes</td>
+                        <td class="cell">Yes</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">MCP、設定、CLAUDE.md、会話履歴</td>
+                        <td class="cell">共有</td>
+                        <td class="cell">共有</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="note">「接続時は Yes」の行は、拡張機能が起動するローカルの MCP サーバー(<span class="inline-code">ide</span>)に CLI が接続することで実現されます。VS Code の統合ターミナルで <span class="inline-code">claude</span> を起動した場合は自動で接続されます。出典は Claude Code のドキュメントの「Use Claude Code in VS Code」のページです。</p>
+    </section>
+
+    <section class="section fit">
+        <h2 class="heading">6. 言語学の用語との対応</h2>
+        <div class="scroller">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th class="cell-head">言語学の用語</th>
+                        <th class="cell-head">意味</th>
+                        <th class="cell-head">LLM や Claude Code での対応</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="cell">テクスト</td>
+                        <td class="cell">実際に交わされた言葉</td>
+                        <td class="cell">メッセージ</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">コテクスト</td>
+                        <td class="cell">ある発話の前後にある言葉</td>
+                        <td class="cell">同じコンテキスト内の前後のメッセージ</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">コンテクスト</td>
+                        <td class="cell">言葉の外にある状況</td>
+                        <td class="cell">プロジェクトや実行環境。テキスト化されてコンテキストに入った部分だけがモデルに見える</td>
+                    </tr>
+                    <tr>
+                        <td class="cell">対応なし</td>
+                        <td class="cell">対応なし</td>
+                        <td class="cell">コンテキスト: 入力トークン列全体<br>コンテキストウィンドウ: その長さの上限</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+</body>
+</html>

@@ -371,11 +371,14 @@ PDF: #keyword:
                     #ref: https://github.com/Hopding/pdf-lib/issues/494
                     #ref: https://qiita.com/kaorumori/items/0b19f8a34f9892baa7c3
         結合: #keyword: PDF 結合  #// 2つの PDF ファイルのページを結合します
-            #ref: ${GitHub}/MyPrivateCode/Node_js/mergePDFs
-            input1.pdf, input2.pdf を __Project__ に作ります:
-            結合します:
-                node mergePDFs.js
-            output.pdf を確認します:
+            HTML 版:
+                #ref: ${typrm_files}/ref/Applications/PDF_merger.html
+            CLI 版:
+                #ref: ${GitHub}/MyPrivateCode/Node_js/mergePDFs
+                input1.pdf, input2.pdf を __Project__ に作ります:
+                結合します:
+                    node mergePDFs.js
+                output.pdf を確認します:
         一部複製: #keyword: PDF pick up page  #// 一部のページだけ取り出します
             Windows: （PDF を Edge ブラウザーで表示）>> 印刷 ボタン（右上）>> プリンター = Microsoft Print to PDF >>
                 ページ（すべて、または数字）>> 印刷 ボタン >>（保存先）

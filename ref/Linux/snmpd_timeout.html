@@ -1,406 +1,490 @@
 <!DOCTYPE html>
+<!-- AI-generated code -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=0.5">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>snmpd タイムアウト調査のまとめ</title>
 <style>
 .page {
+    color-scheme: light dark;
+    --bg: light-dark(#e8edf2, #11161c);
+    --text: light-dark(#101b28, #e6edf3);
+    --panel: light-dark(#f6f9fb, #1a222b);
+    --border: light-dark(#b9c6d3, #3a4856);
+    --teal: light-dark(#0f6d72, #5cc8c8);
+    --red: light-dark(#a8324a, #ff8a9e);
+    --callout-red-bg: light-dark(#fdf2f4, #2c1a1f);
+    --callout-teal-bg: light-dark(#eef7f7, #142628);
+    --code-bg: light-dark(#101b28, #0b0f14);
+    --code-text: #dbe6ef;
+    --fig-box: light-dark(#dfe7ee, #25303b);
+    --fig-white: light-dark(#ffffff, #10161d);
+    --fig-stroke: light-dark(#8fa2b4, #6d8296);
+    --fig-sub: light-dark(#46586b, #b5c3d1);
+    --hover-bg: light-dark(#fff1a6, #5c5000);
+    --pin-bg: light-dark(#bfe3ff, #0d4f78);
+    --ref-line: light-dark(#2e8b57, #6fd39a);
+
     margin: 0;
-    padding: 40px 32px 96px 32px;
-    background: #e8edf2;
-    color: #101b28;
-    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    font-size: 25px;
-    font-weight: 600;
-    line-height: 1.85;
-    letter-spacing: 0.01em;
+    padding: 24px 16px 64px 16px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, "BIZ UDGothic", sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.8;
 }
 
 .doc-title {
-    margin: 0 0 8px 0;
-    font-size: 54px;
-    font-weight: 800;
-    line-height: 1.25;
-    letter-spacing: -0.02em;
+    margin: 0 0 6px 0;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
 }
 
 .doc-lead {
-    margin: 0 0 20px 0;
-    padding: 0 0 28px 0;
-    border-bottom: 6px solid #101b28;
-    font-size: 27px;
-    font-weight: 600;
-    color: #46586b;
+    margin: 0 0 12px 0;
+    padding: 0 0 16px 0;
+    border-bottom: 4px solid var(--text);
+    font-size: 17px;
 }
 
 .chapter {
-    margin: 56px 0 0 0;
-    padding: 26px 0 0 0;
-    border-top: 3px solid #b9c6d3;
+    margin: 36px 0 0 0;
+    padding: 16px 0 0 0;
+    border-top: 2px solid var(--border);
 }
 
 .chapter-mark {
     display: inline-block;
-    margin: 0 0 10px 0;
-    padding: 6px 20px;
-    background: #101b28;
-    color: #e8edf2;
-    font-size: 23px;
-    font-weight: 800;
+    margin: 0 0 6px 0;
+    padding: 2px 12px;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 700;
     border-radius: 4px;
 }
 
 .chapter-title {
-    margin: 0 0 22px 0;
-    font-size: 40px;
-    font-weight: 800;
-    line-height: 1.3;
-    letter-spacing: -0.01em;
+    margin: 0 0 14px 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.35;
 }
 
 .text {
-    margin: 0 0 22px 0;
-    font-size: 25px;
-    font-weight: 600;
+    margin: 0 0 14px 0;
 }
 
 .strong {
-    font-weight: 800;
-    color: #0f6d72;
+    font-weight: 700;
+    color: var(--teal);
 }
 
 .alert {
-    font-weight: 800;
-    color: #a8324a;
+    font-weight: 700;
+    color: var(--red);
+}
+
+.link {
+    color: var(--teal);
 }
 
 .figure {
-    margin: 0 0 26px 0;
-    padding: 20px;
-    background: #f6f9fb;
-    border: 3px solid #b9c6d3;
-    border-radius: 10px;
+    margin: 0 0 18px 0;
+    padding: 12px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
 }
 
 .figure-image {
     display: block;
-    width: 100%;
+    max-width: 100%;
     height: auto;
+    margin: 0 auto;
 }
 
-.figure-caption {
-    margin: 14px 0 0 0;
-    font-size: 22px;
+.caption {
+    margin: 10px 0 0 0;
+    font-size: 15px;
     font-weight: 700;
-    color: #46586b;
-}
-
-.scroll {
-    overflow-x: auto;
-    margin: 0 0 26px 0;
-    -webkit-overflow-scrolling: touch;
+    text-align: center;
 }
 
 .pair {
     display: flex;
-    gap: 22px;
-    min-width: 900px;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin: 0 0 18px 0;
 }
 
 .pair-item {
-    flex: 1;
-    padding: 22px 24px;
-    background: #f6f9fb;
-    border: 3px solid #b9c6d3;
-    border-radius: 10px;
+    flex: 1 1 260px;
+    padding: 14px 16px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 8px;
 }
 
 .pair-item-ruled {
-    flex: 1;
-    padding: 22px 24px;
-    background: #f6f9fb;
-    border: 3px solid #a8324a;
-    border-radius: 10px;
+    flex: 1 1 260px;
+    padding: 14px 16px;
+    background: var(--panel);
+    border: 2px solid var(--red);
+    border-radius: 8px;
 }
 
 .pair-head {
-    margin: 0 0 12px 0;
-    font-size: 27px;
-    font-weight: 800;
+    margin: 0 0 8px 0;
+    font-size: 17px;
+    font-weight: 700;
 }
 
 .pair-body {
     margin: 0;
-    font-size: 23px;
-    font-weight: 600;
-    line-height: 1.75;
+}
+
+.fit {
+    overflow-x: auto;
 }
 
 .grid-table {
     border-collapse: collapse;
-    min-width: 900px;
-    font-size: 23px;
-    font-weight: 600;
+    font-size: 1em;
 }
 
-.grid-table th {
-    padding: 14px 18px;
-    background: #101b28;
-    color: #e8edf2;
-    font-weight: 800;
+.grid-head {
+    padding: 8px 12px;
+    background: var(--text);
+    color: var(--bg);
+    font-weight: 700;
     text-align: left;
     white-space: nowrap;
 }
 
-.grid-table td {
-    padding: 14px 18px;
-    background: #f6f9fb;
-    border-bottom: 2px solid #b9c6d3;
+.grid-cell {
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 2px solid var(--border);
     vertical-align: top;
 }
 
 .list {
-    margin: 0 0 22px 0;
-    padding: 0 0 0 32px;
-    font-size: 25px;
-    font-weight: 600;
+    margin: 0 0 14px 0;
+    padding: 0 0 0 24px;
 }
 
 .list-item {
-    margin: 0 0 12px 0;
+    margin: 0 0 6px 0;
 }
 
 .code {
-    margin: 0 0 26px 0;
-    padding: 22px 24px;
-    background: #101b28;
-    color: #dbe6ef;
-    border-radius: 10px;
+    margin: 0 0 18px 0;
+    padding: 12px 14px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border-radius: 8px;
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    font-family: "SF Mono", Menlo, Consolas, monospace;
-    font-size: 21px;
-    font-weight: 600;
-    line-height: 1.7;
+    font-family: Iosevka, "Iosevka Term", monospace;
+    font-size: 15px;
+    line-height: 1.6;
     white-space: pre;
 }
 
 .callout {
-    margin: 0 0 26px 0;
-    padding: 22px 26px;
-    background: #fdf2f4;
-    border-left: 12px solid #a8324a;
-    border-radius: 0 10px 10px 0;
-    font-size: 25px;
-    font-weight: 700;
+    margin: 0 0 18px 0;
+    padding: 12px 16px;
+    background: var(--callout-red-bg);
+    border-left: 8px solid var(--red);
+    border-radius: 0 8px 8px 0;
 }
 
 .callout-teal {
-    margin: 0 0 26px 0;
-    padding: 22px 26px;
-    background: #eef7f7;
-    border-left: 12px solid #0f6d72;
-    border-radius: 0 10px 10px 0;
-    font-size: 25px;
-    font-weight: 700;
+    margin: 0 0 18px 0;
+    padding: 12px 16px;
+    background: var(--callout-teal-bg);
+    border-left: 8px solid var(--teal);
+    border-radius: 0 8px 8px 0;
 }
+
+.inline-code {
+    font-family: Iosevka, "Iosevka Term", monospace;
+}
+
+/* 本文と図・コードの引用文字列の対応 */
+.ref {
+    cursor: pointer;
+}
+
+.refs-visible .ref-text {
+    text-decoration: underline dashed var(--ref-line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+}
+
+.ref.is-hover {
+    background: var(--hover-bg);
+    color: var(--text);
+}
+
+.ref.is-pin {
+    background: var(--pin-bg);
+    color: var(--text);
+}
+
+.ref-bg {
+    fill: transparent;
+}
+
+.ref-bg.is-hover {
+    fill: var(--hover-bg);
+}
+
+.ref-bg.is-pin {
+    fill: var(--pin-bg);
+}
+
+/* SVG の図 */
+.svg-font { font-family: Arial, "BIZ UDGothic", sans-serif; }
+.svg-bg { fill: var(--panel); }
+.svg-box { fill: var(--fig-box); stroke: var(--fig-stroke); stroke-width: 3; }
+.svg-box-white { fill: var(--fig-white); stroke: var(--fig-stroke); stroke-width: 3; }
+.svg-box-alert { fill: var(--callout-red-bg); stroke: var(--red); stroke-width: 4; }
+.svg-band-alert { fill: var(--callout-red-bg); }
+.svg-text { fill: var(--text); }
+.svg-text-sub { fill: var(--fig-sub); }
+.svg-text-alert { fill: var(--red); }
+.svg-text-ok { fill: var(--teal); }
+.svg-line { stroke: var(--fig-stroke); fill: none; }
+.svg-line-alert { stroke: var(--red); fill: none; }
+.svg-line-ok { stroke: var(--teal); fill: none; }
+.svg-fill-mute { fill: var(--fig-stroke); }
+.svg-fill-alert { fill: var(--red); }
+.svg-fill-ok { fill: var(--teal); }
 </style>
 </head>
-<body class="page">
+<body class="page refs-visible">
 
 <h1 class="doc-title">snmpd がタイムアウトする原因の調査</h1>
 <p class="doc-lead">仮想マシン上の圧縮処理が動いている間だけ、監視サーバーからの問い合わせが返らなくなる。その原因と対策のまとめ。</p>
 
-<div class="chapter">
+<div class="chapter" id="ch1">
 <span class="chapter-mark">1章</span>
 <h2 class="chapter-title">起きていたこと</h2>
 
 <p class="text">圧縮処理を行う Go のプログラムが動いている間だけ、監視サーバーからの問い合わせが返らなくなる。プログラムが止まっている間は正常。</p>
 
-<p class="text">最も軽い問い合わせである稼働時間の取得すら返らない。この値はメモリ上にあり、ディスクにもファイルシステムにも触れないため、<span class="alert">処理が遅いのではなく、順番が回ってきていない</span>ことを示している。</p>
+<p class="text">登場するものと役割は次のとおり。</p>
+
+<ul class="list">
+<li class="list-item">監視サーバー: snmpd に問い合わせる</li>
+<li class="list-item">snmpd: 問い合わせに答える。処理レーンが 1本しかない（<a class="link" href="#ch3">3章</a>）</li>
+<li class="list-item">走査コマンド: snmpd の設定ファイルに登録されていて、snmpd が起動して終わるまで待つ外部コマンド（<a class="link" href="#ch3">3章</a>）</li>
+<li class="list-item">圧縮プログラム: 多数の並行処理でディスクに要求を出す（<a class="link" href="#ch4">4章</a>）</li>
+<li class="list-item">ディスク: 圧縮プログラムと走査コマンドの要求が同じ待ち行列に並ぶ（<a class="link" href="#ch4">4章</a>）</li>
+</ul>
+
+<p class="text">流れは、圧縮プログラムがディスクの待ち行列を深くする → 走査コマンドが遅くなる → それを待つ snmpd が次の問い合わせを受け取れない、の順。</p>
+
+<p class="text">最も軽い問い合わせである稼働時間の取得すら返らない。この値はメモリ上にあり、ディスクにも ファイル システム にも触れないため、<span class="alert">処理が遅いのではなく、順番が回ってきていない</span>ことを示している。</p>
 </div>
 
-<div class="chapter">
+<div class="chapter" id="ch2">
 <span class="chapter-mark">2章</span>
 <h2 class="chapter-title">原因から外れたもの</h2>
 
-<p class="text">測定の結果、次の 2 つは原因ではないと確認できた。</p>
+<p class="text">測定の結果、次の 2つは原因ではないと確認できた。</p>
 
-<div class="scroll">
 <div class="pair">
 <div class="pair-item">
 <p class="pair-head">計算資源の不足</p>
 <p class="pair-body">実行待ちの平均は 0.63 と低く、アイドルが半分以上残っていた。仮想化基盤から取り上げられた時間もゼロ。走ろうと思えば走れる状態だった。</p>
 </div>
 <div class="pair-item">
-<p class="pair-head">応答しないファイルシステム</p>
-<p class="pair-body">全マウントポイントに対する情報取得を試したが、固まるものは一つも無かった。ネットワーク越しの共有領域も存在しない。</p>
-</div>
+<p class="pair-head">応答しない ファイル システム</p>
+<p class="pair-body">全 マウント ポイント に対する情報取得を試したが、固まるものは一つも無かった。ネットワーク越しの共有領域も存在しない。</p>
 </div>
 </div>
 
 <div class="callout">
-途中で採取した「保存領域の使用量」の列は、問い合わせの合言葉を打ち間違えていたため無効。合言葉が違うと相手は黙って捨てるので、遅いのか届いていないのか区別がつかなくなる。
+途中で採取した「保存領域の使用量」の列は、問い合わせの合言葉（コミュニティ名）を打ち間違えていたため無効。合言葉が違うと相手は黙って捨てるので、遅いのか届いていないのか区別がつかなくなる。
 </div>
 </div>
 
-<div class="chapter">
+<div class="chapter" id="ch3">
 <span class="chapter-mark">3章</span>
 <h2 class="chapter-title">原因の仕組み</h2>
 
-<p class="text">設定ファイルに、ディレクトリを走査するコマンドを実行する記述があった。この種の記述に登録したコマンドは、<span class="strong">snmpd 自身が起動して、終わるまで待つ</span>。</p>
-
-<p class="text">snmpd の処理レーンは 1 本しかない。待っている間、次の問い合わせは受け取られず、受信用の待ち行列に溜まったままになる。</p>
+<p class="text">snmpd が走査コマンドの終了を待つ間、問い合わせが待ち行列に溜まる様子の図を示す。</p>
 
 <div class="figure">
-<svg class="figure-image" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="処理レーンが1本しかないため、待ち行列が進まない様子">
-<rect x="0" y="0" width="1000" height="520" fill="#f6f9fb"/>
+<svg class="figure-image svg-font" width="667" height="347" viewBox="0 0 1000 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="処理レーンが 1本しかないため、待ち行列が進まない様子">
+<rect class="svg-bg" x="0" y="0" width="1000" height="520"/>
 
-<text x="34" y="46" font-family="sans-serif" font-size="30" font-weight="800" fill="#101b28">処理レーンは1本だけ</text>
+<text class="svg-text" x="34" y="46" font-size="30" font-weight="700">処理レーンは 1本だけ</text>
 
-<rect x="34" y="80" width="272" height="330" rx="10" fill="#dfe7ee" stroke="#8fa2b4" stroke-width="3"/>
-<text x="54" y="120" font-family="sans-serif" font-size="25" font-weight="800" fill="#46586b">受信用の待ち行列</text>
+<rect class="svg-box" x="34" y="80" width="272" height="330" rx="10"/>
+<text class="svg-text-sub ref" data-ref="c3-queue" x="54" y="120" font-size="25" font-weight="700">受信用の待ち行列</text>
 
-<rect x="56" y="146" width="228" height="62" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
-<text x="76" y="185" font-family="sans-serif" font-size="24" font-weight="700" fill="#101b28">稼働時間の要求</text>
+<rect class="svg-box-white" x="56" y="146" width="228" height="62" rx="8"/>
+<text class="svg-text" x="76" y="185" font-size="24" font-weight="700">稼働時間の要求</text>
 
-<rect x="56" y="224" width="228" height="62" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
-<text x="76" y="263" font-family="sans-serif" font-size="24" font-weight="700" fill="#101b28">使用量の要求</text>
+<rect class="svg-box-white" x="56" y="224" width="228" height="62" rx="8"/>
+<text class="svg-text" x="76" y="263" font-size="24" font-weight="700">使用量の要求</text>
 
-<rect x="56" y="302" width="228" height="62" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
-<text x="76" y="341" font-family="sans-serif" font-size="24" font-weight="700" fill="#101b28">稼働時間の要求</text>
+<rect class="svg-box-white" x="56" y="302" width="228" height="62" rx="8"/>
+<text class="svg-text" x="76" y="341" font-size="24" font-weight="700">稼働時間の要求</text>
 
-<text x="54" y="392" font-family="sans-serif" font-size="22" font-weight="700" fill="#a8324a">取り出されないまま</text>
+<text class="svg-text-alert" x="54" y="392" font-size="22" font-weight="700">取り出されないまま</text>
 
-<path d="M318 200 L372 200" stroke="#a8324a" stroke-width="7" fill="none"/>
-<path d="M372 200 L354 188 L354 212 Z" fill="#a8324a"/>
-<text x="312" y="168" font-family="sans-serif" font-size="23" font-weight="800" fill="#a8324a">進めない</text>
+<path class="svg-line-alert" d="M318 200 L372 200" stroke-width="7"/>
+<path class="svg-fill-alert" d="M372 200 L354 188 L354 212 Z"/>
+<text class="svg-text-alert" x="312" y="168" font-size="23" font-weight="700">進めない</text>
 
-<rect x="390" y="118" width="300" height="140" rx="10" fill="#fdf2f4" stroke="#a8324a" stroke-width="5"/>
-<text x="414" y="168" font-family="sans-serif" font-size="26" font-weight="800" fill="#a8324a">snmpd の処理レーン</text>
-<text x="414" y="212" font-family="sans-serif" font-size="24" font-weight="700" fill="#101b28">子プロセスの終了を待機</text>
+<rect class="svg-box-alert" x="390" y="118" width="300" height="140" rx="10"/>
+<text class="svg-text-alert ref" data-ref="c3-lane" x="414" y="168" font-size="26" font-weight="700">snmpd の処理レーン</text>
+<text class="svg-text ref" data-ref="c3-wait" x="414" y="212" font-size="24" font-weight="700">子プロセスの終了を待機</text>
 
-<path d="M540 264 L540 322" stroke="#8fa2b4" stroke-width="6" fill="none"/>
-<path d="M540 322 L528 302 L552 302 Z" fill="#8fa2b4"/>
+<path class="svg-line" d="M540 264 L540 322" stroke-width="6"/>
+<path class="svg-fill-mute" d="M540 322 L528 302 L552 302 Z"/>
 
-<rect x="390" y="330" width="300" height="96" rx="10" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
-<text x="414" y="368" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">走査コマンド</text>
-<text x="414" y="404" font-family="sans-serif" font-size="23" font-weight="700" fill="#46586b">ディスクの応答を待つ</text>
+<rect class="svg-box-white" x="390" y="330" width="300" height="96" rx="10"/>
+<text class="svg-text ref" data-ref="c3-scan" x="414" y="368" font-size="25" font-weight="700">走査コマンド</text>
+<text class="svg-text-sub" x="414" y="404" font-size="23" font-weight="700">ディスクの応答を待つ</text>
 
-<path d="M702 378 L756 378" stroke="#8fa2b4" stroke-width="6" fill="none"/>
-<path d="M756 378 L738 366 L738 390 Z" fill="#8fa2b4"/>
+<path class="svg-line" d="M702 378 L756 378" stroke-width="6"/>
+<path class="svg-fill-mute" d="M756 378 L738 366 L738 390 Z"/>
 
-<rect x="770" y="318" width="196" height="120" rx="10" fill="#dfe7ee" stroke="#8fa2b4" stroke-width="3"/>
-<text x="800" y="368" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">ディスク</text>
-<text x="792" y="404" font-family="sans-serif" font-size="22" font-weight="700" fill="#46586b">要求が混雑</text>
+<rect class="svg-box" x="770" y="318" width="196" height="120" rx="10"/>
+<text class="svg-text" x="800" y="368" font-size="25" font-weight="700">ディスク</text>
+<text class="svg-text-sub" x="792" y="404" font-size="22" font-weight="700">要求が混雑</text>
 
-<text x="34" y="480" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">走査コマンドが終わるまで、待ち行列の先頭も動かない</text>
+<text class="svg-text" x="34" y="480" font-size="25" font-weight="700">走査コマンドが終わるまで、待ち行列の先頭も動かない</text>
 </svg>
-<p class="figure-caption">軽い問い合わせでも遅くなるのは、処理が重いからではなく順番が来ないため。</p>
+<p class="caption">図：snmpd の処理レーンが走査コマンドの終了待ちで止まる様子の図</p>
 </div>
 
-<p class="text">走査コマンド自体が計算資源をほとんど使わないため、実行待ちの平均は上がらない。ディスクの応答をひたすら待つだけだからだ。これが「余裕はあるのに返らない」という見た目になっていた。</p>
+<p class="text">snmpd の設定ファイルに、フォルダーを走査するコマンドを実行する記述があった。この種の記述に登録した<span class="ref ref-text" data-ref="c3-scan">走査コマンド</span>は、<span class="strong">snmpd 自身が起動して、終わるまで待つ</span>。上の図の「<span class="ref ref-text" data-ref="c3-wait">子プロセスの終了を待機</span>」がこの状態。</p>
+
+<p class="text"><span class="ref ref-text" data-ref="c3-lane">snmpd の処理レーン</span>は 1本しかない。待っている間、次の問い合わせは受け取られず、<span class="ref ref-text" data-ref="c3-queue">受信用の待ち行列</span>に溜まったままになる。軽い問い合わせでも遅くなるのは、処理が重いからではなく順番が来ないため。</p>
+
+<p class="text">走査コマンド自体はディスクの応答をひたすら待つだけで、計算資源をほとんど使わない。そのため実行待ちの平均は上がらない。これが「余裕はあるのに返らない」という見た目になっていた。</p>
 </div>
 
-<div class="chapter">
+<div class="chapter" id="ch4">
 <span class="chapter-mark">4章</span>
 <h2 class="chapter-title">走査コマンドが遅くなる理由</h2>
 
-<p class="text">圧縮ライブラリは複数の並行処理で動く。計算資源が 4 つの環境で、実行単位は 21 まで増えていた。ディスクへの要求が同時に何本も飛ぶため、待ち行列が深くなる。</p>
-
-<p class="text">走査コマンドが出す要求は <span class="strong">1 本だけ</span>。それが十数本の後ろに並ばされ、応答が数倍に伸びる。</p>
+<p class="text">圧縮プログラムと走査コマンドの要求が、ディスクの待ち行列で競合する様子の図を示す。</p>
 
 <div class="figure">
-<svg class="figure-image" viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圧縮処理の多数の要求の後ろに、走査コマンドの1本が並ぶ様子">
-<rect x="0" y="0" width="1000" height="430" fill="#f6f9fb"/>
+<svg class="figure-image svg-font" width="667" height="287" viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="圧縮処理の多数の要求の後ろに、走査コマンドの 1本が並ぶ様子">
+<rect class="svg-bg" x="0" y="0" width="1000" height="430"/>
 
-<text x="34" y="46" font-family="sans-serif" font-size="30" font-weight="800" fill="#101b28">ディスクの待ち行列での競合</text>
+<text class="svg-text" x="34" y="46" font-size="30" font-weight="700">ディスクの待ち行列での競合</text>
 
-<rect x="34" y="82" width="266" height="118" rx="10" fill="#dfe7ee" stroke="#8fa2b4" stroke-width="3"/>
-<text x="58" y="126" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">圧縮プログラム</text>
-<text x="58" y="164" font-family="sans-serif" font-size="23" font-weight="700" fill="#46586b">実行単位 21</text>
+<rect class="svg-box" x="34" y="82" width="266" height="118" rx="10"/>
+<text class="svg-text" x="58" y="126" font-size="25" font-weight="700">圧縮プログラム</text>
+<text class="svg-text-sub ref" data-ref="c4-threads" x="58" y="164" font-size="23" font-weight="700">実行単位 21</text>
 
-<rect x="34" y="238" width="266" height="118" rx="10" fill="#fdf2f4" stroke="#a8324a" stroke-width="4"/>
-<text x="58" y="282" font-family="sans-serif" font-size="25" font-weight="800" fill="#a8324a">走査コマンド</text>
-<text x="58" y="320" font-family="sans-serif" font-size="23" font-weight="700" fill="#46586b">要求は 1 本</text>
+<rect class="svg-box-alert" x="34" y="238" width="266" height="118" rx="10"/>
+<text class="svg-text-alert" x="58" y="282" font-size="25" font-weight="700">走査コマンド</text>
+<text class="svg-text-sub ref" data-ref="c4-one" x="58" y="320" font-size="23" font-weight="700">要求は 1本</text>
 
-<path d="M312 140 L364 172" stroke="#8fa2b4" stroke-width="6" fill="none"/>
-<path d="M364 172 L342 168 L354 148 Z" fill="#8fa2b4"/>
-<path d="M312 296 L364 252" stroke="#a8324a" stroke-width="6" fill="none"/>
-<path d="M364 252 L342 258 L356 274 Z" fill="#a8324a"/>
+<path class="svg-line" d="M312 140 L364 172" stroke-width="6"/>
+<path class="svg-fill-mute" d="M364 172 L342 168 L354 148 Z"/>
+<path class="svg-line-alert" d="M312 296 L364 252" stroke-width="6"/>
+<path class="svg-fill-alert" d="M364 252 L342 258 L356 274 Z"/>
 
-<rect x="374" y="150" width="428" height="130" rx="10" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
-<text x="396" y="134" font-family="sans-serif" font-size="24" font-weight="800" fill="#46586b">ディスクの待ち行列</text>
+<rect class="svg-box-white" x="374" y="150" width="428" height="130" rx="10"/>
+<text class="svg-text-sub" x="396" y="134" font-size="24" font-weight="700">ディスクの待ち行列</text>
 
-<rect x="396" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
-<rect x="442" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
-<rect x="488" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
-<rect x="534" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
-<rect x="580" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
-<rect x="626" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
-<rect x="672" y="180" width="36" height="70" rx="5" fill="#8fa2b4"/>
-<rect x="722" y="180" width="56" height="70" rx="5" fill="#a8324a"/>
+<rect class="svg-fill-mute" x="396" y="180" width="36" height="70" rx="5"/>
+<rect class="svg-fill-mute" x="442" y="180" width="36" height="70" rx="5"/>
+<rect class="svg-fill-mute" x="488" y="180" width="36" height="70" rx="5"/>
+<rect class="svg-fill-mute" x="534" y="180" width="36" height="70" rx="5"/>
+<rect class="svg-fill-mute" x="580" y="180" width="36" height="70" rx="5"/>
+<rect class="svg-fill-mute" x="626" y="180" width="36" height="70" rx="5"/>
+<rect class="svg-fill-mute" x="672" y="180" width="36" height="70" rx="5"/>
+<rect class="svg-fill-alert" x="722" y="180" width="56" height="70" rx="5"/>
 
-<text x="712" y="304" font-family="sans-serif" font-size="22" font-weight="800" fill="#a8324a">最後尾</text>
+<text class="svg-text-alert ref" data-ref="c4-last" x="712" y="304" font-size="22" font-weight="700">最後尾</text>
 
-<path d="M814 215 L866 215" stroke="#8fa2b4" stroke-width="6" fill="none"/>
-<path d="M866 215 L848 203 L848 227 Z" fill="#8fa2b4"/>
+<path class="svg-line" d="M814 215 L866 215" stroke-width="6"/>
+<path class="svg-fill-mute" d="M866 215 L848 203 L848 227 Z"/>
 
-<rect x="878" y="160" width="88" height="110" rx="10" fill="#dfe7ee" stroke="#8fa2b4" stroke-width="3"/>
-<text x="896" y="222" font-family="sans-serif" font-size="24" font-weight="800" fill="#101b28">装置</text>
+<rect class="svg-box" x="878" y="160" width="88" height="110" rx="10"/>
+<text class="svg-text" x="896" y="222" font-size="24" font-weight="700">装置</text>
 
-<text x="34" y="398" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">1 本しか出さない側が、いちばん待たされる</text>
+<text class="svg-text" x="34" y="398" font-size="25" font-weight="700">1本しか出さない側が、いちばん待たされる</text>
 </svg>
-<p class="figure-caption">計算資源に余裕があっても、ディスクの待ち行列だけが深くなる。</p>
-</div>
+<p class="caption">図：ディスクの待ち行列で走査コマンドの要求が最後尾に並ぶ様子の図</p>
 </div>
 
-<div class="chapter">
+<p class="text">圧縮ライブラリは複数の並行処理で動く。計算資源が 4つの環境で、圧縮プログラムの<span class="ref ref-text" data-ref="c4-threads">実行単位</span>は 21 まで増えていた。ディスクへの要求が同時に何本も飛ぶため、待ち行列が深くなる。</p>
+
+<p class="text">走査コマンドが出す<span class="ref ref-text" data-ref="c4-one">要求は 1本</span>だけ。それが十数本の後ろの<span class="ref ref-text" data-ref="c4-last">最後尾</span>に並ばされ、応答が数倍に伸びる。計算資源に余裕があっても、ディスクの待ち行列だけが深くなる。</p>
+</div>
+
+<div class="chapter" id="ch5">
 <span class="chapter-mark">5章</span>
 <h2 class="chapter-title">確認に使った手順</h2>
 
-<p class="text">圧縮プログラムを動かしながら、別の画面で流す。</p>
+<p class="text">圧縮プログラムを動かしながら、snmpd が動いているホストの別の画面で次を流す。</p>
 
-<pre class="code">C="__Community__"; P="$( pgrep -x snmpd )"
-T(){ { time -p snmpgetnext -v2c -c "$C" -t 20 -r 0 \
-  127.0.0.1 "$1" &gt;/dev/null 2&gt;&amp;1; } 2&gt;&amp;1 \
-  | awk '/real/{print $2}'; }
-for i in $( seq 20 ); do
-  echo "$( date +%T ) $( T .1.3.6.1.2.1.1.3 ) \
-$( pgrep -P $P -a | tr '\n' ' ' )"
-  sleep 5
+<pre class="code fit">Community="__Community__"  #// __Community__: snmpd の合言葉（コミュニティ名）
+SnmpdPID="$( pgrep -x  snmpd )"
+
+function  MeasureSeconds() {
+    local  objectID="$1"
+
+    { time -p  <span class="ref" data-ref="c5-snmp">snmpgetnext</span> -v2c  -c "${Community}"  <span class="ref" data-ref="c5-timeout">-t 20</span>  -r 0  127.0.0.1  "${objectID}"  &gt;  /dev/null  2&gt;&amp;1 ; }  2&gt;&amp;1  |  awk  '/real/{ print $2 }'
+}
+
+for i in $( seq  20 ); do
+    echo  "$( date  +%T ) $( MeasureSeconds  .1.3.6.1.2.1.1.3 ) $( <span class="ref" data-ref="c5-pgrep">pgrep -P</span> "${SnmpdPID}"  -a  |  tr  '\n'  ' ' )"
+    sleep  5
 done</pre>
+
+<p class="text">シェル関数 MeasureSeconds は、コマンド <span class="ref ref-text inline-code" data-ref="c5-snmp">snmpgetnext</span> で稼働時間を 1回問い合わせ、かかった秒数を出す。オプション <span class="ref ref-text inline-code" data-ref="c5-timeout">-t 20</span> で最大 20秒待ち、オプション -r 0 で再送を止めて、再送の分だけ応答時間が水増しされないようにする。行の後半はコマンド <span class="ref ref-text inline-code" data-ref="c5-pgrep">pgrep -P</span> による snmpd の子プロセスの一覧。</p>
 
 <p class="text">子プロセスとして走査コマンドが表示されている行で応答時間が伸びていれば、原因は確定。</p>
 
-<p class="text">ディスクの待ち行列の深さも合わせて見る。</p>
+<p class="text">ディスクの待ち行列の深さも、コマンド iostat で合わせて見る。</p>
 
-<pre class="code">iostat  -x  5  6</pre>
+<pre class="code fit"><span class="ref" data-ref="c5-iostat">iostat -x  5  6</span></pre>
 
 <div class="callout-teal">
-最初の 1 セットは起動からの累積平均なので読み飛ばす。2 セット目以降が実測値。待ち行列の平均長が 1 を大きく超えていれば、並行数を絞る対策が効く。
+<span class="ref ref-text inline-code" data-ref="c5-iostat">iostat -x  5  6</span> は 5秒ごとに 6回表示する。最初の 1セットは起動からの累積平均なので読み飛ばす。2セット目以降が実測値。待ち行列の平均長が 1 を大きく超えていれば、並行数を絞る対策が効く。
 </div>
 </div>
 
-<div class="chapter">
+<div class="chapter" id="ch6">
 <span class="chapter-mark">6章</span>
 <h2 class="chapter-title">通信そのものを確かめる</h2>
 
-<p class="text">問い合わせが届いているのか、届いた上で返っていないのかは、通信を記録すれば区別できる。snmpd が動いているホストで実行する。</p>
+<p class="text">問い合わせが届いているのか、届いた上で返っていないのかは、コマンド tcpdump で通信を記録すれば区別できる。snmpd が動いているホストで実行する。</p>
 
-<pre class="code">tcpdump  -i any  -nn  -l  -tttt  -v  'udp port 161'</pre>
+<pre class="code fit">tcpdump  -i any  -nn  -l  -tttt  -v  'udp port 161'</pre>
 
-<p class="text">そのままでは 1 往復に 4 行使うため追いにくい。要求と応答を対応づけて、往復時間の一覧にする。</p>
+<div class="callout">
+SNMPv2c の合言葉は通信の中に平文で入っているので、保存した記録（<a class="link" href="#ch6-save">後で作る ./snmp-capture.txt や ./snmp-capture.pcap</a>）にもそのまま残る（SNMPv2c の仕様）。コマンド tcpdump のオプション -v の表示にも <span class="inline-code">C="****"</span> の形で合言葉が出る（推測。<span class="inline-code">grep  'C="'  ./snmp-capture.txt</span> で確かめられる）。他の人や AI に渡すときは、その部分を伏せる。
+</div>
 
-<pre class="code">tcpdump -i any -nn -l -tttt -v 'udp port 161' 2&gt;/dev/null \
-| awk '{
+<p class="text">そのままでは 1往復に 4行使うため追いにくい。要求と応答を対応づけて、往復時間の一覧にする。オプション -l は、出力を 1行ずつ awk に渡すために付ける。</p>
+
+<pre class="code fit">tcpdump  -i any  -nn  -l  -tttt  -v  'udp port 161'  2&gt;  /dev/null \
+|  awk '{
     for ( i = 1; i &lt;= NF; i++ ) {
-        if ( $i ~ /^R=/ ) { id = substr( $i, 3 ) }
+        if ( $i ~ /^<span class="ref" data-ref="c6-r">R=</span>/ ) { id = substr( $i, 3 ) }
     }
     split( $2, t, ":" )
     sec = t[1] * 3600 + t[2] * 60 + t[3]
-    if ( $0 ~ /GetResponse/ ) {
+    if ( $0 ~ /<span class="ref" data-ref="c6-resp">GetResponse</span>/ ) {
         if ( id in start ) {
             printf "%s  id=%-10s  %.3f sec\n", $2, id, sec - start[id]
             delete start[id]
@@ -411,15 +495,15 @@ done</pre>
     }
 }'</pre>
 
-<p class="text">対応づけの鍵は要求ごとに振られる番号。要求の行と応答の行で同じ値が入る。</p>
+<p class="text">対応づけの鍵は、tcpdump の出力の <span class="ref ref-text inline-code" data-ref="c6-r">R=</span> の値（要求ごとに振られる番号）。要求の行と応答の行で同じ値が入る。応答の行は <span class="ref ref-text inline-code" data-ref="c6-resp">GetResponse</span> を含むことで見分ける。</p>
 
 <p class="text">出力はこうなる。</p>
 
-<pre class="code">00:14:03.482911  id=1284739201  request
-00:14:03.484102  id=1284739201  0.001 sec
+<pre class="code fit">00:14:03.482911  id=1284739201  request
+00:14:03.484102  id=1284739201  <span class="ref" data-ref="c6-fast">0.001</span> sec
 00:14:08.491233  id=1284739202  request
-00:14:08.492871  id=1284739202  0.001 sec
-00:14:13.498402  id=1284739203  request
+00:14:08.492871  id=1284739202  <span class="ref" data-ref="c6-fast">0.001</span> sec
+<span class="ref" data-ref="c6-start">00:14:13</span>.498402  id=1284739203  request
 00:14:16.510339  id=1284739203  3.012 sec
 00:14:21.517884  id=1284739204  request
 00:14:26.529106  id=1284739205  request
@@ -427,57 +511,58 @@ done</pre>
 00:14:36.552018  id=1284739207  request
 00:14:41.563390  id=1284739208  request
 00:14:46.575644  id=1284739209  request
-00:14:52.108233  id=1284739204  30.590 sec
-00:14:52.109871  id=1284739205  25.580 sec
-00:14:52.111402  id=1284739206  20.571 sec</pre>
+<span class="ref" data-ref="c6-burst">00:14:52</span>.108233  id=1284739204  <span class="ref" data-ref="c6-step">30.590</span> sec
+<span class="ref" data-ref="c6-burst">00:14:52</span>.109871  id=1284739205  <span class="ref" data-ref="c6-step">25.580</span> sec
+<span class="ref" data-ref="c6-burst">00:14:52</span>.111402  id=1284739206  <span class="ref" data-ref="c6-step">20.571</span> sec</pre>
 
-<p class="text">これが症状の現れ方の典型。正常時は 0.001 秒で返っている。00:14:13 の要求から遅れ始め、その後の 6 件が返らないまま溜まり、00:14:52 に<span class="alert">まとめて一斉に返っている</span>。</p>
+<p class="text">この出力の要求と応答を時間軸に並べた図を示す。</p>
 
 <div class="figure">
-<svg class="figure-image" viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="要求が5秒ごとに溜まり、解放された瞬間に一斉に返る様子">
-<rect x="0" y="0" width="1000" height="400" fill="#f6f9fb"/>
+<svg class="figure-image svg-font" width="667" height="267" viewBox="0 0 1000 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="要求が 5秒ごとに溜まり、解放された瞬間に一斉に返る様子">
+<rect class="svg-bg" x="0" y="0" width="1000" height="400"/>
 
-<text x="34" y="44" font-family="sans-serif" font-size="30" font-weight="800" fill="#101b28">溜めてから一斉に返る</text>
+<text class="svg-text" x="34" y="44" font-size="30" font-weight="700">溜めてから一斉に返る</text>
 
-<line x1="60" y1="300" x2="960" y2="300" stroke="#8fa2b4" stroke-width="4"/>
-<text x="60" y="344" font-family="sans-serif" font-size="22" font-weight="700" fill="#46586b">00:14:03</text>
-<text x="826" y="344" font-family="sans-serif" font-size="22" font-weight="700" fill="#46586b">00:14:52</text>
+<line class="svg-line" x1="60" y1="300" x2="960" y2="300" stroke-width="4"/>
+<text class="svg-text-sub" x="60" y="344" font-size="22" font-weight="700">00:14:03</text>
+<text class="svg-text-sub ref" data-ref="c6-burst" x="826" y="344" font-size="22" font-weight="700">00:14:52</text>
 
-<rect x="330" y="120" width="500" height="180" fill="#fdf2f4"/>
-<text x="352" y="156" font-family="sans-serif" font-size="24" font-weight="800" fill="#a8324a">処理レーンが占有されていた区間</text>
-<text x="352" y="192" font-family="sans-serif" font-size="23" font-weight="700" fill="#46586b">約 39 秒</text>
+<rect class="svg-band-alert" x="330" y="120" width="500" height="180"/>
+<text class="svg-text-alert" x="352" y="156" font-size="24" font-weight="700">処理レーンが占有されていた区間</text>
+<text class="svg-text-sub" x="352" y="192" font-size="23" font-weight="700">約 39秒</text>
 
-<line x1="80" y1="240" x2="80" y2="300" stroke="#0f6d72" stroke-width="7"/>
-<line x1="152" y1="240" x2="152" y2="300" stroke="#0f6d72" stroke-width="7"/>
-<circle cx="86" cy="232" r="9" fill="#0f6d72"/>
-<circle cx="158" cy="232" r="9" fill="#0f6d72"/>
-<text x="66" y="212" font-family="sans-serif" font-size="21" font-weight="700" fill="#0f6d72">即返る</text>
+<line class="svg-line-ok" x1="80" y1="240" x2="80" y2="300" stroke-width="7"/>
+<line class="svg-line-ok" x1="152" y1="240" x2="152" y2="300" stroke-width="7"/>
+<circle class="svg-fill-ok" cx="86" cy="232" r="9"/>
+<circle class="svg-fill-ok" cx="158" cy="232" r="9"/>
+<text class="svg-text-ok ref" data-ref="c6-fast-fig" x="66" y="212" font-size="21" font-weight="700">即返る</text>
 
-<line x1="340" y1="240" x2="340" y2="300" stroke="#a8324a" stroke-width="7"/>
-<line x1="420" y1="240" x2="420" y2="300" stroke="#a8324a" stroke-width="7"/>
-<line x1="500" y1="240" x2="500" y2="300" stroke="#a8324a" stroke-width="7"/>
-<line x1="580" y1="240" x2="580" y2="300" stroke="#a8324a" stroke-width="7"/>
-<line x1="660" y1="240" x2="660" y2="300" stroke="#a8324a" stroke-width="7"/>
-<line x1="740" y1="240" x2="740" y2="300" stroke="#a8324a" stroke-width="7"/>
+<line class="svg-line-alert" x1="340" y1="240" x2="340" y2="300" stroke-width="7"/>
+<line class="svg-line-alert" x1="420" y1="240" x2="420" y2="300" stroke-width="7"/>
+<line class="svg-line-alert" x1="500" y1="240" x2="500" y2="300" stroke-width="7"/>
+<line class="svg-line-alert" x1="580" y1="240" x2="580" y2="300" stroke-width="7"/>
+<line class="svg-line-alert" x1="660" y1="240" x2="660" y2="300" stroke-width="7"/>
+<line class="svg-line-alert" x1="740" y1="240" x2="740" y2="300" stroke-width="7"/>
 
-<text x="336" y="230" font-family="sans-serif" font-size="21" font-weight="700" fill="#a8324a">要求だけが 5 秒ごとに積み上がる</text>
+<text class="svg-text-alert" x="336" y="230" font-size="21" font-weight="700">要求だけが 5秒ごとに積み上がる</text>
 
-<path d="M820 240 L820 120" stroke="#0f6d72" stroke-width="7" fill="none"/>
-<path d="M820 120 L806 142 L834 142 Z" fill="#0f6d72"/>
-<circle cx="820" cy="104" r="14" fill="#0f6d72"/>
-<text x="784" y="82" font-family="sans-serif" font-size="23" font-weight="800" fill="#0f6d72">一斉に応答</text>
+<path class="svg-line-ok" d="M820 240 L820 120" stroke-width="7"/>
+<path class="svg-fill-ok" d="M820 120 L806 142 L834 142 Z"/>
+<circle class="svg-fill-ok" cx="820" cy="104" r="14"/>
+<text class="svg-text-ok ref" data-ref="c6-all" x="784" y="82" font-size="23" font-weight="700">一斉に応答</text>
 
-<text x="34" y="384" font-family="sans-serif" font-size="25" font-weight="800" fill="#101b28">応答時間が 5 秒刻みで減るのは、同じ瞬間に返ったから</text>
+<text class="svg-text" x="34" y="384" font-size="25" font-weight="700">応答時間が 5秒刻みで減るのは、同じ瞬間に返ったから</text>
 </svg>
-<p class="figure-caption">単発の遅延ではなく、レーンが一定時間占有されていたことを示す。</p>
+<p class="caption">図：要求が溜まってから一斉に応答が返る様子の図</p>
 </div>
 
-<p class="text">応答時間が 30.590、25.580、20.571 と 5 秒刻みで減っているのは、5 秒間隔で投げた要求が同じ瞬間に返ったため。<span class="strong">処理が重いのではなく順番待ち</span>であることの裏付けになる。</p>
+<p class="text">これが症状の現れ方の典型。正常時は <span class="ref ref-text inline-code" data-ref="c6-fast">0.001</span> 秒で<span class="ref ref-text" data-ref="c6-fast-fig">即返る</span>。<span class="ref ref-text inline-code" data-ref="c6-start">00:14:13</span> の要求から遅れ始め、その後の 6件が返らないまま溜まり、<span class="ref ref-text inline-code" data-ref="c6-burst">00:14:52</span> に<span class="alert ref ref-text" data-ref="c6-all">一斉に応答</span>している。単発の遅延ではなく、レーンが一定時間占有されていたことを示す。</p>
 
-<p class="text">長時間流す場合は、返らなかったものだけを抜き出す。</p>
+<p class="text">応答時間が <span class="ref ref-text inline-code" data-ref="c6-step">30.590</span>、<span class="ref ref-text inline-code" data-ref="c6-step">25.580</span>、<span class="ref ref-text inline-code" data-ref="c6-step">20.571</span> と 5秒刻みで減っているのは、5秒間隔で投げた要求が同じ瞬間に返ったため。<span class="strong">処理が重いのではなく順番待ち</span>であることの裏付けになる。</p>
 
-<pre class="code">timeout  180  tcpdump  -i any  -nn  -tttt  -v  'udp port 161' \
-  2&gt;/dev/null  &gt;  ./snmp-capture.txt
+<p class="text" id="ch6-save">長時間流す場合は、記録をファイル ./snmp-capture.txt に保存してから、返らなかったものだけを抜き出す。</p>
+
+<pre class="code fit">timeout  180  tcpdump  -i any  -nn  -tttt  -v  'udp port 161'  2&gt;  /dev/null  &gt;  ./snmp-capture.txt
 
 awk '{
     for ( i = 1; i &lt;= NF; i++ ) {
@@ -485,120 +570,129 @@ awk '{
     }
     if ( $0 ~ /GetResponse/ ) { delete pending[id] } else { pending[id] = $2 }
 } END {
-    for ( id in pending ) { print pending[id], "no response  id=" id }
+    for ( id in pending ) { print pending[id], "<span class="ref" data-ref="c6-none">no response</span>  id=" id }
 }'  ./snmp-capture.txt  |  sort</pre>
 
-<pre class="code">00:14:56.586901 no response  id=1284739210
-00:15:01.598233 no response  id=1284739211
-00:15:06.609774 no response  id=1284739212</pre>
+<pre class="code fit">00:14:56.586901 <span class="ref" data-ref="c6-none">no response</span>  id=1284739210
+00:15:01.598233 <span class="ref" data-ref="c6-none">no response</span>  id=1284739211
+00:15:06.609774 <span class="ref" data-ref="c6-none">no response</span>  id=1284739212</pre>
 
-<p class="text">記録の終了時点でまだ返っていなかったもの。連続していれば、その時点でも詰まっていた。</p>
+<p class="text"><span class="ref ref-text inline-code" data-ref="c6-none">no response</span> の行は、記録の終了時点でまだ返っていなかったもの。連続していれば、その時点でも詰まっていた。</p>
 
 <p class="text">誰が問い合わせているかも数えられる。別の監視サーバーが同時に投げていれば、それ自体が遅延要因になる。</p>
 
-<pre class="code">timeout  60  tcpdump  -i any  -nn  'udp dst port 161'  2&gt;/dev/null \
-| awk '{ split( $3, a, "." ) ; print a[1] "." a[2] "." a[3] "." a[4] }' \
-| sort  |  uniq -c  |  sort -rn</pre>
+<pre class="code fit">timeout  60  tcpdump  -i any  -nn  'udp dst port 161'  2&gt;  /dev/null \
+|  awk '{ split( $3, a, "." ) ; print a[1] "." a[2] "." a[3] "." a[4] }' \
+|  sort  |  uniq -c  |  sort -rn</pre>
 
-<pre class="code">    108 10.20.30.51
+<pre class="code fit">    108 <span class="ref" data-ref="c6-busy">10.20.30.51</span>
      36 10.20.30.52
-      4 127.0.0.1</pre>
+      4 <span class="ref" data-ref="c6-local">127.0.0.1</span></pre>
 
-<p class="text">60 秒間の集計。毎秒 2 回近く投げている送信元があれば、監視側の間隔を見直す余地がある。自分で測っている分は手元の宛先として区別できる。</p>
+<p class="text"> 60秒間の集計。<span class="ref ref-text inline-code" data-ref="c6-busy">10.20.30.51</span> のように毎秒 2回近く投げている送信元があれば、監視側の間隔を見直す余地がある。自分で測っている分は手元の宛先 <span class="ref ref-text inline-code" data-ref="c6-local">127.0.0.1</span> として区別できる。</p>
 
-<div class="scroll">
+<div class="figure">
+<div class="fit">
 <table class="grid-table">
 <tr>
-<th>記録の見え方</th>
-<th>意味</th>
+<th class="grid-head">記録の見え方</th>
+<th class="grid-head">意味</th>
 </tr>
 <tr>
-<td>要求はあるが応答が無い</td>
-<td>snmpd に届いており、処理が返っていない。今回の見立てどおり</td>
+<td class="grid-cell">要求はあるが応答が無い</td>
+<td class="grid-cell">snmpd に届いており、処理が返っていない。今回の見立てどおり</td>
 </tr>
 <tr>
-<td>要求そのものが記録されない</td>
-<td>経路で失われている。遮断設定か受信用の待ち行列の溢れ</td>
+<td class="grid-cell">要求そのものが記録されない</td>
+<td class="grid-cell">経路で失われている。遮断設定か受信用の待ち行列の溢れ</td>
 </tr>
 <tr>
-<td>応答は返っているのに監視側が失敗</td>
-<td>監視側の待ち時間設定が短すぎる</td>
+<td class="grid-cell">応答は返っているのに監視側が失敗</td>
+<td class="grid-cell">監視側の待ち時間設定が短すぎる</td>
 </tr>
 <tr>
-<td>応答時間が 0.001 と 30 に二分される</td>
-<td>順番待ち。処理そのものが重いなら中間の値が並ぶ</td>
+<td class="grid-cell">応答時間が 0.001 と 30 に二分される</td>
+<td class="grid-cell">順番待ち。処理そのものが重いなら中間の値が並ぶ</td>
 </tr>
 </table>
+</div>
+<p class="caption">表：通信の記録の見え方と意味の表</p>
 </div>
 
 <div class="callout-teal">
 記録は監視用の宛先に絞っているため量はごくわずか。取りこぼしが気になる場合は受け皿を広げ、終了時の報告で失った数がゼロであることを確かめる。
 </div>
 
-<pre class="code">timeout  180  tcpdump  -i any  -s 0  -B 4096 \
-  -w  ./snmp-capture.pcap  'udp port 161'</pre>
+<pre class="code fit">timeout  180  tcpdump  -i any  -s 0  -B 4096  -w ./snmp-capture.pcap  'udp port 161'</pre>
 
 <p class="text">記録を残しておけば、後から別の観点でも見直せる。読むときは同じホストで展開する。</p>
 
-<pre class="code">tcpdump  -r  ./snmp-capture.pcap  -nn  -tttt  -v</pre>
+<pre class="code fit">tcpdump  -r ./snmp-capture.pcap  -nn  -tttt  -v</pre>
 </div>
 
-<div class="chapter">
+<div class="chapter" id="ch7">
 <span class="chapter-mark">7章</span>
 <h2 class="chapter-title">まとめて調べる手順</h2>
 
-<p class="text">ここまでの確認を一度に行う手順を用意した。<span class="strong">集める操作</span>と<span class="strong">整理して見せる操作</span>が分かれていて、間の受け渡しは画面のコピーで行う。ファイルは作らない。</p>
+<p class="text">ここまでの確認を一度に行うスクリプト ./snmpd-blocking-survey.sh を用意した。<span class="strong">集める操作</span>と<span class="strong">整理して見せる操作</span>が分かれていて、間の受け渡しは画面のコピーで行う。ファイルは作らない。</p>
 
-<p class="text">snmpd が動いているホストで、root で実行する。</p>
+<p class="text">snmpd が動いているホストで、root で、圧縮プログラムを動かしながら実行する。</p>
 
-<pre class="code">./snmpd-blocking-survey.sh  --collect \
-  --community  __Community__ \
-  --program-pattern  __ProgramName__</pre>
+<pre class="code fit">./snmpd-blocking-survey.sh <span class="ref" data-ref="c7-collect">--collect</span>  <span class="ref" data-ref="c7-community">--community</span> __Community__  <span class="ref" data-ref="c7-pattern">--program-pattern</span> __ProgramName__  #// (*1)</pre>
 
-<p class="text">圧縮プログラムを動かしながら実行する。既定で 5 秒ごとに 180 秒ぶん集める。集めた行が画面に流れるので、目印の間をコピーする。</p>
+<p class="text">(*1) __Community__ は snmpd の合言葉。__ProgramName__ は圧縮プログラムを見分けるための名前。</p>
 
-<p class="text">別の画面で整理する側を起動し、コピーした行を貼り付けて Ctrl-D で閉じる。</p>
+<p class="text">オプション <span class="ref ref-text inline-code" data-ref="c7-collect">--collect</span> を付けると、既定で 5秒ごとに 180秒ぶん集める。集めた行が画面に流れるので、目印の間をコピーする。</p>
 
-<pre class="code">./snmpd-blocking-survey.sh  --report</pre>
+<p class="text">別の画面で、オプション <span class="ref ref-text inline-code" data-ref="c7-report">--report</span> を付けて整理する側を起動し、コピーした行を貼り付けて Ctrl-D で閉じる。</p>
+
+<pre class="code fit">./snmpd-blocking-survey.sh <span class="ref" data-ref="c7-report">--report</span></pre>
 
 <p class="text">同じ画面で続けて済ませることもできる。この場合は貼り付けが要らない。</p>
 
-<pre class="code">./snmpd-blocking-survey.sh  --collect  --report  --community  __Community__</pre>
+<pre class="code fit">./snmpd-blocking-survey.sh <span class="ref" data-ref="c7-collect">--collect</span>  <span class="ref" data-ref="c7-report">--report</span>  <span class="ref" data-ref="c7-community">--community</span> __Community__  #// __Community__: snmpd の合言葉</pre>
 
 <div class="callout-teal">
-6 章の通信の記録を別に採取しておき、集めた行と<span class="strong">一緒に貼り付ける</span>と、要求と応答の対応づけまで行う。行の見分けは自動なので、順番や混ざり方は問わない。
+<a class="link" href="#ch6">6章</a>の通信の記録を別に採取しておき、集めた行と<span class="strong">一緒に貼り付ける</span>と、要求と応答の対応づけまで行う。行の見分けは自動なので、順番や混ざり方は問わない。
+</div>
+
+<div class="callout">
+通信の記録を一緒に貼り付けた行を他の人や AI に渡すときは、合言葉が入っている可能性がある（<a class="link" href="#ch6">6章</a>の注意を参照）。その部分を伏せる。
 </div>
 
 <p class="text">集めるのは次の内容。</p>
 
-<div class="scroll">
+<div class="figure">
+<div class="fit">
 <table class="grid-table">
 <tr>
-<th>種別</th>
-<th>内容</th>
+<th class="grid-head">種別</th>
+<th class="grid-head">内容</th>
 </tr>
 <tr>
-<td>環境の情報</td>
-<td>仮想化の種別、計算資源の数、ディスクの並べ方の方式、マウント数と応答しないマウントポイント、登録された外部コマンド、委譲の設定、逆引きの有無</td>
+<td class="grid-cell">環境の情報</td>
+<td class="grid-cell">仮想化の種別、計算資源の数、ディスクの並べ方の方式、マウント数と応答しない マウント ポイント、登録された外部コマンド、委譲の設定、逆引きの有無</td>
 </tr>
 <tr>
-<td>時系列の値</td>
-<td>4 本の問い合わせの応答時間、外部コマンド自体の所要時間、ディスクのビジー率と待ち時間とキュー長、アイドル率と取り上げ率、受信の破棄数、対象プログラムの実行単位数、snmpd の状態と待ちの位置と子プロセス名</td>
+<td class="grid-cell">時系列の値</td>
+<td class="grid-cell"> 4本の問い合わせの応答時間、外部コマンド自体の所要時間、ディスクのビジー率と待ち時間とキュー長、アイドル率と取り上げ率、受信の破棄数、対象プログラムの実行単位数、snmpd の状態と待ちの位置と子プロセス名</td>
 </tr>
 </table>
 </div>
+<p class="caption">表：まとめて調べる手順で集める内容の表</p>
+</div>
 
-<p class="text">整理する側は、集計と判定に加えて<span class="strong">まだ確かめられていないこと</span>を挙げる。判定の中心は、子プロセスが見えているときと見えていないときで応答時間の平均を比べる部分。</p>
+<p class="text">整理する側は、集計と判定に加えて<span class="strong">まだ確かめられていないこと</span>を挙げる。判定の中心は、「<span class="ref ref-text" data-ref="c7-with">子プロセスあり</span>」と「<span class="ref ref-text" data-ref="c7-without">子プロセスなし</span>」のサンプルで応答時間の平均を比べる部分。</p>
 
-<pre class="code">==== 確認できたこと (5 サンプル) ====
+<pre class="code fit">==== 確認できたこと (5 サンプル) ====
 計算資源       最小アイドル 48 % / 最大の取り上げ 0 %
 ディスク       最大ビジー 98 % / 最大 await 210 ms / 最大キュー長 41 (10倍値)
 稼働時間の応答 最大 20011 ms
 外部コマンド   最大 20500 ms
 受信の破棄     0
 カーネル内待ち 0 回
-子プロセスあり 2 サンプル / 稼働時間の応答の平均 11510 ms
-子プロセスなし 3 サンプル / 稼働時間の応答の平均 12 ms
+<span class="ref" data-ref="c7-with">子プロセスあり</span> 2 サンプル / 稼働時間の応答の平均 11510 ms
+<span class="ref" data-ref="c7-without">子プロセスなし</span> 3 サンプル / 稼働時間の応答の平均 12 ms
 
 ==== 判定 ====
 [外部コマンド] 子プロセスが見えている間だけ応答が遅い。
@@ -608,141 +702,149 @@ awk '{
 [待ちの位置]   snmpd 自身はカーネル内で待っていない。</pre>
 
 <div class="callout">
-外部コマンドは 1 回の採取につき 1 回実行する。監視サーバーからの問い合わせが 1 つ増えるのと同じ負荷がかかるため、重い場合は採取の間隔を広げる。
+外部コマンドは 1回の採取につき 1回実行する。監視サーバーからの問い合わせが 1つ増えるのと同じ負荷がかかるため、重い場合はオプション <span class="ref ref-text inline-code" data-ref="c7-interval">--interval-seconds</span> で採取の間隔を広げ、オプション <span class="ref ref-text inline-code" data-ref="c7-total">--total-seconds</span> で全体の時間を合わせる。
 </div>
 
-<pre class="code">./snmpd-blocking-survey.sh  --collect  --community  __Community__ \
-  --interval-seconds  15  --total-seconds  600</pre>
+<pre class="code fit">./snmpd-blocking-survey.sh <span class="ref" data-ref="c7-collect">--collect</span>  <span class="ref" data-ref="c7-community">--community</span> __Community__  <span class="ref" data-ref="c7-interval">--interval-seconds</span> 15  <span class="ref" data-ref="c7-total">--total-seconds</span> 600  #// __Community__: snmpd の合言葉</pre>
 
 <p class="text">主な指定は次のとおり。</p>
 
 <ul class="list">
-<li class="list-item">問い合わせの合言葉。集める側で必須</li>
-<li class="list-item">調査対象プログラムの見分け方。実行単位数を数えるために使う</li>
-<li class="list-item">ディスクの装置名。省略すると自動で判別する</li>
-<li class="list-item">1 回の問い合わせの待ち時間。既定は 20 秒</li>
-<li class="list-item">外部コマンドの打ち切り時間。既定は 30 秒</li>
+<li class="list-item">オプション <span class="ref ref-text inline-code" data-ref="c7-community">--community</span>: 問い合わせの合言葉。集める側で必須</li>
+<li class="list-item">オプション <span class="ref ref-text inline-code" data-ref="c7-pattern">--program-pattern</span>: 調査対象プログラムの見分け方。実行単位数を数えるために使う</li>
+<li class="list-item">ディスクの装置名を指定するオプション。省略すると自動で判別する</li>
+<li class="list-item"> 1回の問い合わせの待ち時間を指定するオプション。既定は 20秒</li>
+<li class="list-item">外部コマンドの打ち切り時間を指定するオプション。既定は 30秒</li>
 </ul>
 </div>
 
-<div class="chapter">
+<div class="chapter" id="ch8">
 <span class="chapter-mark">8章</span>
 <h2 class="chapter-title">対策</h2>
 
-<p class="text">設定ファイル側も走査コマンド側も変更できないため、圧縮プログラムの負荷を下げる方向で対処する。</p>
+<p class="text">snmpd の設定ファイル側も走査コマンド側も変更できないため、圧縮プログラムの負荷を下げる方向で対処する。</p>
 
-<div class="scroll">
+<div class="figure">
+<div class="fit">
 <table class="grid-table">
 <tr>
-<th>手段</th>
-<th>効き方</th>
-<th>注意</th>
+<th class="grid-head">手段</th>
+<th class="grid-head">効き方</th>
+<th class="grid-head">注意</th>
 </tr>
 <tr>
-<td>並行数を絞る</td>
-<td>同時に飛ぶ要求が減り、待ち行列が浅くなる</td>
-<td>設定変更が要らず、すぐ戻せる。まずこれから</td>
+<td class="grid-cell">並行数を絞る</td>
+<td class="grid-cell">同時に飛ぶ要求が減り、待ち行列が浅くなる</td>
+<td class="grid-cell">設定変更が要らず、すぐ戻せる。まずこれから</td>
 </tr>
 <tr>
-<td>帯域の上限を決める</td>
-<td>要求の総量そのものを抑える</td>
-<td>並べ方の方式に関係なく確実に効く</td>
+<td class="grid-cell">帯域の上限を決める</td>
+<td class="grid-cell">要求の総量そのものを抑える</td>
+<td class="grid-cell">並べ方の方式に関係なく確実に効く</td>
 </tr>
 <tr>
-<td>優先度を下げる</td>
-<td>他の処理に順番を譲る</td>
-<td>今の並べ方の方式では<span class="alert">効かない</span></td>
+<td class="grid-cell">優先度を下げる</td>
+<td class="grid-cell">他の処理に順番を譲る</td>
+<td class="grid-cell">今の並べ方の方式では<span class="alert">効かない</span></td>
 </tr>
 <tr>
-<td>使用メモリを抑える</td>
-<td>ディレクトリ情報の記憶が追い出されにくくなる</td>
-<td>走査が遅い理由が記憶の追い出しなら有効</td>
+<td class="grid-cell">使用メモリを抑える</td>
+<td class="grid-cell">フォルダー情報の記憶が追い出されにくくなる</td>
+<td class="grid-cell">走査が遅い理由が記憶の追い出しなら有効</td>
 </tr>
 </table>
+</div>
+<p class="caption">表：圧縮プログラムの負荷を下げる手段の表</p>
 </div>
 
 <p class="text">最初に試すのはこれ。設定変更が不要で、効果の有無がすぐ分かる。</p>
 
-<pre class="code">GOMAXPROCS=1  ./__ProgramName__</pre>
+<pre class="code fit"><span class="ref" data-ref="c8-gomax">GOMAXPROCS</span>=1  ./__ProgramName__  #// __ProgramName__: 圧縮プログラムのファイル名</pre>
 
-<p class="text">足りなければ、ディスクへの量そのものを絞る。</p>
+<p class="text">環境変数 <span class="ref ref-text inline-code" data-ref="c8-gomax">GOMAXPROCS</span> は、この行で起動する Go のプログラムだけに効く。目的は、並行して動く処理を減らし、ディスクへ同時に飛ぶ要求を減らすこと。Go の ランタイム は、Go のコードを同時に実行する OS スレッドの数をこの値までに抑える（ドキュメント: Go の runtime パッケージ）。</p>
 
-<pre class="code">systemd-run  --scope \
-  -p "IOReadBandwidthMax=/dev/sda 50M" \
-  -p "IOWriteBandwidthMax=/dev/sda 50M" \
-  ./__ProgramName__</pre>
+<p class="text">足りなければ、コマンド systemd-run でディスクへの量そのものを絞る。</p>
+
+<pre class="code fit">systemd-run --scope \
+  -p "<span class="ref" data-ref="c8-read">IOReadBandwidthMax</span>=<span class="ref" data-ref="c8-dev">/dev/sda</span> <span class="ref" data-ref="c8-rate">50M</span>" \
+  -p "<span class="ref" data-ref="c8-write">IOWriteBandwidthMax</span>=<span class="ref" data-ref="c8-dev">/dev/sda</span> <span class="ref" data-ref="c8-rate">50M</span>" \
+  ./__ProgramName__  #// (*2)</pre>
+
+<p class="text">(*2) <span class="ref ref-text inline-code" data-ref="c8-dev">/dev/sda</span> は圧縮プログラムが読み書きするディスク、<span class="ref ref-text inline-code" data-ref="c8-rate">50M</span> は 1秒あたりの上限、__ProgramName__ は圧縮プログラムのファイル名に置き換える。</p>
+
+<p class="text">設定の項目 <span class="ref ref-text inline-code" data-ref="c8-read">IOReadBandwidthMax</span> と <span class="ref ref-text inline-code" data-ref="c8-write">IOWriteBandwidthMax</span> は、オプション --scope で作った一群のプロセスだけにかかる。目的は、圧縮プログラムが待ち行列に積む要求の本数を減らすこと。</p>
 
 <ul class="list">
 <li class="list-item">指定するのはディスク全体。区画名では効かない</li>
-<li class="list-item">値は今の使用量の 3 割から 5 割を出発点にする</li>
+<li class="list-item">値は今の使用量の 3割から 5割を出発点にする</li>
 <li class="list-item">書き込みが主なら、書き込み側だけ絞れば足りることが多い</li>
 </ul>
 
-<p class="text">この上限が待ち行列を短くするのは、量を減らすからではない。上限を超える速さで要求が出ると、カーネルは<span class="strong">その一群のプロセスを一時的に止めて、次の要求を発行させない</span>。行列に並ぶのは実際に発行された分だけなので、滞留する本数が直接減る。</p>
-
-<p class="text">上限は一群のプロセス単位でかかる。走査コマンドは対象外なので待たされず、<span class="strong">相対的に優先度を付けたのと同じ効果</span>になる。</p>
+<p class="text">上限の有無で、ディスクの待ち行列の長さがどう変わるかの図を示す。</p>
 
 <div class="figure">
-<svg class="figure-image" viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上限を設けると発行が間欠的になり、待ち行列が短くなる様子">
-<rect x="0" y="0" width="1000" height="380" fill="#f6f9fb"/>
+<svg class="figure-image svg-font" width="667" height="253" viewBox="0 0 1000 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="上限を設けると発行が間欠的になり、待ち行列が短くなる様子">
+<rect class="svg-bg" x="0" y="0" width="1000" height="380"/>
 
-<text x="34" y="44" font-family="sans-serif" font-size="30" font-weight="800" fill="#101b28">上限を設けると行列が短くなる</text>
+<text class="svg-text" x="34" y="44" font-size="30" font-weight="700">上限を設けると行列が短くなる</text>
 
-<rect x="606" y="22" width="26" height="26" rx="4" fill="#8fa2b4"/>
-<text x="642" y="44" font-family="sans-serif" font-size="21" font-weight="700" fill="#46586b">圧縮の要求</text>
-<rect x="800" y="22" width="26" height="26" rx="4" fill="#a8324a"/>
-<text x="836" y="44" font-family="sans-serif" font-size="21" font-weight="700" fill="#46586b">走査の要求</text>
+<rect class="svg-fill-mute" x="606" y="22" width="26" height="26" rx="4"/>
+<text class="svg-text-sub" x="642" y="44" font-size="21" font-weight="700">圧縮の要求</text>
+<rect class="svg-fill-alert" x="800" y="22" width="26" height="26" rx="4"/>
+<text class="svg-text-sub" x="836" y="44" font-size="21" font-weight="700">走査の要求</text>
 
-<text x="34" y="122" font-family="sans-serif" font-size="26" font-weight="800" fill="#101b28">上限なし</text>
-<rect x="200" y="76" width="628" height="70" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
-<rect x="210" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="258" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="306" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="354" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="402" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="450" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="498" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="546" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="594" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="642" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="690" y="86" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="738" y="86" width="52" height="50" rx="5" fill="#a8324a"/>
-<text x="200" y="182" font-family="sans-serif" font-size="23" font-weight="700" fill="#a8324a">走査の 1 本は最後尾に並ぶ</text>
+<text class="svg-text" x="34" y="122" font-size="26" font-weight="700">上限なし</text>
+<rect class="svg-box-white" x="200" y="76" width="628" height="70" rx="8"/>
+<rect class="svg-fill-mute" x="210" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="258" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="306" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="354" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="402" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="450" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="498" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="546" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="594" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="642" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="690" y="86" width="44" height="50" rx="5"/>
+<rect class="svg-fill-alert" x="738" y="86" width="52" height="50" rx="5"/>
+<text class="svg-text-alert" x="200" y="182" font-size="23" font-weight="700">走査の 1本は最後尾に並ぶ</text>
 
-<text x="34" y="284" font-family="sans-serif" font-size="26" font-weight="800" fill="#101b28">上限あり</text>
-<rect x="200" y="238" width="628" height="70" rx="8" fill="#ffffff" stroke="#8fa2b4" stroke-width="3"/>
-<rect x="210" y="248" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="258" y="248" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<rect x="306" y="248" width="52" height="50" rx="5" fill="#a8324a"/>
-<rect x="404" y="248" width="44" height="50" rx="5" fill="#8fa2b4"/>
-<text x="470" y="280" font-family="sans-serif" font-size="22" font-weight="700" fill="#46586b">発行が止まっている時間</text>
-<text x="200" y="344" font-family="sans-serif" font-size="23" font-weight="800" fill="#0f6d72">走査の 1 本が早く前に出る</text>
+<text class="svg-text" x="34" y="284" font-size="26" font-weight="700">上限あり</text>
+<rect class="svg-box-white" x="200" y="238" width="628" height="70" rx="8"/>
+<rect class="svg-fill-mute" x="210" y="248" width="44" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="258" y="248" width="44" height="50" rx="5"/>
+<rect class="svg-fill-alert" x="306" y="248" width="52" height="50" rx="5"/>
+<rect class="svg-fill-mute" x="404" y="248" width="44" height="50" rx="5"/>
+<text class="svg-text-sub ref" data-ref="c8-stop" x="470" y="280" font-size="22" font-weight="700">発行が止まっている時間</text>
+<text class="svg-text-ok" x="200" y="344" font-size="23" font-weight="700">走査の 1本が早く前に出る</text>
 </svg>
-<p class="figure-caption">止めているのは圧縮側だけ。走査コマンドは上限の対象外なので待たされない。</p>
+<p class="caption">図：帯域の上限の有無でディスクの待ち行列の長さを比べた図</p>
 </div>
+
+<p class="text">この上限が待ち行列を短くするのは、量を減らすからではない。上限を超える速さで要求が出ると、カーネルは<span class="strong">その一群のプロセスを一時的に止めて、次の要求を発行させない</span>（図の「<span class="ref ref-text" data-ref="c8-stop">発行が止まっている時間</span>」）。行列に並ぶのは実際に発行された分だけなので、滞留する本数が直接減る。</p>
+
+<p class="text">上限は一群のプロセス単位でかかる。止めているのは圧縮側だけで、走査コマンドは対象外なので待たされず、<span class="strong">相対的に優先度を付けたのと同じ効果</span>になる。</p>
 
 <p class="text">ただし、待ち行列が短くならない場合もある。</p>
 
-<div class="scroll">
 <div class="pair">
 <div class="pair-item">
 <p class="pair-head">効く場合</p>
-<p class="pair-body">行列が深いとき。平均の滞留が 1 本を大きく超えていれば、上限を設けた分だけ素直に短くなり、走査コマンドの待ちも減る。</p>
+<p class="pair-body">行列が深いとき。平均の滞留が 1本を大きく超えていれば、上限を設けた分だけ素直に短くなり、走査コマンドの待ちも減る。</p>
 </div>
 <div class="pair-item-ruled">
 <p class="pair-head">効かない場合</p>
-<p class="pair-body">行列が元から浅いとき。滞留が 1 本前後なら遅さの原因は行列ではなく、装置側か基盤側にある。上限を設けても走査コマンドは速くならない。</p>
-</div>
+<p class="pair-body">行列が元から浅いとき。滞留が 1本前後なら遅さの原因は行列ではなく、装置側か基盤側にある。上限を設けても走査コマンドは速くならない。</p>
 </div>
 </div>
 
 <div class="callout">
-走査コマンドが遅い理由がディレクトリ情報の記憶の追い出しなら、行列の深さとは無関係。上限だけでは改善しないので、使用メモリを抑える手段と併用する。
+走査コマンドが遅い理由がフォルダー情報の記憶の追い出しなら、行列の深さとは無関係。上限だけでは改善しないので、使用メモリを抑える手段と併用する。
 </div>
 
-<p class="text">どちらに当たるかは、上限を設ける前後で比べれば分かる。</p>
+<p class="text">どちらに当たるかは、上限を設ける前後でコマンド iostat の出力を比べれば分かる（読み方は<a class="link" href="#ch5">5章</a>）。</p>
 
-<pre class="code">iostat  -x  5  6</pre>
+<pre class="code fit">iostat -x  5  6</pre>
 
 <ul class="list">
 <li class="list-item">平均の滞留が下がった → 上限が効いている</li>
@@ -751,33 +853,142 @@ awk '{
 </ul>
 </div>
 
-<div class="chapter">
+<div class="chapter" id="ch9">
 <span class="chapter-mark">9章</span>
 <h2 class="chapter-title">効果の判定</h2>
 
 <p class="text">判定の基準は一つだけ。圧縮プログラムを動かしながら、走査コマンドの所要時間を測る。</p>
 
-<pre class="code">time  __ThatFindCommand__</pre>
+<pre class="code fit">time  <span class="ref" data-ref="c9-find">__ThatFindCommand__</span>  #// __ThatFindCommand__: snmpd の設定ファイルに登録されている走査コマンド</pre>
 
 <div class="callout-teal">
-3 秒を切れば、稼働時間の問い合わせも返るようになる。対策なしの状態でも一度測っておくと、比較の基準ができる。
+<span class="ref ref-text inline-code" data-ref="c9-find">__ThatFindCommand__</span> が 3秒を切れば、稼働時間の問い合わせも返るようになる。対策なしの状態でも一度測っておくと、比較の基準ができる。
 </div>
 
-<p class="text">値を下げすぎると圧縮の所要時間が伸びる。走査コマンドが 3 秒を切り、かつ圧縮が許容時間に収まる値を、数回の試行で挟み込んで決める。</p>
+<p class="text">値を下げすぎると圧縮の所要時間が伸びる。走査コマンドが 3秒を切り、かつ圧縮が許容時間に収まる値を、数回の試行で挟み込んで決める。</p>
 </div>
 
-<div class="chapter">
+<div class="chapter" id="ch10">
 <span class="chapter-mark">10章</span>
 <h2 class="chapter-title">まだ確かめていないこと</h2>
 
 <ul class="list">
-<li class="list-item">走査コマンドの所要時間そのもの。原因の確定に必要</li>
-<li class="list-item">通信の記録。要求が届いた上で返っていないことの裏付け</li>
-<li class="list-item">ディスクの待ち行列の平均長。並行数と帯域のどちらを絞るかの判断材料</li>
+<li class="list-item">走査コマンドの所要時間そのもの。原因の確定に必要（<a class="link" href="#ch9">9章</a>）</li>
+<li class="list-item">通信の記録。要求が届いた上で返っていないことの裏付け（<a class="link" href="#ch6">6章</a>）</li>
+<li class="list-item">ディスクの待ち行列の平均長。並行数と帯域のどちらを絞るかの判断材料（<a class="link" href="#ch5">5章</a>）</li>
 <li class="list-item">仮想化基盤側の応答時間。ゲスト側の余裕と食い違っていないかの確認</li>
 <li class="list-item">受信用の待ち行列で捨てられた数。問い合わせが届く前に失われていないかの確認</li>
 </ul>
 </div>
+
+<script>
+// AI-generated code
+// 本文と図・コードの引用文字列の対応づけと、コードや表の縮小
+// Links quoted strings between body text and figures/code, and shrinks code and tables to fit.
+(function () {
+    const page = document.body;
+    let hoverKey = null;
+    let pinKey = null;
+    let isInitial = true;
+
+    function main() {
+        addSvgBackgrounds();
+        applyHighlight();
+        fitWideBlocks();
+        window.addEventListener('resize', fitWideBlocks);
+        document.addEventListener('pointerover', onPointerOver);
+        document.addEventListener('pointerout', onPointerOut);
+        document.addEventListener('click', onClick);
+    }
+
+    function onPointerOver(event) {
+        if (event.pointerType !== 'mouse') {
+            return;
+        }
+        const element = event.target.closest('[data-ref]');
+        const key = element ? element.dataset.ref : null;
+        if (key === hoverKey) {
+            return;
+        }
+        if (key === null) {
+            isInitial = false;
+        }
+        hoverKey = key;
+        applyHighlight();
+    }
+
+    function onPointerOut(event) {
+        if (event.pointerType !== 'mouse' || event.relatedTarget) {
+            return;
+        }
+        hoverKey = null;
+        isInitial = false;
+        applyHighlight();
+    }
+
+    function onClick(event) {
+        const element = event.target.closest('[data-ref]');
+        if (element) {
+            const key = element.dataset.ref;
+            pinKey = (pinKey === key) ? null : key;
+        } else {
+            pinKey = null;
+        }
+        hoverKey = null;
+        isInitial = false;
+        applyHighlight();
+    }
+
+    function applyHighlight() {
+        document.querySelectorAll('[data-ref]').forEach(function (element) {
+            const key = element.dataset.ref;
+            element.classList.toggle('is-pin', key === pinKey);
+            element.classList.toggle('is-hover', key === hoverKey && key !== pinKey);
+        });
+        page.classList.toggle('refs-visible', isInitial || hoverKey !== null || pinKey !== null);
+    }
+
+    function addSvgBackgrounds() {
+        // SVG の文字列には背景が無いので、強調用の不透明な矩形を文字列の後ろに置く
+        document.querySelectorAll('svg text[data-ref]').forEach(function (text) {
+            const box = text.getBBox();
+            const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rect.setAttribute('x', box.x - 6);
+            rect.setAttribute('y', box.y - 3);
+            rect.setAttribute('width', box.width + 12);
+            rect.setAttribute('height', box.height + 6);
+            rect.setAttribute('rx', 4);
+            rect.setAttribute('class', 'ref ref-bg');
+            rect.dataset.ref = text.dataset.ref;
+            text.parentNode.insertBefore(rect, text);
+        });
+    }
+
+    function fitWideBlocks() {
+        // 画面幅に入らないコードと表は、文字を元の 33% まで小さくする。それでも入らなければ横スクロール
+        document.querySelectorAll('.fit').forEach(function (block) {
+            block.style.fontSize = '';
+            const baseSize = parseFloat(getComputedStyle(block).fontSize);
+            for (let i = 0; i < 3; i++) {
+                const available = block.clientWidth;
+                const needed = block.scrollWidth;
+                if (needed <= available) {
+                    break;
+                }
+                const current = parseFloat(block.style.fontSize || baseSize);
+                const next = Math.max(baseSize * 0.33, current * available / needed);
+                block.style.fontSize = next + 'px';
+            }
+        });
+    }
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(main);
+    } else {
+        window.addEventListener('load', main);
+    }
+})();
+</script>
 
 </body>
 </html>

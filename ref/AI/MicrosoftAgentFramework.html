@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microsoft Agent Framework の仕組み</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 技術データシートのように、静かで正確
+IDEA: エンジニアリング データシート。層と流れを図で示す
+PICTURE: 実行パイプラインの入れ子の図、スーパーステップの時系列の図
+COLOUR and TYPE: コバルト #1240e0、白、淡い #eef2ff、黒。夜は #0a0d18。Arial + BIZ UDGothic、コードは Iosevka
+LAYOUT: 細いタイトル帯、図を先に、説明を後に
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#111522,#e8ecf7);--mut:light-dark(#3f4760,#b3bbd2);
+  --pale:light-dark(#eef2ff,#141b33);--pale2:light-dark(#dde5ff,#1d2747);--line:light-dark(#9fb0e8,#34427a);
+  --cob:light-dark(#1240e0,#7f9bff);--strip:#1240e0;--ok:light-dark(#0b7a3b,#5fd68f);
+  --hl:light-dark(#c8f1d5,#1c4a2d);--pin:light-dark(#ffe08a,#5c4600);--ul:light-dark(#1d9a52,#4fd184);
+  --codebg:light-dark(#f4f6fc,#10162a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 Arial,"BIZ UDGothic",sans-serif;overflow-x:clip}
+html{scroll-padding-top:20px}
+.strip{background:var(--strip);color:#fff;padding:clamp(22px,4vw,44px) max(5vw,16px)}
+.strip h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.15;text-wrap:balance;font-weight:700}
+.strip p{margin:10px 0 0;max-width:62em;color:#e6ebff}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--pale);font-size:14px}
+.nav a{color:var(--cob);text-decoration:none;padding:6px 0}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.25;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;margin:26px 0 8px}
+.prose{max-width:70ch}
+.prose p,.prose li{margin:0 0 10px}
+.fig{margin:18px 0 26px;overflow-x:auto;text-align:center}
+.dg{max-width:100%;height:auto;min-width:33%;display:inline-block}
+.cap{text-align:center;font-size:14px;color:var(--mut);margin:6px 0 0}
+.row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.mini{flex:1 1 200px;max-width:260px;background:var(--pale);border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center}
+.mini h4{margin:0 0 4px;font-size:15px}
+.mini p{margin:6px 0 0;font-size:13.5px;text-align:left;line-height:1.6}
+.src{font-size:13px;color:var(--mut);border-left:3px solid var(--line);padding:2px 10px;margin:4px 0 14px}
+pre{overflow-x:auto;background:var(--codebg);border:1px solid var(--line);border-radius:6px;padding:14px;font:14px/1.6 Iosevka,"BIZ UDGothic",monospace;text-align:left}
+code{font-family:Iosevka,"BIZ UDGothic",monospace;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:14.5px;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--pale)}
+a{color:var(--cob)}
+/* 図の中の部品 */
+.box{fill:var(--pale);stroke:var(--line);stroke-width:1.2}
+.box2{fill:var(--pale2);stroke:var(--line);stroke-width:1.2}
+.outer{fill:none;stroke:var(--cob);stroke-width:2}
+.dash{fill:none;stroke:var(--cob);stroke-width:1.6;stroke-dasharray:6 5}
+.ln{stroke:var(--ink);stroke-width:1.5;fill:none}
+.lnc{stroke:var(--cob);stroke-width:2;fill:none}
+.lnm{stroke:var(--mut);stroke-width:1.2;fill:none;stroke-dasharray:4 4}
+.okf{fill:var(--ok)}
+.cobf{fill:var(--cob)}
+.t{fill:var(--ink);font-size:14px;font-family:Arial,"BIZ UDGothic",sans-serif}
+.ts{fill:var(--mut);font-size:12.5px;font-family:Arial,"BIZ UDGothic",sans-serif}
+.tb{fill:var(--ink);font-size:15px;font-weight:700;font-family:Arial,"BIZ UDGothic",sans-serif}
+.tc{fill:var(--cob);font-size:14px;font-weight:700;font-family:Arial,"BIZ UDGothic",sans-serif}
+.mono{font-family:Iosevka,"BIZ UDGothic",monospace}
+/* 本文と図・コードの対応の強調 */
+.q{cursor:pointer;border-radius:3px}
+span.q.hl{background:var(--hl);color:var(--ink)}
+span.q.pin{background:var(--pin);color:var(--ink)}
+.qb{fill:none;pointer-events:none}
+.qb.hl{fill:var(--hl)}
+.qb.pin{fill:var(--pin)}
+body.ulon .prose .q,body.ulon .mini .q,body.ulon td .q,body.ulon .strip .q{text-decoration:underline dashed var(--ul);text-decoration-thickness:1.5px;text-underline-offset:4px}
+</style>
+</head>
+<body>
+
+<header class="strip">
+  <h1>Microsoft Agent Framework の動作の仕組み</h1>
+  <p>Semantic Kernel と AutoGen を統合した、.NET・Python（Go はプレビュー）向けの オープン ソース SDK。1つのエージェントが LLM を呼ぶ「<span class="q" data-k="Agent">Agent</span>」と、複数の処理を決まった経路でつなぐ「<span class="q" data-k="Workflow">Workflow</span>」の 2本柱でできています。</p>
+</header>
+
+<nav class="nav scroll">
+  <a href="#overview">全体像</a>
+  <a href="#vs-command">コマンドとの違い</a>
+  <a href="#pipeline">Agent の実行パイプライン</a>
+  <a href="#loop">ツール 呼び出し の ループ</a>
+  <a href="#workflow">Workflow と スーパー ステップ</a>
+  <a href="#patterns">マルチ エージェント の パターン</a>
+  <a href="#harness">Harness Agent</a>
+  <a href="#names">.NET と Python の名前の対応</a>
+</nav>
+
+<!-- ===== 全体像 ===== -->
+<section class="band" id="overview">
+  <h2>全体像：アプリから見た 4つの領域</h2>
+  <p class="prose">アプリが Agent または Workflow を呼び、それらが外部のモデルやツールにつながる構成を表す図です。</p>
+  <div class="fig">
+    <svg class="dg" width="760" height="370" viewBox="0 0 760 370" role="img" aria-label="全体像の図">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cobf"/></marker>
+      </defs>
+      <rect x="14" y="140" width="110" height="70" rx="6" class="box2"/>
+      <text x="69" y="181" text-anchor="middle" class="tb q" data-k="アプリ">アプリ</text>
+
+      <rect x="170" y="20" width="270" height="150" rx="8" class="outer"/>
+      <text x="186" y="44" class="tc q" data-k="Agent">Agent</text>
+      <rect x="186" y="58" width="238" height="40" rx="5" class="box"/>
+      <text x="198" y="83" class="t">LLM ＋ ツール ＋ セッション</text>
+      <rect x="186" y="110" width="238" height="44" rx="5" class="box2"/>
+      <text x="198" y="137" class="t q" data-k="Harness Agent">Harness Agent</text>
+      <text x="326" y="137" class="ts">長いタスク用</text>
+
+      <rect x="170" y="190" width="270" height="160" rx="8" class="outer"/>
+      <text x="186" y="214" class="tc q" data-k="Workflow">Workflow</text>
+      <rect x="196" y="236" width="70" height="34" rx="5" class="box"/>
+      <text x="231" y="258" text-anchor="middle" class="t q" data-k="Executor">Executor</text>
+      <rect x="290" y="226" width="70" height="30" rx="5" class="box"/>
+      <text x="325" y="246" text-anchor="middle" class="ts q" data-k="Agent">Agent</text>
+      <rect x="290" y="270" width="70" height="30" rx="5" class="box"/>
+      <text x="325" y="290" text-anchor="middle" class="ts">関数</text>
+      <rect x="380" y="250" width="46" height="34" rx="5" class="box"/>
+      <text x="403" y="272" text-anchor="middle" class="ts">出力</text>
+      <path d="M266 248L288 241M266 258L288 285M360 241L378 260M360 285L378 274" class="ln"/>
+      <text x="196" y="330" class="t q" data-k="Edge">Edge</text>
+      <text x="236" y="330" class="ts">で つないだ</text>
+      <text x="306" y="330" class="ts">有向グラフ</text>
+
+      <path d="M124 165L166 110" class="lnc" marker-end="url(#ar)"/>
+      <path d="M124 185L166 260" class="lnc" marker-end="url(#ar)"/>
+
+      <rect x="490" y="20" width="256" height="330" rx="8" class="dash"/>
+      <text x="506" y="44" class="tc q" data-k="Integrations">Integrations</text>
+      <rect x="506" y="60" width="224" height="64" rx="5" class="box"/>
+      <text x="518" y="84" class="t q" data-k="モデル プロバイダー">モデル プロバイダー</text>
+      <text x="516" y="106" class="ts" style="font-size:11.5px">Foundry / OpenAI / Anthropic / Ollama</text>
+      <rect x="506" y="136" width="224" height="44" rx="5" class="box"/>
+      <text x="518" y="163" class="t q" data-k="MCP">MCP</text>
+      <text x="560" y="163" class="ts">サーバー</text>
+      <text x="612" y="163" class="ts">（ツール）</text>
+      <rect x="506" y="192" width="224" height="44" rx="5" class="box"/>
+      <text x="518" y="219" class="t q" data-k="A2A">A2A</text>
+      <text x="558" y="219" class="ts">他の エージェント</text>
+      <rect x="506" y="248" width="224" height="44" rx="5" class="box"/>
+      <text x="518" y="275" class="t q" data-k="コンテキスト プロバイダー">コンテキスト プロバイダー</text>
+      <rect x="506" y="304" width="224" height="34" rx="5" class="box"/>
+      <text x="518" y="326" class="ts q" data-k="OpenTelemetry">OpenTelemetry</text>
+      <text x="612" y="326" class="ts">/</text>
+      <text x="624" y="326" class="ts">評価</text>
+      <text x="654" y="326" class="ts">/</text>
+      <text x="666" y="326" class="ts">UI</text>
+      <path d="M440 95L502 95" class="lnc" marker-end="url(#ar)"/>
+      <path d="M440 270L502 215" class="lnc" marker-end="url(#ar)"/>
+    </svg>
+    <p class="cap">図：Agent Framework の 4つの領域の図</p>
+  </div>
+  <div class="prose">
+    <p>公式の概要ページは、フレームワークを <span class="q" data-k="Agent">Agent</span>、<span class="q" data-k="Harness Agent">Harness Agent</span>、<span class="q" data-k="Workflow">Workflow</span>、<span class="q" data-k="Integrations">Integrations</span> の 4領域に分けています（ドキュメント）。</p>
+    <ul>
+      <li><span class="q" data-k="Agent"><b>Agent</b></span>：LLM ＋ ツール ＋ セッション（会話の状態）を組み合わせたもの。LLM がその場で次の手（どのツールを呼ぶか、いつ答えるか）を決める。詳細は<a href="#pipeline">Agent の実行パイプライン</a>。</li>
+      <li><span class="q" data-k="Harness Agent"><b>Harness Agent</b></span>：Agent に、計画や文脈の圧縮など長いタスク用の機能を最初から組み込んだもの。詳細は<a href="#harness">Harness Agent</a>。</li>
+      <li><span class="q" data-k="Workflow"><b>Workflow</b></span>：<span class="q" data-k="Executor">Executor</span>（処理の単位）を <span class="q" data-k="Edge">Edge</span> でつないだ有向グラフで、実行の順序をコードで固定する。Executor には <span class="q" data-k="Agent">Agent</span> も普通の関数も入れられ、Executor が Workflow 全体の出力を返す。詳細は<a href="#workflow">Workflow と スーパー ステップ</a>。</li>
+      <li><span class="q" data-k="Integrations"><b>Integrations</b></span>：外部とつなぐ部品。
+        <ul>
+          <li><span class="q" data-k="モデル プロバイダー">モデル プロバイダー</span>：Foundry / OpenAI / Anthropic / Ollama などの LLM を呼ぶ</li>
+          <li><span class="q" data-k="MCP">MCP</span> の サーバー：外部のツールを提供する</li>
+          <li><span class="q" data-k="A2A">A2A</span>：別の フレームワーク や サービス で動く他の エージェントとやり取りする</li>
+          <li><span class="q" data-k="コンテキスト プロバイダー">コンテキスト プロバイダー</span>：履歴やメモリ、検索結果を LLM への入力に足す</li>
+          <li><span class="q" data-k="OpenTelemetry">OpenTelemetry</span> による観測、評価 サービス、UI フレームワーク との接続</li>
+        </ul>
+      </li>
+    </ul>
+    <p><span class="q" data-k="アプリ">アプリ</span>から見ると、手順が決まっていない対話的なタスクは Agent、手順と順序を明示したいときや複数の Agent・関数を協調させるときは Workflow を呼ぶ、というのが公式の使い分けです（ドキュメント）。</p>
+  </div>
+
+  <h3>サンプルの構成：天気 エージェント と 翻訳・要約 Workflow</h3>
+  <p class="prose">上の 4つの領域の図と同じ配置で、このページのサンプル アプリ の中身を当てはめた図です。</p>
+  <div class="fig">
+    <svg class="dg" width="760" height="370" viewBox="0 0 760 370" role="img" aria-label="サンプル アプリ の全体構成の図">
+      <defs>
+        <marker id="ars" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cobf"/></marker>
+      </defs>
+      <rect x="14" y="140" width="110" height="70" rx="6" class="box2"/>
+      <text x="69" y="172" text-anchor="middle" class="tb mono">main.py</text>
+      <text x="69" y="194" text-anchor="middle" class="ts">コンソール アプリ</text>
+
+      <rect x="170" y="20" width="270" height="150" rx="8" class="outer"/>
+      <text x="186" y="44" class="tc q" data-k="Agent">Agent</text>
+      <rect x="186" y="58" width="238" height="40" rx="5" class="box"/>
+      <text x="198" y="83" class="t q mono" data-k="WeatherAgent">WeatherAgent</text>
+      <text x="312" y="83" class="ts">天気を答える</text>
+      <rect x="186" y="110" width="238" height="44" rx="5" class="box" style="opacity:.45"/>
+      <text x="198" y="137" class="ts q" data-k="Harness Agent">Harness Agent</text>
+      <text x="290" y="137" class="ts">は使わない</text>
+
+      <rect x="170" y="190" width="270" height="160" rx="8" class="outer"/>
+      <text x="186" y="214" class="tc q" data-k="Workflow">Workflow</text>
+      <text x="270" y="214" class="ts">翻訳・要約</text>
+      <rect x="186" y="236" width="76" height="34" rx="5" class="box"/>
+      <text x="224" y="258" text-anchor="middle" class="ts q mono" data-k="receive">receive</text>
+      <rect x="280" y="222" width="88" height="30" rx="5" class="box"/>
+      <text x="324" y="242" text-anchor="middle" class="ts q mono" data-k="translator">translator</text>
+      <rect x="280" y="268" width="88" height="30" rx="5" class="box"/>
+      <text x="324" y="288" text-anchor="middle" class="ts q mono" data-k="summarizer">summarizer</text>
+      <rect x="380" y="306" width="52" height="30" rx="5" class="box"/>
+      <text x="406" y="326" text-anchor="middle" class="ts">集約</text>
+      <path d="M262 248L278 240M262 258L278 280M368 240L400 304M368 286L396 304" class="ln"/>
+      <text x="186" y="330" class="ts q mono" data-k="aggregate">aggregate</text>
+      <text x="258" y="330" class="ts">が結果を出力</text>
+
+      <path d="M124 165L166 110" class="lnc" marker-end="url(#ars)"/>
+      <path d="M124 185L166 260" class="lnc" marker-end="url(#ars)"/>
+
+      <rect x="490" y="20" width="256" height="330" rx="8" class="dash"/>
+      <text x="506" y="44" class="tc q" data-k="Integrations">Integrations</text>
+      <rect x="506" y="60" width="224" height="64" rx="5" class="box"/>
+      <text x="518" y="84" class="t q mono" data-k="FoundryChatClient">FoundryChatClient</text>
+      <text x="518" y="106" class="ts q mono" data-k="gpt-5.4-mini">gpt-5.4-mini</text>
+      <rect x="506" y="136" width="224" height="44" rx="5" class="box" style="opacity:.45"/>
+      <text x="518" y="163" class="ts q" data-k="MCP">MCP</text>
+      <text x="548" y="163" class="ts">は使わない</text>
+      <rect x="506" y="192" width="224" height="44" rx="5" class="box" style="opacity:.45"/>
+      <text x="518" y="219" class="ts q" data-k="A2A">A2A</text>
+      <text x="548" y="219" class="ts">は使わない</text>
+      <rect x="506" y="248" width="224" height="44" rx="5" class="box"/>
+      <text x="518" y="275" class="ts q mono" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</text>
+      <rect x="506" y="304" width="224" height="34" rx="5" class="box" style="opacity:.45"/>
+      <text x="518" y="326" class="ts q" data-k="OpenTelemetry">OpenTelemetry</text>
+      <text x="612" y="326" class="ts">は未設定</text>
+      <path d="M440 95L502 95" class="lnc" marker-end="url(#ars)"/>
+    </svg>
+    <p class="cap">図：サンプル アプリ の全体構成の図</p>
+  </div>
+  <div class="prose">
+    <p><span class="q" data-k="アプリ">アプリ</span>にあたるのは コンソール アプリ の main.py で、次の 2つを呼びます。</p>
+    <ul>
+      <li><span class="q" data-k="WeatherAgent">WeatherAgent</span>：instructions で「天気を答える」役を与えた Agent。関数 <span class="q" data-k="get_weather">get_weather</span> を ツール に持ち、<span class="q" data-k="FoundryChatClient">FoundryChatClient</span> 経由で モデル <span class="q" data-k="gpt-5.4-mini">gpt-5.4-mini</span> を呼ぶ。会話の履歴は <span class="q" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</span> が保存する。中の動きは<a href="#pipeline">Agent の実行パイプライン</a>のサンプルの図。</li>
+      <li>翻訳・要約の Workflow：<span class="q" data-k="receive">receive</span> が原文を整え、<span class="q" data-k="translator">translator</span> と <span class="q" data-k="summarizer">summarizer</span> の 2つの Agent に同時に渡し、<span class="q" data-k="aggregate">aggregate</span> が 2つの結果を集約して出力する。中の動きは<a href="#workflow">Workflow と スーパー ステップ</a>のサンプルの図。</li>
+    </ul>
+    <p>薄い箱は、このサンプルで使わない部品です。<span class="q" data-k="Harness Agent">Harness Agent</span>、<span class="q" data-k="MCP">MCP</span>、<span class="q" data-k="A2A">A2A</span> は使わず、<span class="q" data-k="OpenTelemetry">OpenTelemetry</span> も設定していません。</p>
+  </div>
+</section>
+
+<!-- ===== コマンドとの違い ===== -->
+<section class="band" id="vs-command">
+  <h2>コマンドとの違い：入口は同じで、実行する処理を決める者が違う</h2>
+  <p class="prose">同じ天気の取得を、コマンドで実行する場合と、サンプルの WeatherAgent に頼む場合を並べた図です。</p>
+  <div class="fig">
+    <svg class="dg" width="760" height="440" viewBox="0 0 760 440" role="img" aria-label="コマンドとエージェントの比較の図">
+      <defs>
+        <marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cobf"/></marker>
+        <marker id="acg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="okf"/></marker>
+      </defs>
+      <text x="20" y="24" class="tc">コマンド</text>
+      <rect x="40" y="40" width="160" height="40" rx="6" class="box2"/>
+      <text x="120" y="65" text-anchor="middle" class="t">ユーザー</text>
+      <path d="M70 80L70 266" class="lnc" marker-end="url(#ac)"/>
+      <text x="80" y="150" class="t mono">$ get_weather Portland</text>
+      <text x="80" y="172" class="ts">処理と引数をユーザーが書く</text>
+      <rect x="40" y="270" width="160" height="44" rx="6" class="box"/>
+      <text x="120" y="297" text-anchor="middle" class="t q mono" data-k="get_weather">get_weather</text>
+      <path d="M200 292C352 262 352 96 202 62" class="ln" marker-end="url(#acg)" style="stroke:var(--ok)"/>
+      <text x="222" y="208" class="ts">結果を</text>
+      <text x="222" y="226" class="ts">そのまま表示</text>
+      <text x="40" y="350" class="ts">表示：Portland: 曇り、15℃</text>
+      <text x="40" y="370" class="ts">同じ入力なら、毎回同じ手順</text>
+      <text x="40" y="390" class="ts">1回ごとに独立</text>
+
+      <path d="M370 20V420" class="lnm"/>
+
+      <text x="390" y="24" class="tc">エージェント</text>
+      <rect x="410" y="40" width="160" height="40" rx="6" class="box2"/>
+      <text x="490" y="65" text-anchor="middle" class="t">ユーザー</text>
+      <path d="M450 80L450 106" class="lnc" marker-end="url(#ac)"/>
+      <text x="460" y="98" class="ts">「ポートランドの天気は？」</text>
+      <rect x="410" y="110" width="160" height="36" rx="6" class="box"/>
+      <text x="490" y="133" text-anchor="middle" class="t q" data-k="アプリ">アプリ</text>
+      <path d="M450 146L450 172" class="lnc" marker-end="url(#ac)"/>
+      <text x="460" y="164" class="ts mono">agent.run(…)</text>
+      <rect x="390" y="176" width="300" height="64" rx="6" class="outer"/>
+      <text x="404" y="200" class="t q mono" data-k="WeatherAgent">WeatherAgent</text>
+      <text x="404" y="224" class="ts">LLM が、呼ぶツールと引数を決める</text>
+      <path d="M450 240L450 266" class="lnc" marker-end="url(#ac)"/>
+      <rect x="390" y="270" width="150" height="44" rx="6" class="box"/>
+      <text x="465" y="297" text-anchor="middle" class="t q mono" data-k="get_weather">get_weather</text>
+      <text x="398" y="334" class="ts mono">location="Portland"</text>
+      <rect x="560" y="270" width="190" height="44" rx="6" class="box"/>
+      <text x="570" y="290" class="ts q mono" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</text>
+      <text x="570" y="306" class="ts">前の会話を毎回足す</text>
+      <path d="M640 270L640 244" class="lnc" marker-end="url(#ac)"/>
+      <path d="M700 176C730 140 730 80 574 60" class="ln" marker-end="url(#acg)" style="stroke:var(--ok)"/>
+      <text x="600" y="112" class="ts">「ポートランドは</text>
+      <text x="600" y="130" class="ts">曇り、15℃です。」</text>
+      <text x="390" y="370" class="ts">同じ文でも、呼ぶツールや答えの書き方が変わりうる</text>
+      <text x="390" y="390" class="ts">前の会話を踏まえる（「ありがとう」も通じる）</text>
+      <text x="390" y="410" class="ts">ツールの承認を設定すると、途中で確認を求める</text>
+    </svg>
+    <p class="cap">図：コマンドとエージェントの比較の図</p>
+  </div>
+  <div class="prose">
+    <p><b>同じところ</b>：エージェントは、<span class="q" data-k="アプリ">アプリ</span>の中の部品の 1つです。サンプルの main.py も、入力文を メソッド agent.run() に渡し、返ってきた文字列を表示しているだけです。ユーザーが触るのはチャット画面や CLI などのアプリなので、操作はコマンドを打つのと変わりません。</p>
+    <p><b>違うところ</b>：</p>
+    <ul>
+      <li><b>実行する処理を決める者</b>：コマンドでは、ユーザーが処理と引数を書きます。エージェントでは、ユーザーは目的を文章で書くだけで、<span class="q" data-k="WeatherAgent">WeatherAgent</span> の中の LLM がその文を読み、<span class="q" data-k="get_weather">get_weather</span> を引数 location="Portland" で呼ぶと決めます。ツールを呼ぶ回数や、呼ぶかどうかも LLM が決めます。この判断が パイプライン のどこで起きるかは<a href="#loop">ツール 呼び出し の ループ</a>にあります。</li>
+      <li><b>同じ入力でも結果が変わる</b>：コマンドは、同じ入力なら同じ手順を実行します。エージェントは LLM の判断を通るので、同じ文でも呼ぶツールや答えの書き方が変わることがあります。</li>
+      <li><b>前の会話が入力に含まれる</b>：<span class="q" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</span> が、セッションの履歴を毎回 LLM への入力に足します。そのため「ありがとう」のような、前の会話がないと意味が決まらない入力も扱えます。履歴が増えていく様子は<a href="#loop-sample">ツール 呼び出し の ループ のサンプル</a>にあります。</li>
+      <li><b>途中で確認を求められることがある</b>：ツールの承認を設定すると、実行の途中で「この操作をしてよいか」とユーザーに聞いてきます（<a href="#harness">Harness Agent</a>）。</li>
+    </ul>
+    <p><span class="q" data-k="Workflow">Workflow</span> は、この 2つの中間です。<span class="q" data-k="Executor">Executor</span> をつなぐ順序はコードで決まっているので、流れはコマンドに近くなります。ただし、途中の Agent が作る文章は毎回変わりえます。</p>
+  </div>
+</section>
+
+<!-- ===== パイプライン ===== -->
+<section class="band" id="pipeline">
+  <h2>Agent の実行パイプライン：外側の Agent と、差し替え可能な ChatClient</h2>
+  <p class="prose">Python の メソッド <code>agent.run()</code> を呼んだときに、要求が通る層の入れ子を表す図です。</p>
+  <div class="fig">
+    <svg class="dg" width="760" height="560" viewBox="0 0 760 560" role="img" aria-label="Agent の実行パイプラインの図">
+      <defs>
+        <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cobf"/></marker>
+        <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="okf"/></marker>
+      </defs>
+      <text x="40" y="22" class="ts">agent.run("…")</text>
+      <path d="M60 28L60 44" class="lnc" marker-end="url(#ar2)"/>
+
+      <rect x="20" y="48" width="640" height="212" rx="8" class="outer"/>
+      <text x="36" y="72" class="tc">Agent（クラス Agent）</text>
+      <rect x="36" y="84" width="608" height="42" rx="5" class="box2"/>
+      <text x="50" y="110" class="t q mono" data-k="AgentMiddlewareLayer">AgentMiddlewareLayer</text>
+      <text x="236" y="110" class="t">＋</text>
+      <text x="256" y="110" class="t mono">AgentTelemetryLayer</text>
+      <text x="440" y="110" class="ts">run ごとに 1回</text>
+      <rect x="36" y="136" width="608" height="42" rx="5" class="box"/>
+      <text x="50" y="162" class="t q mono" data-k="RawAgent">RawAgent</text>
+      <text x="140" y="162" class="ts">プロバイダーを呼び、追加された ミドルウェア を集める</text>
+      <rect x="36" y="188" width="608" height="58" rx="5" class="box"/>
+      <text x="50" y="210" class="t q mono" data-k="context_providers">context_providers</text>
+      <rect x="50" y="218" width="214" height="22" rx="4" class="box2"/>
+      <text x="58" y="234" class="ts q mono" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</text>
+      <rect x="272" y="218" width="190" height="22" rx="4" class="box2"/>
+      <text x="280" y="234" class="ts">メモリ / RAG の プロバイダー</text>
+
+      <path d="M100 260L100 290" class="lnc" marker-end="url(#ar2)"/>
+      <text x="110" y="280" class="ts">履歴＋追加の文脈を付けた メッセージ</text>
+
+      <rect x="20" y="294" width="640" height="252" rx="8" class="outer"/>
+      <text x="36" y="318" class="tc">ChatClient（差し替え可能）</text>
+      <rect x="36" y="330" width="608" height="202" rx="6" class="dash"/>
+      <text x="50" y="352" class="t q mono" data-k="FunctionInvocation">FunctionInvocation</text>
+      <text x="210" y="352" class="ts">ツール 呼び出し の ループ</text>
+
+      <rect x="52" y="366" width="270" height="40" rx="5" class="box2"/>
+      <text x="64" y="391" class="t q" data-k="Chat Middleware">Chat Middleware</text>
+      <text x="196" y="391" class="ts">＋ Telemetry</text>
+      <rect x="52" y="418" width="270" height="40" rx="5" class="box"/>
+      <text x="64" y="443" class="t q mono" data-k="RawChatClient">RawChatClient</text>
+      <rect x="52" y="470" width="270" height="48" rx="5" class="box"/>
+      <text x="64" y="492" class="tb">LLM</text>
+      <text x="64" y="510" class="ts">Foundry / OpenAI / Anthropic …</text>
+      <path d="M187 406L187 416M187 458L187 468" class="ln"/>
+
+      <rect x="360" y="366" width="270" height="40" rx="5" class="box2"/>
+      <text x="372" y="391" class="t q" data-k="Function Middleware">Function Middleware</text>
+      <text x="530" y="391" class="ts">＋ Telemetry</text>
+      <rect x="360" y="418" width="270" height="40" rx="5" class="box"/>
+      <text x="372" y="443" class="t">ツール 関数 / MCP の ツール</text>
+      <path d="M495 406L495 416" class="ln"/>
+
+      <path d="M322 490C345 490 345 440 358 440" class="lnc" marker-end="url(#ar2)"/>
+      <text x="330" y="482" class="ts q mono" data-k="tool_calls">tool_calls</text>
+      <path d="M440 458C440 500 360 506 326 506" class="lnc" marker-end="url(#ar2)"/>
+      <text x="430" y="500" class="ts">結果を返して再度呼ぶ</text>
+
+      <path d="M690 520L690 70" class="ln" marker-end="url(#ar3)" style="stroke:var(--ok)"/>
+      <text x="712" y="300" class="ts" transform="rotate(-90 712 300)" text-anchor="middle">応答が同じ層を戻る</text>
+      <text x="560" y="228" class="ts q mono" data-k="after_run">after_run</text>
+    </svg>
+    <p class="cap">図：Python の Agent の実行パイプラインの図</p>
+  </div>
+  <div class="prose">
+    <p>Python の クラス Agent は、<span class="q" data-k="AgentMiddlewareLayer">AgentMiddlewareLayer</span>（Agent ミドルウェア の呼び出し）と AgentTelemetryLayer（OpenTelemetry の span 記録）を継承し、その内側の <span class="q" data-k="RawAgent">RawAgent</span> が中核の処理をします。どちらの層も、設定していなければ何もしません（ドキュメント）。</p>
+    <p><span class="q" data-k="RawAgent">RawAgent</span> は、引数 <span class="q" data-k="context_providers">context_providers</span> に並べたプロバイダーを順に呼びます。<span class="q" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</span> のような履歴プロバイダーが過去の会話を読み込み、メモリや RAG の プロバイダーが追加の文脈を足します。プロバイダーは、その 1回の実行だけに効く チャット ミドルウェア や 関数 ミドルウェア も追加できます。これらをまとめた メッセージ が ChatClient に渡ります（ドキュメント）。</p>
+    <p>ChatClient は Agent とは別の部品で、モデルの種類に合わせて差し替えます。外側から <span class="q" data-k="FunctionInvocation">FunctionInvocation</span>（ツール 呼び出し の ループ）、<span class="q" data-k="Chat Middleware">Chat Middleware</span>（モデル呼び出し 1回ごと）、<span class="q" data-k="RawChatClient">RawChatClient</span>（プロバイダー固有の通信）の順に重なります。ツールを 1回呼ぶたびに <span class="q" data-k="Function Middleware">Function Middleware</span> が実行されます（ドキュメント）。</p>
+    <p>応答は同じ層を逆にたどり、最後に各プロバイダーに新しい メッセージ が通知されて保存されます。Python では プロバイダー の フック <span class="q" data-k="after_run">after_run</span> がこの通知を受けます（ドキュメント）。</p>
+    <p class="src">.NET の クラス ChatClientAgent も同じ構造で、Agent ミドルウェア → ChatHistoryProvider と AIContextProviders → IChatClient の 3層になります。A2AAgent のように ローカル の IChatClient を持たない エージェント では、Agent ミドルウェア だけが使えます（ドキュメント）。</p>
+  </div>
+
+  <h3>ミドルウェア の重なり順</h3>
+  <p class="prose">エージェント単位（A1、A2）と実行単位（R1、R2）の ミドルウェア を両方登録したときの、呼び出しの順序を表すコードです。</p>
+  <pre><span class="q" data-k="call_next">A1 -> A2 -> R1 -> R2 -> Agent -> R2 -> R1 -> A2 -> A1</span></pre>
+  <div class="prose">
+    <p>各 ミドルウェア は関数 <span class="q" data-k="call_next">call_next</span> を呼ぶまでが前処理、戻った後が後処理です。エージェントに登録した ミドルウェア が、メソッド run() の引数で渡した ミドルウェア を外から包みます（ドキュメント）。</p>
+  </div>
+
+  <h3 id="pipeline-sample">サンプルの構成：WeatherAgent の各層に入っているもの</h3>
+  <p class="prose">上の パイプライン の図と同じ配置で、WeatherAgent の各層に入る具体的な部品を書き込んだ図です。灰色の小さい文字が部品の種類、黒い文字がサンプルで入れたものです。</p>
+  <div class="fig">
+    <svg class="dg" width="760" height="560" viewBox="0 0 760 560" role="img" aria-label="WeatherAgent の パイプライン の図">
+      <defs>
+        <marker id="ap2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cobf"/></marker>
+        <marker id="ap3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="okf"/></marker>
+      </defs>
+      <text x="40" y="22" class="ts mono">agent.run("ポートランドの天気は？", session=session)</text>
+      <path d="M60 28L60 44" class="lnc" marker-end="url(#ap2)"/>
+
+      <rect x="20" y="48" width="640" height="212" rx="8" class="outer"/>
+      <text x="36" y="72" class="tc">Agent</text>
+      <text x="96" y="72" class="t q mono" data-k="WeatherAgent">WeatherAgent</text>
+      <rect x="36" y="84" width="608" height="42" rx="5" class="box2"/>
+      <text x="50" y="110" class="ts q mono" data-k="AgentMiddlewareLayer">AgentMiddlewareLayer</text>
+      <text x="230" y="110" class="t q mono" data-k="agent_log">agent_log</text>
+      <text x="330" y="110" class="ts">run の前後に「[Agent MW]」を表示</text>
+      <rect x="36" y="136" width="608" height="42" rx="5" class="box"/>
+      <text x="50" y="162" class="ts q mono" data-k="RawAgent">RawAgent</text>
+      <text x="130" y="162" class="t mono">instructions="天気を答える"</text>
+      <text x="370" y="162" class="t mono">tools=[</text>
+      <text x="430" y="162" class="t q mono" data-k="get_weather">get_weather</text>
+      <text x="526" y="162" class="t mono">]</text>
+      <rect x="36" y="188" width="608" height="58" rx="5" class="box"/>
+      <text x="50" y="210" class="ts q mono" data-k="context_providers">context_providers</text>
+      <rect x="50" y="218" width="214" height="22" rx="4" class="box2"/>
+      <text x="58" y="234" class="ts q mono" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</text>
+      <text x="276" y="234" class="ts">履歴を</text>
+      <text x="316" y="234" class="ts q mono" data-k="session">session</text>
+      <text x="372" y="234" class="ts">に保存</text>
+
+      <path d="M100 260L100 290" class="lnc" marker-end="url(#ap2)"/>
+      <text x="110" y="280" class="ts">1回目の送信は user の 1件（履歴なし）</text>
+
+      <rect x="20" y="294" width="640" height="252" rx="8" class="outer"/>
+      <text x="36" y="318" class="tc">ChatClient</text>
+      <text x="130" y="318" class="t q mono" data-k="FoundryChatClient">FoundryChatClient</text>
+      <rect x="36" y="330" width="608" height="202" rx="6" class="dash"/>
+      <text x="50" y="352" class="ts q mono" data-k="FunctionInvocation">FunctionInvocation</text>
+      <text x="196" y="352" class="ts">（FoundryChatClient に組み込み）</text>
+
+      <rect x="52" y="366" width="270" height="40" rx="5" class="box2"/>
+      <text x="64" y="391" class="ts q" data-k="Chat Middleware">Chat Middleware</text>
+      <text x="176" y="391" class="t q mono" data-k="chat_log">chat_log</text>
+      <rect x="52" y="418" width="270" height="40" rx="5" class="box"/>
+      <text x="64" y="443" class="ts q mono" data-k="RawChatClient">RawChatClient</text>
+      <text x="176" y="443" class="t">Foundry の API</text>
+      <rect x="52" y="470" width="270" height="48" rx="5" class="box"/>
+      <text x="64" y="499" class="ts">LLM</text>
+      <text x="100" y="499" class="t q mono" data-k="gpt-5.4-mini">gpt-5.4-mini</text>
+      <path d="M187 406L187 416M187 458L187 468" class="ln"/>
+
+      <rect x="360" y="366" width="270" height="40" rx="5" class="box2"/>
+      <text x="372" y="391" class="ts q" data-k="Function Middleware">Function Middleware</text>
+      <text x="508" y="391" class="t q mono" data-k="function_log">function_log</text>
+      <rect x="360" y="418" width="270" height="40" rx="5" class="box"/>
+      <text x="372" y="443" class="t q mono" data-k="get_weather">get_weather</text>
+      <text x="468" y="443" class="t mono">(location)</text>
+
+      <path d="M322 490C345 490 345 440 358 440" class="lnc" marker-end="url(#ap2)"/>
+      <text x="372" y="486" class="ts mono">location="Portland"</text>
+      <path d="M440 458C440 500 360 506 326 506" class="lnc" marker-end="url(#ap2)"/>
+      <text x="452" y="510" class="ts">「Portland: 曇り、15℃」</text>
+
+      <path d="M690 520L690 70" class="ln" marker-end="url(#ap3)" style="stroke:var(--ok)"/>
+      <text x="712" y="300" class="ts" transform="rotate(-90 712 300)" text-anchor="middle">「ポートランドは曇り、15℃です。」</text>
+    </svg>
+    <p class="cap">図：WeatherAgent の パイプライン の図</p>
+  </div>
+  <p class="prose">サンプルの図の各部品を作る、Python のコードです。</p>
+  <pre># AI-generated code
+# 実行には Foundry の プロジェクト と az login 済みの資格情報が必要
+# Requires a Foundry project and credentials signed in with az login
+import asyncio
+from agent_framework import (Agent, InMemoryHistoryProvider, tool,
+    agent_middleware, chat_middleware, function_middleware)
+from agent_framework.foundry import <span class="q" data-k="FoundryChatClient">FoundryChatClient</span>
+from azure.identity import AzureCliCredential
+
+ProjectEndpoint = "https://__ServiceName__.services.ai.azure.com/api/projects/__ProjectName__"  # (*1)
+
+async def main():
+    agent = Agent(
+        client=<span class="q" data-k="FoundryChatClient">FoundryChatClient</span>(project_endpoint=ProjectEndpoint,
+            model="<span class="q" data-k="gpt-5.4-mini">gpt-5.4-mini</span>", credential=AzureCliCredential()),
+        name="<span class="q" data-k="WeatherAgent">WeatherAgent</span>",
+        instructions="天気を答える",
+        tools=[<span class="q" data-k="get_weather">get_weather</span>],
+        middleware=[<span class="q" data-k="agent_log">agent_log</span>, <span class="q" data-k="chat_log">chat_log</span>, <span class="q" data-k="function_log">function_log</span>],
+        <span class="q" data-k="context_providers">context_providers</span>=[<span class="q" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</span>()],
+    )
+    <span class="q" data-k="session">session</span> = agent.create_session()
+    result = await agent.run("ポートランドの天気は？", session=<span class="q" data-k="session">session</span>)
+    print("応答:", result.text)
+    await agent.run("ありがとう", session=<span class="q" data-k="session">session</span>)
+
+@tool
+def <span class="q" data-k="get_weather">get_weather</span>(location: str) -> str:
+    """Get the weather for a location."""
+    # サンプルなので固定の値を返す
+    # Returns a fixed value because this is a sample
+    return f"{location}: 曇り、15℃"
+
+@agent_middleware
+async def <span class="q" data-k="agent_log">agent_log</span>(context, <span class="q" data-k="call_next">call_next</span>):
+    print("[Agent MW] 前")
+    await <span class="q" data-k="call_next">call_next</span>()
+    print("[Agent MW] 後")
+
+@chat_middleware
+async def <span class="q" data-k="chat_log">chat_log</span>(context, <span class="q" data-k="call_next">call_next</span>):
+    print(f"  [Chat MW] {len(context.messages)} 件を送信")
+    await <span class="q" data-k="call_next">call_next</span>()
+
+@function_middleware
+async def <span class="q" data-k="function_log">function_log</span>(context, <span class="q" data-k="call_next">call_next</span>):
+    print(f"  [Function MW] {context.function.name}({context.arguments})")
+    await <span class="q" data-k="call_next">call_next</span>()
+
+asyncio.run(main())</pre>
+  <div class="prose">
+    <p>(*1) __ServiceName__ と __ProjectName__ を、使う Foundry の プロジェクト の エンドポイント に合わせて置き換えます。</p>
+    <p>3つの ミドルウェア はすべて引数 middleware に並べていますが、デコレーター（@agent_middleware、@chat_middleware、@function_middleware）の種類によって、上の図のそれぞれの層に振り分けられます。<span class="q" data-k="get_weather">get_weather</span> は Agent に渡していますが、実際に呼ぶのは ChatClient 側の <span class="q" data-k="FunctionInvocation">FunctionInvocation</span> です。実行したときの メッセージ の動きは<a href="#loop-sample">ツール 呼び出し の ループ のサンプル</a>にあります。</p>
+  </div>
+</section>
+
+<!-- ===== ツール ループ ===== -->
+<section class="band" id="loop">
+  <h2>ツール 呼び出し の ループ：LLM が tool_calls を返さなくなるまで</h2>
+  <p class="prose">1回の run の中で、モデルとツールの間を行き来する時系列を表す図です。</p>
+  <div class="fig">
+    <svg class="dg" width="760" height="470" viewBox="0 0 760 470" role="img" aria-label="ツール 呼び出し の ループの図">
+      <defs>
+        <marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cobf"/></marker>
+      </defs>
+      <rect x="20" y="14" width="140" height="36" rx="5" class="box2"/><text x="90" y="37" text-anchor="middle" class="t">Agent</text>
+      <rect x="210" y="14" width="160" height="36" rx="5" class="box2"/><text x="290" y="37" text-anchor="middle" class="t q mono" data-k="FunctionInvocation">FunctionInvocation</text>
+      <rect x="420" y="14" width="140" height="36" rx="5" class="box2"/><text x="490" y="37" text-anchor="middle" class="t">LLM</text>
+      <rect x="600" y="14" width="140" height="36" rx="5" class="box2"/><text x="670" y="37" text-anchor="middle" class="t">ツール</text>
+      <path d="M90 50V450M290 50V450M490 50V450M670 50V450" class="lnm"/>
+
+      <path d="M90 82H286" class="lnc" marker-end="url(#ar4)"/>
+      <text x="100" y="76" class="ts">履歴＋文脈＋ツール定義</text>
+
+      <rect x="196" y="100" width="550" height="236" rx="6" class="dash"/>
+      <text x="206" y="118" class="tc">繰り返し</text>
+
+      <path d="M290 140H486" class="lnc" marker-end="url(#ar4)"/>
+      <text x="300" y="134" class="ts q" data-k="Chat Middleware">Chat Middleware</text>
+      <path d="M490 180H294" class="lnc" marker-end="url(#ar4)"/>
+      <text x="320" y="174" class="ts">応答に</text>
+      <text x="364" y="174" class="ts q mono" data-k="tool_calls">tool_calls</text>
+      <text x="442" y="174" class="ts">あり</text>
+      <path d="M290 220H666" class="lnc" marker-end="url(#ar4)"/>
+      <text x="420" y="214" class="ts q" data-k="Function Middleware">Function Middleware</text>
+      <text x="566" y="214" class="ts">→ 実行</text>
+      <path d="M670 258H294" class="lnc" marker-end="url(#ar4)"/>
+      <text x="460" y="252" class="ts">関数の結果</text>
+      <path d="M290 300H486" class="lnc" marker-end="url(#ar4)"/>
+      <text x="300" y="294" class="ts">結果を付けて再送</text>
+
+      <path d="M490 370H294" class="lnc" marker-end="url(#ar4)"/>
+      <text x="306" y="364" class="ts">tool_calls なしの最終応答</text>
+      <path d="M290 410H94" class="lnc" marker-end="url(#ar4)"/>
+      <text x="104" y="404" class="ts">応答 ＋</text>
+      <text x="152" y="404" class="ts q mono" data-k="after_run">after_run</text>
+      <text x="222" y="404" class="ts">で保存</text>
+    </svg>
+    <p class="cap">図：ツール 呼び出し の ループの時系列の図</p>
+  </div>
+  <div class="prose">
+    <p><span class="q" data-k="Chat Middleware">Chat Middleware</span> は <span class="q" data-k="FunctionInvocation">FunctionInvocation</span> の内側にあるので、ツールの結果をモデルに送り返す呼び出しのたびにも実行されます。<span class="q" data-k="Function Middleware">Function Middleware</span> は関数の呼び出し 1回ごとに 1回実行されます（ドキュメント）。</p>
+    <p>モデルが <span class="q" data-k="tool_calls">tool_calls</span> を返さなくなった時点でループを抜ける、という終了条件は公式ページに明記されていません。下のサンプルで動かしたところ、この通りに動きました（動かして確認）。</p>
+    <p>ループを途中で止める方法は言語で異なります。Python では context.result を設定して例外 MiddlewareTermination を送出し、.NET では FunctionInvocationContext.Terminate を true にします。.NET の方法では、関数呼び出しに対応する結果が履歴に残らず、履歴が不整合になることがあります（ドキュメント）。</p>
+  </div>
+
+  <h3 id="loop-sample">サンプル：WeatherAgent に 2回話しかけたときの メッセージ</h3>
+  <p class="prose">モデルに送られる メッセージ の リスト が、呼び出しのたびにどう増えるかを表す図です。</p>
+  <div class="fig">
+    <svg class="dg" width="760" height="330" viewBox="0 0 760 330" role="img" aria-label="モデルに送られる メッセージ の リスト の変化の図">
+      <text x="20" y="24" class="tb">1回目の run、1回目の送信</text>
+      <text x="230" y="24" class="ts">chat_log：1 件を送信</text>
+      <rect x="20" y="34" width="142" height="48" rx="5" class="box2"/>
+      <text x="30" y="54" class="tc">user</text><text x="30" y="72" class="ts">ポートランドの天気は？</text>
+      <text x="180" y="64" class="ts">→ 応答は</text>
+      <text x="240" y="64" class="ts q mono" data-k="tool_calls">tool_calls</text>
+      <text x="324" y="64" class="ts">→</text>
+      <text x="342" y="64" class="ts q" data-k="Function Middleware">Function Middleware</text>
+      <text x="478" y="64" class="ts">→</text>
+      <text x="496" y="64" class="ts q mono" data-k="get_weather">get_weather</text>
+
+      <text x="20" y="124" class="tb">1回目の run、2回目の送信</text>
+      <text x="230" y="124" class="ts">chat_log：3 件を送信</text>
+      <rect x="20" y="134" width="142" height="48" rx="5" class="box2"/>
+      <text x="30" y="154" class="tc">user</text><text x="30" y="172" class="ts">ポートランドの天気は？</text>
+      <rect x="166" y="134" width="142" height="48" rx="5" class="box2"/>
+      <text x="176" y="154" class="tc">assistant</text><text x="176" y="172" class="ts">get_weather 呼び出し</text>
+      <rect x="312" y="134" width="142" height="48" rx="5" class="box2"/>
+      <text x="322" y="154" class="tc">tool</text><text x="322" y="172" class="ts">曇り、15℃</text>
+      <text x="470" y="164" class="ts">→ 応答は文章だけ → ループを抜ける</text>
+
+      <path d="M20 204H740" class="lnm"/>
+      <text x="20" y="226" class="ts">run の後で</text>
+      <text x="90" y="226" class="ts q mono" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</text>
+      <text x="268" y="226" class="ts">が 4件を</text>
+      <text x="326" y="226" class="ts q mono" data-k="session">session</text>
+      <text x="382" y="226" class="ts">に保存</text>
+
+      <text x="20" y="258" class="tb">2回目の run、1回目の送信</text>
+      <text x="230" y="258" class="ts">chat_log：5 件を送信</text>
+      <rect x="20" y="268" width="142" height="48" rx="5" class="box"/>
+      <text x="30" y="288" class="tc">user</text><text x="30" y="306" class="ts">ポートランドの天気は？</text>
+      <rect x="166" y="268" width="142" height="48" rx="5" class="box"/>
+      <text x="176" y="288" class="tc">assistant</text><text x="176" y="306" class="ts">get_weather 呼び出し</text>
+      <rect x="312" y="268" width="142" height="48" rx="5" class="box"/>
+      <text x="322" y="288" class="tc">tool</text><text x="322" y="306" class="ts">曇り、15℃</text>
+      <rect x="458" y="268" width="142" height="48" rx="5" class="box"/>
+      <text x="468" y="288" class="tc">assistant</text><text x="468" y="306" class="ts">曇り、15℃です。</text>
+      <rect x="604" y="268" width="142" height="48" rx="5" class="box2"/>
+      <text x="614" y="288" class="tc">user</text><text x="614" y="306" class="ts">ありがとう</text>
+    </svg>
+    <p class="cap">図：モデルに送られる メッセージ の リスト の変化の図</p>
+  </div>
+  <p class="prose">サンプル コードを動かしたときの出力です。</p>
+  <pre>[Agent MW] 前
+  [Chat MW] 1 件を送信
+  [Function MW] <span class="q" data-k="get_weather">get_weather</span>({'location': 'Portland'})
+  [Chat MW] 3 件を送信
+[Agent MW] 後
+応答: ポートランドは曇り、15℃です。
+[Agent MW] 前
+  [Chat MW] 5 件を送信
+[Agent MW] 後</pre>
+  <div class="prose">
+    <p>1回の run の中で <span class="q" data-k="chat_log">chat_log</span>（Chat Middleware）は 2回、<span class="q" data-k="function_log">function_log</span>（Function Middleware）は 1回、<span class="q" data-k="agent_log">agent_log</span>（Agent ミドルウェア）は全体を 1回だけ包んで動きました。2回目の run では、<span class="q" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</span> が <span class="q" data-k="session">session</span> から 1回目の 4件を読み込み、新しい質問を足した 5件が送られています（動かして確認）。</p>
+    <p class="src">試した条件：Python 3.13、パッケージ agent-framework-core 1.26.0。モデルは呼ばず、FoundryChatClient の代わりに「1回目は get_weather の呼び出しを返し、ツールの結果を受け取ったら文章を返す」偽の チャット クライアント を使いました。本物の モデル では、ツールを何回呼ぶか（複数を同時に呼ぶか、呼ばないか）が質問と モデル で変わり、そのぶん Chat MW と Function MW の回数も変わります。この版では、instructions は context.messages の件数に入っていませんでした。</p>
+  </div>
+</section>
+
+<!-- ===== Workflow ===== -->
+<section class="band" id="workflow">
+  <h2>Workflow と スーパー ステップ：全員がそろってから次へ進む</h2>
+  <p class="prose">Executor を Edge でつないだグラフと、それがスーパー ステップ単位で実行される時系列を表す図です。</p>
+  <div class="fig">
+    <svg class="dg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-label="Workflow と スーパー ステップの図">
+      <defs>
+        <marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cobf"/></marker>
+      </defs>
+      <text x="20" y="26" class="tc">グラフ（WorkflowBuilder で組み立て）</text>
+      <rect x="20" y="70" width="110" height="44" rx="6" class="box2"/><text x="75" y="97" text-anchor="middle" class="t">A 受付</text>
+      <rect x="210" y="40" width="130" height="44" rx="6" class="box"/><text x="275" y="67" text-anchor="middle" class="t">B 翻訳 Agent</text>
+      <rect x="210" y="100" width="130" height="44" rx="6" class="box"/><text x="275" y="127" text-anchor="middle" class="t">C 要約 Agent</text>
+      <rect x="420" y="70" width="110" height="44" rx="6" class="box2"/><text x="475" y="97" text-anchor="middle" class="t">D 集約</text>
+      <path d="M130 86L206 64M130 98L206 120" class="lnc" marker-end="url(#ar5)"/>
+      <path d="M340 62L416 86M340 122L416 98" class="lnc" marker-end="url(#ar5)"/>
+      <text x="140" y="54" class="ts">fan-out</text>
+      <text x="356" y="54" class="ts">fan-in</text>
+      <text x="560" y="84" class="ts q" data-k="Executor">Executor</text><text x="626" y="84" class="ts">＝ 箱</text>
+      <text x="560" y="106" class="ts q" data-k="Edge">Edge</text><text x="600" y="106" class="ts">＝ 矢印（型で検証）</text>
+
+      <text x="20" y="190" class="tc">実行（スーパー ステップの列）</text>
+      <path d="M20 360H740" class="ln"/>
+      <rect x="40" y="210" width="160" height="130" rx="6" class="box"/>
+      <text x="52" y="232" class="tb q" data-k="superstep">superstep</text><text x="140" y="232" class="tb">1</text>
+      <rect x="56" y="250" width="128" height="34" rx="5" class="box2"/><text x="120" y="272" text-anchor="middle" class="t">A</text>
+
+      <rect x="250" y="210" width="200" height="130" rx="6" class="box"/>
+      <text x="262" y="232" class="tb q" data-k="superstep">superstep</text><text x="350" y="232" class="tb">2</text>
+      <rect x="266" y="250" width="168" height="34" rx="5" class="box2"/><text x="350" y="272" text-anchor="middle" class="t">B（長い）</text>
+      <rect x="266" y="292" width="80" height="34" rx="5" class="box2"/><text x="306" y="314" text-anchor="middle" class="t">C</text>
+      <text x="356" y="314" class="ts">待つ</text>
+
+      <rect x="500" y="210" width="160" height="130" rx="6" class="box"/>
+      <text x="512" y="232" class="tb q" data-k="superstep">superstep</text><text x="600" y="232" class="tb">3</text>
+      <rect x="516" y="250" width="128" height="34" rx="5" class="box2"/><text x="580" y="272" text-anchor="middle" class="t">D</text>
+
+      <path d="M225 352L233 360L225 368L217 360Z" class="okf"/>
+      <path d="M475 352L483 360L475 368L467 360Z" class="okf"/>
+      <path d="M685 352L693 360L685 368L677 360Z" class="okf"/>
+      <text x="225" y="390" text-anchor="middle" class="ts q" data-k="Checkpoint">Checkpoint</text>
+      <text x="475" y="390" text-anchor="middle" class="ts q" data-k="Checkpoint">Checkpoint</text>
+      <text x="685" y="390" text-anchor="middle" class="ts q" data-k="Checkpoint">Checkpoint</text>
+      <text x="20" y="412" class="ts">各境界で、メッセージを集める → Edge に沿って配る → 対象を並行に実行</text>
+    </svg>
+    <p class="cap">図：Workflow のグラフと スーパー ステップの図</p>
+  </div>
+  <div class="prose">
+    <p>Workflow は、クラス WorkflowBuilder で <span class="q" data-k="Executor">Executor</span> と <span class="q" data-k="Edge">Edge</span> を登録して組み立てます。build の時点で、つながった Executor 同士の メッセージ の型が合うか、すべての Executor に開始点から到達できるかを検証します（ドキュメント）。</p>
+    <p>実行は Pregel を変形した BSP（Bulk Synchronous Parallel）方式です。1つの <span class="q" data-k="superstep">superstep</span> では、前のステップで出た メッセージ をすべて集め、Edge の定義に従って宛先の Executor に配り、宛先の Executor を並行に実行します（ドキュメント）。</p>
+    <p>全員がそろうまで次のステップに進まないため、上の図の C が先に終わっても、B が終わるまで D は始まりません。公式ページも、長い Executor がある経路と短い Executor が連なる経路に分岐すると、連なる側が先に進めないと注意しています（ドキュメント）。代わりに、実行が決定的になり、ステップの境目で状態を丸ごと保存できます。</p>
+    <p><span class="q" data-k="Checkpoint">Checkpoint</span> は各 superstep の最後に作られ、全 Executor の状態、次のステップに渡す保留中の メッセージ、保留中の要求と応答、共有状態を含みます。保存先は InMemoryCheckpointStorage（テスト用）、FileCheckpointStorage（ローカル）、CosmosCheckpointStorage（本番・分散）が用意されています（ドキュメント）。</p>
+    <p>人の承認を挟む場合は、Executor が要求を出して実行が止まり、応答を受けて再開します。この保留中の要求も Checkpoint に入るので、時間をおいて再開できます。また、Workflow はメソッド as_agent() で Agent として包めるので、Workflow の中に別の Workflow を Agent として入れられます（ドキュメント）。</p>
+    <p class="src">Python には、同じ実行モデルの上で通常の if・ループ・asyncio.gather で書く Functional Workflow API もあり、こちらは @step ごとの結果のキャッシュで再開します（ドキュメント）。</p>
+  </div>
+
+  <h3 id="workflow-sample">サンプル：翻訳・要約 Workflow で各 superstep に流れる メッセージ</h3>
+  <p class="prose">上の スーパー ステップ の図と同じ配置で、実際の Executor と、Edge を流れた メッセージ の中身を書き込んだ図です。</p>
+  <div class="fig">
+    <svg class="dg" width="760" height="420" viewBox="0 0 760 420" role="img" aria-label="翻訳・要約 Workflow の スーパー ステップ の図">
+      <defs>
+        <marker id="aw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="cobf"/></marker>
+      </defs>
+      <text x="20" y="26" class="ts mono">workflow.run("␣␣春の新製品を発表しました。␣␣")</text>
+      <path d="M90 32L90 50" class="lnc" marker-end="url(#aw)"/>
+
+      <rect x="20" y="54" width="180" height="270" rx="6" class="box"/>
+      <text x="32" y="76" class="tb q" data-k="superstep">superstep</text><text x="120" y="76" class="tb">1</text>
+      <rect x="34" y="92" width="152" height="52" rx="5" class="box2"/>
+      <text x="46" y="114" class="t q mono" data-k="receive">receive</text>
+      <text x="46" y="134" class="ts">@executor の関数</text>
+      <text x="34" y="170" class="ts">入力 str：</text>
+      <text x="34" y="188" class="ts">前後に空白のある原文</text>
+      <text x="34" y="216" class="ts">send_message の str：</text>
+      <text x="34" y="234" class="ts">春の新製品を発表しました。</text>
+
+      <rect x="250" y="54" width="230" height="270" rx="6" class="box"/>
+      <text x="262" y="76" class="tb q" data-k="superstep">superstep</text><text x="350" y="76" class="tb">2</text>
+      <rect x="264" y="92" width="202" height="52" rx="5" class="box2"/>
+      <text x="276" y="114" class="t q mono" data-k="translator">translator</text>
+      <text x="370" y="114" class="ts">Agent</text>
+      <text x="276" y="134" class="ts">→ EN: 春の新製品を…</text>
+      <rect x="264" y="164" width="202" height="52" rx="5" class="box2"/>
+      <text x="276" y="186" class="t q mono" data-k="summarizer">summarizer</text>
+      <text x="378" y="186" class="ts">Agent</text>
+      <text x="276" y="206" class="ts">→ 要約: 春の新製品を…</text>
+      <text x="264" y="244" class="ts">それぞれ次へ送るもの：</text>
+      <text x="264" y="262" class="ts q mono" data-k="AgentExecutorResponse">AgentExecutorResponse</text>
+      <text x="264" y="290" class="ts">summarizer が先に終わっても</text>
+      <text x="264" y="308" class="ts">translator を待つ</text>
+
+      <rect x="530" y="54" width="210" height="270" rx="6" class="box"/>
+      <text x="542" y="76" class="tb q" data-k="superstep">superstep</text><text x="630" y="76" class="tb">3</text>
+      <rect x="544" y="92" width="182" height="52" rx="5" class="box2"/>
+      <text x="556" y="114" class="t q mono" data-k="aggregate">aggregate</text>
+      <text x="556" y="134" class="ts">@executor の関数</text>
+      <text x="544" y="170" class="ts">入力 list の 2件：</text>
+      <text x="544" y="188" class="ts">translator、summarizer の順</text>
+      <text x="544" y="216" class="ts">yield_output の str：</text>
+      <text x="544" y="234" class="ts">translator: EN: …</text>
+      <text x="544" y="252" class="ts">summarizer: 要約: …</text>
+
+      <path d="M186 118L262 118M186 130L262 186" class="lnc" marker-end="url(#aw)"/>
+      <path d="M466 118L542 114M466 190L542 128" class="lnc" marker-end="url(#aw)"/>
+      <text x="206" y="104" class="ts">fan-out</text>
+      <text x="486" y="104" class="ts">fan-in</text>
+
+      <path d="M20 360H740" class="ln"/>
+      <path d="M225 352L233 360L225 368L217 360Z" class="okf"/>
+      <path d="M505 352L513 360L505 368L497 360Z" class="okf"/>
+      <path d="M745 352L753 360L745 368L737 360Z" class="okf"/>
+      <text x="225" y="390" text-anchor="middle" class="ts q" data-k="Checkpoint">Checkpoint</text>
+      <text x="505" y="390" text-anchor="middle" class="ts q" data-k="Checkpoint">Checkpoint</text>
+      <text x="700" y="390" text-anchor="middle" class="ts">Checkpoint（設定時）</text>
+    </svg>
+    <p class="cap">図：翻訳・要約 Workflow の スーパー ステップ の図</p>
+  </div>
+  <p class="prose">サンプルの図の Workflow を組み立てる Python のコードです。</p>
+  <pre># AI-generated code
+# 実行には Foundry の プロジェクト と az login 済みの資格情報が必要
+# Requires a Foundry project and credentials signed in with az login
+import asyncio
+from typing_extensions import Never
+from agent_framework import (Agent, AgentExecutorResponse, WorkflowBuilder,
+    WorkflowContext, executor)
+from agent_framework.foundry import FoundryChatClient
+from azure.identity import AzureCliCredential
+
+ProjectEndpoint = "https://__ServiceName__.services.ai.azure.com/api/projects/__ProjectName__"  # (*1)
+
+async def main():
+    client = FoundryChatClient(project_endpoint=ProjectEndpoint,
+        model="gpt-5.4-mini", credential=AzureCliCredential())
+    <span class="q" data-k="translator">translator</span> = Agent(client=client, name="translator", instructions="英語に翻訳する")
+    <span class="q" data-k="summarizer">summarizer</span> = Agent(client=client, name="summarizer", instructions="1文に要約する")
+
+    workflow = (WorkflowBuilder(start_executor=<span class="q" data-k="receive">receive</span>)
+        .add_fan_out_edges(<span class="q" data-k="receive">receive</span>, [<span class="q" data-k="translator">translator</span>, <span class="q" data-k="summarizer">summarizer</span>])
+        .add_fan_in_edges([<span class="q" data-k="translator">translator</span>, <span class="q" data-k="summarizer">summarizer</span>], <span class="q" data-k="aggregate">aggregate</span>)
+        .build())
+    events = await workflow.run("  春の新製品を発表しました。  ")
+    print(events.get_outputs()[-1])
+
+@executor(id="receive")
+async def <span class="q" data-k="receive">receive</span>(text: str, ctx: WorkflowContext[str]) -> None:
+    await ctx.send_message(text.strip())
+
+@executor(id="aggregate")
+async def <span class="q" data-k="aggregate">aggregate</span>(results: list[<span class="q" data-k="AgentExecutorResponse">AgentExecutorResponse</span>], ctx: WorkflowContext[Never, str]) -> None:
+    await ctx.yield_output("\n".join(f"{r.executor_id}: {r.agent_response.text}" for r in results))
+
+asyncio.run(main())</pre>
+  <div class="prose">
+    <p>(*1) <a href="#pipeline-sample">WeatherAgent のサンプル</a>と同じ エンドポイント を書きます。</p>
+    <p>Agent は Executor に包まずに、メソッド add_fan_out_edges と add_fan_in_edges にそのまま渡せます。メソッドの引数の型が「Executor または SupportsAgentRun」になっており、実行すると Agent の結果は <span class="q" data-k="AgentExecutorResponse">AgentExecutorResponse</span> として次の Executor に届きました（動かして確認）。fan-in の先の <span class="q" data-k="aggregate">aggregate</span> は、2つの結果を 1つの list で受け取ります。</p>
+    <p>実行中に出る イベント は、次の順でした。</p>
+  </div>
+  <pre>superstep_started
+  executor_invoked    <span class="q" data-k="receive">receive</span>     str
+  executor_completed  <span class="q" data-k="receive">receive</span>
+superstep_started
+  executor_invoked    <span class="q" data-k="translator">translator</span>  str
+  executor_invoked    <span class="q" data-k="summarizer">summarizer</span>  str
+  output              <span class="q" data-k="summarizer">summarizer</span>  要約: 春の新製品を発表しました。
+  executor_completed  <span class="q" data-k="summarizer">summarizer</span>
+  output              <span class="q" data-k="translator">translator</span>  EN: 春の新製品を発表しました。
+  executor_completed  <span class="q" data-k="translator">translator</span>
+superstep_started
+  executor_invoked    <span class="q" data-k="aggregate">aggregate</span>   list
+  output              <span class="q" data-k="aggregate">aggregate</span>   translator: EN: …（改行）summarizer: 要約: …
+  executor_completed  <span class="q" data-k="aggregate">aggregate</span></pre>
+  <div class="prose">
+    <p>2つ目の <span class="q" data-k="superstep">superstep</span> では、遅くした translator より summarizer が先に終わりましたが、<span class="q" data-k="aggregate">aggregate</span> は 3つ目の superstep まで始まりませんでした。aggregate が受け取った list は、終わった順ではなく add_fan_in_edges に書いた順（translator、summarizer）でした（動かして確認）。この順序がいつも保証されるかは公式ページで確認できていません（推測：Executor の実行時間を入れ替えて何度か動かすと確かめられます）。</p>
+    <p>Agent を直接つないだ場合は、translator と summarizer の応答も output イベント として外に出ていました。最終結果だけが必要なら、上のコードのように最後の出力（events.get_outputs() の最後の要素）を使います（動かして確認）。</p>
+    <p class="src">試した条件：Python 3.13、パッケージ agent-framework-core 1.26.0。モデルは呼ばず、受け取った文に「EN:」や「要約:」を付けて返す偽の チャット クライアント を使い、translator だけ 0.5秒遅らせました。実行中に、translator と summarizer について「from_str handler invoked with an empty cache」という警告が出ました。前の Agent の会話を str で受け取ると文脈が失われる、という警告です。このサンプルでは前段の receive が Agent ではないため、影響はないと考えています（推測：前段を Agent にして警告の有無を比べると確かめられます）。図の Checkpoint は、引数 checkpoint_storage を設定したときに作られます（このサンプルでは設定していません）。</p>
+  </div>
+</section>
+
+<!-- ===== パターン ===== -->
+<section class="band" id="patterns">
+  <h2>マルチ エージェント の パターン：Workflow の上に組まれた既製の形</h2>
+  <p class="prose">Agent の協調のさせ方ごとの、メッセージ の流れを並べた図です。</p>
+  <div class="row">
+    <div class="mini">
+      <h4>Sequential</h4>
+      <svg class="dg" width="220" height="70" viewBox="0 0 220 70"><defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="cobf"/></marker></defs>
+        <circle cx="30" cy="35" r="18" class="box2"/><circle cx="110" cy="35" r="18" class="box2"/><circle cx="190" cy="35" r="18" class="box2"/>
+        <path d="M48 35H88M128 35H168" class="lnc" marker-end="url(#m1)"/></svg>
+      <p>前の Agent の出力が次の入力になる一列の流れ。</p>
+    </div>
+    <div class="mini">
+      <h4>Concurrent</h4>
+      <svg class="dg" width="220" height="70" viewBox="0 0 220 70"><defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="cobf"/></marker></defs>
+        <circle cx="24" cy="35" r="14" class="box"/><circle cx="110" cy="12" r="11" class="box2"/><circle cx="110" cy="35" r="11" class="box2"/><circle cx="110" cy="58" r="11" class="box2"/><circle cx="196" cy="35" r="14" class="box"/>
+        <path d="M38 30L96 14M38 35H96M38 40L96 56M124 14L180 30M124 35H180M124 56L180 40" class="lnc" marker-end="url(#m2)"/></svg>
+      <p>同じ入力を複数の Agent に同時に渡し、結果を集約。</p>
+    </div>
+    <div class="mini">
+      <h4>Handoff</h4>
+      <svg class="dg" width="220" height="70" viewBox="0 0 220 70"><defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="cobf"/></marker></defs>
+        <circle cx="40" cy="35" r="18" class="box2"/><circle cx="170" cy="14" r="12" class="box"/><circle cx="170" cy="56" r="12" class="box"/>
+        <path d="M58 30L154 16" class="lnc" marker-end="url(#m3)"/><path d="M58 40L154 54" class="lnm"/></svg>
+      <p>担当中の Agent が、自分の判断で別の Agent に会話を引き継ぐ。</p>
+    </div>
+    <div class="mini">
+      <h4>Group chat</h4>
+      <svg class="dg" width="220" height="70" viewBox="0 0 220 70">
+        <rect x="80" y="22" width="60" height="26" rx="5" class="box"/><text x="110" y="40" text-anchor="middle" class="ts">司会</text>
+        <circle cx="30" cy="35" r="13" class="box2"/><circle cx="190" cy="35" r="13" class="box2"/><circle cx="110" cy="8" r="7" class="box2"/><circle cx="110" cy="62" r="7" class="box2"/>
+        <path d="M43 35H80M140 35H177M110 15V22M110 48V55" class="ln"/></svg>
+      <p>共有の会話に複数の Agent が参加し、司会役が次の発言者を選ぶ。</p>
+    </div>
+    <div class="mini">
+      <h4>Magentic</h4>
+      <svg class="dg" width="220" height="70" viewBox="0 0 220 70"><defs><marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" class="cobf"/></marker></defs>
+        <rect x="10" y="20" width="76" height="30" rx="5" class="box"/><text x="48" y="40" text-anchor="middle" class="ts">マネージャー</text>
+        <circle cx="160" cy="14" r="10" class="box2"/><circle cx="160" cy="35" r="10" class="box2"/><circle cx="160" cy="56" r="10" class="box2"/>
+        <path d="M86 30L148 16M86 35H148M86 40L148 54" class="lnc" marker-end="url(#m5)"/><path d="M182 14C206 14 206 56 182 56" class="lnm"/></svg>
+      <p>マネージャーが計画と進捗の台帳を持ち、作業を割り振り直す。</p>
+    </div>
+  </div>
+  <div class="prose" style="margin-top:18px">
+    <p>1.0 の時点で、Sequential、Concurrent、Handoff、Group chat、Magentic-One の各パターンが提供され、いずれも ストリーミング、<span class="q" data-k="Checkpoint">Checkpoint</span>、人による承認、一時停止と再開に対応しています（ドキュメント）。どれも前の章の Workflow の上に組まれているので、実行は <span class="q" data-k="superstep">superstep</span> の規則に従います（推測：各パターンの クラス が Workflow を返すかを API リファレンスで確認できます）。</p>
+  </div>
+</section>
+
+<!-- ===== Harness ===== -->
+<section class="band" id="harness">
+  <h2>Harness Agent：長いタスク用の機能を最初から入れた Agent</h2>
+  <div class="prose">
+    <p><span class="q" data-k="Harness Agent">Harness Agent</span> は、<a href="#pipeline">Agent の実行パイプライン</a>の層に、長い多段階のタスク向けの機能を あらかじめ組み込んだ Agent です。2026年 6月の Build 2026 で正式版になりました（ドキュメント）。</p>
+    <ul>
+      <li>計画と ToDo の管理（計画モードと実行モード）</li>
+      <li>コンテキストの圧縮：長くなった履歴を縮めて、モデルの入力上限に収める</li>
+      <li>ファイルによるメモリと ファイル アクセス、スキル、Web 検索</li>
+      <li>ツールの承認（「次から聞かない」を選べる）</li>
+      <li>呼び出しごとの履歴の保存と、組み込みの OpenTelemetry</li>
+    </ul>
+    <p>これらは既定で有効で、個別に切り替えられると報じられています（ドキュメント外の記事）。それぞれは <a href="#pipeline">パイプライン</a>の <span class="q" data-k="context_providers">context_providers</span> や ミドルウェア の形で入っているとみられます（推測：公式の Agent Harness の アーキテクチャ ページの「capability composition」の節で確認できます）。</p>
+  </div>
+</section>
+
+<!-- ===== 名前の対応 ===== -->
+<section class="band" id="names">
+  <h2>.NET と Python の名前の対応</h2>
+  <p class="prose">ここまでの図に出てきた部品の、言語ごとの名前の表です。</p>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>役割</th><th>Python</th><th>.NET</th></tr></thead>
+      <tbody>
+        <tr><td>エージェント</td><td><code>Agent</code></td><td><code>AIAgent</code> / <code>ChatClientAgent</code></td></tr>
+        <tr><td>履歴の保存</td><td><code class="q" data-k="InMemoryHistoryProvider">InMemoryHistoryProvider</code>（context_providers に入れる）</td><td><code>ChatHistoryProvider</code>（1つ）</td></tr>
+        <tr><td>追加の文脈</td><td><code class="q" data-k="context_providers">context_providers</code></td><td><code>AIContextProviders</code>（リスト、<code>InvokingAsync()</code>）</td></tr>
+        <tr><td>モデル通信</td><td>ChatClient（<code class="q" data-k="RawChatClient">RawChatClient</code>）</td><td><code>IChatClient</code></td></tr>
+        <tr><td>ツール ループ</td><td><code class="q" data-k="FunctionInvocation">FunctionInvocation</code></td><td><code>FunctionInvokingChatClient</code>（既定で自動で包む）</td></tr>
+        <tr><td>Agent ミドルウェア</td><td><code>AgentMiddleware</code> / <code>@agent_middleware</code></td><td><code>.AsBuilder().Use(runFunc: …)</code></td></tr>
+        <tr><td>関数 ミドルウェア</td><td><code>FunctionMiddleware</code> / <code>@function_middleware</code></td><td><code>.Use(関数呼び出しの ミドルウェア)</code></td></tr>
+        <tr><td>チャット ミドルウェア</td><td><code>ChatMiddleware</code> / <code>@chat_middleware</code></td><td>チャット クライアント の ビルダー の <code>.Use(getResponseFunc: …)</code></td></tr>
+        <tr><td>Workflow の組み立て</td><td><code>WorkflowBuilder</code></td><td><code>WorkflowBuilder</code> / <code>InProcessExecution</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap">表：部品の Python と .NET の名前の対応の表</p>
+  <div class="prose">
+    <h3>出典</h3>
+    <ul>
+      <li><a href="https://learn.microsoft.com/agent-framework/overview/">Microsoft Agent Framework の概要（Microsoft Learn）</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agent-framework/concepts/agents/agent-pipeline">Agent Pipeline Architecture（Microsoft Learn）</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agent-framework/concepts/agents/middleware/">Agent Middleware（Microsoft Learn）</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agent-framework/workflows/workflows">Workflow Builder &amp; Execution（Microsoft Learn）</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/agent-framework/workflows/checkpoints">Workflows - Checkpoints（Microsoft Learn）</a></li>
+      <li><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/">Microsoft Agent Framework Version 1.0（Microsoft DevBlogs）</a></li>
+      <li><a href="https://infoq.com/news/2026/08/agent-framework-harness-ga">Agent Framework Harness GA（InfoQ）</a></li>
+    </ul>
+    <p class="src">2026年 12月 3日に参照した内容です。</p>
+  </div>
+</section>
+
+<script>
+{
+    // 本文・図・コードの同じ文字列（data-k が同じ要素）を一緒に強調する
+    const body = document.body;
+    let pinned = null;
+    body.classList.add('ulon');  // 初期状態は下線を表示
+
+    const all = (k) => document.querySelectorAll('[data-k="' + CSS.escape(k) + '"]');
+    const setClass = (k, cls, on) => { for (const e of all(k)) e.classList.toggle(cls, on); };
+    const update = () => { body.classList.toggle('ulon', !!document.querySelector('.q.hl,.q.pin')); };
+
+    // 図の文字列は背景が無いので、強調用の rect を文字の後ろに入れる
+    const addSvgBackgrounds = () => {
+        for (const t of document.querySelectorAll('svg text.q')) {
+            const b = t.getBBox();
+            const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            r.setAttribute('x', b.x - 3); r.setAttribute('y', b.y - 1);
+            r.setAttribute('width', b.width + 6); r.setAttribute('height', b.height + 2);
+            r.setAttribute('rx', 3); r.setAttribute('class', 'qb');
+            r.dataset.k = t.dataset.k;
+            t.parentNode.insertBefore(r, t);
+        }
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(addSvgBackgrounds);
+
+    for (const e of document.querySelectorAll('.q')) {
+        e.addEventListener('pointerenter', (ev) => {
+            if (ev.pointerType !== 'mouse') return;
+            setClass(e.dataset.k, 'hl', true); update();
+        });
+        e.addEventListener('pointerleave', (ev) => {
+            if (ev.pointerType !== 'mouse') return;
+            setClass(e.dataset.k, 'hl', false); update();
+        });
+    }
+
+    // タップはトグル。どこをタップしても、それまでの強調はやめる
+    document.addEventListener('click', (ev) => {
+        const e = ev.target.closest ? ev.target.closest('.q') : null;
+        const k = e ? e.dataset.k : null;
+        if (pinned !== null) setClass(pinned, 'pin', false);
+        pinned = (k !== null && k !== pinned) ? k : null;
+        if (pinned !== null) setClass(pinned, 'pin', true);
+        update();
+    });
+}
+</script>
+</body>
+</html>

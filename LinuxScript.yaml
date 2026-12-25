@@ -161,6 +161,8 @@
                 #// FIFOはパイプと同じ仕組みなので、書き込み側（コマンド）が終了してFIFOをクローズすると、読み込み側の read がEOFを受け取り while を抜けます。
 
                 rm "$fifo"
+        パイプを繋げる場合 -p:  #// 出力先のパイプが途中で閉じられても、残りの出力先（ファイルなど）への書き込みを続けます
+            __Command__  |  tee -p  "./__FileName__"  |  head -1
         root ユーザー: #keyword: sudo tee  #// 管理者権限が編集に必要なファイルに追加します
             置き換え: echo  '__AppendingContents__'  |  sudo tee  __FilePath__
             末尾に追記: echo  '__AppendingContents__'  |  sudo tee -a  __FilePath__
@@ -2402,10 +2404,20 @@
     エポック秒（UNIX秒）: #keyword: エポック秒（UNIX秒）, epoch time, Unix time, Linux time  #ref: http://tools.up2a.info/ja/epochtimes
         #// タイムゾーンの情報は含みません。タイムゾーンが異なれば現在日時のエポック秒も異なります
         10桁変換:
-            Linux: date -d @__EpochTime__
+            Linux:
+                date -d @__EpochTime__
+                date -d "2026-12-09 16:49:00" +%s
             mac: date -r __EpochTime__
             Web サイト:  #ref: http://tools.up2a.info/ja/epochtimes
         13桁はミリ秒です:
+        ログの時刻変換:
+            Go の zap 形式: #keyword: Go zap epoch time
+                ログ: |
+                    {"level":"warn","ts":":1793524487.1702783","msg":"____
+                変換後: |
+                    {"level":"warn","ts":"2026-12-12T00:12:07.197+09:00","msg":"____
+                コマンド:
+                    jq -c '.ts |= ((floor | localtime | strftime("%Y-%m-%dT%H:%M:%S")) + "." + ((. * 1000 | floor) % 1000 + 1000 | tostring)[1:] + "+09:00")'  ./__LogFile__  #// TZ が Asia/Tokyo のホストで実行する
         2038年問題: #ref: https://ja.wikipedia.org/wiki/2038年問題
             2038年1月19日3時14分7秒 32ビット整数型でマイナスになる日時でコンピューターが誤動作する可能性
         比較:  #search: bash compare date time
@@ -2960,8 +2972,15 @@ bash: #keyword: bash  #// Bourne Again Shell
                 __TestName__ ->> Main >> SetUpVMs
             EACH_BREADCRUMB 環境変数: #keyword: EACH_BREADCRUMB,  tasks.sh echo watch  #// デバッグ用に breadcrumb を表示するたびに実行するコマンド
                 設定サンプル:
-                    スクリプト起動:  EACH_BREADCRUMB="bash  ${PWD}/_watch.sh"  __Command__  #ref: ${GitHub}/breadcrumb/watch.sh
+                    スクリプト起動:  EACH_BREADCRUMB="bash  ${PWD}/_watch.sh"  __Command__  #// _watch.sh のパスは変えられます  #ref: ${GitHub}/breadcrumb/watch.sh
                     変数の値の表示:  EACH_BREADCRUMB='eval  echo  " @@@ PWD = ${PWD}"'  __Command__
+                    ファイルの内容の変更: #keyword: detect-file-change.sh  #// いつ変更されるかタイミングを調べます
+                        #ref: ${GitHub}/MyPrivateCode/bash/detect-file-change/detect-file-change.sh
+                        コマンド:
+                            EACH_BREADCRUMB="bash  ____/detect-file-change.sh  __CheckingFilePath__"  __Command__
+                        ログ: | #keyword: detect-file-change:
+                            detect-file-change: Unchanged __Path__ SHA-256:__Hash__
+                            detect-file-change: Modified __Path__ SHA-256:__Hash__
                 ssh や wsl コマンドが使われる場合:  #// スクリプト内で ssh や wsl コマンドを使っている場合
                     サンプル1:
                         wsl -d ${DistroName}  EACH_BREADCRUMB="${EACH_BREADCRUMB}"  __Command__
@@ -3113,10 +3132,7 @@ bash: #keyword: bash  #// Bourne Again Shell
             #// ❗ 注意： trap EXIT が有効な間は、次のテストなどを続行します。そうしたくない場合は #search: sleep infinity UI
         永遠に止まります: #keyword: sleep infinity UI
             (echo  "$ sleep infinity";  sleep infinity)
-        パスワードを変数に設定します: |  #keyword: bash input password
-                GpgFilePassPhrase=""  &&  read -rs -p "Enter GPG file passphrase: "  GpgFilePassPhrase  ;  echo  "(length=${#GitLabAccessToken})"
-            #template__: __Variable__=""  &&  read -rs -p "__Message__: "  __Variable__  ;  echo  "(length=${#__Variable__})"
-            #// && の左は、変数に代入することを明示するためと、検索できるようにするためのコードです
+        パスワードを変数に設定します:  #search: bash input password
         入力を自動化します:  #search: Linux expect
         リダイレクトされる入力を変数へ:  #search: Linux bash stdin
     パイプとパラメーターの両対応: #keyword: bash pipe and arguments,  bash TargetPaths  #// ファイルのパスなど

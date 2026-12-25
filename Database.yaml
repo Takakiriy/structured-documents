@@ -4659,6 +4659,10 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
             - sudo /usr/share/elasticsearch/bin/elasticsearch-plugin  list
             - sudo /usr/share/elasticsearch/bin/elasticsearch-plugin  install  __PlugInName__  #// 更新するときは remove と install をします
             - sudo /usr/share/elasticsearch/bin/elasticsearch-plugin  remove  __PlugInName__
+        #↓ 独自
+        gc-log-print-range.sh:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/gc-log-print-range.sh
+        gc-log-to-snmpdbusy.sh:  #ref: ${GitHub}/MyPrivateCode/ElasticSearch/gc-log-to-snmpdbusy.sh
+            #search: Snmpd_watch_analyzer.html
     API: #keyword: ElasticSearch API
         権限:
             なしでも可能
@@ -4780,19 +4784,24 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
                     v=true オプション: 出力にヘッダーがつきます
                 マスター ノード, データ ノード: #keyword: ElasticSearch master node  #ref: https://www.elastic.co/guide/en/elasticsearch/reference/6.8/modules-node.html
                     アクティブ マスター ノード: #keyword: ElasticSearch active master node  #// 必ず 1台
-                        _cat/nodes で * が付くノード  #search: ElasticSearch cat nodes
+                        - _cat/nodes で * が付くノード  #search: ElasticSearch cat nodes
+                        - クラスター状態を管理します
+                        - マスター ノードがデータ ノードを兼ねていない限り、マスター ノードはシャードを持ちません。
                     マスター候補ノード, マスター適格ノード: #keyword: ElasticSearch master eligible node  #// デフォルト
                         node.master: true
                         node.data: false
                         node.ingest: false
                     データ ノード: #keyword: ElasitcSearch data node  #ref: https://www.elastic.co/guide/en/elasticsearch/reference/6.8/modules-node.html#data-node
-                        node.master: false 
-                        node.data: true 
-                        node.ingest: false 
-                        node.ml: false 
-                        cluster.remote.connect: false 
+                        _: ドキュメントの書き込みや検索そのものは、データ ノードが行います。
+                        node.master: false
+                        node.data: true
+                        node.ingest: false
+                        node.ml: false
+                        cluster.remote.connect: false
                         クライアントからの接続先にもなれます:
                             #ref: https://www.elastic.co/jp/blog/how-to-configure-elasticsearch-cluster-better >> クライアントアプリからの接続先はマスターノード
+                        関連 >> レプリカ シャード:  #search: ElasticSearch replica shade
+                        設計:  #search: ElasticSearch shade count
                     コーディネーティング ノード: #keyword: ElasitcSearch  coodinating node
                         _: クライアントからリクエストを受け取って、ノード間の調整を行うノードです。
                             すべてのノードが コーディネーティング ノード になれます
@@ -4846,13 +4855,41 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
             シャード: #keyword: ElasticSearch shade
                 プライマリ シャード: #keyword: ElasticSearch primary shade
                 レプリカ シャード: #keyword: ElasticSearch replica shade
-                    バックアップ、兼、読み取り。
+                    バックアップ、兼、読み取り。同じプライマリーとそのレプリカは、同じノードには置かれません。
                     追加のレプリカは、さらなる冗長性と読み取りキャパシティーを提供します。
                     5 個のプライマリシャードと 1 個のレプリカがあるインデックスの場合、各インデックス作成リクエストは 10 個のシャードにタッチします。
+                    設計→  #search: ElasticSearch shade count
+                シャードの配置図解:  #ref: ${typrm_files}/ref/Database/Elasticsearch_replica_shade.html
+                （関連）データ ノード:
                 数:  #search: ElasticSearch primary replica shade
-                    設計: #keyword: ElasticSearch shade count
+                    設計: #keyword: ElasticSearch shade count  #ref: ${typrm_files}/ref/Database/Elasticsearch_replica_shade.html
                         検索が多い場合: 各シャードが 10～30 GiB になるようにシャード数を設定します
                         記録が多い場合: 各シャードが 30～50 GiB になるようにシャード数を設定します
+                        シャード数の最大値:  #ref: https://claude.ai/chat/7ea8718d-aad8-4530-a530-e57ba7c0805b
+                            #↓ ElasticSearch のバージョン
+                            7.x:
+                                1ノードあたり数百個まで。
+                                ドキュメントは、ノードが持てるシャードの数はヒープの量に比例するという考え方から、この目安を示しています。
+                                具体例として、ヒープ 30GB のノードならシャードは最大 600個で、この上限より少ないほどよいと書かれています。
+                            8.x:
+                                推奨と性能改善:
+                                    ヒープ 30GB のノードならシャードは最大 600個の経験則は 8.3 で非推奨になりました。
+                                    理由は、8.3 でシャードあたりのヒープ使用量が大幅に減ったためです。
+                                    Elastic のブログによると、以前のバージョンではシャードごとのオーバーヘッドが大きく、目安を超えると GC の負荷が高まり、
+                                    ノードが不安定になった。7.x と 8.x の最適化でオーバーヘッドが減り、8.3 でフィールド数にもとづくサイジングに置き換えられたそうです。
+                                上限:
+                                    8.x には、クラスターに置けるシャードの総数の上限があります。
+                                    上限は設定 cluster.max_shards_per_node の値 × 非フローズンのデータ ノード数で決まり、
+                                    閉じたインデックスのシャードは数えず、既定値は 1000です。この上限は、シャードを作る操作にだけ効くもので、
+                                    超えるとインデックスの作成が拒否されます。1万単位のシャードを持つには、データ ノードが数十台必要になります。
+                        シャードのサイズ:  #search: ElasticSearch shade size
+                        ドキュメント数: 2億件未満（上限は約 21億件）
+                        実装:
+                            不要なインデックスを削除する。シャードを最も確実に減らせる
+                            テンプレートを変えて、プライマリー シャードを 1個にし、日次を月次にする。これ以上増えないようにする
+                            古い日次のインデックスを、_reindex で月次にまとめる
+                            閉じる。ヒープはほとんど使わなくなるが、クラスター状態にはメタデータが残る。数を減らす手段としては、削除やまとめるほうが確実
+                        GC, ガーベージ コレクション:  #search: ElasticSearch GC
                         #ref: https://docs.aws.amazon.com/ja_jp/opensearch-service/latest/developerguide/bp.html
                         #search: ElasticSearch primary shade
                         #search: ElasticSearch replica shade
@@ -4893,6 +4930,26 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
                                     複数の プライマリ シャード に分けます  #// 複数のノードに配置するため
                                 データが小さい場合:  #// 合計 インデックス サイズ が少ない（数GBの）場合
                                     シャードを１つにしたほうが性能が良くなります
+                サイズ: #keyword: ElasticSearch shade size
+                    設計:  #search: ElasticSearch shade count
+                    最大:
+                        _: シャードの物理的な大きさに厳密な上限はないが、推奨範囲はある
+                        件数: docs が 2億件を大きく超えていないかも見てください。上限の約 21億件に近い場合は、急いで対応が必要です。
+                        障害の後の回復: 回復の時間は、大きさにほぼ比例します。100GB のシャードは 50GB の 2倍かかるので、200GB なら 50GB の約 4倍です。その間、そのシャードのレプリカが無い状態が続きます。 
+                        検索: 1つのシャードは 1つのスレッドで検索されるので、そのシャードを含む検索が遅くなります。
+                        シャードの移動: 移す先のノードに、200GB 以上の空きが要ります（推測）。
+                    Top 10 を表示します:
+                        curl -s "http://localhost:9200/_cat/shards?v&h=index,shard,prirep,node,store,docs&s=store:desc&bytes=mb"  |  head -n 11
+                            index        shard prirep node       store    docs
+                            log-0001     0     p      es103_9200   661 1306668
+                            log-0002     0     r      es101_9200   659 1306668
+                            log-0003     0     p      es101_9200   628 1382070
+                            #// store がファイルサイズです。bytes=mb を指定しているので、単位は MB です
+                            #// ノードのメモリー上の情報を読むだけなので、負荷はほとんどありません。ただし、シャードが 1万単位あるなら、Dev Tools では応答が長くなります。
+                    ロールオーバー: #keyword: ElasticSearch shade size rollover
+                        インデックスの切り替えを日付ではなく、大きさと経過時間で決める方法です。
+                        「1シャードが 30GB に達したら、または 1か月経ったら、次のインデックスに切り替える」のように設定します。
+                        検索範囲は複数のインデックスをまとめて行うことができます。Search(index="logs-*")
                 配置:  #search: ElasticSearch primary replica shade  #// レプリカは別のノードに配置されます
                 状態を表示:  #keyword: ElasticSearch health shards
                     #// 注意：インデックスが多いと応答メッセージが大量になります
@@ -4969,6 +5026,14 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
                             プライマリシャード数: 1
                             レプリカ数: 1
                                 この場合、ノード数が何台あっても、ドキュメントが大量にあっても、そのインデックスのデータは2台のノードにしか格納されません：
+            メモリーの使用量: #keyword: ElasticSearch heap memory size
+                設計:  #search: ElasticSearch shade count
+                GC, ガーベージ コレクション:  #keyword: ElasticSearch GC
+                    Old 領域:
+                        Full GC をしても Old 領域が減らないのは、そこにあるオブジェクトがまだ使われている（生きている）からです。
+                        消せるものが無いので、Young 領域を空けるだけで GC が終わります。
+                        対策は、ヒープを占めているものを減らすことです（不要なインデックスを閉じる・削除する、text フィールドの fielddata をやめる、シャードを減らす、など）。
+                        足りなければ、ヒープを増やすかノードを増やします。ただし、ヒープは 31GB 未満に抑えてください。
         インデックス: #keyword: ElasticSearch index  #// ドキュメントの集まり（索引）。ドキュメントを含む インデックス テンプレート のコピー
             関連 >> インデックス テンプレート:  #// 検索キーに相当します  #serach: ElasticSearch Index Templates
             サンプル:  #// kuromoji プラグイン  #search: kuromoji
@@ -5197,6 +5262,7 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
                 ip type:
                 integer type:
             ノード内の場所:  #search: ElasticSearch data folder
+        シャード:  #search: ElasticSearch shade
         ドキュメント: #keyword: ElasticSearch document  #//🌟 データベースのレコードに相当
             数:
                 ドキュメント数:  #keyword: ElasticSearch document count
@@ -5947,6 +6013,7 @@ Elasticsearch: #keyword:  #// 検索は #search: ElasticSearch query
                 関連 >> バージョンアップします:  #search: ElasticSearch upgrade
         jvm.options:
         log4j2.properties:
+        インデックス, シャード, ドキュメント:  #search: ElasticSearch index
     コード:  #// curl, Python, Go
         REST API:  #// コマンドのテンプレートなど  #keyword: ElasticSearch command
             公式: https://www.elastic.co/guide/en/elasticsearch/reference/current/getting-started.html
@@ -6706,13 +6773,13 @@ Elasticsearch 関連:
                 | -      | mdi  | __Host3__            | 10.100.100.13 | eAR- | 1.8.0_191 | 6.8.22  |
 MinIO: #keyword:
     公式: #ref: https://min.io/
-    OSS版終了, 移行先:   #ref: https://qiita.com/kuma_3838/items/b9073cce25766508485a
+    OSS版終了, 移行先: #keyword: MinIO versions  #ref: https://qiita.com/kuma_3838/items/b9073cce25766508485a
         配布終了の概要: #keyword: MinIO 終了
             MinIO、知らないうちに終了していた:  #ref: https://qiita.com/kuma_3838/items/b9073cce25766508485a
             minioがdockerイメージを配布しなくなったので新しいS3互換ストレージを探す:  #ref: https://zenn.dev/appleworld/articles/e1bac60a3bd333
             MinIO Is Done With Open Source, What Are Your Options?:  #ref: https://itsfoss.com/news/minio-moves-away-from-open-source/
             MinIOからの移行先を検討！Ceph RGW・Garage・SeaweedFS徹底比較:  #ref: https://bsblog.casareal.co.jp/archives/14819
-        技術選定記録:
+        技術選定記録:  #ref: ${typrm_files}/ref/Database/MinIO_technology_selection.html
             1. きっかけ:
                 上流 MinIO のコミュニティ版が 2026-04-25 にアーカイブされ、公式バイナリとイメージの配布が終了
             2. 決定と、決定していないこと:
@@ -6737,6 +6804,25 @@ MinIO: #keyword:
                 Ceph RGW:
                     - RADOS 上のゲートウェイであり、S3 を提供するために MON（過半数要件から実質3台）/ MGR / OSD / RGW からなる
                         分散ストレージ クラスターの運用が前提となる
+        AIStor:  #search: install MinIO AIStor Free Tier  #ref: https://claude.ai/chat/93c54b5d-58ff-4ac9-9777-f1de6c2eef55
+            制限:
+                ストレージ容量: 上限なし  #// ライセンスに Org-level Capacity Limit が無ければ容量による書き込みブロックは発生しない
+                有効期限: なし  #// mc license info の Expiry は N/A と表示される
+                バケット数:  #// AIStor 共通の上限のみ
+                ノード: 単一ノードに限定  #// 複数ドライブは可
+                オブジェクト ライフサイクル管理（ILM）: transition（ティアリング）できない。expiration（期限切れ削除）は使えます。
+            Enterprise Lite / Enterprise 専用:
+                保存時の暗号化:
+                分散（マルチノード）配置:
+                レプリケーション: （サイト、バケット、バッチ）
+                オブジェクト ライフサイクル管理（ILM）: ティアリングとライフサイクルの transition
+                バージョン: バージョン指定のオブジェクト削除
+                プロファイリングと診断: （CPU / メモリ プロファイリング、health info、データ検査）
+                パフォーマンス テスト: （ネットワーク、ドライブ、オブジェクト、サイト レプリケーションのベンチマーク）
+                テレメトリーとコンソール ログの取得:
+                バックグラウンド heal の状態表示:
+                top lock の表示:
+                mc support 系のすべてのコマンド:
     概要: S3クラウド・ストレージ・サービスと互換性のあるオブジェクト・ストレージ・サーバー
         互換性＝AWS CLIや、AWS SDKが使える。
         1台のサーバーに保存、または 3台のサーバーに分散して（クラスターを形成して堅牢で高性能に）保存します。
@@ -6755,6 +6841,7 @@ MinIO: #keyword:
         インストールします:
             docker-compose + AIStor の場合:
                 AIStor の Free ライセンス を入手します: #keyword: install MinIO AIStor Free Tier
+                    #search: MinIO versions
                     #// メール アドレス の入力が必要です。これが無いと、Python からアクセスすると Access Denied, 403 Forbidden になります
                     #ref: https://www.min.io/pricing
                     ライセンス合意文書:  #ref: https://www.min.io/legal/aistor-free-agreement
@@ -7240,6 +7327,7 @@ SIEM, ログ監視: #keyword:  #// 「シーム」と呼ぶ。 syslog 収集、�
             - 論理削除フラグを使い、復帰できるようにする？（直接DBを操作する運用にすることが多い）
             - 30日後に完全削除
         論理削除はやめよう:
+            削除フラグを条件に付け忘れるリスクがある
             どういう一覧であるかをメソッドのパラメーターにしたシンプルなインターフェースを定義して、その getter を作るのが正解じゃないかなと思う
             #ref: https://x.com/Ts_Neko/status/2006640832326349079
 MessagePack: #keyword: MessagePack,  msgpack

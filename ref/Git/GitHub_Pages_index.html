@@ -1,0 +1,74 @@
+---
+# AI-generated code
+# 一覧にするフォルダー。空なら、このファイルがあるフォルダー
+# Folder to list. Empty means the folder of this file
+#
+# folder に書く値は、GitHub の Settings > Pages の Branch の右の欄で選んだフォルダー（公開元）を / とみなしたパス。
+# / で始めて / で終える。リポジトリ名は含めない。
+# 下の図は、同じ images フォルダーを一覧にするときの、公開元ごとの値
+# The value of folder is a path where "/" is the folder selected next to Branch in Settings > Pages on GitHub (publishing source).
+# It starts and ends with "/" and does not include the repository name.
+# The figure below shows the value for the same images folder, for each publishing source
+#
+#     Settings > Pages: / (root)         Settings > Pages: /docs
+#
+#     my-repo/          <-- "/"          my-repo/
+#     └── docs/                          └── docs/          <-- "/"
+#         └── images/                        └── images/
+#             ├── a.png                          ├── a.png
+#             └── b.png                          └── b.png
+#
+#     folder: "/docs/images/"            folder: "/images/"
+#
+folder: ""
+title: "ファイルの一覧"
+layout: null
+---
+{%- assign folder = page.folder -%}
+{%- if folder == "" or folder == nil -%}
+    {%- assign folder = page.dir -%}
+{%- endif -%}
+{%- assign folderLength = folder | size -%}
+{%- assign staticFiles = site.static_files | sort: "path" -%}
+{%- assign pages = site.pages | sort: "path" -%}
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>{{ page.title | escape }}</title>
+    <style>
+        :root { color-scheme: light dark; }
+        body { font-family: Arial, "BIZ UDGothic", sans-serif; margin: 1rem; line-height: 1.8; }
+        li { overflow-wrap: anywhere; }
+    </style>
+</head>
+<body>
+    <h1>{{ page.title | escape }}</h1>
+    <p>{{ folder | escape }}</p>
+    <ul>
+{%- comment -%}
+    Jekyll が変換せずにコピーするファイル（画像、PDF など）
+    Files that Jekyll copies without converting (images, PDFs, etc.)
+{%- endcomment -%}
+{%- for file in staticFiles -%}
+    {%- assign head = file.path | slice: 0, folderLength -%}
+    {%- if head == folder %}
+        <li><a href="{{ file.path | replace: "%", "%25" | replace: "#", "%23" | replace: "?", "%3F" | relative_url | escape }}">{{ file.path | slice: folderLength, 1000 | escape }}</a></li>
+    {%- endif -%}
+{%- endfor -%}
+{%- comment -%}
+    Jekyll が変換するファイル（Markdown など）。リンク先は変換後の URL
+    Files that Jekyll converts (Markdown, etc.). Links point to the converted URL
+{%- endcomment -%}
+{%- for file in pages -%}
+    {%- assign path = file.path | prepend: "/" -%}
+    {%- assign head = path | slice: 0, folderLength -%}
+    {%- if head == folder and file.path != page.path %}
+        <li><a href="{{ file.url | relative_url | escape }}">{{ path | slice: folderLength, 1000 | escape }}</a></li>
+    {%- endif -%}
+{%- endfor %}
+    </ul>
+</body>
+</html>

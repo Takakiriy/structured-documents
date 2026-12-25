@@ -78,12 +78,16 @@
         apply: apply reviewer's suggestions  #// apply comment は不自然
         accept: 受け入れる 承諾する 意見に同意したというニュアンス 実際に行動を起こしたかが不明確
     access: access A （前置詞なし）
+    ad hoc: #keyword: アドホック
+        アドホック。あらかじめ用意された仕組みや計画に従うのではなく、個別の状況や要求に応じて対応することを指します。
+        #search: Ansible ad hoc command
     after: #// 後
         A after B:  B の後の A  #// B, A の順序における A
         A before B: B の前の A  #// A, B の順序における A  #keyword: A before B
     ahead:
         This branch is 2 commits ahead of develop.  #// このブランチは develop ブランチより 2コミット分先行しています。develop ブランチから 2コミット追加しています
     ambiguous: 曖昧な
+    ancestors: 祖先。プログラムでは、親子関係の親側（親・親の親・…と根まで続く全部）
     approve: 承認  #// aproove, aprove ではない
     as: #keyword:
         A as B: A は B として。 B として扱われる A
@@ -279,6 +283,7 @@
         ～を使って: #keyword: using English
             using
             Set default values using Bash parameter expansion.
+    validate:  #// varidate ではない
     vault: 保管庫  #// ボールト。valut ではない
     via: 経由して、～によって
     want:
@@ -364,6 +369,14 @@
     アスタリスク: asterisk
     マーケット: market  #// macket ではない
     チェックをしない(オプション): chrome --no-default-browser-check  #keyword: no check option
+    パンフレット: #keyword:
+        - pamphlet
+        - flyers    #// ちらし
+        - leaflet   #// 1枚の紙を2つまたは3つに折りたたんだもの
+        - booklet
+        - catalog   #// リスト化されているもの
+        - brochure  #// 本や雑誌のように綴じた状態になっているもの
+        - handout   #// 会議などで渡す資料
     日時, 時間, 日付: #keyword: English date
         配達日: delivery date
         入手予定日:

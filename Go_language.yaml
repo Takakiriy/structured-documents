@@ -2453,6 +2453,9 @@
                     ログの内容: >
                         2017-03-23T17:52:59.005+0900    ERROR    __SourcePath__:__LineNum__   __ErrorMessage__
                         {"key": "value", "error": "doSomething is error"}
+                    ログの時刻を読みやすくする:  #search: Go zap epoch time
+                        epoch time のログ: |
+                            {"level":"warn","ts":":1793524487.1702783","msg":"____
                 メソッド:
                     Error, Warn, Info, Debug, DPanic, Panic, Fatal
                 テスト, LogCapture:  #// ログ出力内容のテスト  #ref: ${GitHub}/MyPrivateCode/Go/lib.go#type LogCapture
@@ -2833,6 +2836,16 @@ Linter: #keyword: Go lint
         コメントアウトすると、依存関係エラーになる可能性が高いです。
     型を調べます:  #search: go TypeOf
     #// エラー メッセージ
+    Couldn't find dlv at the Go tools path, /home/user1/go, /home/user1/go or ____:
+        手順: VSCode でデバッグ開始（F5 キー）
+        ログ1: |
+            Couldn't find dlv at the Go tools path, /home/user1/go, /home/user1/go or ____
+        対処1: |
+            go install github.com/go-delve/delve/cmd/dlv@latest
+        ログ2: |
+            Go version go1.25.5 is too old for this version of Delve
+        対処2: |
+            go install github.com/go-delve/delve/cmd/dlv@v1.25.2
     __Symbol__ redeclared in this blockcompilerDuplicateDecl __OldFile__.go(__Line__, __Column__):;; other declaration of __Symbol__:
         手順: VSCode で Go 言語ファイルを編集中
         エラー: |

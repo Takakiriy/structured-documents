@@ -126,6 +126,11 @@
             内容をどこで確認したかの区分を書く場合、説明は末尾に、区分のタグは薄い色で目立たなくしてください。
             ファイル名を見直してください。
             実際の編集は合意を得てからしてください。
+        安全性テンプレート: #keyword: HTML ローカル実行ハーネス, HTML 安全性テンプレート  #// 「このファイルの安全性 (language)」  #ref: ${typrm_files}/ref/AI/Safety_notice_template.html
+            chat:  #ref: https://claude.ai/chat/d1f0d20f-7a29-476e-95a9-02de52535038
+            #ref: ${typrm_files}/ref/AI/Safety_notice_template.html
+            #ref: ${typrm_files}/ref/AI/Safety_notice_template_English.html
+            #ref: ${typrm_files}/ref/AI/Safety_notice_template_Japanese.html
         パワポ形式:  #search: AI save PowerPoint
         ChatGPT の会話の概要の保存:  #// Markdown
             （関連）>> 図解の保存:  #search: AI HTML SVG
@@ -140,7 +145,7 @@
             保存します:  #ref: ${typrm_files}/ref/Git/GradleCode.md
             サンプル: |  #ref: ${typrm_files}/ref/Git/GradleCode.md
                 # __Title__
-                
+
                 ## 質問
 
                 __Question__
@@ -530,6 +535,7 @@ AI と数学:
         Amazon Lookout for Vision:  #// 画像認識による欠陥検出
         他多数:
     #↓ 手法
+    エージェント: #search: AI agent
     ループ エンジニアリング: #keyword:
         プロンプト エンジニアリング: AI への指示文を磨きます。ただし指示はお願いにすぎず、守らせる力はありません。
         コンテキスト エンジニアリング: 指示と一緒に、判断に必要な情報(背景、関連するコード、作業の履歴など)を選んで渡します。
@@ -672,6 +678,7 @@ AI と数学:
                     現在の残り:
                         Claude >>（アカウント アイコン：左下）>> 設定 >> 使用量
             添付:
+                （予想構成）: #ref: ${typrm_files}/ref/AI/file_card_mapping.html
                 ファイル:
                     会話の中に添付ファイルとして存在し、ダウンロードすると利用者の端末(パソコンやスマートフォンのストレージ)に保存されます。
                 アーティファクト:
@@ -977,6 +984,8 @@ AI と数学:
             #search: 社会的学習理論
             #search: 守破離
 構成, 学習エンジン:
+    エージェント: #keyword: AI agent
+        Microsoft Agent Framework:  #ref: ${typrm_files}/ref/AI/MicrosoftAgentFramework.html
     GAN, 敵対的生成ネットワーク: #keyword:
         概要: 教師なし学習の一種。Generator と Discriminator が競い合うことで学習
         #ref: https://signal.diamond.jp/articles/-/1410

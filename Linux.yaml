@@ -216,6 +216,7 @@ for Windows:
         #search: install WSL2
     Git bash: #keyword: Git bash,  MINGW64  #// Git についてくるシェル。 Git + MinGW-w64
         インストール, ログイン:  #search: install Git
+            _: Git をインストールすると Git bash もインストールされます
             Windows Terminal で開くことを推奨します:  #search: Git bash Windows Terminal
         場所:
             Windows: |
@@ -300,7 +301,7 @@ for Windows:
                 #// Glade のウィンドウが開けば OK です
     WSL: #search:
 シェル, オプションの入力, 変数: #keyword: shell,  command
-    表示:
+    表示: #keyword: 表示 シェル コマンド
         echo: #keyword: Linux echo
             基本:  #// 標準出力に出力します。デフォルトでは標準出力に出力した内容は表示されます
                 echo  "Hello, world!"
@@ -315,10 +316,17 @@ for Windows:
                     echo  "hello!"  |  tee  "./_temporary.txt"
         printf: #keyword: Linux printf
     コマンド テンプレート HTML:  #keyword: CLI template  #ref: ${typrm_files}/ref/Linux/CLI_command_template.html
+        日本語のみ版:  #ref: ${typrm_files}/ref/Linux/CLI_command_template_Japanese.html
+        chat:  #ref: https://claude.ai/chat/91b54a30-eddf-4c34-bc14-b30af56073b2
         編集:
             本文や変数の構成などを編集しやすくしています。
             本文は Markdown で書きます。
             変数の値については JSON で書きます。
+        Markdown Script folding:  #// 編集する場所について、コードの色を付けたり、折り畳みができるようになります
+            インストール:  #search: VSCode extension install command
+            #ref: ${typrm_files}/ref/Linux/markdown-script-folding-1.8.0.vsix
+            #ref: ${typrm_files}/ref/Linux/markdown-script-folding.zip
+        関連 >> 安全性テンプレート:
     使えるか: #keyword: bash command install check,  Linux exists command path  #// コマンドが使えるかどうかを確認します
         which: which __CommandName__   #// PowerShell なら gcm (Get-Command)
         スクリプト内: |
@@ -352,7 +360,7 @@ for Windows:
                 関連 >> ユーザー関連の設定:  #search: create Linux user
                 コマンド:  #search: usermod home
                 Ansible:  #search: ansible user home
-        POSIX ディレクトリ構造(FHS):  #keyword: POSIX directory, FHS, Linux POSIX directory (directories, folders, file system), ユーザーランド
+        POSIX ディレクトリ構造(FHS):  #keyword: POSIX directory, FHS, Linux folders, Linux POSIX directory (directories folders file system), ユーザーランド
             プログラム本体をインストールする場所:  #keyword: /usr/local, /opt, $HOME/.local
                 ローカルの管理者: /usr/local/__Application__
                 ユーザー:        $HOME/.local/__Application__
@@ -805,6 +813,8 @@ for Windows:
                     -   sudo --user __User__  __VariableName__=__Value__  __Command__
                 RunWithEcho も使う場合:
                     -   __VariableName__=__Value__  RunWithEcho  __Command__
+                子プロセスへ渡るか:
+                    渡ります。孫プロセスにも渡ります
             docker exec 実行時のみ:  #search: docker run --env
                 export __VariableName__="__Value__"
                 docker exec -it --env __VariableName__  __Container__  __Command__  __Parameters__
@@ -2037,7 +2047,7 @@ for Windows:
             スクリプト内:
                 パイプやリダイレクトで渡される標準入力:
                     スクリプトの場合:
-                        local  stdin="$(</dev/stdin)"  #search: Linux bash stdin
+                        local  stdin="$(</dev/stdin)"  #search: script file stdin
                     関数の場合:  #search: bash function redirect
                         #snip: local  input="$( cat )"  #// function stdin
                 スクリプトをパイプとパラメーターの両方に対応します:  #search: bash pipe and arguments
@@ -3318,6 +3328,7 @@ for Windows:
         git diff との互換性: #keyword: Linux diff git compatible
             -   まず、diff コマンドの比較対象に指定するファイルを用意します
             -   diff -u4rN  _____  #// 書きかけ
+        変更検出:  #search: detect-file-change.sh
         関数定義順比較:  #search: sh-order.sh
         Snap Note: #ref: ${programming}/OS/UNIX-Linux/!Linux.svg#diff
         トラブルシューティング (diff):
@@ -4970,7 +4981,7 @@ for Windows:
                 $ hostname -I  |  grep -oE '192.168.[0-9]+\.[0-9]+'
                 192.168.100.2
     whoami:  #// ユーザー名を表示します  #keyword: whoami, user name username
-    ssh:  #keyword: ssh
+    ssh:  #keyword: ssh, sshd
         #ref: ${programming}/OS/UNIX-Linux/!Linux.svg#ssh
         手順: #keyword: ssh steps
             #↓ SSH を使った通信
@@ -5119,70 +5130,98 @@ for Windows:
             -N オプション: #keyword: ssh -N  #// リモートコマンドを実行しません
             SSH サーバーを立てます:  #keyword: set up sshd
                 Docker を使う場合:
-                    Docker をインストールします:
-                        #search: Docker for Linux
-                    (@CentOS7) ~/SSH_server/Dockerfile を作ります: |  #keyword: SSH_server/Dockerfile
-                        FROM sickp/alpine-sshd:latest
+                    新しい方法:
+                        Docker をインストールします:
+                            #search: Docker for Linux
+                        SSH サーバー を起動します: |  #// allenjose211/ssh-ubuntu は Python も入っています
+                            docker run -d  --name ssh-ubuntu  -p 127.0.0.1:2222:22  allenjose211/ssh-ubuntu:v1
+                        鍵を作ります: |
+                            ssh-keygen  -t ed25519  -f ${HOME}/.ssh/ssh-ubuntu_key  -N ''
+                        公開鍵をサーバーに転送します: |
+                            docker exec  -i ssh-ubuntu  sh -c '
+                                    mkdir -p /root/.ssh
+                                    chmod 700 /root/.ssh
+                                    cat >> /root/.ssh/authorized_keys
+                                    chmod 600 /root/.ssh/authorized_keys
+                                ' < "${HOME}/.ssh/ssh-ubuntu_key.pub"
+                        初回接続時のホスト鍵確認をします: |
+                            ssh  -i ${HOME}/.ssh/ssh-ubuntu_key  \
+                                    -o StrictHostKeyChecking=accept-new \
+                                    -o BatchMode=yes \
+                                    -p 2222 \
+                                    root@localhost \
+                                'python3 --version'
+                        リモートで実行します: |
+                            ssh  -i ${HOME}/.ssh/ssh-ubuntu_key  -p 2222  root@localhost \
+                                'python3 --version'
+                        SSH サーバー を停止します: |
+                            docker stop  ssh-ubuntu
+                            docker rm  ssh-ubuntu
+                    古い方法:
+                        Docker をインストールします:
+                            #search: Docker for Linux
+                        (@CentOS7) ~/SSH_server/Dockerfile を作ります: |  #keyword: SSH_server/Dockerfile
+                            FROM sickp/alpine-sshd:latest
 
-                        ENV http_proxy http://__CompanyProxy__  #template: http://$env.COMPANY_PROXY
-                        ENV https_proxy ${http_proxy}
+                            ENV http_proxy http://__CompanyProxy__  #template: http://$env.COMPANY_PROXY
+                            ENV https_proxy ${http_proxy}
 
-                        RUN \
-                            apk add rsync && \
-                            passwd -d root && \
-                            adduser -D -s /bin/ash user1 && \
-                            passwd -u user1 && \
-                            chown -R user1:user1 /home/user1
-                    ビルドします: #// Dockerfile の情報に合う Docker イメージを作ります
-                        #// cd 不要
-                        docker build  -t my/sshd  ~/SSH_server
-                    コンテナーを起動します:  #// Docker コンテナーを起動します
-                        （2回目以降）起動中のコンテナーを終了します:
-                            docker ps
-                            docker stop sshd_1
-                        新しい bash (SSH server):
-                            docker run --rm --name sshd_1 --publish=2222:22 my/sshd
-                    公開鍵を登録します:
-                        #// 用途によってはパスワード入力が不要な鍵が必要かもしれません
-                        (@CentOS7):
-                            ~/.ssh/id_rsa.pub がない場合:
-                                鍵を生成します:  #search: create SSH key
-                                    ssh-keygen
-                                        (Enter keys)
-                            公開鍵をメモします:  #// ホスト OS のユーザーの公開鍵。表示内容を __PublicKey__ とする
-                                cat ~/.ssh/id_rsa.pub
-                        新しい bash (docker bash):
-                            - docker exec -it sshd_1 sh
-                            - su -- user1
-                            - mkdir -p ~/.ssh
-                            - echo "__PublicKey__" >> ~/.ssh/authorized_keys
-                            - cat  ~/.ssh/authorized_keys
-                    コンテナーの IP アドレスをメモします:
-                        (@CentOS7):
-                            docker inspect sshd_1 | grep IPAddress  #// 表示された IP アドレスを 172.17.0.2 とする
-                    SSH ログインします:
-                        （2回目以降）(@CentOS7) code  /home/vagrant/.ssh/known_hosts :
-                            古いのサーバーの情報の行を削除します
-                        (@CentOS7):
-                            ssh -o 'StrictHostKeyChecking no' user1@172.17.0.2 -p 22 -i ~/.ssh/id_rsa
-                            exit
-                    rsync でアップロードします:
-                        （2回目以降）(@CentOS7) code  /home/vagrant/.ssh/known_hosts :
-                            古いのサーバーの情報の行を削除します
-                        (@CentOS7):
-                            echo "test" > ~/test.txt
-                            rsync -a -e 'ssh -o StrictHostKeyChecking=no -p 22 -i ~/.ssh/id_rsa' --timeout 30 --ignore-existing ~/test.txt user1@172.17.0.2:.
-                        (docker bash):
-                            cat /home/user1/test.txt
-                            #// test と表示されます
-                    SSH server のコンテナーを終了します:
-                        (docker bash):
-                            閉じます
-                        (SSH server):
-                            閉じます
-                        (@CentOS7):
-                            docker stop sshd_1
-                    参考: #ref: https://hub.docker.com/r/sickp/alpine-sshd
+                            RUN \
+                                apk add rsync && \
+                                passwd -d root && \
+                                adduser -D -s /bin/ash user1 && \
+                                passwd -u user1 && \
+                                chown -R user1:user1 /home/user1
+                        ビルドします: #// Dockerfile の情報に合う Docker イメージを作ります
+                            #// cd 不要
+                            docker build  -t my/sshd  ~/SSH_server
+                        コンテナーを起動します:  #// Docker コンテナーを起動します
+                            （2回目以降）起動中のコンテナーを終了します:
+                                docker ps
+                                docker stop sshd_1
+                            新しい bash (SSH server):
+                                docker run --rm --name sshd_1 --publish=2222:22 my/sshd
+                        公開鍵を登録します:
+                            #// 用途によってはパスワード入力が不要な鍵が必要かもしれません
+                            (@CentOS7):
+                                ~/.ssh/id_rsa.pub がない場合:
+                                    鍵を生成します:  #search: create SSH key
+                                        ssh-keygen
+                                            (Enter keys)
+                                公開鍵をメモします:  #// ホスト OS のユーザーの公開鍵。表示内容を __PublicKey__ とする
+                                    cat ~/.ssh/id_rsa.pub
+                            新しい bash (docker bash):
+                                - docker exec -it sshd_1 sh
+                                - su -- user1
+                                - mkdir -p ~/.ssh
+                                - echo "__PublicKey__" >> ~/.ssh/authorized_keys
+                                - cat  ~/.ssh/authorized_keys
+                        コンテナーの IP アドレスをメモします:
+                            (@CentOS7):
+                                docker inspect sshd_1 | grep IPAddress  #// 表示された IP アドレスを 172.17.0.2 とする
+                        SSH ログインします:
+                            （2回目以降）(@CentOS7) code  /home/vagrant/.ssh/known_hosts :
+                                古いのサーバーの情報の行を削除します
+                            (@CentOS7):
+                                ssh -o 'StrictHostKeyChecking no' user1@172.17.0.2 -p 22 -i ~/.ssh/id_rsa
+                                exit
+                        rsync でアップロードします:
+                            （2回目以降）(@CentOS7) code  /home/vagrant/.ssh/known_hosts :
+                                古いのサーバーの情報の行を削除します
+                            (@CentOS7):
+                                echo "test" > ~/test.txt
+                                rsync -a -e 'ssh -o StrictHostKeyChecking=no -p 22 -i ~/.ssh/id_rsa' --timeout 30 --ignore-existing ~/test.txt user1@172.17.0.2:.
+                            (docker bash):
+                                cat /home/user1/test.txt
+                                #// test と表示されます
+                        SSH server のコンテナーを終了します:
+                            (docker bash):
+                                閉じます
+                            (SSH server):
+                                閉じます
+                            (@CentOS7):
+                                docker stop sshd_1
+                        参考: #ref: https://hub.docker.com/r/sickp/alpine-sshd
                 Windows の場合:
                     #search: Windows SSH server
             #↓ 鍵の管理
@@ -5393,8 +5432,8 @@ for Windows:
                     インストール, upload_SSH_keys.sh:  #search: register to authorized_keys
                 秘密鍵のファイルから公開鍵を調べます:  #keyword: SSH show public key,  ssh-keygen -yf,  公開鍵 表示
                     #Git bash
-                    - ssh-keygen -yf  ~/.ssh/id_rsa  >  ~/.ssh/id_rsa.pub   #または
-                    - ssh-keygen -yf  __SecretKeyFilePath__   #// 公開鍵が表示されます
+                    - ssh-keygen -yf  ~/.ssh/id_rsa  #// 公開鍵が表示されます
+                    - ssh-keygen -yf  __SecretKeyFilePath__  >  __SecretKeyFilePath__.pub  #// 公開鍵を保存します
                     #search: SSH (@client) ~/.ssh/id_rsa.pub
                     #search: authorized_keys,  ~/.ssh/authorized_keys
                 ログイン >> サーバーの認証に使うキー:
@@ -5450,11 +5489,12 @@ for Windows:
                         #// 上記のコマンドはログインしてすぐ exit コマンドでログアウトします
                         #// No route to host エラーになったら追加されません
                 #↓ 属性
-                フィンガー プリント: #keyword: SSH ID,  SSH fingerprint  #// 鍵を識別するための値。SSH キー の フィンガー プリント をハッシュ値で表示します
+                フィンガー プリント: #keyword: SSH ID,  SSH fingerprint hash id  #// 鍵を識別するための値。SSH キー の フィンガー プリント をハッシュ値で表示します
                     #// 同じ フィンガー プリント でも各種方式のハッシュ値を表示できます
                     MD5 ハッシュ値:  #// MD5:__:__:__:__ ...
                         ssh-keygen -l -E md5 -f __PubOrPrivateFilePath__
                             2048 MD5:11:11:10:33:33:22:xx:xx:xx:xx:xx:xx:xx:xx:xx:xx user@hostname (RSA)
+                            #// 公開鍵でないとエラーになる場合があります  #search: SSH show public key
                     SHA256 ハッシュ値:  #// SHA256://____
                         ssh-keygen -l -f __PubOrPrivateFilePath__
                             2048 SHA256://__Hash__ vagrant@localhost.localdomain (RSA)
@@ -6173,8 +6213,8 @@ for Windows:
                 CA 証明書: #keyword:  #// 認証局の証明書。ca.crt, tls.crt。公開鍵を含む証明書
                     自己署名証明書の場合、CA 証明書の欄に、サーバー証明書を指定できます
                 CA 秘密鍵:  #// ca.key, tls.key
-                コモンネーム: #keyword: common name
-                    FQDN のこと。example.com など  #// コモンネームは SSL 用語
+                コモンネーム: #search: common name
+                #↓ 証明書を作るときに作るファイル
                 サーバーの秘密鍵: #// server_private.key
                     生成: openssl genrsa 2048 > server_private.key  #// サーバーの秘密鍵など必要なものをすべて生成する手順 → #search: oreore.ssl.crt
                     表示: openssl rsa -text < server.key
@@ -6182,8 +6222,14 @@ for Windows:
                     生成: openssl req -new -key server_private.key > server.csr  #// サーバーの秘密鍵など必要なものをすべて生成する手順 → #search: oreore.ssl.crt
                         #// 入力はすべて Enter のみ
                     表示: openssl req -text < server.csr
-                SSL証明書, (.crt): #keyword: SSL証明書,  server.crt,  サーバー証明書,  SSL 証明書  certificate
+                SSL証明書, TLS サーバー証明書, (.crt): #keyword: SSL証明書,  server.crt,  サーバー証明書,  SSL 証明書  certificate
+                    （参考）:
+                        図解 X.509 証明書:  #ref: https://qiita.com/TakahikoKawasaki/items/4c35ac38c52978805c69
+                        図: #keyword: X.509 証明書チェーン  #ref: ${my_images}/2026/X.509 証明書チェーン.jpg
+                        動画:  #ref: https://www.youtube.com/watch?v=p5LBQB7wKcs&list=PLxDcFnLrbxvbvozoPmgNOZsgEMfVwWOBL&index=6
                     公開: 公開してかまいません。証明書はクライアントに配って検証させるものです
+                    ルート証明書:  #search: X.509 証明書チェーン
+                    中間証明書:  #search: X.509 証明書チェーン
                     自己署名証明書:  #keyword: 自己署名証明書, オレオレ証明書, オレオレ サーバー 証明書, cert file, self signed certificate
                         自己署名証明書を作ります: #🌟 #// サーバーの秘密鍵など必要なものをすべて生成する手順 → #search: oreore.ssl.crt
                         生成: openssl x509 -days 3650 -req -sha256 -signkey server_private.key < server.csr > server.crt
@@ -6209,6 +6255,8 @@ for Windows:
                         自己署名証明書を受け入れる場合: #keyword: accept self signed certificate
                             Python:  #search: Python self signed certificate
                         ファイル:  #search: SSL files
+                        動画:  #ref: https://www.youtube.com/watch?v=ANb0HdXaZDA&list=PLxDcFnLrbxvbvozoPmgNOZsgEMfVwWOBL&index=6
+                    証明書の項目, X.509:  #search: X.509
                     Python:  #search: pyopenssl
                     複数サーバー: #keyword: SSL証明書 複数サーバー  #// 同一ドメイン内にある異なる名称の複数サーバーにて証明書が必要な場合
                         #ref: https://www.hotnet.co.jp/support/faq/401/
@@ -6381,11 +6429,23 @@ for Windows:
                             CRL を生成します:  #search: create CRL
                             形式チェック:  #search: check CRL type
                         OCSP, CRLite:  #// CRL の改良版
+                #↓ 項目
+                証明書の項目, X.509: #keyword: X.509
+                    #search: SSL証明書
+                    #search: クライアント証明書
+                    動画:  #ref: https://www.youtube.com/watch?v=6VNnqF_bL2Q&list=PLxDcFnLrbxvbvozoPmgNOZsgEMfVwWOBL&index=7
+                    主体者識別名, コモンネーム: #keyword: common name
+                        _: FQDN のこと。example.com など  #// コモンネームは SSL 用語
+                        動画:  #ref: https://www.youtube.com/watch?v=6VNnqF_bL2Q&list=PLxDcFnLrbxvbvozoPmgNOZsgEMfVwWOBL&index=7
             ファイル: #keyword: SSL files
                 （関係図）: 
                 server_private.key:  #search: サーバーの秘密鍵
                 .crt:  #search: SSL証明書
                 .csr:  #search: 証明書署名要求
+            コード:
+                OpenSSL:
+                keytool (Java):
+                certutil (Windows):
             暗号化 enc:  #// encryption
                 #search: delayed scp
                 #// openssl enc は CentOS7 では使えません。非推奨のものがプリインストールされていて、最新で作った暗号ファイルを復号できません
@@ -7856,10 +7916,25 @@ for Windows:
                         repo id           repo name                           status
                         appstream         Rocky Linux 8 - AppStream           enabled
                         appstream-debug   Rocky Linux 8 - AppStream - Source  disabled
+                リポジトリの情報: | #keyword: dnf repoinfo
+                    dnf repoinfo  __RepositoryID__    #// __RepositoryID__ は上記 repo id のこと
+                        Repo-id            : __RepositoryID__
+                        Repo-name          : ????
+                        Repo-status        : enabled
+                        Repo-revision      : ????
+                        Repo-updated       : Tue Sep 10 10:00:00 2026
+                        Repo-pkgs          : 400
+                        Repo-available-pkgs: 400
+                        Repo-size          : 500 M
+                        Repo-baseurl       : https://____
+                        Repo-expire        : 100000 second(s) (last: Wed Dec 11 11:11:11 2026)
+                        Repo-filename      : /etc/yum.repos.d/__RepositoryID__.repo
+                        Total packages: 400
                 有効無効:
                     sudo dnf config-manager  --set-enabled  'mysql*'
                     sudo dnf config-manager  --set-disabled  'mysql*'
                         #// mysql-8.4-lts-community
+                URL:  #search: yum repos
                 再構築:  #search: sudo yum makecache
                 ダウンロードします: #keyword: RPM download
                     yum install --downloadonly: #keyword: yum install --downloadonly,  dnf download
@@ -8155,29 +8230,59 @@ for Windows:
                         #// インストール先のホストで
                         sudo dnf -v repolist --refresh
                         #search: repodata/repomd.xml trouble
-                    登録状況を確認します: #keyword: yum repolist,  RPM yum list available in repository   #// 特定のリポジトリの登録状況を表示します
-                        yum が参照するリポジトリの URL を一覧します:
-                            #// 無効化されているリポジトリの URL も表示されます
-                            コマンド: |
-                                (@__YumExecuter__) cat  /etc/yum.repos.d/*.repo  |  grep  baseurl=
-                                    または
-                                (@__YumExecuter__) ls  /etc/yum.repos.d/*.repo
-                            baseurl:  #ref: https://access.redhat.com/documentation/ja-jp/red_hat_enterprise_linux/7/html/system_administrators_guide/sec-configuring_yum_and_yum_repositories#sec-Setting_repository_Options
-                            プロキシ: baseurl に書かれた URL にアクセスするのにプロキシの設定が必要な環境もあります。http_proxy, https_proxy 環境変数
-                        yum が参照するリポジトリを調べます:
-                            コマンド: |
-                                (@__YumExecuter__) yum repolist
-                            出力: |  #// 1列目が リポジトリ ID です。1行目はヘッダーです。デフォルトでは enabled=0 のリポジトリは含みません
-                                Loaded plugins: fastestmirror, langpacks
-                                Loading mirror speeds from cached hostfile
-                                repo id           repo name          status
-                                base/7/x86_64     CentOS-7 - Base    10,060+12
-                                extras/7/x86_64   CentOS-7 - Extras        518
-                                updates/7/x86_64  CentOS-7 - Updates   5,285+2
+                    登録状況を確認します: #keyword: dnf repolist,  yum repolist,  RPM yum list available in repository   #// 特定のリポジトリの登録状況を表示します
+                        dnf が参照するリポジトリを一覧します:
+                            シンプルな一覧を表示する場合:
+                                コマンド: |
+                                    (@__YumExecuter__) dnf repolist
+                                出力: |  #// 1列目が リポジトリ ID です。1行目はヘッダーです。デフォルトでは enabled=0 のリポジトリは含みません
+                                    Loaded plugins: fastestmirror, langpacks
+                                    Loading mirror speeds from cached hostfile
+                                    repo id           repo name          status
+                                    base/7/x86_64     CentOS-7 - Base    10,060+12
+                                    extras/7/x86_64   CentOS-7 - Extras        518
+                                    updates/7/x86_64  CentOS-7 - Updates   5,285+2
+                            全リポジトの情報を表示する場合:  #// 社内リポジトリの場合は、URL に注意してください
+                                コマンド: |
+                                    (@__YumExecuter__) dnf repolist -v
+                                出力: |
+                                    Repo-id            : appstream
+                                    Repo-name          : Rocky Linux 8 - AppStream
+                                    Repo-revision      : 8.10
+                                    Repo-distro-tags      : [cpe:/o:rocky:rocky:8.10]:  ,  , ., 0, 1, 8, L, R, c, i, k, n, o, u, x, y
+                                    Repo-updated       : Fri 04 Dec 2026 01:20:11 PM JST
+                                    Repo-pkgs          : 19,115
+                                    Repo-available-pkgs: 14,928
+                                    Repo-size          : 79 G
+                                    Repo-baseurl       : http://____
+                                    Repo-expire        : 172,800 second(s) (last: Mon 07 Dec 2026 11:50:41 AM JST)
+                                    Repo-filename      : /etc/yum.repos.d/Rocky-AppStream.repo
+
+                                    Repo-id            : baseos
+                                    Repo-name          : Rocky Linux 8 - BaseOS
+                                    Repo-revision      : 8.10
+                                    Repo-distro-tags      : [cpe:/o:rocky:rocky:8.10]:  ,  , ., 0, 1, 8, L, R, c, i, k, n, o, u, x, y
+                                    Repo-updated       : Fri 04 Dec 2026 01:24:45 PM JST
+                                    Repo-pkgs          : 10,356
+                                    Repo-available-pkgs: 10,347
+                                    Repo-size          : 59 G
+                                    Repo-baseurl       : http://____
+                                    Repo-expire        : 172,800 second(s) (last: Mon 07 Dec 2026 11:51:00 AM JST)
+                                    Repo-filename      : /etc/yum.repos.d/Rocky-BaseOS.repo
+                                    ...
+                            URL を一覧します:
+                                #// 無効化されているリポジトリの URL も表示されます
+                                コマンド: |
+                                    (@__YumExecuter__) cat  /etc/yum.repos.d/*.repo  |  grep  baseurl=
+                                        または
+                                    (@__YumExecuter__) ls  /etc/yum.repos.d/*.repo
+                                baseurl:  #ref: https://access.redhat.com/documentation/ja-jp/red_hat_enterprise_linux/7/html/system_administrators_guide/sec-configuring_yum_and_yum_repositories#sec-Setting_repository_Options
+                                プロキシ: baseurl に書かれた URL にアクセスするのにプロキシの設定が必要な環境もあります。http_proxy, https_proxy 環境変数
                         パッケージの一覧:
                             リポジトリについて: #keyword: dnf repoquery
                                 リポジトリにある全パッケージ:  #// 各パッケージの最新1件のみ
                                     dnf repoquery  --repo local-locked
+                                        #template__: --repo __RepositoryName__
                                 リポジトリにある全パッケージの全バージョン:
                                     dnf repoquery  --repo local-locked --showduplicates
                                 NEVRA 形式で出す:  #// versionlock.list に貼れる形
@@ -8445,13 +8550,13 @@ for Windows:
                     どのリポジトリにあるか探します:  #search: which repository
                 yum list:  #search: yum repolist
                 yum history: #keyword: yum history,  RPM version history  #// インストールしたサービスの履歴
-                    （関連）:  #search: /var/log/dnf.log RPM install history  #// オススメ
+                    （関連 >> オススメ）:  #search: /var/log/dnf.log RPM install history
                     一覧:
                         RPM ファイル名:  #// __ServiceName__ は #search: RPM installed list
                             RockyLinux8:  #search: dnf history example
                             CentOS7: |
                                 $ sudo yum history package-list __ServiceName__
-                                ID    | Action(s)      | Package                                              
+                                ID    | Action(s)      | Package
                                 --------------------------------------------------------------
                                     5 | Downgrade      | package-1.0.0.branch.255e9e7.noarch EE   #// ID=5 実行後 Downgrade は上段が実行後
                                     5 | Downgraded     |         1.1.0.branch.d4ecffb.noarch EE   #// ID=5 実行前
@@ -9349,6 +9454,42 @@ for Windows:
                 ターゲット ホスト にある yum repo:  #search: /etc/yum.repos.d/____.repo
                 リポジトリの URL とブランチ:
                 RPM ファイルの存在:
+            No package __Package__ available.:
+                手順: sudo dnf install __Package__
+                エラー: |
+                    No package __Package__ available.
+                社内リポジトリの場合:
+                    補足: |
+                        #// (1) から (3) のどこで消えても、エラーは同じ No match for argument になります。
+                        dnf install mytool
+                        │
+                        ├─ (1) 有効な リポジトリ を決める ……… /etc/yum.repos.d/*.repo の enabled=1
+                        │      └ 原因: リポジトリ ファイル が無い、enabled=0
+                        ├─ (2) メタデータ を取得する ……… baseurl/repodata/repomd.xml → primary.xml.*
+                        │      └ 原因: 古いキャッシュ、取得失敗（skip_if_unavailable=True だと警告だけで除外）
+                        ├─ (3) パッケージ を絞り込む ……… アーキテクチャ、exclude / includepkgs、モジュール フィルタリング
+                        │      └ 原因: 除外設定、モジュール の同名 パッケージ による隠蔽、arch 違い
+                        └─ (4) 名前・provides・ファイル パス と照合する
+                                └ 原因: 名前が違う、サーバー側の メタデータ に無い
+                                → 一致なし: "No match for argument: mytool"
+                    状況確認:
+                        dnf コマンドで問題が発生する場合:
+                            エラー メッセージ を確認します: |
+                                dnf install の出力で、エラーの前に
+                                    Ignoring repositories: internal や
+                                    Failed to download metadata for repo 'internal' が出ていないかを見ます。
+                        Ansible で問題が発生する場合:
+                            ヒント: Ansible の アドホック コマンド を使って ansible.builtin.command モジュールを実行すると、
+                                Ansible が実行するときの環境で、CLI のコマンドを実行できます。
+                                ssh で target ホスト ログイン したときは、環境が違う可能性があるので、アドホック コマンド のほうがおすすめです。
+
+
+                その他の場合:
+                    対処A:  #search: /etc/yum.repos.d/____.repo
+                    対処B:
+                        リポジトリが登録されていることを確認します:  #search: yum repolist
+                    対処C:
+                        #search: createrepo
             Error Unable to find a match:
                 手順: sudo dnf install -y  __PackageAndVersion__
                 ログ: |
@@ -9606,15 +9747,6 @@ for Windows:
                     修正前: yum install ____
                     修正後: ulimit -n 1024;  yum install ____
                 原因:  #ref: https://github.com/kubernetes/minikube/issues/6018#issuecomment-600768689
-            No package __Package__ available.:
-                手順: sudo yum install __Package__
-                エラー: |
-                    No package __Package__ available.
-                対処A:  #search: /etc/yum.repos.d/____.repo
-                対処B:
-                    リポジトリが登録されていることを確認します:  #search: yum repolist
-                対処C:
-                    #search: createrepo
             curl#5 - "Could not resolve proxy:;; proxy.____.jp; Unknown error":  #keyword: proxy DNS trouble
                 手順: Dockerfile の RUN yum -y update 
                 エラー: |
@@ -13220,6 +13352,7 @@ Linux サービス:  #// デーモン  #glossary:  #keyword: Linux サービス,
                     サブフォルダーも含めて tasks.sh ファイルを対象に絞って検索すると、検索ノイズが減ります。
                     プロジェクトのちょっとした自動手順を tasks.sh に書いておけば、tasks.sh を検索することで手順が見つかります。 
                     たとえば、migrate で検索すると、プロジェクト固有のマイグレーションの手順がすぐに見つかり、すぐに実行できます。
+                それぞれのステップでウォッチする:  #search: EACH_BREADCRUMB
                 #search: tasks.sh command
             コマンド: #keyword: tasks.sh command
                 （基本コマンド）:  #search: tasks.sh steps

@@ -1523,16 +1523,74 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
             データ保護監督機関より承認
     認証, パスワード: #keyword: Authentication
         パスワード: #keyword: password
-            入力:  #keyword: input password  #search: secret
+            入力:  #keyword: input password,  input secrets  #search: secret
                 環境変数に設定します:  #// シェルの環境変数に設定します。 スクリプトに渡すときは、スクリプト固有の設定方法も必要です
-                    bash の場合: |  #focus: Password
-                            Password=""  &&  read -rs -p "Enter password: "  Password  &&  echo  "(length=${#Password})"
-                                #// パスワードを入力します。-s オプションによりパスワードは表示されません
-                                #// 上記の場合、環境変数 Password にパスワードを代入します。
-                                #// 古い Korn シェル（bash シェルではない）では -s オプションは ヒストリー・ファイルに保存してしまうので注意
-                                #// -p オプションによりユーザーが値を入力します
+                    bash の場合: #keyword: bash input password
+                        input-secret.sh を使う場合: #keyword: input-secret.sh
+                            実行例:
+                                unset  __VariableName__  &&  __VariableName__="$( input-secret.sh )"  ||  Error
+                            input-secret.sh のコード: |  #// Linux bash, Git bash で確認済み
+                                #!/bin/bash
+                                #// AI-generated code
+                                #// シークレットを画面に表示せずに入力させて stdout に出力する。stdout が画面のときはエラーにする。
+                                #// Reads a secret without echo and writes it to stdout. Exits with an error when stdout is the screen.
+                                #//
+                                #// 対話中のシェルで使うとき:
+                                #// In an interactive shell:
+                                #//     unset  __VariableName__  &&  __VariableName__="$( input-secret.sh )"  ||  Error
+                                #//
+                                #// スクリプトの中で使うとき（InputSecret 関数をスクリプトにコピーする）:
+                                #// In a script (copy the InputSecret function into the script):
+                                #//     unset  __VariableName__  &&  __VariableName__="$( InputSecret )"  ||  Error
+                                #//
+                                #// このスクリプトも関数も使わずに、同じことをするコマンド:
+                                #// The same thing without this script or the function:
+                                #//     unset  __VariableName__  &&  IFS= read -rs -p "Enter password: "  __VariableName__  &&  echo  "(length=${#__VariableName__})"  ||  Error
+                                #//
+                                #// 値を確認するコマンド（echo ではなく printf を使うのは、値が - で始まるときに echo のオプションとして解釈されないようにするため）:
+                                #// To check the value (printf instead of echo, so that a value starting with "-" is not taken as an echo option):
+                                #//     printf  '%s\n'  "${__VariableName__}"  |  less
+
+                                function  InputSecret() {
+                                    #// シークレットを画面に表示せずに入力させて stdout に出力する。使い方:
+                                    #// Reads a secret without echo and writes it to stdout. Usage:
+                                    #//     unset  __VariableName__  &&  __VariableName__="$( InputSecret )"  ||  Error
+                                    local  prompt="${1-"Enter password: "}"  #// "$1" default is "Enter password: "
+                                    local  secret=""
+                                    if [ -t 1 ]; then
+                                        Error  "ERROR: The password would be shown on the screen. Run with \$( ): unset  Password  &&  Password=\"\$( __ScriptName__ )\"  ||  Error"
+                                    fi
+
+                                    #// 関数の stdin（キーボード、またはパイプ）から読む。IFS= は、前後の空白を取り除かずにそのまま入れるため
+                                    #// Reads the function's stdin (the keyboard or a pipe). "IFS=" keeps leading and trailing spaces
+                                    IFS= read -rs -p "${prompt}"  secret  ||  Error  "ERROR: secret input aborted"
+                                    echo  "(length=${#secret})"  >&2
+
+                                    printf  '%s'  "${secret}"
+                                }
+
+                                function  Error() {
+                                    local  errorMessage="${1-""}"  #// "${1-""}" means that "$1" default is "".
+                                    if [ "${errorMessage}" == "" ]; then
+                                        errorMessage="ERROR"
+                                    fi
+
+                                    echo  "${errorMessage}"  >&2
+                                    exit  1
+                                }
+
+                                InputSecret  "$@"
+                        input-secret.sh を使わない場合: |  #focus: Password
+                                Password=""  &&  unset  Password  &&  IFS= read -rs -p "Enter password: "  Password  &&  echo  "(length=${#Password})"  ||  Error
+                            #template__: __VariableName__=""  &&  unset  __VariableName__  &&  IFS= read -rs -p "Enter password: "  __VariableName__  &&  echo  "(length=${#__VariableName__})"  ||  Error
+                        補足:
+                            パスワードを入力します。-s オプションによりパスワードは表示されません
+                            上記の場合、環境変数 Password にパスワードを代入します。
+                            古い Korn シェル（bash シェルではない）では -s オプションは ヒストリー・ファイルに保存してしまうので注意
+                            -p オプションによりユーザーが値を入力します
+                            (&&) の左は、変数に代入することを明示するためと、検索できるようにするためのコードです
+                        チェックサムを表示します:  #keyword: show password check sum
                             printf '%s'  "${Password}"  |  cksum
-                                #// チェックサムを表示します  #search: cksum
                             __CryptCommand__ "${Password}"
                         #ref: ${typrm_files}/ref/Network-AI.yaml#client password from AI
                     zsh の場合: |
@@ -1679,7 +1737,8 @@ MIME type, メディア タイプ:  #keyword:  #ref: https://developer.mozilla.o
                 パスワード漏洩リスク:  #search: パスワード漏洩リスク
                 Secret Zero 問題:  #search: Secret Zero Problem
             生成 >> パスワードの条件, 初期パスワード発行: #keyword:  #// ユーザーが設定できるパスワードの条件
-                生成ツール:  #keyword: password generator  #ref: ${typrm_files}/ref/Network/Password_generator.html
+                生成ツール:  #keyword: password generator,  generate password  #ref: ${typrm_files}/ref/Network/Password_generator.html
+                    #ref: https://claude.ai/chat/f8c375e7-4e97-4641-bac4-92564f784723
                 条件:
                     #ref: https://www.ipa.go.jp/files/000017316.pdf#page=57
                     ふりがなを付ける, 0とOの両方の可能性をなくす（Oは使わない）, 糊付けした折りたたみハガキを使う

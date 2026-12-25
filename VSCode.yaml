@@ -431,7 +431,7 @@
                             "https.proxy": "https://my-https-proxy-server.com:124"
                 Linux:
                     http_proxy, https_proxy 環境変数を設定します
-        CLI や settings.json で管理します:  #// 拡張機能のインストールなど
+        CLI や settings.json で拡張機能を管理します:  #// 拡張機能のインストールなど
             Extension ID:  #keyword: VSCode Extension ID  #// 拡張機能の ID
                 GUI から取得:  VSCode >> Extentions（左）>>（ID を調べるエクステンションを右クリック）>> Copy Extension ID
                 一覧: code --list-extensions  #search: VSCode extension command
@@ -451,7 +451,7 @@
                     補足: remote.WSL.defaultExtensions は機能しません  #search: install remote VSCode extension
                     #ref: https://github.com/microsoft/vscode-remote-release/issues/2704
             CLI: #keyword: VSCode extension command  #ref: https://code.visualstudio.com/docs/editor/extension-marketplace#_command-line-extension-management
-                一覧:
+                拡張機能の一覧:
                     code --list-extensions  #search: VSCode Extension ID
                 インストール: #keyword: VSCode extension install command
                     Visual Studio Marketplace にある場合:
@@ -459,9 +459,13 @@
                     Visual Studio Marketplace にない場合:
                         ローカルにダウンロードして .vsix ファイルをインストールします:
                             typrm 拡張機能 の場合:  #search: typrm VSCode extension
-                                -   cd  __GitHubFolder__  #ref: ${GitHub}
-                                -   git clone https://github.com/Takakiriy/typrm-vscode
-                                -   code --install-extension  typrm-vscode/typrm-0.0.1.vsix
+                                VSIX ファイルを入手します:
+                                    -   cd  __GitHubFolder__  #ref: ${GitHub}
+                                    -   git clone https://github.com/Takakiriy/typrm-vscode
+                                インストールします:
+                                    -   code --install-extension  typrm-vscode/typrm-0.0.1.vsix
+                                            #template__: code --install-extension  __VisxPath__
+                        ビルドする場合:  #search: VSCode extension development
                     #search: bash debug install command
             拡張機能のプリインストール:
                 #ref: https://code.visualstudio.com/updates/v1_96#_set-up-vs-code-with-preinstalled-extensions
@@ -506,6 +510,7 @@
                                 sudo npm install -g yo generator-code
                     プロジェクトを新規作成します:  #// yo code を実行し、いくつかの質問に答えます
                         #// カレント フォルダー の直下に指定したシンボルのプロジェクトを作ります
+                        #// __ParentOfProject__ のサンプル: C:\Users\____\vscode_extensions\__Project__
                         PowerShell:  #focus: __Name__
                             cd  __ParentOfProject__
                             yo code
@@ -522,10 +527,10 @@
                         プログラムを起動します:  #// 拡張機能が組み込まれた VSCode を新しく開きます
                             VSCode:  #// プロジェクトを開いている VSCode から
                                 初回なら:
-                                    F5 キー >> VS Code Extension Development
+                                    F5 キー >> VS Code Extension Development  #// yo のインストールが必要です（上記）
                                 2回目以降:
                                     F5 キー
-                        コマンドを起動します:  #search: VSCode F1
+                        コマンドを起動します:  #search: VSCode F1  #// プロフラムにコマンドを渡します
                             拡張機能が組み込まれた VSCode:
                                 コマンド名を入力する場合:
                                     F1 キー >> Hello World (Enter)
@@ -544,7 +549,7 @@
                     リリースするバージョン番号を編集します:
                         __Projevt__/package.json: |
                             "version": "0.0.1",
-                    パッケージを作ります:
+                    パッケージを作ります: #keyword: build VSIX
                         準備:
                             Node.js のバージョンを選びます:  #// 16.20.1 では vsce が動きません
                                 nvm use  20.18.1
@@ -774,7 +779,7 @@
                 キーを変更します:
                     bookmarks.toggle の行をダブルクリック >> ALt + K キー
                 既存の Alt+K を削除します:
-        Log Outliner: #keyword: Log Outliner VSCode extension,  log-outliner  旧 Region Breadcrumb VSCode extension
+        Log Outliner: #keyword: Log Outliner VSCode extension,  log-outliner  #// 旧 Region Breadcrumb VSCode extension  #ref: ${GitHub}/MyPrivateCode/Node_js/log-outliner
             #ref: ${GitHub}/MyPrivateCode/Node_js/log-outliner
             #ref: https://claude.ai/chat/e16b841c-3925-41e7-af09-94098f6f34a8
             メリット:
@@ -1292,6 +1297,16 @@
     ターミナル:
         開く:  #search: open VSCode terminal
         その他: #search: VSCode terminal
+    ステータス バー:
+        言語ステータス, 言語名の左の {}: #keyword: VSCode Language Status
+            プログラミング言語用の拡張機能が報告した項目が一覧で表示されます。
+            内容は拡張機能によります
+    左ペイン:
+        Explorer ビュー:
+            Outline ビュー: #keyword: VSCode Outline view
+                … (More Actions：右上):
+                    Follow Cursor: #keyword: VSCode Outline view Follow Cursor
+                        テキスト エディター をクリックしたときに、Outline ビュー のツリーの中の対応するノードにフォーカスします。
     Zen モード: #keyword: VSCode Zen mode,  VSCode シンプル 全画面 集中モード  #ref: https://code.visualstudio.com/docs/getstarted/userinterface#_zen-mode
         開始: Ctrl + K, Z
         終了: Esc, Esc
@@ -2006,11 +2021,14 @@
             #ref: https://code.visualstudio.com/api/references/when-clause-contexts#available-context-keys
     settings.json: #keyword: settings.json,  VSCode settings.json,  setting.json ではない  #snippet-depth: 2
         場所:
-            Workspace 設定:  #// フォルダー設定
+            Workspace 設定:  #// 特定のフォルダーを開いているときだけに適用する設定
                 ${workspaceFolder}/.vscode/settings.json
             ユーザー設定:  #keyword: VSCode user settings.json file path,  user settings.json  #// すべてのプロジェクトに適用されます
                 _: ↓接続元  #//  Remote Development 拡張機能 を使っている場合、接続元の設定が適用されます
-                Windows, WSL2: #ref: ~/AppData/Roaming/Code/User/settings.json  #// WSL2 の場合、Remote 接続していない Windows の VSCode を開いて設定します
+                Windows: #ref: ~/AppData/Roaming/Code/User/settings.json
+                WSL2:
+                    Windows 側:  #ref: ~/AppData/Roaming/Code/User/settings.json  #// Remote 接続していない Windows の VSCode を開いて設定します
+                    Linux 側:  #ref: ~/.vscode-server/data/Machine/settings.json
                 mac:  #ref: ~/Library/Application Support/Code/User/settings.json
                 Linux:  #ref: ~/.config/Code/User/settings.json  #// WSL2 は Windows の設定を使います
         手順 >> 開きます:
@@ -2603,6 +2621,7 @@ Testing: #keyword: VSCode Testing view  #// Visual Studio Codde の Testing ビ�
             vscode/issues/201031, VSCode で折りたたんだテキストをマウスで移動したときに開いてしまう問題: #keyword:
                 #ref: https://github.com/microsoft/vscode/issues/201031
             Allow more than 9 items in the title bar:  #ref: https://github.com/microsoft/vscode/issues/226423
+            YAML folding issue:  #search: VSCode RedHat YAML folding issues
         クローズします:  #search: GitHub issue close
         ウォッチ:
             Double-click word selection: #ref: https://github.com/microsoft/vscode/issues/294711

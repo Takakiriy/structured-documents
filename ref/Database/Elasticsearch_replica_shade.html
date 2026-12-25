@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja" class="lines">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elasticsearch のシャードとノード</title>
+<meta name="claude:search" content="Elasticsearch のプライマリー シャード、レプリカ シャード、マスター ノード、データ ノードの役割と、シャードの数え方、置き方の規則、ノードが 1台壊れたときに起きること、プライマリーとレプリカの数の決め方を、図で説明する技術資料。本文と図の同じ用語にマウスを乗せるかタップすると、両方が強調される。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDGothic:wght@400;700&display=swap">
+<style>
+/* VOICE: 技術資料。落ち着いた説明
+   IDEA: ノードの箱の中に並んだシャードの札
+   PICTURE: マスター ノードとデータ ノード、その中のシャードの図
+   COLOUR and TYPE: プライマリーは濃い青、レプリカは薄い青。Arial + BIZ UDGothic
+   LAYOUT: 見出し、目次、全体像の図、各節の説明と図、表の 1段組み */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#16181a);--ink:light-dark(#1a1a1a,#ececec);--rule:light-dark(#d0d0d0,#3a3d40);
+  --pri:light-dark(#2f6fb3,#6aa7e6);--rep:light-dark(#dbe8f6,#1d3550);--node:light-dark(#f4f4f2,#202326);
+  --onbar:light-dark(#ffffff,#101214);--mark:light-dark(#7a7a7a,#8a8a8a);--master:light-dark(#c2410c,#fb923c);
+  --line:light-dark(#2e8b57,#6fdc9a);--hov:light-dark(#fff1a6,#5c5000);--pin:light-dark(#c4e4ff,#174a73);
+  --faint:light-dark(#8c8c8c,#80868c);--faintrule:light-dark(#dadada,#3b3f44)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Arial,"BIZ UDGothic",sans-serif;overflow-x:clip}
+.page{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.3;margin:0 0 16px}
+h2{font-size:21px;margin:44px 0 8px}
+h3{font-size:18px;margin:28px 0 6px}
+code{font-family:Iosevka,Consolas,monospace;overflow-wrap:anywhere}
+pre{font-family:Iosevka,Consolas,monospace;font-size:14px;line-height:1.55;padding:10px 14px;border:1px solid var(--rule);border-radius:4px;overflow-x:auto}
+.scroll{overflow-x:auto}
+a{color:light-dark(#1f5fa8,#8cc4ff)}
+</style>
+</head>
+<body>
+<main class="page">
+
+<style>
+.toc{border:1px solid var(--rule);border-radius:6px;padding:10px 18px;margin:8px 0}
+.toc ol{margin:4px 0;padding-left:1.4em}.toc li{margin:2px 0}
+.toc .toc-title{font-weight:700;margin:0}
+.src{display:inline-block;font-size:12px;line-height:1.5;color:var(--faint);border:1px solid var(--faintrule);border-radius:3px;padding:0 4px;margin-left:4px;text-decoration:none;white-space:nowrap;vertical-align:1px}
+a.src:hover{color:var(--ink)}
+table{border-collapse:collapse;margin:12px auto 0;caption-side:bottom}
+th,td{border-bottom:1px solid var(--rule);padding:8px 14px;text-align:left;vertical-align:top}
+thead th{border-bottom:2px solid var(--ink)}
+td.num{text-align:right}
+td.st{white-space:nowrap;font-size:14px}
+.st-ok,.st-ng{font-weight:700;font-size:16px}
+.st-ok{color:light-dark(#1f7a4d,#5fd39a)}
+.st-ng{color:light-dark(#b42318,#f97066)}
+figure{margin:20px 0}
+figcaption,caption{text-align:center;font-size:15px;margin-top:8px;padding-top:6px}
+ul{padding-left:1.4em}li{margin:6px 0}
+.dia{display:block;max-width:100%;height:auto;min-width:300px;margin:0 auto;font-family:Arial,"BIZ UDGothic",sans-serif;font-size:15px}
+.dia text{fill:var(--ink)}
+.dia text.sm{font-size:14px}
+.dia text.ttl{font-weight:700}
+.dia text.on{fill:var(--onbar);font-weight:700}
+.dia .node{fill:var(--node);stroke:var(--ink);stroke-width:1.5}
+.dia .master{fill:var(--node);stroke:var(--master);stroke-width:2.5}
+.dia .sh-p{fill:var(--pri)}
+.dia .sh-r{fill:var(--rep);stroke:var(--pri);stroke-width:1.5;stroke-dasharray:5 3}
+.dia .link{stroke:var(--ink);stroke-width:1.5;fill:none;marker-end:url(#ah)}
+.dia .link-d{stroke:var(--mark);stroke-width:1.5;stroke-dasharray:5 4;fill:none;marker-end:url(#ah)}
+.dia .ahead{fill:var(--ink)}
+.dia .grid-h{fill:none}
+.ref{cursor:pointer;border-radius:3px}
+.lines span.ref{text-decoration:underline dashed var(--line);text-decoration-thickness:1.5px;text-underline-offset:4px}
+span.ref.hov{background:var(--hov)}span.ref.pin{background:var(--pin)}
+.dia rect.ref-bg{fill:transparent}.dia rect.ref-bg.hov{fill:var(--hov)}.dia rect.ref-bg.pin{fill:var(--pin)}
+.dia text.ref.hov,.dia text.ref.pin{fill:var(--ink)}
+</style>
+<h1>Elasticsearch のシャードとノード</h1>
+<nav class="toc">
+<p class="toc-title">目次</p>
+<ol>
+<li><a href="#overview">全体像</a></li>
+<li><a href="#shards">シャード</a>
+  <ol>
+  <li><a href="#primary-replica">プライマリー シャードとレプリカ シャード</a></li>
+  <li><a href="#count">シャードの数え方</a></li>
+  <li><a href="#placement">シャードの置き方の規則</a></li>
+  </ol></li>
+<li><a href="#nodes">ノードの役割</a>
+  <ol>
+  <li><a href="#master">マスター ノード</a></li>
+  <li><a href="#data">データ ノード</a></li>
+  </ol></li>
+<li><a href="#failure">ノードが 1台壊れたとき</a>
+  <ol>
+  <li><a href="#quorum">master-eligible ノードが 3台必要な理由</a></li>
+  <li><a href="#check-roles">今のクラスターの構成を確かめる</a></li>
+  </ol></li>
+<li><a href="#sizing">プライマリーとレプリカの数の決め方</a></li>
+<li><a href="#sources">確認の区分</a></li>
+</ol>
+</nav>
+
+<h2 id="overview">1. 全体像</h2>
+<p>次の図は、マスター ノード 1台とデータ ノード 2台のクラスターに、プライマリー シャード 2個・レプリカ 1個のインデックスが置かれた例です。</p>
+<figure>
+<div class="scroll">
+<svg class="dia" viewBox="0 0 900 390" role="img" aria-label="マスター ノード 1台と、データ ノード 2台に置かれたプライマリー シャードとレプリカ シャードの図">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path class="ahead" d="M0,0 L10,5 L0,10 z"/>
+    </marker>
+  </defs>
+  <rect class="master" x="290" y="16" width="320" height="76" rx="6"/>
+  <text class="ttl ref" data-ref="master" x="450" y="46" text-anchor="middle">マスター ノード</text>
+  <text class="sm ref" data-ref="clusterstate" x="450" y="72" text-anchor="middle">クラスター状態を管理する</text>
+  <polyline class="link-d" points="450,92 450,116 230,116 230,146"/>
+  <polyline class="link-d" points="450,116 670,116 670,146"/>
+  <text class="sm" x="462" y="110">シャードの置き場所を決めて伝える</text>
+
+  <rect class="node" x="60" y="150" width="340" height="190" rx="6"/>
+  <text class="ttl ref" data-ref="datanode" x="230" y="180" text-anchor="middle">データ ノード1</text>
+  <rect class="sh-p" x="90" y="200" width="280" height="44" rx="4"/>
+  <text class="on ref" data-ref="primary" x="230" y="228" text-anchor="middle">プライマリー シャード0</text>
+  <rect class="sh-r" x="90" y="266" width="280" height="44" rx="4"/>
+  <text class="ref" data-ref="replica" x="230" y="294" text-anchor="middle">レプリカ シャード1</text>
+
+  <rect class="node" x="500" y="150" width="340" height="190" rx="6"/>
+  <text class="ttl ref" data-ref="datanode" x="670" y="180" text-anchor="middle">データ ノード2</text>
+  <rect class="sh-r" x="530" y="200" width="280" height="44" rx="4"/>
+  <text class="ref" data-ref="replica" x="670" y="228" text-anchor="middle">レプリカ シャード0</text>
+  <rect class="sh-p" x="530" y="266" width="280" height="44" rx="4"/>
+  <text class="on ref" data-ref="primary" x="670" y="294" text-anchor="middle">プライマリー シャード1</text>
+
+  <line class="link" x1="372" y1="222" x2="526" y2="222"/>
+  <text class="sm ref" data-ref="copy" x="450" y="214" text-anchor="middle">コピー</text>
+  <line class="link" x1="528" y1="288" x2="374" y2="288"/>
+  <text class="sm ref" data-ref="copy" x="450" y="280" text-anchor="middle">コピー</text>
+
+  <rect class="sh-p" x="60" y="358" width="16" height="16"/>
+  <text x="84" y="372">プライマリー シャード（元のデータ）</text>
+  <rect class="sh-r" x="400" y="358" width="16" height="16"/>
+  <text x="424" y="372">レプリカ シャード（コピー）</text>
+</svg>
+</div>
+<figcaption>図　クラスターのノードとシャードの図</figcaption>
+</figure>
+<ul>
+<li><strong>インデックス</strong>は、<span class="ref" data-ref="primary">プライマリー シャード</span> に分けて保存されます。図の例では 2つに分かれています。</li>
+<li>各プライマリー シャードには、<span class="ref" data-ref="copy">コピー</span> である <span class="ref" data-ref="replica">レプリカ シャード</span> が、別のノードに置かれます。</li>
+<li><span class="ref" data-ref="datanode">データ ノード</span> はシャードを持ち、ドキュメントの書き込みと検索を行います。</li>
+<li><span class="ref" data-ref="master">マスター ノード</span> は <span class="ref" data-ref="clusterstate">クラスター状態</span> を管理し、どのシャードをどのノードに置くかを決めます。</li>
+</ul>
+<p>図は説明のための例で、マスター ノードを 1台にしています。この構成では、マスター ノードが壊れるとクラスターが止まるので、運用では master-eligible ノード（マスターになれるノード）を 3台以上にします（<a href="#failure">4. ノードが 1台壊れたとき</a>）。詳しくは、<a href="#shards">2. シャード</a> と <a href="#nodes">3. ノードの役割</a> で説明します。</p>
+
+<h2 id="shards">2. シャード</h2>
+<h3 id="primary-replica">2.1 プライマリー シャードとレプリカ シャード</h3>
+<ul>
+<li><strong><span class="ref" data-ref="primary">プライマリー シャード</span></strong>: ドキュメントの元のデータを持つシャードです。1つのドキュメントは、どれか 1つのプライマリー シャードに入ります。どれに入るかは、ドキュメントの ID から計算で決まります。<span class="src">推測</span> プライマリー シャードの数は、インデックスを作るときに決まり、後から変えるには split や <code>_reindex</code> などが必要です。</li>
+<li><strong><span class="ref" data-ref="replica">レプリカ シャード</span></strong>: プライマリー シャードの <span class="ref" data-ref="copy">コピー</span> です。書き込みは先にプライマリーに入り、それがレプリカにコピーされます。プライマリーのノードが壊れると、レプリカがプライマリーに昇格します。検索は、プライマリーとレプリカのどちらでも処理できます。レプリカの数は、後から設定で変えられます。</li>
+</ul>
+
+<h3 id="count">2.2 シャードの数え方</h3>
+<p>次の図は、プライマリー 3個・レプリカ 2個のインデックスのシャードを数えたものです。</p>
+<figure>
+<div class="scroll">
+<svg class="dia" viewBox="0 0 860 260" role="img" aria-label="プライマリー 3個・レプリカ 2個のインデックスのシャード 9個を、表の形で数えた図">
+  <text class="sm ttl" x="350" y="34" text-anchor="middle">元のデータ</text>
+  <text class="sm ttl" x="550" y="34" text-anchor="middle">コピー1</text>
+  <text class="sm ttl" x="750" y="34" text-anchor="middle">コピー2</text>
+  <text class="sm ref" data-ref="primary" x="350" y="52" text-anchor="middle">（プライマリー シャード）</text>
+  <text class="sm ref" data-ref="replica" x="650" y="52" text-anchor="middle">（レプリカ シャード）</text>
+
+  <text x="20" y="92">シャード0（3分の1）</text>
+  <rect class="sh-p" x="260" y="66" width="180" height="40" rx="4"/><text class="on" x="350" y="92" text-anchor="middle">1個目</text>
+  <rect class="sh-r" x="460" y="66" width="180" height="40" rx="4"/><text x="550" y="92" text-anchor="middle">2個目</text>
+  <rect class="sh-r" x="660" y="66" width="180" height="40" rx="4"/><text x="750" y="92" text-anchor="middle">3個目</text>
+
+  <text x="20" y="144">シャード1（3分の1）</text>
+  <rect class="sh-p" x="260" y="118" width="180" height="40" rx="4"/><text class="on" x="350" y="144" text-anchor="middle">4個目</text>
+  <rect class="sh-r" x="460" y="118" width="180" height="40" rx="4"/><text x="550" y="144" text-anchor="middle">5個目</text>
+  <rect class="sh-r" x="660" y="118" width="180" height="40" rx="4"/><text x="750" y="144" text-anchor="middle">6個目</text>
+
+  <text x="20" y="196">シャード2（3分の1）</text>
+  <rect class="sh-p" x="260" y="170" width="180" height="40" rx="4"/><text class="on" x="350" y="196" text-anchor="middle">7個目</text>
+  <rect class="sh-r" x="460" y="170" width="180" height="40" rx="4"/><text x="550" y="196" text-anchor="middle">8個目</text>
+  <rect class="sh-r" x="660" y="170" width="180" height="40" rx="4"/><text x="750" y="196" text-anchor="middle">9個目</text>
+
+  <text class="ttl ref" data-ref="formula" x="550" y="245" text-anchor="middle">3 × (1 ＋ 2) ＝ 9個</text>
+</svg>
+</div>
+<figcaption>図　プライマリー 3個・レプリカ 2個のシャードを数えた図</figcaption>
+</figure>
+<ul>
+<li><strong>プライマリーの数</strong>は、ドキュメント全体をいくつに分けるかです。図では 3つに分けているので、行が 3つあります。</li>
+<li><strong>レプリカの数</strong>は、分けた 1つずつに付けるコピーの数です。インデックス全体でのコピーの数ではありません。図では各行にコピーが 2つずつあります。</li>
+<li>シャードの合計は、<span class="ref" data-ref="formula">プライマリーの数 × (1 ＋ レプリカの数)</span> です。</li>
+</ul>
+<div class="scroll">
+<table>
+<thead><tr><th>プライマリーの数</th><th>レプリカの数</th><th>シャードの合計</th><th>ディスクの使用量（データ全体に対して）</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td class="num">1</td><td class="num">2</td><td>2倍</td></tr>
+<tr><td class="num">2</td><td class="num">1</td><td class="num">4</td><td>2倍</td></tr>
+<tr><td class="num">3</td><td class="num">2</td><td class="num">9</td><td>3倍</td></tr>
+<tr><td class="num">5</td><td class="num">1</td><td class="num">10</td><td>2倍</td></tr>
+</tbody>
+<caption>表　プライマリーとレプリカの数とシャードの合計の表</caption>
+</table>
+</div>
+<p>ディスクの使用量は、レプリカの数だけで決まり、プライマリーの数には関係しません。プライマリーを増やしても、1つのシャードが小さくなるだけです。</p>
+
+<h3 id="placement">2.3 シャードの置き方の規則</h3>
+<p>次の図は、プライマリー 3個・レプリカ 2個のシャード 9個を、データ ノード 3台に置いた例です。</p>
+<figure>
+<div class="scroll">
+<svg class="dia" viewBox="0 0 900 290" role="img" aria-label="プライマリー 3個・レプリカ 2個のシャードを、データ ノード 3台に、同じ番号のシャードが重ならないように置いた図">
+  <rect class="node" x="20" y="16" width="270" height="220" rx="6"/>
+  <text class="ttl ref" data-ref="datanode" x="155" y="46" text-anchor="middle">データ ノード1</text>
+  <rect class="sh-p" x="40" y="66" width="230" height="40" rx="4"/><text class="on" x="155" y="92" text-anchor="middle">プライマリー シャード0</text>
+  <rect class="sh-r" x="40" y="118" width="230" height="40" rx="4"/><text x="155" y="144" text-anchor="middle">レプリカ シャード1</text>
+  <rect class="sh-r" x="40" y="170" width="230" height="40" rx="4"/><text x="155" y="196" text-anchor="middle">レプリカ シャード2</text>
+
+  <rect class="node" x="315" y="16" width="270" height="220" rx="6"/>
+  <text class="ttl ref" data-ref="datanode" x="450" y="46" text-anchor="middle">データ ノード2</text>
+  <rect class="sh-r" x="335" y="66" width="230" height="40" rx="4"/><text x="450" y="92" text-anchor="middle">レプリカ シャード0</text>
+  <rect class="sh-p" x="335" y="118" width="230" height="40" rx="4"/><text class="on" x="450" y="144" text-anchor="middle">プライマリー シャード1</text>
+  <rect class="sh-r" x="335" y="170" width="230" height="40" rx="4"/><text x="450" y="196" text-anchor="middle">レプリカ シャード2</text>
+
+  <rect class="node" x="610" y="16" width="270" height="220" rx="6"/>
+  <text class="ttl ref" data-ref="datanode" x="745" y="46" text-anchor="middle">データ ノード3</text>
+  <rect class="sh-r" x="630" y="66" width="230" height="40" rx="4"/><text x="745" y="92" text-anchor="middle">レプリカ シャード0</text>
+  <rect class="sh-r" x="630" y="118" width="230" height="40" rx="4"/><text x="745" y="144" text-anchor="middle">レプリカ シャード1</text>
+  <rect class="sh-p" x="630" y="170" width="230" height="40" rx="4"/><text class="on" x="745" y="196" text-anchor="middle">プライマリー シャード2</text>
+
+  <rect class="sh-p" x="20" y="256" width="16" height="16"/>
+  <text x="44" y="270">プライマリー シャード（元のデータ）</text>
+  <rect class="sh-r" x="360" y="256" width="16" height="16"/>
+  <text x="384" y="270">レプリカ シャード（コピー）</text>
+</svg>
+</div>
+<figcaption>図　データ ノード 3台へのシャードの置き方の図</figcaption>
+</figure>
+<p>同じ番号のシャード（元のデータとそのコピー）は、同じノードには置かれません。<span class="src">推測</span> どのノードにも、シャード0、1、2 が 1つずつ置かれています。そのため、どの 2台が同時に壊れても、残りの 1台にすべての番号のシャードが残ります。</p>
+<ul>
+<li><strong>必要なデータ ノードの数</strong>: すべてのシャードを置くには、データ ノードが「レプリカの数 ＋ 1」台以上要ります。図の例ではレプリカが 2個なので、3台以上です。</li>
+<li><strong>足りないとき</strong>: 置けないレプリカは割り当てられないまま残り、クラスターの状態が yellow になります。たとえばデータ ノードが 2台だと、各番号のコピーが 1つずつ置けません。</li>
+</ul>
+
+<h2 id="nodes">3. ノードの役割</h2>
+<h3 id="master">3.1 マスター ノード</h3>
+<p><span class="ref" data-ref="master">マスター ノード</span> は、クラスター全体の管理をするノードです。</p>
+<ul>
+<li><strong>管理するもの</strong>: <span class="ref" data-ref="clusterstate">クラスター状態</span> です。どのインデックスがあるか、その設定とマッピング、各シャードをどのノードに置くか（ルーティング テーブル）、どのノードがクラスターに参加しているか、などです。</li>
+<li><strong>する仕事</strong>: インデックスの作成と削除、シャードの置き場所の決定と移動、ノードの参加と離脱の処理です。ILM のロールオーバーや削除も、最終的にはマスター ノードがクラスター状態を書き換えて行います。<span class="src">推測</span></li>
+<li><strong>しない仕事</strong>: ドキュメントの書き込みや検索そのものは、データ ノードが行います。マスター ノードがデータ ノードを兼ねていない限り、シャードを持ちません。</li>
+<li><strong>選ばれ方</strong>: master-eligible ノード（マスターになれるノード。6.8 では <code>node.master: true</code>）の中から 1台が選ばれ、実際のマスター（elected master）になります。そのマスターが止まると、残りの master-eligible ノードから新しいマスターが選ばれます（<a href="#failure">4</a>）。</li>
+<li><strong>ヒープ</strong>: マスター ノードのヒープは、管理するインデックスとシャードの数で決まります。データ ノードを増やしても、マスター ノードのヒープは減りません。</li>
+</ul>
+
+<h3 id="data">3.2 データ ノード</h3>
+<p><span class="ref" data-ref="datanode">データ ノード</span> は、シャードを持ち、ドキュメントの書き込みと検索を行うノードです。ノードごとのヒープの使用量は、そのノードに置かれたシャードの数とデータの量で決まるので、データ ノードを増やしてシャードを分散させると、1台あたりの使用量が下がります。ただし、クラスター状態はすべてのノードが持つので、その分は減りません。<span class="src">推測</span></p>
+<p>6.8 でデータ専用のノードにする設定の例です（設定ファイル <code>elasticsearch.yml</code>）。</p>
+<pre>node.master: false
+node.data: true
+node.ingest: false
+node.ml: false
+cluster.remote.connect: false</pre>
+<ul>
+<li><code>node.master: false</code> でマスターの候補から外し、<code>node.data: true</code> でシャードを置きます。</li>
+<li>OSS 版の配布物では、<code>node.ml</code> を設定するとノードが起動に失敗します。<a class="src" href="https://www.elastic.co/guide/en/elasticsearch/reference/6.8/modules-node.html">ドキュメント</a> 配布物の種類は、<code>GET /</code> の <code>version.build_flavor</code>（<code>default</code> か <code>oss</code>）で確かめます。</li>
+<li>書き込みで ingest パイプラインを使っているなら、<code>node.ingest: true</code> のノードがクラスターのどこかに必要です。<span class="src">推測</span></li>
+</ul>
+
+<h2 id="failure">4. ノードが 1台壊れたとき</h2>
+<p>ノードが 1台壊れたときに何が起きるかは、壊れたノードの役割と、クラスターの構成で決まります。1台壊れても止まらないようにするには、データ ノードのシャードにはレプリカを 1個以上付け、master-eligible ノード（マスターになれるノード）を 3台以上にします。</p>
+<div class="scroll">
+<table>
+<thead><tr><th>壊れたノード</th><th>構成</th><th>影響</th><th>起きること</th></tr></thead>
+<tbody>
+<tr><td><span class="ref" data-ref="datanode">データ ノード</span></td><td>レプリカ 1個以上</td><td class="st"><span class="st-ok">✅ 問題なし</span><br>一時的に yellow</td><td>データは失われない。壊れたノードにあった <span class="ref" data-ref="primary">プライマリー シャード</span> の代わりに、別のノードの <span class="ref" data-ref="replica">レプリカ シャード</span> がプライマリーに昇格する。足りなくなったレプリカは、残りのノードに作り直される。作り直しが終わるまで、cluster health（クラスターの状態）は yellow。作り直す先のノードが足りないと、yellow のまま残る</td></tr>
+<tr><td><span class="ref" data-ref="datanode">データ ノード</span></td><td>レプリカ 0個</td><td class="st"><span class="st-ng">❌ 問題あり</span><br>一部のデータが使えない</td><td>そのノードにあったシャードが使えなくなり、cluster health は red。その部分のデータは、検索も書き込みもできない</td></tr>
+<tr><td><span class="ref" data-ref="master">マスター ノード</span>（elected master、今選ばれているマスター）</td><td>master-eligible ノードが 3台以上</td><td class="st"><span class="st-ok">✅ 問題なし</span><br>選び直しの間だけ更新が止まる</td><td>残りの master-eligible ノードの中から、新しいマスターが選ばれる。選び直しの間、インデックスの作成やシャードの移動などのクラスター状態の更新は止まるが、選ばれた後は元どおりになる<span class="src">推測</span></td></tr>
+<tr><td><span class="ref" data-ref="master">マスター ノード</span></td><td>master-eligible ノードが 1台か 2台</td><td class="st"><span class="st-ng">❌ 問題あり</span><br>書き込みが止まる</td><td>新しいマスターを選べない。マスターがいない間は、既定では書き込みが拒否され、読み取りだけができる<a class="src" href="https://www.elastic.co/guide/en/elasticsearch/reference/7.17/modules-discovery-settings.html">ドキュメント</a>。インデックスの作成も ILM も止まる<span class="src">推測</span></td></tr>
+</tbody>
+<caption>表　ノードが 1台壊れたときに起きることの表</caption>
+</table>
+</div>
+
+<h3 id="quorum">4.1 master-eligible ノードが 3台必要な理由</h3>
+<p>マスターは、master-eligible ノードの過半数（quorum）の合意で選ばれます。これは、ネットワークが分断されたときに、クラスターが 2つに分かれてそれぞれがマスターを持つ状態（split brain）を防ぐ仕組みです。split brain になると、データが失われます。<a class="src" href="https://www.elastic.co/guide/en/elasticsearch/reference/6.x/discovery-settings.html">ドキュメント</a></p>
+<ul>
+<li><strong>3台</strong>: 1台壊れても、残り 2台が過半数（3台中 2台）なので、マスターを選べます。Elastic も、1台壊れても残り 2台で過半数を作れるよう、master-eligible ノードを 3台にすることを勧めています。<a class="src" href="https://www.elastic.co/blog/a-new-era-for-cluster-coordination-in-elasticsearch">ドキュメント</a></li>
+<li><strong>2台</strong>: 1台壊れると、残り 1台では過半数（2台中 2台）に届かず、マスターを選べません。master-eligible ノードが 2台以下なら、すべてが動いている必要があります。<a class="src" href="https://www.elastic.co/guide/en/elasticsearch/reference/8.8/modules-discovery-voting.html">ドキュメント</a> 2台にしても、1台より壊れにくくはなりません。</li>
+<li><strong>1台</strong>: その 1台が壊れると、マスターがいなくなります。</li>
+<li><strong>台数は奇数にする</strong>: master-eligible ノードは、通常は奇数にします。<a class="src" href="https://www.elastic.co/guide/en/elasticsearch/reference/8.3/modules-discovery-voting.html">ドキュメント</a> 4台にしても、1台までしか壊れてはいけない点は 3台と同じです。</li>
+</ul>
+<p>過半数の数の設定は、バージョンで違います。</p>
+<ul>
+<li><strong>6.x</strong>: master-eligible ノードの設定 <code>discovery.zen.minimum_master_nodes</code> に、自分で書きます。値は「master-eligible ノードの数 ÷ 2 ＋ 1」（小数は切り捨て）で、3台なら 2 です。<a class="src" href="https://www.elastic.co/guide/en/elasticsearch/reference/6.2/discovery-settings.html">ドキュメント</a></li>
+<li><strong>7.0 以降</strong>: この設定はなくなり、Elasticsearch が自分で過半数を作るノードを選びます。<a class="src" href="https://www.elastic.co/blog/a-new-era-for-cluster-coordination-in-elasticsearch">ドキュメント</a> このノードの集まりを voting configuration と呼びます。</li>
+</ul>
+<p>小さなクラスターでは、データ ノードのうち 3台を master-eligible ノードにも兼ねさせる方法があります。6.8 なら、その 3台に <code>node.master: true</code> と <code>node.data: true</code> を両方付けます。</p>
+
+<h3 id="check-roles">4.2 今のクラスターの構成を確かめる</h3>
+<pre>GET _cat/nodes?v&amp;h=name,node.role,master</pre>
+<ul>
+<li><code>node.role</code> に <code>m</code> を含むノードが、master-eligible ノードです。この数が 3以上で、奇数かを確かめます。</li>
+<li><code>master</code> の列が <code>*</code> のノードが、今選ばれているマスター（elected master）です。</li>
+<li>6.x なら、master-eligible ノードの設定ファイル <code>elasticsearch.yml</code> の <code>discovery.zen.minimum_master_nodes</code> が、「master-eligible ノードの数 ÷ 2 ＋ 1」になっているかも確かめます。</li>
+</ul>
+
+<h2 id="sizing">5. プライマリーとレプリカの数の決め方</h2>
+<p>プライマリーの数は主にデータの量から、レプリカの数は主に可用性とデータ ノードの数から決めます。</p>
+<div class="scroll">
+<table>
+<thead><tr><th>設定</th><th>主に何から決めるか</th><th>決め方</th></tr></thead>
+<tbody>
+<tr><td>プライマリーの数（<code>number_of_shards</code>）</td><td>データの量</td><td>1シャードが 10〜50GB<a class="src" href="https://www.elastic.co/guide/en/elasticsearch/reference/current/size-your-shards.html">ドキュメント</a>、ドキュメント 2億件未満<a class="src" href="https://www.elastic.co/guide/en/elasticsearch/reference/8.17/size-your-shards.html">ドキュメント</a> に収まる数にする。ノードの数は補助的に考える</td></tr>
+<tr><td>レプリカの数（<code>number_of_replicas</code>）</td><td>可用性（何台壊れても大丈夫にしたいか）と、データ ノードの数</td><td>多くの場合 1。上限は「データ ノードの数 − 1」</td></tr>
+</tbody>
+<caption>表　プライマリーとレプリカの数の決め方の表</caption>
+</table>
+</div>
+<ul>
+<li><strong>プライマリーの数の例</strong>: 1か月分が 100GB なら、プライマリーは 2〜3個です。シャードの合計がデータ ノードの数で割り切れると、各ノードの負荷がそろいやすくなります。<span class="src">推測</span> ただし、インデックスがたくさんあればクラスター全体では均されるので、厳密に合わせる必要はありません。</li>
+<li><strong>レプリカの数の例</strong>: 1 にすると、データ ノードが 1台壊れてもデータは失われません。2 にすると、2台同時に壊れても失われませんが、ディスクとヒープは 3倍要ります。</li>
+<li><strong>既定値</strong>: 何も指定しないときの既定値は、6.x はプライマリー 5個・レプリカ 1個、7.0 以降はプライマリー 1個・レプリカ 1個です。<span class="src">推測</span> 6.x でインデックス テンプレートにプライマリーの数を書いていないと、小さなインデックスにもシャードが 10個ずつ作られます。<code>GET _cat/indices?v&amp;h=index,pri,rep</code> の <code>pri</code> の列で確かめられます。</li>
+</ul>
+
+<h2 id="sources">6. 確認の区分</h2>
+<p>本文の後ろに付けた小さなタグは、その内容をどこで確認したかを表します。</p>
+<div class="scroll">
+<table>
+<thead><tr><th>区分</th><th>意味</th></tr></thead>
+<tbody>
+<tr><td><span class="src">ドキュメント</span></td><td>Elastic の公式のドキュメントで確認した。タグを選ぶと、その資料が開く</td></tr>
+<tr><td><span class="src">推測</span></td><td>ドキュメントでは確認しておらず、動かしてもいない。記憶や、確認した事実からの推論にもとづく</td></tr>
+<tr><td>タグなし</td><td>Elasticsearch の基本的な仕組みの説明で、この資料のためには個別に確認していない</td></tr>
+</tbody>
+<caption>表　確認の区分の表</caption>
+</table>
+</div>
+
+</main>
+<script>
+{
+    const root = document.documentElement;
+    const svgNs = "http://www.w3.org/2000/svg";
+    const pinned = new Set();
+    let hoverKey = null;
+
+    const buildBackgrounds = () => {
+        // 図の文字の後ろに、強調用の不透明な背景を置く
+        for (const r of document.querySelectorAll(".dia rect.ref-bg")) r.remove();
+        for (const t of document.querySelectorAll(".dia text.ref")) {
+            const b = t.getBBox();
+            const r = document.createElementNS(svgNs, "rect");
+            r.setAttribute("x", b.x - 4);
+            r.setAttribute("y", b.y - 2);
+            r.setAttribute("width", b.width + 8);
+            r.setAttribute("height", b.height + 4);
+            r.setAttribute("rx", 3);
+            r.setAttribute("class", "ref-bg");
+            r.dataset.ref = t.dataset.ref;
+            t.parentNode.insertBefore(r, t);
+        }
+        render(false);
+    };
+
+    const render = (updateLines) => {
+        for (const e of document.querySelectorAll("[data-ref]")) {
+            const k = e.dataset.ref;
+            e.classList.toggle("pin", pinned.has(k));
+            e.classList.toggle("hov", k === hoverKey && !pinned.has(k));
+        }
+        if (updateLines) {
+            root.classList.toggle("lines", hoverKey !== null || pinned.size > 0);
+        }
+    };
+
+    document.addEventListener("pointerover", (e) => {
+        if (e.pointerType === "touch") return;
+        const el = e.target.closest ? e.target.closest("[data-ref]") : null;
+        const k = el ? el.dataset.ref : null;
+        if (k === hoverKey) return;
+        hoverKey = k;
+        render(true);
+    });
+    document.addEventListener("pointerleave", () => {
+        hoverKey = null;
+        render(true);
+    });
+    document.addEventListener("click", (e) => {
+        const el = e.target.closest ? e.target.closest("[data-ref]") : null;
+        if (el) {
+            const k = el.dataset.ref;
+            if (pinned.has(k)) pinned.delete(k); else pinned.add(k);
+        } else {
+            pinned.clear();
+        }
+        render(true);
+    });
+
+    buildBackgrounds();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(buildBackgrounds);
+}
+</script>
+</body>
+</html>

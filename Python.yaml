@@ -4491,7 +4491,15 @@
                 findall:
                     matches = re.findall(pattern, text)
                     print(matches)  # ['123', '456', '789']
-                match:  #// 先頭からマッチした部分の情報を返します。検索はしません。2文字目以降にマッチしても None  #keyword: Python regexp match
+                fullmatch: #keyword: Python regexp fullmatch  #// 完全一致
+                    サンプル: |
+                        import re
+
+                        PostalCodePattern = re.compile(r"\d{3}-\d{4}")
+
+                        def  is_postal_code(text: str) -> bool:
+                            return PostalCodePattern.fullmatch(text) is not None
+                match: #keyword: Python regexp match  #// 先頭からマッチした部分の情報を返します。検索はしません。2文字目以降にマッチしても None
                     関連 >> search の返り値:  #search: Python regexp search
                     注意: 先頭にマッチする必要があります
                     サンプル: |  #ref: ${GitHub}/MyPrivateCode/Python/try_Python/examples/regular_expression/re_search.py
@@ -6063,7 +6071,23 @@
             dataclass, リテラル:  #keyword: Python object literal,  dataclass  #ref: ${programming}/スクリプト/Python.svg#object_literal
                 dataclass のインスタンス（リテラル）:  #keyword: Python @dataclass,  Python structure  #ref: https://docs.python.org/ja/3/library/dataclasses.html
                     サンプル プロジェクト:  #ref: ${GitHub}/MyPrivateCode/Python/try_Python/examples/class/dataclass.py#@dataclass
-                    サンプル: |  #focus: instance, @dataclass
+                    基本: |  #focus: instance, @dataclass
+                        from dataclasses import dataclass
+
+                        @dataclass(slots=True)  #// slots=True なら作った後に未定義の属性を代入すると AttributeError
+                        class Item:
+                            name: str
+                            unit_price: float
+                            option: bool
+                            tags: list[str] = field(default_factory=list)
+                                # 可変の既定値は default_factory で指定する（インスタンス間で共有されないように）
+
+                        instance = Item(name='banana', unit_price=50)
+                    frozen: | #keyword: Python frozen  #// 変更不可
+                        @dataclass(frozen=True, slots=True)
+                        class Item:
+                            ...
+                    デフォルト属性値や追加ができるもの: |  #focus: instance, @dataclass
                         from dataclasses import dataclass
 
                         @dataclass
@@ -6073,11 +6097,11 @@
                             option: bool = False  #search: Python class default value
 
                         instance = Item(name='banana', unit_price=50)
-                    __slot__ 自動生成: | #keyword: Python @dataclass __slot__  #search: Python __slot__
+                    __slot__ 自動生成: | #keyword: Python slots,  Python @dataclass __slot__  #search: Python __slot__  #// slots=True なら作った後に未定義の属性を代入すると AttributeError
                         @dataclass(slots=True)
                         ...
                     __repr__ 自動生成: | #keyword: Python @dataclass __repr__  #search: Python __repr__
-                        @dataclass(repr=True)  #// デフォルトは True 
+                        @dataclass(repr=True)  #// デフォルトは True
                         ...
                     辞書から:
                         サンプル: |
@@ -10391,7 +10415,7 @@
                                     ERROR: Could not find a version that satisfies the requirement __Package__==1.3.13 (from versions: 1.3.11)
                                     ERROR: No matching distribution found for __Package__==1.3.13
 
-                                    1.3.13 がありません。--only-binary=:all: を指定した場合、.whl 形式が無いという意味です。
+                                    1.3.13 がありません。--only-binary=:all: を指定した場合、.whl 形式が無いという意味です。  #search: --only-binary=:all:
                                     (from versions: 1.3.11) という情報は使えません。1.3.11 が存在するわけではありません。
                             原因を調べます:
                                 .whl 以外の形式で使えるバージョンを一覧します: |  #// 多くの場合、LATEST にあるバージョンがエラーメッセージに書いてあるバージョンなので、スキップできます
@@ -10407,7 +10431,7 @@
                                             __Package__-__Version__.tar.gz
                                     #// .whl または .tar.gz などが表示されます
                                     #// .whl が無く、.tar.gz がある場合、ビルドが必要です
-                            コンパイルして .whl を作る場合:  #// .tar.gz がある場合、コンパイルして .whl を作ります
+                            コンパイルして .whl を作る場合: #keyword: build .whl  #// .tar.gz がある場合、コンパイルして .whl を作ります
                                 コンパイルするツールをインストールします:
                                     $Python -m pip install setuptools wheel
                                 .tar.gz をダウンロードします: |
@@ -10753,6 +10777,9 @@
                             └── dependency/
                                 ├── index.html
                                 └── dependency-1.0.0-py3-none-any.whl
+                リポジトリを指定する:  #search: tool.poetry.source
+                リポジトリを併用する:  #// 2つのリポジトリのどちらかから取れるようにします
+                    #search: tool.poetry.source
             pip: #keyword:  #// Python パッケージの追加・除外など
                 手順:
                     インストール: #keyword: install pip   #// ここは pip 本体のインストール。パッケージの追加は pip install
@@ -10923,6 +10950,8 @@
                         --no-index オプション: #keyword: pip install --no-index
                             指定すると、リポジトリ内に .whl ファイルが単純に並べられたものとします
                         -U, --upgrade オプション: #ref: https://pip.pypa.io/en/stable/cli/pip_install/#cmdoption-U
+                        --only-binary オプション: #keyword: --only-binary=:all:
+                            setuptools や packaging でビルドしないようにします
                         関連:
                             pipenv:  #search: pipenv Windows install
                             Poetry:  #search: poetry add
@@ -11135,7 +11164,7 @@
                 ファイル:
                     ~/.pyenv/bin/pyenv:
                     ~/.pyenv/shims/python:
-                    ~/.pyenv/versions/__Version__/bin/python: |
+                    ~/.pyenv/versions/__Version__/bin/python: | #keyword: pyenv Python path
                         $ python script.py
                         │  PATH の先頭にある ~/.pyenv/shims が最初に見つかる
                         ▼
@@ -11710,9 +11739,54 @@
                         poetry config __Name__  --unset
                 ファイル: #glossary: Poetry
                     pyproject.toml: #keyword: Poetry pyproject.toml  #// 使うパッケージの設定
-                        Poetry は pyproject.toml の拡張版を使います。
-                        pyproject.toml の [tool.poetry] が Poetry 独自の部分です。
-                        直接編集せずに poetry add などのコマンドを使います
+                        _:
+                            Poetry は pyproject.toml の拡張版を使います。
+                            pyproject.toml の [tool.poetry] が Poetry 独自の部分です。
+                            直接編集せずに poetry add などのコマンドを使います
+                        tool.poetry.source: #keyword:
+                            リポジトリを指定する:
+                                pyproject.toml: |
+                                    ...
+                                    [[tool.poetry.source]]
+                                    name = "mirror"             #// 併用するリポジトリ。mirror はサンプルです
+                                    url = "https://repo.example.com/simple/"    #// ブランチを指定する場合、
+                                    priority = "primary"
+                                not found エラーの場合:
+                                    ログ: |
+                                        poetry lock
+                                            Resolving dependencies... (0.1s)
+                                            Resolving dependencies... (0.2s)
+                                            Package taskipy (1.7.0) not found.
+                                    対処:
+                                        #// 指定したリポジトリにあるバージョンに poetry.lock の内容を変更します
+                                        poetry lock --regenerate
+                            リポジトリを併用する:
+                                pyproject.toml: |
+                                    ...
+                                    [[tool.poetry.source]]
+                                    name = "mirror"             #// 併用するリポジトリ。mirror はサンプルです
+                                    url = "https://repo.example.com/simple/"
+                                    priority = "primary"
+
+                                    [[tool.poetry.source]]
+                                    name = "pypi"               #// PyPI 本体（この名前は固定）
+                                    priority = "primary"
+                                どのリポジトリから取るか: | #// 上ほど優先
+                                    1. リポジトリ指定
+                                        [tool.poetry.dependencies]
+                                        __Package__ = { source = "mirror" }
+                                    2. 新しいバージョン
+                                    3. pyproject.toml の上に書いたほう
+                                どのリポジトリから取ったか:  #// poetry lock コマンドで、どのリポジトリから取ったかを poetry.lock ファイルに記録します
+                                    poetry.lock: |  #// 以下があれば、PyPI 以外から取りました。 PyPI から取ったときは、[package.source] すら存在しません
+                                        [[package]]
+                                        name = "__Package__"
+                                        version = "1.1.0"
+                                        ....
+                                        [package.source]
+                                        type = "legacy"
+                                        url = "https://repo.example.com/simple"
+                                        reference = "mirror"
                     poetry.lock: #// 依存するパッケージも含めた全設定
                         内容のサンプル: |
                             [[package]]
@@ -12040,7 +12114,7 @@
                     pip の場合:  #keyword: pip freeze  #// 現在のプロジェクトが使っているパッケージの情報を requirements.txt に出力します
                         cd  __Project__
                         pip freeze > requirements.txt
-                    poetry の場合:
+                    poetry の場合:  #keyword: poetry export
                         poetry self add  "poetry-plugin-export"
                         poetry export  --format requirements.txt  --output "packages/constraints.txt"
                         poetry export  --format requirements.txt  --output "packages/requirements.txt"  --only "main"
@@ -12380,6 +12454,21 @@ Lint, ソース成形ツール:
                 isort __FolderOrFilePath__
             複数のファイル:  #// ブランチが編集したすべての .py ファイルの import をソートします
                 git diff --name-only __BaseBranch__ | grep .py$ | xargs isort
+        トラブルシューティング: #keyword: VSCode isort extension trouble
+            ソートされない:
+                手順: Shift + Alt + O
+                対処:
+                    isort のログを表示します:
+                        Language Status >>（isort の）Open logs
+                        #search: VSCode Language Status
+                    Python 3.7 なら:
+                        isort 拡張機能のバージョンを 2023.10.1 にします
+                    最新 isort を使うなら:
+                        isort に使う Python のバージョンのパスを調べます:
+                            ~/.pyenv/versions/3.10.15/bin/python  #search: pyenv Python path
+                        設定します:
+                            VSCode >>（歯車アイコン：左下）>> Settings >> isort interpreter（と入力）>> Add Item >>
+                                ${userHome}/.pyenv/versions/3.10.15/bin/python
     Flake8: #keyword:  #ref: https://github.com/pycqa/flake8
         VSCode 拡張機能:  #search: VSCode Flake8 extension
         flake の意味:  #// フレーク と読む

@@ -6817,8 +6817,15 @@ Ansible: #keyword: Ansible, an
                         #ref: https://docs.ansible.com/ansible/latest/roadmap/COLLECTIONS_9.html
                         #ref: https://groups.google.com/g/ansible-devel/c/TSCXj6hEPow
             パス:  #search: Ansible Python path
-        ansible コマンド:  #// playbook.yml を使わずにタスクを実行します
+        ansible コマンド: #keyword: Ansible ad hoc command  #// playbook.yml を使わずに指定したタスクを 1つ実行します
             公式: #ref: https://docs.ansible.com/ansible/2.9_ja/cli/ansible.html  #template: __DocumentVersion__
+            （注意）:
+                playbook が準備する環境変数などが設定されないことがあります。
+                それが心配な場合、 #search: ansible shell
+            任意のコマンド:  #// 未確認
+                基本:
+                    ansible  __HostNameOrIpAddress__  -i __HostNameOrIpAddress__,  -m ansible.builtin.command  -a "dnf repoquery ..."
+                -b オプション:  #// become オプション。root ユーザーで実行します
             疎通確認: #keyword: ansible ping  #// ping
                 内容: Ansible が ターゲット ホスト と接続できるかどうかを確認します。 ICMP ping ではなく、SSH の接続と Python の動作確認を行います
                 コマンド:
@@ -8138,6 +8145,7 @@ Ansible: #keyword: Ansible, an
                     #// 環境変数($HOMEなど)や、 “<”, “>”, “|”, “;” などのパイプやリダイレクトは使えません（←ansible shell との違い）
                     #search: ansible shell
                 debug:       #// デバッグ用に変数の値の表示や任意の文字列メッセージの表示をします  #keyword: ansible debug
+                    （関連）トラブルシューティング:  #search: Ansible trouble shooting
                     基本サンプル:
                         #search: Ansible tasks YAML
                         -   name: debug print
@@ -8240,6 +8248,21 @@ Ansible: #keyword: Ansible, an
                                     name: https://dev.mysql.com/get/mysql80-community-release-el8-1.noarch.rpm  #template) name: __URL__
                                     state: present  #search: Ansible yum state
                     #search: ansible yum
+                    トラブルシューティング: #keyword: Ansible dnf trouble
+                        No package エラー: #keyword: Ansible RPM no package
+                            ログ: |
+                                fatal: [__TargetHost__]: FAILED! => {"changed": false, "failures": ["No package __Package__ available."], "msg": "Failed to install some of the specified packages", "rc": 1, "results": []}
+                            対処:
+                                リポジトリの URL が合っているか確認します:  #search: dnf repolist  #// インターネットの場合は、合っている可能性が高いです
+                                    ansible  __TargetHost__  -i __Inventory__  -b  -m ansible.builtin.command  -a 'dnf repolist -v'
+                                    #search: Ansible ad hoc command
+                                パッケージがリポジトリにあるか確認します:  #// リポジトリの中に対象パッケージがあることを確認します
+                                    dnf が参照するリポジトリの名前を調べます:
+                                        一覧します:  #search: dnf repolist
+                                            ansible  __TargetHost__  -i __Inventory__  -b  -m ansible.builtin.command  -a 'dnf repolist'
+                                            #search: Ansible ad hoc command
+                                    リポジトリにある全パッケージを一覧します:  #search: dnf repoquery
+                                        ansible  __TargetHost__  -i __Inventory__  -b  -m ansible.builtin.command  -a 'dnf repoquery  --repo __Repository__  --showduplicates'
                 docker_image:  #// Docker のイメージのビルドなど  #keyword: Ansible docker_image module
                     #ref: https://docs.ansible.com/ansible/2.9_ja/modules/docker_image_module.html  #template: __DocumentVersion__
                 docker_container:  #// Docker コンテナーを起動します  #keyword: Ansible docker_container module,  docker_container,  Ansible docker run
@@ -11318,8 +11341,10 @@ Ansible: #keyword: Ansible, an
         プラグイン:  #search: Ansible plug in files
     設定: #settings:
         __DocumentVersion__: 2.9_ja
-    トラブルシューティング（Ansible）:  #keyword: Ansible trouble shooting
+    トラブルシューティング（Ansible）:  #keyword: Ansible trouble shooting,  Ansible trouble
+        #↓ タスクの実行制御
         - ステップ実行する:  #search: Ansible step
+        - 指定したタスクから実行する:  #search: Ansible --start-at-task
         - スキップしてしまう: #keyword: Ansible skip
             ログ: |
                 TASK [__Role__ : __Task__] **********************************************************************
@@ -11329,11 +11354,21 @@ Ansible: #keyword: Ansible, an
                 Gathering Facts が実行されます。
             タスクに条件がある場合:
                 when, changed_when, creates などの条件を満たすか確認します
+        #↓ 特定のタスク（コマンド）の調査
+        - 任意のコマンドを実行して調べる:
+            shell モジュールを使う場合:  #search: Ansible stdout
+            アドホック コマンド を使う場合:  #// playbook.yml を使わずに指定したタスクを 1つ実行します  #search: Ansible ad hoc command
+        - 変数の値を調べる:  #search: ansible debug
         - エラーを発生させるなど: #keyword: Ansible error  #ref: https://docs.ansible.com/ansible/2.9_ja/user_guide/playbooks_error_handling.html  #template: __DocumentVersion__
             エラーを発生させます:
                 #search: Ansible  failed_when
                 #search: Ansible  fail
             エラーを無視します:  #search: Ansible ignore_errors
+            標準出力の内容:  #search: Ansible stdout
+        - モジュール（タスク、コマンド）固有のトラブルシューティング:  #// dnf
+            dnf:  #search: Ansible dnf trouble
+            ...:
+        #↓ Ansible 本体の調査
         - 文法エラーが正しくない: #search: VSCode Ansible syntax error
         - 内部で使っている Python: #search: Ansible version
         - バージョンアップしたときのエラー:  #keyword: Ansible system debug,  Ansible version up playbook.yml
@@ -13463,7 +13498,7 @@ Nomad: #keyword: HashiCorp Nomad,  Nomad  #// オーケストレーション ツ
             対処G:  #// ポリシーを一時的に緩くします  ❗動作確認できたら戻してください
                 path "secret/data/*" {
                     capabilities = ["read"]
-Vault, OpenBao: #keyword: HashiCorp Vault,  Vault,  OpenBao  #// シークレット管理サーバー
+Vault, OpenBao: #keyword: HashiCorp Vault,  Vault,  OpenBao  #// シークレット管理サーバー。読み方は、ヴォルト。英語に近いのは、ヴォールト
     #ref: https://www.ctc-g.co.jp/solutions/vault/
     #ref: https://zenn.dev/nameless_gyoza/articles/hashicorp-vault-hands-on
     手順:

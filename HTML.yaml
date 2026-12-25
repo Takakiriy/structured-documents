@@ -906,7 +906,7 @@ Web サーバー: #keyword: HTTP server,  Web server
                         ipaddress.ip_network('127.0.0.0/8'),
                         ipaddress.ip_network('192.168.1.0/24'),
                     ]
-                    
+
                     def handle(self):
                         client_ip = ipaddress.ip_address(self.client_address[0])
                         if not any(client_ip in network for network in self.ALLOWED_NETWORKS):
@@ -1153,6 +1153,7 @@ TCP/IP, UDP 通信: #keyword:
         HTTPS:
         SSH: #search: ssh
         SNMP: #keyword:  #// エスエヌエムピー  SNMP ポーリング:  #// 定期的にサーバー等に問い合わせてデータを取得すること
+            #↓ 構成
             ポート番号:  #keyword: SNMP port
                 SNMP エージェント: 161 (UDP)
                 SNMP マネージャー: 162 (UDP)
@@ -1164,24 +1165,49 @@ TCP/IP, UDP 通信: #keyword:
                                                   ~~~~~~~~~~ ← これ（monitoring）がコミュニティ名
                     スクリプトで変数に定義する場合:
                         Community="$( cat /etc/snmp/snmpd.conf  |  grep com2sec  |  head -1  |  awk  '{print $NF}' )"
+            OID:  #search: オブジェクト識別子
+            MIB: #keyword:  #// ミブ  #ref: https://www.zabbix.com/documentation/5.4/en/manual/config/items/itemtypes/snmp/mibs
+                概要: Management Information Base
+                    監視内容に対応する OID のツリー構造を持つ
+                    #ref: https://qiita.com/Tocyuki/items/9aaae3de2858b2bfed7d#mibについて
+                通信: SNMP プロトコルで MIB の中の監視内容を転送します  #search: SNMP
+                MIB のバージョン:
+                    標準MIB:  #// RFCによって定義された業界標準の規格
+                        現在のバージョン: MIB-2 (RFC 1213に基づくMIB-2/MIB-II)
+                        ルートの場所(OID): iso.org.dod.internet.mgmt.mib-2（1.3.6.1.2.1）
+                    拡張MIB:  #// メーカーや装置によって情報内容が異なります
+                        ルートの場所(OID): iso.org.dod.internet.private.enterprises（1.3.6.1.4.1）
+                        オペレーション: MIBのオペレーションは標準MIB・拡張MIBともに共通です
+                        #ref: https://business.ntt-east.co.jp/bizdrive/column/dr00101-027.html
+                OID: #keyword: MIB OID
+                    概要: MIB ファイルで定義している(?)項目の１つ１つに割り当てられた ID。
+                    OID ドット表記: 1.3.6.1.2.1
+                    OID 文字列: iso.org.dod.internet.mgmt.mib-2
+                    OID バイト表記: 01 02 03 04 10 (1.2.3.4.16)  #ref: https://tex2e.github.io/blog/protocol/oids
+                MIB ファイル:
+                    標準的な MIB ファイル: #keyword: MIB file
+                        Linux のディストリビューションに入っています
+                    カスタム MIB ファイル, 拡張 MIB ファイル: CISCO や f5 などのベンダーから提供されます
+                        #ref: https://www.zabbix.com/documentation/6.0/jp/manual/config/items/itemtypes/snmp/mibs  >>  カスタム MIB ファイルを使用する
             Zabbix SNMP エージェント:  #search: Zabbix SNMP agent
-            SNMP マネージャー: #keyword: SNMP マネージャー
-                snmp_walk:  #// Linux コマンド
-                SNMP のコマンド:
-                    Get, GetNext, GetBulk, Set
+            #↓ コード
             net-snmp:  #// snmpd, snmptrapd, snmpget, snmpwalk, snmpset を含むパッケージ
                 構成:
                     snmptrap (CLI) --> snmptrapd
                     snmpd --> snmptrapd
-            #↓ クライアント、管理元
-            snmpget, snmpwalk:
+            #↓ 監視サーバー、SNMP マネージャー、管理元  #keyword: 監視サーバー,  SNMP マネージャー
+            snmpget, snmpwalk:  #// 指定した OID の値を表示します
                 サンプル: |
                     Community="$( cat /etc/snmp/snmpd.conf  |  grep com2sec  |  head -1  |  awk  '{print $NF}' )"
                     snmpget  -v2c  -c ${Community}  localhost  .1.3.6.1.4.1.2021.8.1.2.1  #// インスタンスの OID を指定します  #search: SNMP OID exec
                     snmpwalk -v2c  -c ${Community}  localhost  .1.3.6.1.4.1.2021.8.1.3    #// サブツリーのルートOID を指定します  #search: SNMP OID exec
-            #↓ サーバー、管理対象
-            snmpd: #keyword: snmpd, SNMP エージェント  #// 監視される側のデーモン
-                SNMP trap: #keyword:  #// 監視対象のホストにある SNMP エージェントがリクエストのオーナーとして Zabbix サーバーに通知します
+                SNMP のコマンド:
+                    Get, GetNext, GetBulk, Set
+            snmptrapd:  #// 監視する側のデーモン ポート162
+            #↓ エージェント、管理対象
+            snmpd: #keyword: snmpd, SNMP エージェント,  監視エージェント  #// 監視される側のデーモン
+                snmpd:  #// 監視サーバー → エージェント（UDP 161番）の受け側のサービス
+                SNMP trap: #keyword:  #// エージェント → 監視サーバー（UDP 162番）。監視対象のホストにある SNMP エージェントがリクエストのオーナーとして監視対象のサーバーに通知します
                     コマンド:
                         snmptrap: #keyword:
                             ログを出力します。Zabbix はログを解析します。
@@ -1190,7 +1216,7 @@ TCP/IP, UDP 通信: #keyword:
                             #ref: https://qiita.com/mishikawan/items/4cd9192e38501b6dfc1c
                             #ref: http://cyberfortress.jp/2020/04/17/blog-zabbix-setup-snmptrap/
                 機能:
-                    SNMP リクエストがタイムアウトするとき: #keyword: snmpd time out,  SNMP time out result
+                    SNMP リクエストがタイムアウトするとき: #keyword: snmpd time out,  SNMP time out result  #ref: ${typrm_files}/ref/Linux/snmpd_timeout.html
                         比較表: |
                             | 項目           | タイムアウト警告を返す       | 前回の結果を返す                   |
                             |----------------|------------------------------|------------------------------------|
@@ -1325,31 +1351,10 @@ TCP/IP, UDP 通信: #keyword:
                                 タイムアウトより長く処理ができる（SNMPクライアントのタイムアウトや snmpd のタイムアウトより）
                         タイムアウト時の動き: #search: SNMP time out result
                 トラブルシューティング:
-                    タイムアウトする:  #ref: ${typrm_files}/ref/Linux/snmpd_timeout.html
-            snmptrapd:  #// 監視する側のデーモン ポート162
-            MIB: #keyword:  #// ミブ  #ref: https://www.zabbix.com/documentation/5.4/en/manual/config/items/itemtypes/snmp/mibs
-                概要: Management Information Base
-                    監視内容に対応する OID のツリー構造を持つ
-                    #ref: https://qiita.com/Tocyuki/items/9aaae3de2858b2bfed7d#mibについて
-                通信: SNMP プロトコルで MIB の中の監視内容を転送します  #search: SNMP
-                MIB のバージョン:
-                    標準MIB:  #// RFCによって定義された業界標準の規格
-                        現在のバージョン: MIB-2 (RFC 1213に基づくMIB-2/MIB-II)
-                        ルートの場所(OID): iso.org.dod.internet.mgmt.mib-2（1.3.6.1.2.1）
-                    拡張MIB:  #// メーカーや装置によって情報内容が異なります
-                        ルートの場所(OID): iso.org.dod.internet.private.enterprises（1.3.6.1.4.1）
-                        オペレーション: MIBのオペレーションは標準MIB・拡張MIBともに共通です
-                        #ref: https://business.ntt-east.co.jp/bizdrive/column/dr00101-027.html
-                OID: #keyword: MIB OID
-                    概要: MIB ファイルで定義している(?)項目の１つ１つに割り当てられた ID。
-                    OID ドット表記: 1.3.6.1.2.1
-                    OID 文字列: iso.org.dod.internet.mgmt.mib-2
-                    OID バイト表記: 01 02 03 04 10 (1.2.3.4.16)  #ref: https://tex2e.github.io/blog/protocol/oids
-                MIB ファイル:
-                    標準的な MIB ファイル: #keyword: MIB file
-                        Linux のディストリビューションに入っています
-                    カスタム MIB ファイル, 拡張 MIB ファイル: CISCO や f5 などのベンダーから提供されます
-                        #ref: https://www.zabbix.com/documentation/6.0/jp/manual/config/items/itemtypes/snmp/mibs  >>  カスタム MIB ファイルを使用する
+                    Snmpd_watch_analyzer.html: #keyword:  #ref: ${typrm_files}/ref/Network/Snmpd_watch_analyzer.html
+                        ElasticSearch:
+                            #search: gc-log-print-range.sh
+                    タイムアウトする:  #search: snmpd time out
 HTTP 通信: #keyword: HTTP
     HTTP ヘッダー: #keyword: HTTP header
         手順 >> 実装:  #// HTTP ヘッダー
@@ -3534,6 +3539,7 @@ HTTP 通信: #keyword: HTTP
                     POST メソッド の body の JSON の中のフィールドの値の書式がおかしい。
                     たとえば、base64 形式として正しくないバイナリ値
                     #ref: https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Status/422#例
+                429:  #// too many requests
             5xx:
                 500: #// サーバー内のその他のエラー。サーバー内で例外が発生した
                 503: #// ドメインが見つからない（プロキシ サーバー からのレスポンス）
@@ -3716,6 +3722,7 @@ HTTP 通信: #keyword: HTTP
             faultCode の値の意味は決まっていないが、PHP のものが受け入れられています:
                 StackOverflow: #ref: https://stackoverflow.com/questions/1149035/whats-the-standard-for-xml-rpc-fault-codes
                 PHP RPC Fault Code: #ref: http://xmlrpc-epi.sourceforge.net/specs/rfc.fault_codes.php
+        コマンド xmlrpc_call.py:  CLI 版 RPC のクライアント  #ref: ${GitHub}/MyPrivateCode/Python/xmlrpc_call.py
         Python: #search: Python XML-RPC
         参考: #ref: https://knowledge.sakura.ad.jp/24059/
     サーバー プッシュ: #keyword: server push

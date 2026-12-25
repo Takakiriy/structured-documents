@@ -1282,6 +1282,9 @@ CDN: #keyword: CDN, Contents Delivery Network
     Cloudflare:
         ホップ数が1なのは、tracert コマンドがWarp VPNのローカル部分(1.1.1.1)にアクセスしているだけとかね。
         使わないと172.16.x.x だし。tracert 以外で VPNやCDNの効果が無いわけじゃないけど。ただ、15msかかるのは謎。わざと遅くしてるのか？
+BIG-IP: #keyword:
+    TMSH: #keyword:  #// BIG-IP TMOS シェル
+        公式:  #ref: https://clouddocs.f5.com/cli/tmsh-reference/latest/modules/auth/auth_user.html
 WordPress: #keyword:
     料金: #ref: https://lolipop.jp/media/about-wordpress-explanation/
         ドメイン取得, サーバー(110円より), 有料テーマ, 有料プラグイン

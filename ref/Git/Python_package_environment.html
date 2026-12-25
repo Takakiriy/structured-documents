@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja" class="page">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poetry と GitLab による Python パッケージ の管理環境</title>
+<style>
+.page {
+    color-scheme: light dark;
+    --text_color: light-dark(#1b1f24, #e6edf3);
+    --page_background: light-dark(#ffffff, #15191e);
+    --line_color: light-dark(#57606a, #9aa4af);
+    --box_background: light-dark(#f3f5f7, #20262d);
+    --inner_background: light-dark(#ffffff, #2c333b);
+    --upgrade_color: light-dark(#b35900, #f0a34a);
+    --daily_color: light-dark(#0b62c4, #6cb0ff);
+    --highlight_hovered: light-dark(#ffe27a, #7a5c00);
+    --highlight_pinned: light-dark(#9fe3ac, #1e6b34);
+    --underline_color: light-dark(#1a7f37, #56d364);
+}
+.body {
+    margin: 0;
+    background: var(--page_background);
+    color: var(--text_color);
+    font-family: Arial, "BIZ UDGothic", "BIZ UDゴシック", sans-serif;
+    line-height: 1.8;
+}
+.main {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 4rem;
+}
+.title {
+    font-size: 1.7rem;
+    line-height: 1.4;
+    margin: 1rem 0 1.5rem;
+}
+.heading {
+    font-size: 1.3rem;
+    line-height: 1.4;
+    margin: 3rem 0 1rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1px solid var(--line_color);
+}
+.sub_heading {
+    font-size: 1.05rem;
+    margin: 1.8rem 0 0.5rem;
+}
+.list {
+    padding-left: 1.4rem;
+}
+.list_item {
+    margin: 0.4rem 0;
+}
+.list_item > .fit_box {
+    margin: 0.5rem 0;
+}
+.term {
+    font-weight: bold;
+}
+.link {
+    color: var(--daily_color);
+}
+.code {
+    font-family: Iosevka, "BIZ UDGothic", "BIZ UDゴシック", monospace;
+    background: var(--box_background);
+    padding: 0.05em 0.3em;
+    border-radius: 3px;
+    overflow-wrap: anywhere;
+}
+.fit_box {
+    container-type: inline-size;
+    overflow-x: auto;
+    margin: 1rem 0;
+}
+.code_block {
+    font-family: Iosevka, "BIZ UDGothic", "BIZ UDゴシック", monospace;
+    font-size: clamp(0.33rem, calc(100cqw / 54), 0.95rem);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0.8em 1em;
+    background: var(--box_background);
+    border: 1px solid var(--line_color);
+    border-radius: 6px;
+    width: max-content;
+    min-width: calc(100% - 2em - 2px);
+}
+.table {
+    font-size: clamp(0.33rem, calc(100cqw / 60), 1rem);
+    border-collapse: collapse;
+    width: 100%;
+}
+.table_caption {
+    caption-side: bottom;
+    text-align: center;
+    padding-top: 0.6em;
+}
+.table_head {
+    text-align: left;
+    background: var(--box_background);
+    border: 1px solid var(--line_color);
+    padding: 0.4em 0.6em;
+}
+.table_cell {
+    border: 1px solid var(--line_color);
+    padding: 0.4em 0.6em;
+    vertical-align: top;
+}
+.table_keep {
+    white-space: nowrap;
+}
+.table_code {
+    font-family: Iosevka, "BIZ UDGothic", "BIZ UDゴシック", monospace;
+    white-space: nowrap;
+}
+.toc {
+    margin: 1.5rem 0;
+    padding: 0.8rem 1.2rem;
+    background: var(--box_background);
+    border: 1px solid var(--line_color);
+    border-radius: 6px;
+}
+.toc_title {
+    font-weight: bold;
+    margin: 0 0 0.3rem;
+}
+.toc_list {
+    margin: 0;
+    padding-left: 1.4rem;
+}
+.toc_item {
+    margin: 0.15rem 0;
+}
+.check_tag {
+    display: inline-block;
+    margin: 0 0.3em;
+    padding: 0 0.5em;
+    font-size: 0.72em;
+    line-height: 1.6;
+    color: var(--line_color);
+    border: 1px solid var(--line_color);
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+    vertical-align: 0.1em;
+}
+.figure_end {
+    text-anchor: end;
+}
+.figure {
+    margin: 1.5rem 0;
+}
+.figure_image {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+.caption {
+    text-align: center;
+    margin-top: 0.6rem;
+}
+
+/* 図の部品 */
+/* Parts of the figures */
+.figure_box {
+    fill: var(--box_background);
+    stroke: var(--line_color);
+    stroke-width: 1.5;
+}
+.figure_inner {
+    fill: var(--inner_background);
+    stroke: var(--line_color);
+    stroke-width: 1;
+}
+.figure_unused {
+    fill: var(--inner_background);
+    stroke: var(--line_color);
+    stroke-width: 1;
+    stroke-dasharray: 4 4;
+}
+.figure_title {
+    fill: var(--text_color);
+    font-size: 16px;
+    font-weight: bold;
+}
+.figure_text {
+    fill: var(--text_color);
+    font-size: 16px;
+}
+.figure_note {
+    fill: var(--text_color);
+    font-size: 14px;
+}
+.figure_code {
+    fill: var(--text_color);
+    font-family: Iosevka, "BIZ UDGothic", "BIZ UDゴシック", monospace;
+    font-size: 15px;
+}
+.figure_middle {
+    text-anchor: middle;
+}
+.arrow_upgrade {
+    fill: none;
+    stroke: var(--upgrade_color);
+    stroke-width: 2.5;
+    stroke-dasharray: 7 5;
+}
+.arrow_daily {
+    fill: none;
+    stroke: var(--daily_color);
+    stroke-width: 2.5;
+}
+.arrow_head_upgrade {
+    fill: var(--upgrade_color);
+}
+.arrow_head_daily {
+    fill: var(--daily_color);
+}
+
+/* 本文と、図やコードの対応する文字列の強調 */
+/* Highlight of matching strings in the body text and in figures or code */
+.quote {
+    cursor: pointer;
+    border-radius: 3px;
+    text-decoration: none;
+}
+.page_initial .quote,
+.page_active .quote {
+    text-decoration: underline dashed var(--underline_color);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.3em;
+}
+.code_target {
+    cursor: pointer;
+    border-radius: 3px;
+}
+.figure_target {
+    cursor: pointer;
+}
+.figure_background {
+    fill: transparent;
+    pointer-events: all;
+    cursor: pointer;
+}
+.quote.hovered,
+.code_target.hovered {
+    background: var(--highlight_hovered);
+}
+.figure_background.hovered {
+    fill: var(--highlight_hovered);
+}
+.quote.pinned,
+.code_target.pinned {
+    background: var(--highlight_pinned);
+}
+.figure_background.pinned {
+    fill: var(--highlight_pinned);
+}
+</style>
+</head>
+<body class="body page_initial">
+<main class="main">
+
+<h1 class="title">Poetry と GitLab による Python パッケージ の管理環境</h1>
+
+<p>この資料は、アプリケーションの開発メンバーに、Python パッケージ を管理する環境の構成と手順を説明するためのものです。この環境の目的は、開発環境と本番環境に、チームが決めたバージョンの Python パッケージ を、同じ wheel（ビルド済み配布物。拡張子が .whl のファイル）でインストールすることです。</p>
+
+<nav class="toc" aria-label="目次">
+    <p class="toc_title">目次</p>
+    <ul class="toc_list">
+        <li class="toc_item"><a class="link" href="#premise">前提</a></li>
+        <li class="toc_item"><a class="link" href="#overview">全体の構成</a></li>
+        <li class="toc_item"><a class="link" href="#mechanism">仕組み</a>
+            <ul class="toc_list">
+                <li class="toc_item"><a class="link" href="#mixing">パッケージ セット が混ざらない仕組み</a></li>
+                <li class="toc_item"><a class="link" href="#source_switch">パッケージ ソース の切り替え</a></li>
+            </ul>
+        </li>
+        <li class="toc_item"><a class="link" href="#tasks">作業の一覧</a></li>
+        <li class="toc_item"><a class="link" href="#rules">守ること</a></li>
+        <li class="toc_item"><a class="link" href="#procedures">手順</a>
+            <ul class="toc_list">
+                <li class="toc_item"><a class="link" href="#procedure_development">開発環境を作る</a></li>
+                <li class="toc_item"><a class="link" href="#procedure_production">本番環境にインストールする</a></li>
+                <li class="toc_item"><a class="link" href="#procedure_upgrade">パッケージ セット を更新する</a></li>
+                <li class="toc_item"><a class="link" href="#procedure_latest">PyPI の最新バージョンを試す</a></li>
+            </ul>
+        </li>
+        <li class="toc_item"><a class="link" href="#verification">確認の区分と条件</a></li>
+    </ul>
+</nav>
+
+<h2 class="heading" id="premise">前提</h2>
+
+<p>この構成は、次の条件を満たすように作っています。</p>
+<ul class="list">
+    <li class="list_item">パッケージのバージョンを上げるのは、チームが決めた時期（以下、バージョン アップ の時期）だけにする。仮想環境を作り直しても、バージョンは変わらない。</li>
+    <li class="list_item">アプリケーションの メジャー バージョン アップ が近い時期は、現在用と次用の 2つの パッケージ セット（使うパッケージとそのバージョンの組）を並行して持つ。</li>
+    <li class="list_item">本番環境では、sdist（ソース配布物。拡張子が .tar.gz のファイル）からのビルドをしない。</li>
+    <li class="list_item">公開のリポジトリである PyPI には、バージョン アップ の時期に接続するだけにする。</li>
+</ul>
+<p>作業をする人を、次の 3つの役割で呼びます。</p>
+<ul class="list">
+    <li class="list_item"><span class="term">パッケージ管理者</span>: バージョン アップ の時期に、パッケージ セット を更新する人。</li>
+    <li class="list_item"><span class="term">開発者</span>: 開発環境で、アプリケーションを開発する人。</li>
+    <li class="list_item"><span class="term">本番環境の運用者</span>: 本番環境に、パッケージをインストールする人。</li>
+</ul>
+<p>wheel の配布元である GitLab の パッケージ レジストリ（<a class="link" href="#overview">全体の構成</a>で説明します）では、設定「Forward PyPI package requests」をオフにしておきます。この設定は初期状態でオンになっていて、オンのままだと、パッケージ レジストリ に無いパッケージの要求が PyPI に転送されます<a class="check_tag" href="#verification">ドキュメント</a>。</p>
+
+<h2 class="heading" id="overview">全体の構成</h2>
+
+<p>次の図は、wheel とバージョンの情報が、どこからどこへ流れるかを表します。</p>
+
+<figure class="figure">
+<svg class="figure_image" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 670" width="940" height="670" role="img" aria-label="wheel とバージョンの情報の流れ">
+    <defs>
+        <marker id="head_upgrade" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path class="arrow_head_upgrade" d="M0 0 L10 5 L0 10 z"/>
+        </marker>
+        <marker id="head_daily" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path class="arrow_head_daily" d="M0 0 L10 5 L0 10 z"/>
+        </marker>
+    </defs>
+
+    <!-- PyPI -->
+    <rect class="figure_box" x="20" y="20" width="280" height="70" rx="8"/>
+    <text class="figure_title figure_target" data-ref="pypi" x="36" y="50">PyPI</text>
+    <text class="figure_note" x="36" y="74">公開のリポジトリ</text>
+
+    <path class="arrow_upgrade" marker-end="url(#head_upgrade)" d="M80 90 L80 148"/>
+    <text class="figure_text" x="96" y="113">wheel を追加</text>
+    <text class="figure_note" x="96" y="135">（sdist だけのものは 1回だけビルド）</text>
+
+    <!-- packages リポジトリ -->
+    <rect class="figure_box" x="20" y="150" width="280" height="185" rx="8"/>
+    <text class="figure_title figure_target" data-ref="packages_repository" x="36" y="178">packages リポジトリ</text>
+    <text class="figure_note" x="36" y="199">GitLab、wheel をコミット</text>
+    <rect class="figure_inner" x="34" y="210" width="252" height="54" rx="5"/>
+    <text class="figure_text" x="46" y="232">ブランチ</text>
+    <text class="figure_code figure_target" data-ref="branch_current" x="118" y="232">master</text>
+    <text class="figure_note" x="46" y="254">現在用の パッケージ セット</text>
+    <rect class="figure_inner" x="34" y="272" width="252" height="54" rx="5"/>
+    <text class="figure_text" x="46" y="294">ブランチ</text>
+    <text class="figure_code figure_target" data-ref="branch_next" x="118" y="294">new_main</text>
+    <text class="figure_note" x="46" y="316">次用の パッケージ セット</text>
+
+    <path class="arrow_upgrade" marker-end="url(#head_upgrade)" d="M300 228 L598 228"/>
+    <text class="figure_code figure_middle figure_target" data-ref="lock_regenerate" x="449" y="214">poetry lock --regenerate</text>
+    <text class="figure_note figure_middle" x="449" y="251">どちらかのブランチでバージョンを決める</text>
+
+    <!-- アプリ リポジトリ -->
+    <rect class="figure_box" x="600" y="150" width="320" height="185" rx="8"/>
+    <text class="figure_title figure_target" data-ref="app_repository" x="616" y="178">アプリ リポジトリ</text>
+    <text class="figure_note" x="616" y="199">GitLab</text>
+    <rect class="figure_inner" x="614" y="212" width="120" height="32" rx="5"/>
+    <text class="figure_code figure_target" data-ref="poetry_lock" x="624" y="233">poetry.lock</text>
+    <rect class="figure_inner" x="744" y="212" width="166" height="32" rx="5"/>
+    <text class="figure_code figure_target" data-ref="pyproject" x="754" y="233">pyproject.toml</text>
+    <rect class="figure_inner" x="744" y="290" width="166" height="32" rx="5"/>
+    <text class="figure_code figure_target" data-ref="requirements" x="754" y="311">requirements.txt</text>
+    <path class="arrow_upgrade" marker-end="url(#head_upgrade)" d="M718 244 L718 306 L742 306"/>
+    <text class="figure_code figure_target" data-ref="poetry_export" x="728" y="273">poetry export</text>
+
+    <path class="arrow_upgrade" marker-end="url(#head_upgrade)" d="M80 335 L80 398"/>
+    <text class="figure_text" x="96" y="360">wheel を登録</text>
+    <text class="figure_note" x="96" y="382">（push のときに、CI が実行）</text>
+
+    <!-- パッケージ レジストリ -->
+    <rect class="figure_box" x="20" y="400" width="280" height="200" rx="8"/>
+    <text class="figure_title figure_target" data-ref="registry" x="36" y="428">パッケージ レジストリ</text>
+    <text class="figure_note" x="36" y="449">GitLab、wheel の配布元</text>
+    <rect class="figure_inner" x="34" y="462" width="252" height="34" rx="5"/>
+    <text class="figure_code figure_target" data-ref="branch_current" x="46" y="484">master</text>
+    <text class="figure_text" x="130" y="484">の wheel</text>
+    <rect class="figure_inner" x="34" y="504" width="252" height="34" rx="5"/>
+    <text class="figure_code figure_target" data-ref="branch_next" x="46" y="526">new_main</text>
+    <text class="figure_text" x="130" y="526">の wheel</text>
+    <text class="figure_note" x="36" y="563">両方のバージョンを置く</text>
+    <text class="figure_note" x="36" y="584">（ここではバージョンを選ばない）</text>
+
+    <!-- 開発環境 -->
+    <path class="arrow_daily" marker-end="url(#head_daily)" d="M300 440 L598 440"/>
+    <text class="figure_code figure_middle figure_target" data-ref="poetry_install" x="449" y="427">poetry install</text>
+    <text class="figure_note figure_middle" x="449" y="461">wheel</text>
+    <rect class="figure_box" x="600" y="400" width="220" height="80" rx="8"/>
+    <text class="figure_title figure_target" data-ref="development" x="616" y="432">開発環境</text>
+    <text class="figure_note" x="616" y="459">仮想環境</text>
+    <text class="figure_code figure_target" data-ref="venv" x="682" y="459">./.venv</text>
+    <path class="arrow_daily" marker-end="url(#head_daily)" d="M640 244 L640 398"/>
+    <text class="figure_note" x="652" y="374">バージョンの指定</text>
+
+    <!-- 本番環境 -->
+    <path class="arrow_daily" marker-end="url(#head_daily)" d="M300 560 L598 560"/>
+    <text class="figure_code figure_middle figure_target" data-ref="pip_install" x="449" y="527">pip install</text>
+    <text class="figure_code figure_middle figure_target" data-ref="only_binary" x="449" y="548">--only-binary=:all:</text>
+    <text class="figure_note figure_middle" x="449" y="581">wheel</text>
+    <rect class="figure_box" x="600" y="520" width="220" height="80" rx="8"/>
+    <text class="figure_title figure_target" data-ref="production" x="616" y="552">本番環境</text>
+    <text class="figure_note" x="616" y="578">ビルドしない</text>
+    <path class="arrow_daily" marker-end="url(#head_daily)" d="M870 322 L870 560 L822 560"/>
+    <text class="figure_note figure_end" x="860" y="505">バージョンの指定</text>
+
+    <!-- 凡例 -->
+    <path class="arrow_upgrade" marker-end="url(#head_upgrade)" d="M20 640 L72 640"/>
+    <text class="figure_text" x="84" y="646">バージョン アップ の時期だけ（パッケージ管理者の作業）</text>
+    <path class="arrow_daily" marker-end="url(#head_daily)" d="M560 640 L612 640"/>
+    <text class="figure_text" x="624" y="646">通常時（開発者と本番環境）</text>
+</svg>
+<figcaption class="caption">図: wheel とバージョンの情報の流れ</figcaption>
+</figure>
+
+<p>破線の矢印は バージョン アップ の時期だけの作業、実線の矢印は通常時の作業です。通常時の作業では、ビルドも、PyPI への接続も起きません。開発環境と本番環境には、矢印が 2本ずつ入ります。アプリ リポジトリ からの矢印は、どのバージョンを入れるかの指定を表し、パッケージ レジストリ からの矢印は、wheel そのものを表します。</p>
+<ul class="list">
+    <li class="list_item"><span class="term"><span class="quote" data-ref="pypi">PyPI</span></span>: バージョン アップ の時期に、パッケージ管理者が wheel を取得するときだけ使います。PyPI に sdist しか無いパッケージは、パッケージ管理者が 1回だけビルドし、できた wheel を使い続けます（<a class="link" href="#upgrade_step4_build">wheel をビルドする手順</a>）。ビルドし直すと、wheel のハッシュが変わるためです。</li>
+    <li class="list_item"><span class="term"><span class="quote" data-ref="packages_repository">packages リポジトリ</span></span>: バージョンを決めるための、GitLab の private リポジトリ です。wheel をコミットします。ブランチ 1つが 1つの パッケージ セット で、ブランチ <span class="quote code" data-ref="branch_current">master</span> が現在用、ブランチ <span class="quote code" data-ref="branch_next">new_main</span> が次用です。各ブランチには、パッケージごとに 1つのバージョンだけを置きます。</li>
+    <li class="list_item"><span class="term"><span class="quote" data-ref="app_repository">アプリ リポジトリ</span></span>: アプリケーションの Git リポジトリ で、バージョンの記録を持ちます。ロック ファイル <span class="quote code" data-ref="poetry_lock">poetry.lock</span> は、各パッケージのバージョンと、wheel のハッシュを記録します。設定ファイル <span class="quote code" data-ref="pyproject">pyproject.toml</span> は、パッケージ ソース（Poetry がパッケージを取得する場所）を指定します。ファイル <span class="quote code" data-ref="requirements">requirements.txt</span> は、コマンド <span class="quote code" data-ref="poetry_export">poetry export</span> が poetry.lock の内容を pip 用に出力したものです。</li>
+    <li class="list_item"><span class="term"><span class="quote" data-ref="registry">パッケージ レジストリ</span></span>: wheel の配布元です。GitLab のプロジェクトに付く機能で、Poetry や pip が直接ダウンロードできます。packages リポジトリ に push すると、CI がコマンド twine upload を実行して、wheel を登録します。両方の パッケージ セット の wheel が置かれますが、パッケージ レジストリ は、どのバージョンを使うかを決めません（<a class="link" href="#mixing">パッケージ セット が混ざらない仕組み</a>）。</li>
+    <li class="list_item"><span class="term"><span class="quote" data-ref="development">開発環境</span></span>: コマンド <span class="quote code" data-ref="poetry_install">poetry install</span> が、poetry.lock のとおりに仮想環境 <span class="quote code" data-ref="venv">./.venv</span> を作ります。</li>
+    <li class="list_item"><span class="term"><span class="quote" data-ref="production">本番環境</span></span>: コマンド <span class="quote code" data-ref="pip_install">pip install</span> が、requirements.txt のとおりにインストールします。オプション <span class="quote code" data-ref="only_binary">--only-binary=:all:</span> を付けて、wheel だけを使わせるので、ビルドは起きません。</li>
+</ul>
+
+<h2 class="heading" id="mechanism">仕組み</h2>
+
+<h3 class="sub_heading" id="mixing">パッケージ セット が混ざらない仕組み</h3>
+
+<p>次の図は、パッケージ レジストリ に両方の パッケージ セット の wheel があっても、ロック ファイル poetry.lock に記録されたバージョンだけがインストールされることを表します。</p>
+
+<figure class="figure">
+<svg class="figure_image" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 290" width="940" height="290" role="img" aria-label="記録されたバージョンだけがインストールされる様子">
+    <rect class="figure_box" x="20" y="20" width="330" height="250" rx="8"/>
+    <text class="figure_title figure_target" data-ref="registry" x="36" y="48">パッケージ レジストリ</text>
+    <rect class="figure_inner" x="34" y="64" width="302" height="36" rx="5"/>
+    <text class="figure_code figure_target" data-ref="six_current" x="46" y="88">six 1.15.0</text>
+    <rect class="figure_unused" x="34" y="108" width="302" height="36" rx="5"/>
+    <text class="figure_code figure_target" data-ref="six_next" x="46" y="132">six 1.16.0</text>
+    <rect class="figure_inner" x="34" y="152" width="302" height="36" rx="5"/>
+    <text class="figure_code figure_target" data-ref="dateutil_current" x="46" y="176">python-dateutil 2.8.2</text>
+    <rect class="figure_unused" x="34" y="196" width="302" height="36" rx="5"/>
+    <text class="figure_code figure_target" data-ref="dateutil_next" x="46" y="220">python-dateutil 2.9.0.post0</text>
+    <text class="figure_note" x="36" y="256">破線の枠は、次用のバージョン</text>
+
+    <path class="arrow_daily" marker-end="url(#head_daily)" d="M350 82 L418 82"/>
+    <text class="figure_note figure_middle" x="385" y="131">使わない</text>
+    <path class="arrow_daily" marker-end="url(#head_daily)" d="M350 170 L418 170"/>
+    <text class="figure_note figure_middle" x="385" y="219">使わない</text>
+
+    <rect class="figure_box" x="420" y="20" width="280" height="250" rx="8"/>
+    <text class="figure_title figure_code figure_target" data-ref="poetry_lock" x="436" y="48">poetry.lock</text>
+    <rect class="figure_inner" x="434" y="64" width="252" height="36" rx="5"/>
+    <text class="figure_code figure_target" data-ref="six_current" x="446" y="88">six 1.15.0</text>
+    <rect class="figure_inner" x="434" y="152" width="252" height="36" rx="5"/>
+    <text class="figure_code figure_target" data-ref="dateutil_current" x="446" y="176">python-dateutil 2.8.2</text>
+    <text class="figure_note" x="436" y="235">ブランチ master から作成</text>
+    <text class="figure_note" x="436" y="256">バージョンとハッシュを記録</text>
+
+    <path class="arrow_daily" marker-end="url(#head_daily)" d="M700 82 L758 82"/>
+    <path class="arrow_daily" marker-end="url(#head_daily)" d="M700 170 L758 170"/>
+
+    <rect class="figure_box" x="760" y="20" width="160" height="250" rx="8"/>
+    <text class="figure_title figure_target" data-ref="development" x="776" y="112">開発環境</text>
+    <text class="figure_title figure_target" data-ref="production" x="776" y="140">本番環境</text>
+    <text class="figure_note" x="776" y="186">記録された</text>
+    <text class="figure_note" x="776" y="207">バージョンだけ</text>
+    <text class="figure_note" x="776" y="228">が入る</text>
+</svg>
+<figcaption class="caption">図: 記録されたバージョンだけがインストールされる様子</figcaption>
+</figure>
+
+<p>Poetry のコマンド <span class="quote code" data-ref="poetry_install">poetry install</span> と、pip のコマンド <span class="quote code" data-ref="pip_install">pip install</span> は、インストールのときにバージョンを選び直しません。ロック ファイル <span class="quote code" data-ref="poetry_lock">poetry.lock</span> とファイル requirements.txt に記録されたバージョンとハッシュに一致する wheel だけを、<span class="quote" data-ref="registry">パッケージ レジストリ</span> から取得します。そのため、上の図の例では、次用の <span class="quote code" data-ref="six_next">six 1.16.0</span> と <span class="quote code" data-ref="dateutil_next">python-dateutil 2.9.0.post0</span> が置かれていても、現在用の <span class="quote code" data-ref="six_current">six 1.15.0</span> と <span class="quote code" data-ref="dateutil_current">python-dateutil 2.8.2</span> だけが入ります。</p>
+<p>バージョンを選び直すのは、コマンド <span class="code">poetry lock --regenerate</span>、<span class="code">poetry update</span>、<span class="code">poetry add</span> です。これらは、パッケージ管理者だけが、packages リポジトリ のブランチに対して実行します（<a class="link" href="#rules">守ること</a>）。</p>
+
+<h3 class="sub_heading" id="source_switch">パッケージ ソース の切り替え</h3>
+
+<p>設定ファイル pyproject.toml の パッケージ ソース は、通常時は、次のように パッケージ レジストリ を指しています。</p>
+
+<div class="fit_box">
+<pre class="code_block">[[tool.poetry.source]]
+<span class="code_target" data-ref="source_name">name</span> = "packages"
+<span class="code_target" data-ref="source_url">url</span> = "https://gitlab.example.com/api/v4/projects/__ProjectID__/packages/pypi/simple"  # (*1)
+priority = "primary"</pre>
+</div>
+
+<p>(*1) <span class="code">__ProjectID__</span> は、パッケージ レジストリ を持つ GitLab のプロジェクトの ID です。URL の形式は、GitLab のドキュメントによります<a class="check_tag" href="#verification">ドキュメント</a>。</p>
+<p>バージョン アップ の時期には、パッケージ管理者が、この設定を一時的に書き換えます。</p>
+<ul class="list">
+    <li class="list_item">ロック ファイル poetry.lock を作り直すときだけ、設定項目 <span class="quote code" data-ref="source_url">url</span> を、パッケージ管理者の PC で一時的に動かす HTTP サーバー（<span class="code">http://127.0.0.1:8000/index.html</span>）に変えます。Poetry は、packages リポジトリ を clone したフォルダーを、パッケージ ソース として直接読めないためです。</li>
+    <li class="list_item">作り直した後、設定項目 url を元に戻し、オプション --regenerate を付けずに、コマンド poetry lock を実行します。バージョンは変わらず、poetry.lock に記録される パッケージ ソース だけが、パッケージ レジストリ に変わります。</li>
+    <li class="list_item">設定項目 <span class="quote code" data-ref="source_name">name</span> は変えません。poetry.lock が、この名前で パッケージ ソース を記録しているためです。</li>
+</ul>
+
+<h2 class="heading" id="tasks">作業の一覧</h2>
+
+<p>次の表は、どの時期に、どの役割の人が、何をするかを表します。</p>
+
+<div class="fit_box">
+<table class="table">
+    <caption class="table_caption">表: 時期と役割ごとの作業</caption>
+    <thead>
+        <tr>
+            <th class="table_head">時期</th>
+            <th class="table_head">役割</th>
+            <th class="table_head">作業</th>
+            <th class="table_head">コマンド</th>
+            <th class="table_head">poetry.lock の<br>バージョン</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="table_cell" rowspan="5">バージョン アップ の時期だけ</td>
+            <td class="table_cell table_keep" rowspan="5">パッケージ管理者</td>
+            <td class="table_cell">packages リポジトリ のブランチの wheel を入れ替える（<a class="link" href="#upgrade_step1">手順1 から手順4</a>）</td>
+            <td class="table_cell table_code">pip download<br>pip wheel</td>
+            <td class="table_cell table_keep">変わらない</td>
+        </tr>
+        <tr>
+            <td class="table_cell">ブランチの内容から、poetry.lock を作り直す（<a class="link" href="#upgrade_step5">手順5 から手順7</a>）</td>
+            <td class="table_cell table_code"><span class="quote" data-ref="lock_regenerate">poetry lock --regenerate</span></td>
+            <td class="table_cell table_keep">変わる</td>
+        </tr>
+        <tr>
+            <td class="table_cell">packages リポジトリ に push して、CI に wheel を登録させる（<a class="link" href="#upgrade_step8">手順8 と手順9</a>）</td>
+            <td class="table_cell table_code">git push</td>
+            <td class="table_cell table_keep">変わらない</td>
+        </tr>
+        <tr>
+            <td class="table_cell">パッケージ ソース を パッケージ レジストリ に戻す（<a class="link" href="#upgrade_step10">手順10</a>）</td>
+            <td class="table_cell table_code">poetry lock</td>
+            <td class="table_cell table_keep">変わらない</td>
+        </tr>
+        <tr>
+            <td class="table_cell">requirements.txt を出力し、確認して、コミットする（<a class="link" href="#upgrade_step11">手順11 から手順13</a>）</td>
+            <td class="table_cell table_code"><span class="quote" data-ref="poetry_export">poetry export</span>  -o ./requirements.txt</td>
+            <td class="table_cell table_keep">変わらない</td>
+        </tr>
+        <tr>
+            <td class="table_cell" rowspan="2">通常時</td>
+            <td class="table_cell table_keep">開発者</td>
+            <td class="table_cell"><a class="link" href="#procedure_development">開発環境を作る</a></td>
+            <td class="table_cell table_code"><span class="quote" data-ref="poetry_install">poetry install</span></td>
+            <td class="table_cell table_keep">変わらない</td>
+        </tr>
+        <tr>
+            <td class="table_cell table_keep">本番環境の運用者</td>
+            <td class="table_cell"><a class="link" href="#procedure_production">本番環境にインストールする</a></td>
+            <td class="table_cell table_code"><span class="quote" data-ref="pip_install">pip install</span> <span class="quote" data-ref="only_binary">--only-binary=:all:</span>  -r ./requirements.txt</td>
+            <td class="table_cell table_keep">変わらない</td>
+        </tr>
+    </tbody>
+</table>
+</div>
+
+<h2 class="heading" id="rules">守ること</h2>
+
+<ul class="list">
+    <li class="list_item"><span class="term">パッケージ ソース が パッケージ レジストリ の状態で、バージョンを選び直さない。</span> コマンド <span class="code">poetry lock --regenerate</span> は、パッケージ レジストリ にあるバージョンから新しいほうを選ぶので、2つの パッケージ セット が混ざります。コマンド <span class="code">poetry update</span> と <span class="code">poetry add</span> も、バージョンを選び直します<a class="check_tag" href="#verification">未確認</a>。これらのコマンドを実行するのは、パッケージ管理者だけです。開発者は、新しいパッケージや別のバージョンを使いたいときに、パッケージ管理者に依頼します。</li>
+    <li class="list_item"><span class="term">同じパッケージの同じバージョンは、両方のブランチで同一の wheel にする。</span> パッケージ管理者がビルドした wheel は、ビルドし直すとハッシュが変わります。1回ビルドした wheel を、両方のブランチにコピーします。パッケージ レジストリ も、登録済みの名前とバージョンのファイルを、もう一度登録することを拒否します<a class="check_tag" href="#verification">ドキュメント</a>。</li>
+    <li class="list_item"><span class="term">パッケージ レジストリ から wheel を消すのは、どの ロック ファイル からも使われなくなってから。</span> 記録されたバージョンの wheel が無いと、インストールが失敗します。</li>
+    <li class="list_item"><span class="term">認証のトークンを、Git に入るファイルに書かない。</span> 設定ファイル pyproject.toml の設定項目 url と、ファイル requirements.txt の <span class="code">--index-url</span> の行には、URL だけを書きます。Poetry への登録の方法は、<a class="link" href="#development_step3">開発環境を作る手順の手順3</a> にあります。</li>
+</ul>
+
+<h2 class="heading" id="procedures">手順</h2>
+
+<h3 class="sub_heading" id="procedure_development">開発環境を作る</h3>
+
+<p>開発者が、自分の PC に開発環境を作る手順です。アプリ リポジトリ を clone し、Poetry に認証を登録してから、仮想環境を作ります。作業用のフォルダーは <span class="code">~/work</span> とします。</p>
+<p>始める前に、次のものを用意します。</p>
+<ul class="list">
+    <li class="list_item">Git、Python、Poetry がインストールされた PC。</li>
+    <li class="list_item">パッケージ レジストリ を読み取れるトークンと、そのユーザー名。GitLab の デプロイ トークン では、権限 read_package_registry を付けたものです<a class="check_tag" href="#verification">ドキュメント</a>。GitLab の管理者から受け取ります。</li>
+</ul>
+
+<ol class="list">
+    <li class="list_item" id="development_step1">
+        <span class="term">仮想環境を作る場所を設定します。</span>
+        <div class="fit_box">
+<pre class="code_block">poetry config  <span class="code_target" data-ref="in_project">virtualenvs.in-project</span>  true</pre>
+        </div>
+        この設定は、PC ごとに 1回だけ行います。目的は、仮想環境をアプリのフォルダーの中の <span class="code">./.venv</span> に作らせて、どのアプリの仮想環境かを分かりやすくすることです。Poetry は、設定項目 <span class="quote code" data-ref="in_project">virtualenvs.in-project</span> が無いと、ユーザーの キャッシュ フォルダー に仮想環境を作ります。
+    </li>
+    <li class="list_item" id="development_step2">
+        <span class="term">アプリ リポジトリ を clone します。</span>
+        <div class="fit_box">
+<pre class="code_block">mkdir -p  ~/work
+cd  ~/work
+git clone  git@gitlab.example.com:__Group__/app.git  #// __Group__/app は、アプリ リポジトリ のパス
+cd  ~/work/app</pre>
+        </div>
+    </li>
+    <li class="list_item" id="development_step3">
+        <span class="term">Poetry に、パッケージ レジストリ の認証を登録します。</span>
+        <div class="fit_box">
+<pre class="code_block">poetry config  <span class="code_target" data-ref="http_basic">http-basic.packages</span>  __UserName__  #// __UserName__ は、トークンのユーザー名</pre>
+        </div>
+        この登録は、PC ごとに 1回だけ行います。目的は、Poetry が パッケージ レジストリ からダウンロードできるようにすることです。<span class="quote code" data-ref="http_basic">http-basic.packages</span> の <span class="code">packages</span> は、設定ファイル <span class="code">./pyproject.toml</span> に書かれた パッケージ ソース の名前です（<a class="link" href="#source_switch">パッケージ ソース の切り替え</a>）。実行するとトークンの入力を求められるので<a class="check_tag" href="#verification">ドキュメント</a>、入力します。トークンをコマンドに書くと、シェルの履歴に残るので、書かないでください。入力したトークンは、PC に キーリング があればそこに保存されます<a class="check_tag" href="#verification">未確認</a>。キーリング が無い PC では、Poetry の設定ファイル <span class="code">auth.toml</span> に、そのままの文字で保存されます。
+    </li>
+    <li class="list_item" id="development_step4">
+        <span class="term">仮想環境を作ります。</span>
+        <div class="fit_box">
+<pre class="code_block"><span class="code_target" data-ref="poetry_install">poetry install</span>
+ls -d  ./.venv</pre>
+        </div>
+        コマンド <span class="quote code" data-ref="poetry_install">poetry install</span> は、ロック ファイル <span class="code">./poetry.lock</span> に記録されたバージョンを、パッケージ レジストリ からインストールします。バージョンは選び直しません（<a class="link" href="#mixing">パッケージ セット が混ざらない仕組み</a>）。<span class="code">./.venv</span> と表示されれば、仮想環境ができています。
+        <ul class="list">
+            <li class="list_item"><span class="code">./.venv</span> と表示されないときは、手順1 より前に作った仮想環境が、キャッシュ フォルダー に残っています。次のコマンドで、古い仮想環境を消してから作り直します。
+                <div class="fit_box">
+<pre class="code_block">poetry env remove  "$( poetry env info --executable )"
+poetry install
+ls -d  ./.venv</pre>
+                </div>
+            </li>
+        </ul>
+    </li>
+</ol>
+
+<p>アプリの更新を取り込むときは、フォルダー <span class="code">~/work/app</span> でコマンド <span class="code">git pull</span> を実行し、続けて <span class="code">poetry install</span> を実行します。ロック ファイル <span class="code">./poetry.lock</span> が更新されていれば、仮想環境のパッケージが、そのバージョンに入れ替わります。</p>
+
+<h3 class="sub_heading" id="procedure_production">本番環境にインストールする</h3>
+
+<p>本番環境の運用者が、本番環境に Python パッケージ をインストールする手順です。アプリ リポジトリ の内容が、ファイル <span class="code">requirements.txt</span> も含めて、本番環境に配置済みであることを前提にします。アプリを配置したフォルダーは <span class="code">/opt/app</span> とします。</p>
+<p>パッケージ レジストリ の認証の方法は、まだ決まっていません。トークンを手で入力する運用はしないので、決まりしだい、この手順に追記します。候補の 1つは、本番環境のユーザーのファイル <span class="code">~/.netrc</span> に、パッケージ レジストリ のホスト名、ユーザー名、トークンを書いておく方法です。pip は、このファイルを読んで、入力を求めずに認証します。ただし、トークンが、そのままの文字でファイルに残ります。</p>
+
+<ol class="list">
+    <li class="list_item" id="production_step1">
+        <span class="term">仮想環境を作ります。</span>
+        <div class="fit_box">
+<pre class="code_block">cd  /opt/app  #// アプリを配置したフォルダー
+python3 -m venv  ./.venv</pre>
+        </div>
+    </li>
+    <li class="list_item" id="production_step2">
+        <span class="term">パッケージをインストールします。</span>
+        <div class="fit_box">
+<pre class="code_block">./.venv/bin/python -m <span class="code_target" data-ref="pip_install">pip install</span> <span class="code_target" data-ref="only_binary">--only-binary=:all:</span>  -r ./requirements.txt</pre>
+        </div>
+        オプション <span class="quote code" data-ref="only_binary">--only-binary=:all:</span> の目的は、本番環境でビルドを起こさないことです。このオプションを付けると、pip は wheel だけを候補にします。インデックス（pip がパッケージを取得する場所）とバージョンは、ファイル <span class="code">./requirements.txt</span> に書かれています。<span class="code">--index-url</span> の行が パッケージ レジストリ を指し、各パッケージの行が、バージョンを <span class="code">==</span> で、wheel を <span class="code">--hash</span> で固定しています。
+        <ul class="list">
+            <li class="list_item"><span class="code">No matching distribution found</span> と表示されたときは、そのバージョンの wheel が パッケージ レジストリ に無いか、認証に失敗しています。認証に失敗したときも、同じ表示になります。wheel が無いときは、パッケージ管理者に登録を依頼します（<a class="link" href="#upgrade_step9">パッケージ セット を更新する手順の手順9</a>）。</li>
+            <li class="list_item"><span class="code">THESE PACKAGES DO NOT MATCH THE HASHES</span> と表示されたときは、記録されたものと違う wheel が パッケージ レジストリ にあります。インストールは中止されるので、パッケージ管理者に連絡します。</li>
+        </ul>
+    </li>
+</ol>
+
+<h3 class="sub_heading" id="procedure_upgrade">パッケージ セット を更新する</h3>
+
+<p>パッケージ管理者が、バージョン アップ の時期に、パッケージ セット のバージョンを入れ替える手順です。次の順に進めます。</p>
+<ul class="list">
+    <li class="list_item">手順1 から手順4: packages リポジトリ のブランチで、wheel を入れ替える。</li>
+    <li class="list_item">手順5 から手順7: ブランチの内容から、アプリのロック ファイル <span class="code">poetry.lock</span> を作り直す。</li>
+    <li class="list_item">手順8 から手順10: 新しい wheel を パッケージ レジストリ に登録し、アプリの パッケージ ソース を パッケージ レジストリ に戻す。</li>
+    <li class="list_item">手順11 から手順13: ファイル <span class="code">requirements.txt</span> を出力し、動作を確認して、メンバーに渡す。</li>
+</ul>
+<p>例として、次用のブランチ <span class="code">new_main</span> で、パッケージ six を 1.16.0 から 1.17.0 に上げる場合のコマンドを書きます。作業用のフォルダーは <span class="code">~/work</span> とします。始める前に、次のものを用意します。</p>
+<ul class="list">
+    <li class="list_item">PyPI と GitLab に接続できる PC。PyPI には、手順4 で、wheel のダウンロードと、sdist からのビルドのために接続します。OS と Python のバージョンは、開発環境や本番環境と同じにします。手順4 のコマンドが、実行した PC に合う wheel を選ぶためです。</li>
+    <li class="list_item">Git、Python、Poetry（プラグイン poetry-plugin-export を含む）。</li>
+    <li class="list_item"><a class="link" href="#procedure_development">開発環境を作る手順</a>で作った、フォルダー <span class="code">~/work/app</span> の開発環境。</li>
+</ul>
+
+<ol class="list">
+    <li class="list_item" id="upgrade_step1">
+        <span class="term">packages リポジトリ の、バージョンを入れ替えるブランチを用意します。</span>
+        <div class="fit_box">
+<pre class="code_block">cd  ~/work
+git clone <span class="code_target" data-ref="clone_branch">--branch new_main</span>  git@gitlab.example.com:__Group__/packages.git  #// (*1)
+cd  ~/work/packages</pre>
+        </div>
+        (*1) <span class="code">new_main</span> はバージョンを入れ替えるブランチに、<span class="code">__Group__/packages</span> は packages リポジトリ のパスに置き換えます。オプション <span class="quote code" data-ref="clone_branch">--branch new_main</span> は、clone した直後のブランチを指定します。clone 済みのときは、代わりに次のコマンドを実行します。
+        <div class="fit_box">
+<pre class="code_block">cd  ~/work/packages
+git switch  new_main  #// バージョンを入れ替えるブランチ
+git pull</pre>
+        </div>
+    </li>
+    <li class="list_item" id="upgrade_step2">
+        <span class="term">消す wheel と、入れるパッケージのバージョンを決めて、メモします。</span>
+        <div class="fit_box">
+<pre class="code_block">ls -1  ./</pre>
+        </div>
+        表示された wheel の中から、消すファイルの名前をメモします（例: <span class="code">six-1.16.0-py2.py3-none-any.whl</span>）。入れるパッケージの名前とバージョンもメモします（例: six の 1.17.0）。各ブランチには、パッケージごとに 1つのバージョンだけを置きます（<a class="link" href="#overview">全体の構成</a>）。
+    </li>
+    <li class="list_item" id="upgrade_step3">
+        <span class="term">もう一方のブランチに、入れるパッケージの同じバージョンがあるかを調べます。</span>
+        <div class="fit_box">
+<pre class="code_block">git ls-tree --name-only  <span class="code_target" data-ref="other_branch">origin/master</span>  |  grep -i "^six-"  #// (*1)</pre>
+        </div>
+        (*1) <span class="code">master</span> はもう一方のブランチに、<span class="code">six</span> は入れるパッケージの名前に置き換えます。目的は、同じパッケージの同じバージョンを、両方のブランチで同一の wheel にすることです（<a class="link" href="#rules">守ること</a>）。このコマンドは、もう一方のブランチ <span class="quote code" data-ref="other_branch">origin/master</span> にあるファイルの名前から、入れるパッケージのものを表示します。入れるバージョンの wheel が表示されたら、その名前をメモします。
+    </li>
+    <li class="list_item" id="upgrade_step4">
+        <span class="term">古い wheel を消し、新しい wheel を入れます。</span>
+        <div class="fit_box">
+<pre class="code_block">git rm  ./six-1.16.0-py2.py3-none-any.whl  #// 手順2 でメモした、消すファイルの名前</pre>
+        </div>
+        新しい wheel の入れ方は、場合によって違います。
+        <ul class="list">
+            <li class="list_item">
+                <span class="term">手順3 で、入れるバージョンの wheel が表示された場合:</span> もう一方のブランチからコピーします。
+                <div class="fit_box">
+<pre class="code_block">git checkout <span class="code_target" data-ref="other_branch">origin/master</span>  --  ./six-1.17.0-py2.py3-none-any.whl  #// (*1)</pre>
+                </div>
+                (*1) <span class="code">master</span> はもう一方のブランチに、ファイルの名前は手順3 でメモしたものに置き換えます。
+            </li>
+            <li class="list_item">
+                <span class="term">表示されなかった場合:</span> PyPI からダウンロードします。
+                <div class="fit_box">
+<pre class="code_block">python3 -m pip download <span class="code_target" data-ref="only_binary">--only-binary=:all:</span> <span class="code_target" data-ref="no_deps">--no-deps</span>  --dest ./  six==1.17.0  #// 入れるパッケージの名前とバージョン</pre>
+                </div>
+                オプション <span class="quote code" data-ref="only_binary">--only-binary=:all:</span> は、PyPI にある wheel を、ビルドせずにそのまま取得するために付けます。オプション <span class="quote code" data-ref="no_deps">--no-deps</span> は、指定したパッケージだけを取得するために付けます。付けないと、依存するパッケージの最新バージョンも保存され、ブランチに 2つのバージョンが並ぶことがあります。
+            </li>
+            <li class="list_item" id="upgrade_step4_build">
+                <span class="term">ダウンロードが <span class="code">No matching distribution found</span> で失敗した場合:</span> PyPI に sdist しか無いパッケージなので、ビルドします。次のコマンドは、パッケージ japanize-matplotlib の 1.1.3 を入れる場合の例です。
+                <div class="fit_box">
+<pre class="code_block">python3 -m <span class="code_target" data-ref="pip_wheel">pip wheel</span> --no-deps  --wheel-dir ./  japanize-matplotlib==1.1.3  #// 入れるパッケージの名前とバージョン</pre>
+                </div>
+                このビルドは、パッケージのバージョンごとに 1回だけ行います。目的は、本番環境でビルドせずに済むように、先に wheel にしておくことです。コマンド <span class="quote code" data-ref="pip_wheel">pip wheel</span> は、sdist をダウンロードしてビルドし、できた wheel を保存します。ビルドに使う道具（setuptools など）も、このコマンドが PyPI から取得します。そのため、ビルドは、PyPI に接続できる パッケージ管理者の PC で行います。C 拡張を含むパッケージでは、コンパイラーが必要です<a class="check_tag" href="#verification">未確認</a>。
+            </li>
+        </ul>
+        入れ替えるパッケージが複数あるときは、手順2 から手順4 を繰り返します。
+    </li>
+    <li class="list_item" id="upgrade_step5">
+        <span class="term">wheel の一覧を作り、一時的な HTTP サーバー を起動します。</span>
+        <div class="fit_box">
+<pre class="code_block">cd  ~/work/packages
+python3 -c '
+import pathlib, urllib.parse
+names = sorted(p.name for p in pathlib.Path(".").iterdir() if p.name.endswith(".whl"))
+links = [f"&lt;a href=\"{urllib.parse.quote(n)}\"&gt;{n}&lt;/a&gt;&lt;br&gt;" for n in names]
+pathlib.Path("<span class="code_target" data-ref="index_html">index.html</span>").write_text("&lt;!DOCTYPE html&gt;\n" + "\n".join(links) + "\n")
+'</pre>
+        </div>
+        このコマンドは、ファイル <span class="quote code" data-ref="index_html">index.html</span> に、フォルダーにある wheel へのリンクを並べます。続けて、サーバーを起動します。
+        <div class="fit_box">
+<pre class="code_block">python3 -m http.server 8000 <span class="code_target" data-ref="bind">--bind 127.0.0.1</span></pre>
+        </div>
+        このサーバーは、手順7 が終わるまでの間だけ使います。目的は、clone したフォルダーの内容を、Poetry が パッケージ ソース として読めるようにすることです（<a class="link" href="#source_switch">パッケージ ソース の切り替え</a>）。オプション <span class="quote code" data-ref="bind">--bind 127.0.0.1</span> は、他の PC からの接続を受け付けないようにします。サーバーが動いている間、このターミナルは使えません。手順6 と手順7 は、別のターミナルで行います。
+    </li>
+    <li class="list_item" id="upgrade_step6">
+        <span class="term">アプリの パッケージ ソース を、一時的な HTTP サーバー に変えます。</span>
+        <div class="fit_box">
+<pre class="code_block">cd  ~/work/app
+git switch  main  #// バージョンを上げる、アプリ リポジトリ のブランチ
+git pull
+code  ./pyproject.toml  #// エディターは、VS Code 以外でもよい</pre>
+        </div>
+        設定ファイル <span class="code">./pyproject.toml</span> の パッケージ ソース の部分を、次の内容にして保存します。元の <span class="code">url</span> の行は、手順10 で戻すので、コメントにして残します。
+        <div class="fit_box">
+<pre class="code_block">[[tool.poetry.source]]
+name = "packages"
+# url = "https://gitlab.example.com/api/v4/projects/__ProjectID__/packages/pypi/simple"
+<span class="code_target" data-ref="temporary_url">url = "http://127.0.0.1:8000/index.html"</span>
+priority = "primary"</pre>
+        </div>
+        追加するのは、<span class="quote code" data-ref="temporary_url">url = "http://127.0.0.1:8000/index.html"</span> の行です。
+    </li>
+    <li class="list_item" id="upgrade_step7">
+        <span class="term">ロック ファイル poetry.lock を作り直します。</span>
+        プロキシを使う PC では、先に次のコマンドを実行します。127.0.0.1 への接続が、プロキシに送られないようにするためです。
+        <div class="fit_box">
+<pre class="code_block">export  NO_PROXY="127.0.0.1,${NO_PROXY}"</pre>
+        </div>
+        <div class="fit_box">
+<pre class="code_block"><span class="code_target" data-ref="lock_regenerate">poetry lock --regenerate</span>
+git diff  ./poetry.lock  |  grep -E '^[+-](name|version)'</pre>
+        </div>
+        コマンド <span class="quote code" data-ref="lock_regenerate">poetry lock --regenerate</span> は、記録済みのバージョンを使わずに、ブランチにあるバージョンから選び直します。2つ目のコマンドは、変わったバージョンを表示します。意図したバージョンだけが変わっていることを確認します。
+        <ul class="list">
+            <li class="list_item"><span class="code">version solving failed</span> と表示されたときは、必要なパッケージがブランチに無いか、設定ファイル <span class="code">./pyproject.toml</span> のバージョンの条件に合うものがブランチにありません。エラー メッセージ に出たパッケージについて、<a class="link" href="#upgrade_step2">手順2</a> からやり直します。サーバーは動かしたままにして、手順5 では、1つ目のコマンド（ファイル index.html を作るコマンド）だけを実行します。</li>
+        </ul>
+    </li>
+    <li class="list_item" id="upgrade_step8">
+        <span class="term">サーバーを止め、packages リポジトリ に push します。</span>
+        サーバーを動かしているターミナルで、Ctrl+C を押してサーバーを止めます。その後、次のコマンドを実行します。
+        <div class="fit_box">
+<pre class="code_block">cd  ~/work/packages
+rm  ./index.html
+git add --all  ./
+git status --short</pre>
+        </div>
+        ファイル <span class="code">./index.html</span> は、古い一覧が残らないように、コミットの前に消します。コマンド <span class="code">git status --short</span> の表示が、手順2 から手順4 で消した wheel と入れた wheel だけであることを確認します。確認できたら、コミットして push します。
+        <div class="fit_box">
+<pre class="code_block">git commit -m "Update six to 1.17.0"  #// 入れ替えた内容
+git push</pre>
+        </div>
+    </li>
+    <li class="list_item" id="upgrade_step9">
+        <span class="term">wheel が パッケージ レジストリ に登録されたことを確認します。</span>
+        packages リポジトリ に push すると、CI がコマンド <span class="code">twine upload</span> を実行して、wheel を パッケージ レジストリ に登録します。GitLab の packages リポジトリ の画面で、CI のジョブが成功したことを確認します。
+        <ul class="list">
+            <li class="list_item">CI を使えないときは、パッケージ管理者が、新しく入れた wheel を次のコマンドで登録します。Twine と、パッケージ レジストリ に書き込めるトークンが必要です。
+                <div class="fit_box">
+<pre class="code_block">cd  ~/work/packages
+python3 -m twine upload \
+    <span class="code_target" data-ref="repository_url">--repository-url</span> https://gitlab.example.com/api/v4/projects/__ProjectID__/packages/pypi \
+    ./six-1.17.0-py2.py3-none-any.whl  #// (*1)</pre>
+                </div>
+                (*1) <span class="code">__ProjectID__</span> は、パッケージ レジストリ を持つ GitLab のプロジェクトの ID に置き換えます。ファイルの名前は、手順4 でダウンロードまたはビルドした wheel の名前に置き換えます。複数あるときは、空白で区切って並べます。オプション <span class="quote code" data-ref="repository_url">--repository-url</span> の URL は、末尾が <span class="code">/pypi</span> です<a class="check_tag" href="#verification">ドキュメント</a>。設定ファイル pyproject.toml に書く、末尾が <span class="code">/pypi/simple</span> の URL とは違います。ユーザー名とパスワードを尋ねられたら、トークンのユーザー名とトークンを入力します<a class="check_tag" href="#verification">未確認</a>。トークンをコマンドや URL に書くと、シェルの履歴に残るので、書かないでください。
+            </li>
+        </ul>
+    </li>
+    <li class="list_item" id="upgrade_step10">
+        <span class="term">アプリの パッケージ ソース を、パッケージ レジストリ に戻します。</span>
+        <div class="fit_box">
+<pre class="code_block">cd  ~/work/app
+code  ./pyproject.toml</pre>
+        </div>
+        手順6 で追加した行を消し、コメントにした行を元に戻して、次の内容で保存します。
+        <div class="fit_box">
+<pre class="code_block">[[tool.poetry.source]]
+name = "packages"
+url = "https://gitlab.example.com/api/v4/projects/__ProjectID__/packages/pypi/simple"
+priority = "primary"</pre>
+        </div>
+        続けて、オプション --regenerate を付けずに、次のコマンドを実行します。
+        <div class="fit_box">
+<pre class="code_block"><span class="code_target" data-ref="plain_lock">poetry lock</span>
+git diff  ./poetry.lock  |  grep -E '^[+-](name|version)'</pre>
+        </div>
+        オプションなしの <span class="quote code" data-ref="plain_lock">poetry lock</span> は、バージョンを変えずに、ロック ファイル <span class="code">./poetry.lock</span> に記録する パッケージ ソース だけを パッケージ レジストリ に変えます。2つ目のコマンドの表示が、手順7 のときから増減していないことを確認します。
+    </li>
+    <li class="list_item" id="upgrade_step11">
+        <span class="term">ファイル requirements.txt を出力します。</span>
+        <div class="fit_box">
+<pre class="code_block"><span class="code_target" data-ref="poetry_export">poetry export</span>  -o ./requirements.txt
+grep -n -E 'index-url|trusted-host'  ./requirements.txt</pre>
+        </div>
+        コマンド <span class="quote code" data-ref="poetry_export">poetry export</span> は、ロック ファイル <span class="code">./poetry.lock</span> の内容を、pip 用の形式で出力します。2つ目のコマンドは、インデックスの URL の行を表示します。URL にトークンが入っていないことを確認します。
+    </li>
+    <li class="list_item" id="upgrade_step12">
+        <span class="term">本番環境と同じ方法でインストールできることを確認します。</span>
+        <div class="fit_box">
+<pre class="code_block">python3 -m venv  ~/work/check_venv
+~/work/check_venv/bin/python -m pip install <span class="code_target" data-ref="no_cache">--no-cache-dir</span> --only-binary=:all:  -r ./requirements.txt
+rm -r  ~/work/check_venv</pre>
+        </div>
+        目的は、必要な wheel がすべて パッケージ レジストリ にあることを確かめることです。Poetry は、パッケージ管理者の PC の キャッシュ にある wheel を使うので、登録の漏れがあっても、手順10 や手順13 のコマンドは成功します。ここでは、新しい仮想環境と、オプション <span class="quote code" data-ref="no_cache">--no-cache-dir</span> を使い、pip に必ず パッケージ レジストリ から取得させます。ユーザー名とパスワードを尋ねられたら、パッケージ レジストリ を読み取れるトークンのユーザー名と、トークンを入力します<a class="check_tag" href="#verification">未確認</a>。
+        <ul class="list">
+            <li class="list_item"><span class="code">No matching distribution found</span> と表示されたときは、そのパッケージの wheel が登録されていないか、認証に失敗しています。wheel が登録されていないときは、<a class="link" href="#upgrade_step9">手順9</a> に戻ります。</li>
+        </ul>
+    </li>
+    <li class="list_item" id="upgrade_step13">
+        <span class="term">開発環境で動作を確認し、アプリ リポジトリ に push します。</span>
+        <div class="fit_box">
+<pre class="code_block">poetry install</pre>
+        </div>
+        アプリのテストを実行して、新しいバージョンで動くことを確認します。その後、次のコマンドを実行します。
+        <div class="fit_box">
+<pre class="code_block">git add  ./pyproject.toml  ./poetry.lock  ./requirements.txt
+git commit -m "Update six to 1.17.0"  #// 入れ替えた内容
+git push</pre>
+        </div>
+        メンバーには、コマンド <span class="code">git pull</span> と <span class="code">poetry install</span> を実行するように伝えます。
+    </li>
+</ol>
+
+<h3 class="sub_heading" id="procedure_latest">PyPI の最新バージョンを試す</h3>
+
+<p>パッケージ管理者が、PyPI の最新バージョンでアプリが動くかを、自分の開発環境で試す手順です。パッケージ ソース の設定を外して ロック ファイル を作り直し、試した後で元に戻します。結果はコミットしません。PyPI に接続できる PC で行います。</p>
+
+<ol class="list">
+    <li class="list_item" id="latest_step1">
+        <span class="term">コミットしていない変更が無いことを確認します。</span>
+        <div class="fit_box">
+<pre class="code_block">cd  ~/work/app
+git status --short  ./pyproject.toml  ./poetry.lock</pre>
+        </div>
+        何も表示されなければ、次に進みます。手順4 で、この 2つのファイルの変更を捨てるためです。
+    </li>
+    <li class="list_item" id="latest_step2">
+        <span class="term">パッケージ ソース の設定を、コメントにします。</span>
+        <div class="fit_box">
+<pre class="code_block">code  ./pyproject.toml</pre>
+        </div>
+        設定ファイル <span class="code">./pyproject.toml</span> の パッケージ ソース の部分を、次のようにすべてコメントにして保存します。パッケージ ソース の設定が無いと、Poetry は PyPI を使います。
+        <div class="fit_box">
+<pre class="code_block"># [[tool.poetry.source]]
+# name = "packages"
+# url = "https://gitlab.example.com/api/v4/projects/__ProjectID__/packages/pypi/simple"
+# priority = "primary"</pre>
+        </div>
+    </li>
+    <li class="list_item" id="latest_step3">
+        <span class="term">ロック ファイル を作り直し、インストールして試します。</span>
+        <div class="fit_box">
+<pre class="code_block">poetry lock --regenerate
+poetry install</pre>
+        </div>
+        設定ファイル <span class="code">./pyproject.toml</span> のバージョンの条件の範囲で、PyPI の最新バージョンが選ばれます。アプリのテストなどで動作を試します。
+    </li>
+    <li class="list_item" id="latest_step4">
+        <span class="term">元に戻します。</span>
+        <div class="fit_box">
+<pre class="code_block">git restore  ./pyproject.toml  ./poetry.lock
+<span class="code_target" data-ref="poetry_sync">poetry sync</span></pre>
+        </div>
+        コマンド <span class="quote code" data-ref="poetry_sync">poetry sync</span> は、仮想環境を、元の ロック ファイル のバージョンに戻します。手順3 で追加されたパッケージも、仮想環境から消します。
+    </li>
+</ol>
+
+<h2 class="heading" id="verification">確認の区分と条件</h2>
+
+<p>この資料の内容を、どこで確認したかの区分です。本文では、区分をタグで示しています。</p>
+<ul class="list">
+    <li class="list_item"><span class="term">タグの無い内容</span>: 下の条件で、実際に動かして確認しました。</li>
+    <li class="list_item"><span class="check_tag">ドキュメント</span>: 公式のドキュメントで確認し、実際には動かしていません。GitLab の内容は <a class="link" href="https://docs.gitlab.com/user/packages/pypi_repository/">PyPI packages in the package registry</a>、Poetry の内容は <a class="link" href="https://python-poetry.org/docs/repositories/">Repositories</a> によります。</li>
+    <li class="list_item"><span class="check_tag">未確認</span>: ツールの一般的な動作として書いたもので、確認していません。確認する方法は、下の一覧にあります。</li>
+</ul>
+
+<h3 class="sub_heading">実際に動かした条件</h3>
+<ul class="list">
+    <li class="list_item">Linux、Python 3.13、Poetry 2.5.3、poetry-plugin-export 1.10.2、pip 26.3、Twine 7.0.0。</li>
+    <li class="list_item">パッケージは、six、python-dateutil、japanize-matplotlib。</li>
+    <li class="list_item">GitLab は使っていません。packages リポジトリ と アプリ リポジトリ はローカルの Git リポジトリ で、パッケージ レジストリ はローカルで動かした パッケージ サーバー（pypiserver）で代用しました。CI は動かしていません。</li>
+    <li class="list_item"><a class="link" href="#procedure_upgrade">パッケージ セット を更新する手順</a>は、six を 1.16.0 から 1.17.0 に上げる例で、手順1 から手順13 まで通して実行しました。ブランチの名前は、資料とは別の名前で試しました。手順9 は、CI の代わりに、コマンド twine upload を代用の パッケージ サーバー に対して実行しました。</li>
+</ul>
+
+<h3 class="sub_heading">結果が変わりうる条件</h3>
+<ul class="list">
+    <li class="list_item">Poetry、pip、Twine のバージョンが違う場合。</li>
+    <li class="list_item">開発環境と本番環境で、OS や Python のバージョンが違う場合。パッケージによっては、環境ごとに別の wheel が必要です。</li>
+    <li class="list_item">GitLab の パッケージ レジストリ が、代用の パッケージ サーバー と違う応答をする場合。特に、認証に失敗したときや、登録済みのファイルを登録しようとしたときの表示。</li>
+</ul>
+
+<h3 class="sub_heading">未確認の内容と、確認する方法</h3>
+<ul class="list">
+    <li class="list_item">コマンド poetry update と poetry add がバージョンを選び直すこと: 試験用のフォルダーで実行し、コマンド <span class="code">git diff  ./poetry.lock</span> でバージョンの変化を見ます。</li>
+    <li class="list_item">キーリング がある PC でのトークンの保存先: コマンド <span class="code">poetry config  http-basic.packages  __UserName__</span> を実行した後、Poetry の設定フォルダーのファイル auth.toml に、トークンが書かれていないことを見ます。</li>
+    <li class="list_item">C 拡張を含むパッケージのビルド: コンパイラーの無い PC でコマンド pip wheel を実行し、エラーになることを見ます。</li>
+    <li class="list_item">Twine と pip が、ユーザー名とトークンの入力を求めること: GitLab の パッケージ レジストリ に対して、認証の設定が無い状態でコマンドを実行します。</li>
+    <li class="list_item">GitLab そのものでの動作: 試験用のパッケージ 1つで、<a class="link" href="#procedure_upgrade">パッケージ セット を更新する手順</a>を通して実行します。</li>
+</ul>
+
+</main>
+<script>
+// AI-generated code
+
+function  main(
+    // 図の文字列の背景を作り、強調の操作の受け付けを始める
+    // Creates backgrounds for figure strings and starts handling highlight operations
+)  // void
+{
+    document.fonts.ready.then( addFigureBackgrounds );
+
+    document.addEventListener( "pointerover", onPointerOver );
+    document.documentElement.addEventListener( "pointerleave", onPointerLeave );
+    document.addEventListener( "click", onClick );
+}
+
+function  onPointerOver(
+    // マウスが乗った文字列と、同じキーを持つ文字列を強調する
+    // Highlights the string under the mouse and the strings that share its key
+    event,  // PointerEvent;  document が受け取った pointerover イベント / pointerover event received by the document
+)  // void
+{
+    if ( event.pointerType !== "mouse" ) {
+        return;
+    }
+    const key = getReferenceKey( event.target );
+
+    replaceHighlight( hoveredClass, key );
+    updateUnderlines();
+}
+
+function  onPointerLeave(
+    // マウスがページの外に出たときに、ホバリングによる強調をやめる
+    // Stops the hover highlight when the mouse leaves the page
+)  // void
+{
+    replaceHighlight( hoveredClass, "" );
+    updateUnderlines();
+}
+
+function  onClick(
+    // タップした文字列の強調を切り替える。文字列以外をタップしたときは、強調をやめる
+    // Toggles the highlight of the tapped string, and stops the highlight when another place is tapped
+    event,  // MouseEvent;  document が受け取った click イベント / click event received by the document
+)  // void
+{
+    const key = getReferenceKey( event.target );
+    const pinnedElement = document.querySelector( "." + pinnedClass );  // Element | null;
+    const isPinnedKey = ( pinnedElement !== null  &&  pinnedElement.dataset.ref === key );
+
+    if ( isPinnedKey ) {
+        replaceHighlight( pinnedClass, "" );
+    } else {
+        replaceHighlight( pinnedClass, key );
+    }
+    updateUnderlines();
+}
+
+function  addFigureBackgrounds(
+    // 図の中の、本文と対応する文字列の後ろに、強調のときに色が付く背景の四角形を置く
+    // Places a rectangle, which is colored on highlight, behind each figure string that matches the body text
+)  // void
+{
+    for ( const text of document.querySelectorAll( "svg text[data-ref]" ) ) {
+        const box = text.getBBox();
+        const background = document.createElementNS( svgNamespace, "rect" );
+        background.setAttribute( "x", box.x - backgroundPaddingX );
+        background.setAttribute( "y", box.y - backgroundPaddingY );
+        background.setAttribute( "width", box.width + 2 * backgroundPaddingX );
+        background.setAttribute( "height", box.height + 2 * backgroundPaddingY );
+        background.setAttribute( "rx", 3 );
+        background.setAttribute( "class", "figure_background" );
+        background.dataset.ref = text.dataset.ref;
+
+        text.parentNode.insertBefore( background, text );
+    }
+}
+
+function  getReferenceKey(
+    // 要素またはその祖先が持つ data-ref 属性の値を返す
+    // Returns the value of the data-ref attribute of the element or its ancestor
+    element,  // Element;  イベントが起きた要素 / element where the event occurred
+)  // string;  data-ref 属性が無いときは空文字列 / empty string when there is no data-ref attribute
+{
+    const owner = element.closest( "[data-ref]" );  // Element | null;
+    let key = "";
+    if ( owner !== null ) {
+        key = owner.dataset.ref;
+    }
+    return key;
+}
+
+function  replaceHighlight(
+    // 強調のクラスを、すべての要素から外し、指定したキーを持つ要素だけに付ける
+    // Removes the highlight class from all elements and adds it only to the elements that have the given key
+    className,  // string;  hoveredClass または pinnedClass の値 / value of hoveredClass or pinnedClass
+    key,        // string;  data-ref 属性の値。空文字列なら、どの要素にも付けない / value of the data-ref attribute, or an empty string to add the class to no element
+)  // void
+{
+    for ( const element of document.querySelectorAll( "." + className ) ) {
+        element.classList.remove( className );
+    }
+    if ( key !== "" ) {
+        for ( const element of document.querySelectorAll( '[data-ref="' + key + '"]' ) ) {
+            element.classList.add( className );
+        }
+    }
+}
+
+function  updateUnderlines(
+    // 本文の引用文字列の下線を、どれかが強調されている間だけ表示する。最初の強調までは、下線を表示したままにする
+    // Shows underlines of quotations in the body text only while any string is highlighted, and keeps them shown until the first highlight
+)  // void
+{
+    const isActive = ( document.querySelector( "." + hoveredClass + ", ." + pinnedClass ) !== null );
+    if ( isActive ) {
+        document.body.classList.remove( "page_initial" );
+    }
+
+    document.body.classList.toggle( "page_active", isActive );
+}
+
+const hoveredClass = "hovered";
+const pinnedClass = "pinned";
+const svgNamespace = "http://www.w3.org/2000/svg";
+const backgroundPaddingX = 3;  // number;  図の文字列の左右に足す背景の幅（SVG の単位） / background width added to the left and right of a figure string, in SVG units
+const backgroundPaddingY = 1;  // number;  図の文字列の上下に足す背景の高さ（SVG の単位） / background height added above and below a figure string, in SVG units
+
+main();
+</script>
+</body>
+</html>
