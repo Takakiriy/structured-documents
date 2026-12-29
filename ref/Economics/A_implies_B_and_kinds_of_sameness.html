@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<!-- AI-generated code -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「AならばB」と「同じ」の種類</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/biz-udgothic/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka/index.css">
+<style>
+    .page {
+        color-scheme: light dark;
+        --text: light-dark(#1a1a1a, #f0f0f0);
+        --back: light-dark(#ffffff, #17181a);
+        --line: light-dark(#767676, #9a9a9a);
+        --a-line: light-dark(#0b6b57, #6fd3b8);
+        --a-back: light-dark(#e1f4ee, #15382f);
+        --b-line: light-dark(#4a3f9f, #b3a9ff);
+        --b-back: light-dark(#eeecfc, #2a2649);
+        --hover: light-dark(#ffe27a, #ffd54a);
+        --pinned: light-dark(#ffb787, #ff9f5f);
+        --underline: light-dark(#1c8a3c, #5fd07f);
+        background: var(--back);
+    }
+    .body {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 16px;
+        color: var(--text);
+        font-family: Arial, "BIZ UDGothic", sans-serif;
+        font-size: 16px;
+        line-height: 1.8;
+    }
+    .title { font-size: 26px; line-height: 1.4; }
+    .heading { font-size: 21px; line-height: 1.4; margin-top: 48px; }
+    .link { color: light-dark(#0b57d0, #8ab4f8); }
+    .figure { margin: 20px 0; }
+    .caption { text-align: center; margin-top: 8px; }
+
+    .formula { font-family: Iosevka, "BIZ UDGothic", monospace; white-space: nowrap; }
+    .mention { border-radius: 3px; }
+    .show_underlines .mention { text-decoration: underline dashed var(--underline) 2px; text-underline-offset: 4px; }
+    .figure_text, .mention { cursor: pointer; }
+    .hovered { background: var(--hover); color: #1a1a1a; fill: #1a1a1a; }
+    .pinned { background: var(--pinned); color: #1a1a1a; fill: #1a1a1a; }
+    .text_back { fill: none; }
+    .text_back_hovered { fill: var(--hover); }
+    .text_back_pinned { fill: var(--pinned); }
+
+    .ring { border: 2px solid var(--line); border-radius: 18px; padding: 12px; }
+    .ring_synonym { border-color: var(--b-line); background: var(--b-back); }
+    .ring_identical { border-color: var(--a-line); background: var(--a-back); }
+    .ring_disputed { border-style: dashed; margin-top: 8px; }
+    .ring_notation { margin-top: 20px; }
+    .ring_next { margin-top: 14px; }
+    .ring_title { font-weight: bold; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 6px 0; }
+    .chip { border: 1px solid var(--line); border-radius: 6px; padding: 0 8px; }
+
+    .columns { display: flex; flex-wrap: wrap; gap: 16px; }
+    .column { flex: 1 1 280px; min-width: 0; border: 2px solid var(--line); border-radius: 18px; padding: 12px; }
+    .origin { text-align: center; margin-bottom: 4px; }
+    .origin_chip { border: 2px solid var(--line); border-radius: 6px; padding: 4px 14px; font-weight: bold; }
+    .arrows { display: flex; justify-content: space-around; font-size: 22px; line-height: 1.5; }
+    .drawing { display: block; margin: 8px auto; max-width: 100%; height: auto; }
+    .label { font-family: Arial, "BIZ UDGothic", sans-serif; font-size: 16px; fill: var(--text); text-anchor: middle; }
+    .letter { font-size: 24px; font-weight: bold; }
+    .letter_a { fill: var(--a-line); }
+    .letter_b { fill: var(--b-line); }
+    .label.hovered, .label.pinned { fill: #1a1a1a; }
+    .shape_a { fill: var(--a-back); stroke: var(--a-line); stroke-width: 2; }
+    .shape_b { fill: var(--b-back); stroke: var(--b-line); stroke-width: 2; }
+    .strong { font-weight: bold; }
+    .bubble { fill: var(--back); stroke: var(--line); stroke-width: 2; }
+    .person { fill: var(--line); }
+    .clash { fill: none; stroke: light-dark(#c62828, #ff8a80); stroke-width: 3; }
+    .hidden_shape { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 5; }
+    .answer_shape { fill: var(--a-back); stroke: var(--a-line); stroke-width: 2; }
+    .chip_shape { fill: var(--back); stroke: var(--line); }
+    .frame { fill: none; stroke: var(--line); stroke-width: 1.5; }
+
+    .table_box { container-type: inline-size; overflow-x: auto; }
+    .table { border-collapse: collapse; margin: 0 auto; font-size: clamp(5.3px, 3.4cqw, 16px); line-height: 1.6; }
+    .cell { border: 1px solid var(--line); padding: 0.35em 0.6em; text-align: left; vertical-align: top; }
+    .term { white-space: nowrap; }
+</style>
+</head>
+<body class="page">
+<main class="body show_underlines" id="content">
+
+<h1 class="title">「AならばB」と「同じ」の種類</h1>
+<p>「AならばB」と「同じ」ものを挙げるとき、「同じ」がどの関係を指すかが人によって違うと、話が噛み合いません。特に、数学の基準を断りなしに「普通」「慣習」「同じ」「同じではない」と言うと、日常の言葉として正しい言い方まで、誤りや例外として扱ってしまいます（<a class="link" href="#problem">3章</a>）。この資料は、その認識を合わせるために、「AならばB」のいろいろな書き方を、「同じ」の種類ごとに分けて示します。真か偽かの 2つの値だけを使う論理（古典論理）で考えます。</p>
+
+<p>次の図は、この資料の内容全体のイメージとして、2人が 2つの「AならばB」を見て、同じかどうかを話している様子を表します。</p>
+
+<figure class="figure">
+<svg class="drawing" width="480" height="520" viewBox="0 0 480 520" role="img" aria-label="2つの「AならばB」を見て、1人は「同じ」、もう 1人は「同じではない」と言っている。2人の基準は隠れていて、4種類の「同じ」のどれかを言えば話が噛み合う">
+    <rect class="frame" x="60" y="10" width="145" height="122" rx="10"/>
+    <text class="label strong" x="132.5" y="36">AならばB</text>
+    <ellipse class="shape_b" cx="132.5" cy="86" rx="60" ry="35"/>
+    <circle class="shape_a" cx="110.5" cy="87" r="20"/>
+    <text class="label strong letter_a" x="110.5" y="93">A</text>
+    <text class="label strong letter_b" x="160.5" y="93">B</text>
+    <rect class="frame" x="275" y="10" width="145" height="122" rx="10"/>
+    <text class="label strong" x="347.5" y="36">AならばB</text>
+    <ellipse class="shape_a" cx="347.5" cy="86" rx="60" ry="35"/>
+    <circle class="shape_b" cx="325.5" cy="87" r="20"/>
+    <text class="label strong letter_b" x="325.5" y="93">B</text>
+    <text class="label strong letter_a" x="375.5" y="93">A</text>
+    <text class="label strong" x="240" y="78">同じ？</text>
+    <path class="bubble" d="M 55.0 172 q 0 -12 12 -12 h 66 q 12 0 12 12 v 18 q 0 12 -12 12 h -25.0 l -8 12 l -8 -12 h -25.0 q -12 0 -12 -12 z"/>
+    <text class="label strong" x="100" y="187">同じ</text>
+    <circle class="person" cx="100" cy="240" r="18"/>
+    <path class="person" d="M 66 312 v -14 q 0 -32 34 -32 q 34 0 34 32 v 14 z"/>
+    <path class="bubble" d="M 310.0 172 q 0 -12 12 -12 h 116 q 12 0 12 12 v 18 q 0 12 -12 12 h -50.0 l -8 12 l -8 -12 h -50.0 q -12 0 -12 -12 z"/>
+    <text class="label strong" x="380" y="187">同じではない</text>
+    <circle class="person" cx="380" cy="240" r="18"/>
+    <path class="person" d="M 346 312 v -14 q 0 -32 34 -32 q 34 0 34 32 v 14 z"/>
+    <path class="clash" d="M 172 268 L 200 254 L 220 280 L 240 254 L 260 280 L 280 254 L 308 268"/>
+    <text class="label figure_text" x="240" y="240">噛み合わない</text>
+    <rect class="hidden_shape" x="20" y="330" width="160" height="60" rx="10"/>
+    <text class="label" x="100" y="355">表記を見ている</text>
+    <text class="label" x="100" y="378">（一致する）</text>
+    <rect class="hidden_shape" x="300" y="330" width="160" height="60" rx="10"/>
+    <text class="label" x="380" y="355">意味を見ている</text>
+    <text class="label" x="380" y="378">（違う）</text>
+    <text class="label figure_text" x="240" y="366">隠れた基準</text>
+    <path class="frame" d="M 100 390 V 422 M 94 414 L 100 422 L 106 414 M 380 390 V 422 M 374 414 L 380 422 L 386 414"/>
+    <rect class="answer_shape" x="20" y="426" width="440" height="88" rx="12"/>
+    <text class="label strong" x="240" y="455">どの「同じ」かを言えば、噛み合う</text>
+    <rect class="chip_shape" x="44" y="472" width="112" height="30" rx="6"/>
+    <text class="label figure_text" x="100.0" y="493">構文的に同一</text>
+    <rect class="chip_shape" x="168" y="472" width="50" height="30" rx="6"/>
+    <text class="label figure_text" x="193.0" y="493">同義</text>
+    <rect class="chip_shape" x="230" y="472" width="97" height="30" rx="6"/>
+    <text class="label figure_text" x="278.5" y="493">論理的同値</text>
+    <rect class="chip_shape" x="339" y="472" width="97" height="30" rx="6"/>
+    <text class="label figure_text" x="387.5" y="493">表記が同じ</text>
+</svg>
+<figcaption class="caption">図: 「同じ」の基準が隠れていて、話が噛み合わない様子の図</figcaption>
+</figure>
+
+<p>2人が<span class="mention">噛み合わない</span>のは、どちらかが誤っているからではなく、「同じ」の<span class="mention">隠れた基準</span>が違うからです。4種類の「同じ」のどれかを言えば、2人の意見はどちらも成り立ちます。</p>
+
+<h2 class="heading" id="sameness">1. 4種類の「同じ」</h2>
+<p>次の表は、「同じ」という言葉が指す 4種類の関係について、何が一致するかと、それだけが一致してほかが違う場合の呼び名を表します。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">関係</th><th class="cell">一致するもの</th><th class="cell">一致するが、ほかが違う場合の呼び名</th><th class="cell">例</th></tr>
+        <tr><td class="cell term">構文的に同一</td><td class="cell">省略を補った式の形</td><td class="cell">なし（意味も真理値も一致する）</td><td class="cell"><span class="formula">x∈A → x∈B</span> と <span class="formula">x∈A → x∈B</span></td></tr>
+        <tr><td class="cell term">同義</td><td class="cell">意味</td><td class="cell"><b>言い換え</b>（表記が違う）</td><td class="cell">「A ならば B」と if A then B</td></tr>
+        <tr><td class="cell term">論理的同値</td><td class="cell">真理値</td><td class="cell"><b>対偶</b> など（構文や意味が違う）</td><td class="cell"><span class="formula">A → B</span> と <span class="formula">¬B → ¬A</span></td></tr>
+        <tr><td class="cell term">表記が同じ</td><td class="cell">書かれた言葉</td><td class="cell"><b>多義</b>（意味が違う）</td><td class="cell">「属する」の「AならばB」と「含む」の「AならばB」</td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 4種類の関係と、ほかが違う場合の呼び名の表</figcaption>
+</figure>
+
+<p>次の図は、「AならばB」と「同じ」と言えるものを、この 4種類の関係ごとに囲んで表します。</p>
+
+<figure class="figure">
+<div class="ring ring_equivalent">
+<div class="ring ring_synonym">
+<div class="ring ring_identical">
+<div class="ring_title"><span class="figure_text">構文的に同一</span>: 式の形が一致する</div>
+<div class="chips">
+    <span class="chip formula figure_text">A → B</span>
+</div>
+</div>
+<div class="ring_title ring_next"><span class="figure_text">同義</span>: 意味が一致する</div>
+<div>言い換え</div>
+<div class="chips">
+    <span class="chip figure_text">A ならば B</span>
+    <span class="chip figure_text">A のとき（必ず）B</span>
+    <span class="chip figure_text">if A then B</span>
+    <span class="chip figure_text">B if A</span>
+    <span class="chip figure_text">B whenever A</span>
+    <span class="chip formula figure_text">A ⊃ B</span>
+</div>
+<div>「常に真である」という主張にも使われる言い換え</div>
+<div class="chips">
+    <span class="chip figure_text">A は B の十分条件</span>
+    <span class="chip figure_text">B は A の必要条件</span>
+    <span class="chip figure_text">A is sufficient for B</span>
+    <span class="chip figure_text">B is necessary for A</span>
+    <span class="chip figure_text">A implies B</span>
+    <span class="chip figure_text">B follows from A</span>
+    <span class="chip formula figure_text">A ⇒ B</span>
+</div>
+</div>
+<div class="ring_title ring_next"><span class="figure_text">論理的同値</span>: 真理値がいつも一致する</div>
+<div class="ring ring_disputed">
+<div class="ring_title"><span class="figure_text">限定の表現</span></div>
+<div>同値だが、同義とみなすかは意見が分かれるもの</div>
+<div class="chips">
+    <span class="chip figure_text">B のときに限って A</span>
+    <span class="chip figure_text">A only if B</span>
+</div>
+</div>
+<div class="ring_next">同値だが、同義ではないもの</div>
+<div class="chips">
+    <span class="chip formula figure_text">¬B → ¬A</span>
+    <span class="chip formula figure_text">¬A ∨ B</span>
+    <span class="chip formula figure_text">¬(A ∧ ¬B)</span>
+    <span class="chip figure_text">B でなければ A でない</span>
+    <span class="chip figure_text">not A unless B</span>
+</div>
+</div>
+<div class="ring ring_notation">
+<div class="ring_title"><span class="figure_text">表記が同じ</span>: 書かれた言葉が一致する</div>
+<div>表記「AならばB」が表す、意味の違うもの（多義）</div>
+<div class="chips">
+    <span class="chip figure_text">A に属するなら、B に属する</span>
+    <span class="chip figure_text">A を含むなら、B を含む</span>
+</div>
+</div>
+<figcaption class="caption">図: 「AならばB」と「同じ」ものを 4種類の関係ごとに囲んだ図</figcaption>
+</figure>
+
+<p>図の上の枠にある 3種類は、内側の関係が成り立てば、外側の関係も成り立ちます。<span class="mention">構文的に同一</span>なら<span class="mention">同義</span>、<span class="mention">同義</span>なら<span class="mention">論理的同値</span>です。逆は、成り立つとは限りません。4種類目の「<span class="mention">表記が同じ</span>」は、別の枠にあります。言葉が一致していても、同義とも同値とも限らないからです。</p>
+<ul>
+    <li><b>「常に真である」という主張にも使われる言い換え</b>: 「<span class="mention">A は B の十分条件</span>」などは、式そのものではなく、「式 <span class="mention formula">A → B</span> が常に真である」という主張として使われることも多い言い方です。その場合に同値になる式は、<a class="link" href="#roles">2章</a>にあります。</li>
+    <li><b><span class="mention">限定の表現</span></b>: 「<span class="mention">B のときに限って A</span>」と「<span class="mention">A only if B</span>」は、B が必要条件であることを、「限って」や only で示します。論理学で論理式に直すときは <span class="mention formula">A → B</span> とするので、同値です。一方、言葉の上では「B でないときは A でない」ことを強く述べるので、「<span class="mention">A ならば B</span>」と同義とみなすかは意見が分かれます。</li>
+    <li><b>同値だが、同義ではないもの</b>: 式 <span class="mention formula">¬B → ¬A</span> は、式 <span class="mention formula">A → B</span> の左右を入れ替えて両方を否定した式で、<b>対偶</b>と呼びます。「<span class="mention">B でなければ A でない</span>」は、対偶を文にしたものです。真理値は一致しますが、「ならば」の左側が ¬B なので、「<span class="mention">A ならば B</span>」とは別の文です。</li>
+</ul>
+
+<p>次の図は、「表記が同じ」の例として、表記「AならばB」が、省略された言葉によって 2つの意味に分かれることを表します。</p>
+
+<figure class="figure">
+    <div class="origin"><span class="origin_chip figure_text" data-key="ambiguous">AならばB</span></div>
+    <div class="arrows"><span>↙</span><span>↘</span></div>
+    <div class="columns">
+        <div class="column">
+            <div class="ring_title"><span class="figure_text">外延</span>で表す</div>
+            <div class="figure_text">A に属するなら、B に属する</div>
+            <svg class="drawing" width="290" height="190" viewBox="0 0 290 190" role="img" aria-label="全体集合の中に B の楕円があり、その内側に A の円がある">
+                <rect class="frame" x="2" y="2" width="286" height="186"/>
+                <text class="label figure_text" x="42" y="24">全体集合</text>
+                <ellipse class="shape_b" cx="145" cy="110" rx="125" ry="68"/>
+                <circle class="shape_a" cx="105" cy="112" r="42"/>
+                <text class="label letter letter_a" x="105" y="120">A</text>
+                <text class="label letter letter_b" x="212" y="112">B</text>
+            </svg>
+            <div class="chips"><span class="chip formula figure_text">∀x. x∈A → x∈B</span></div>
+            <div>上の式と同値な式</div>
+            <div class="chips">
+                <span class="chip formula figure_text">A ⊂ B</span>
+                <span class="chip formula figure_text">A ∩ B = A</span>
+                <span class="chip formula figure_text">A ∪ B = B</span>
+            </div>
+        </div>
+        <div class="column">
+            <div class="ring_title"><span class="figure_text">内包</span>で表す</div>
+            <div class="figure_text">A を含むなら、B を含む</div>
+            <svg class="drawing" width="290" height="190" viewBox="0 0 290 190" role="img" aria-label="A の楕円の内側に B の円がある">
+                <rect class="frame" x="2" y="2" width="286" height="186"/>
+                <text class="label" x="50" y="24">性質の全体</text>
+                <ellipse class="shape_a" cx="145" cy="110" rx="125" ry="68"/>
+                <circle class="shape_b" cx="105" cy="112" r="42"/>
+                <text class="label letter letter_b" x="105" y="120">B</text>
+                <text class="label letter letter_a" x="212" y="112">A</text>
+            </svg>
+            <div class="chips"><span class="chip formula figure_text">∀X. A⊂X → B⊂X</span></div>
+            <div>上の式と同値な式</div>
+            <div class="chips"><span class="chip formula figure_text">B ⊂ A</span></div>
+        </div>
+    </div>
+    <figcaption class="caption">図: 表記「AならばB」が 2つの意味に分かれる図</figcaption>
+</figure>
+
+<p>表記「<span class="mention" data-key="ambiguous">AならばB</span>」は「属する」と「含む」のどちらを省略したかで意味が変わります。このように、<span class="mention">表記が同じ</span>で意味が違うことを<b>多義</b>と呼びます。式 <span class="mention formula">A ⊂ B</span> と式 <span class="mention formula">B ⊂ A</span> は包含の向きが逆なので、2つの意味は同義でも同値でもありません（記号 ⊂ は、等しい場合も含むとします）。</p>
+<ul>
+    <li><b><span class="mention">外延</span></b>: 条件に当てはまるものの集まりです。例: 東京にいる人は全員、日本にいる人の中に入るので、A（東京にいる人）が内側です。</li>
+    <li><b><span class="mention">内包</span></b>: 条件が求める性質の集まりです。例: 「英語と数学に合格」が求める性質には「英語に合格」が入っているので、B（英語に合格）が内側です。</li>
+</ul>
+<p>2つの図のように、包含関係を円の内側と外側で表す図を<b>オイラー図</b>と呼びます。長方形で示した<span class="mention">全体集合</span>は、対象になるものすべての集まりです。</p>
+
+<h2 class="heading" id="roles">2. 式の全体と、左右の役割の名前</h2>
+<p>次の図は、式 A → B の全体と左右の部分を、それぞれ何と呼ぶかを表します。</p>
+
+<figure class="figure">
+    <svg class="drawing" width="330" height="200" viewBox="0 0 330 200" role="img" aria-label="式の全体が含意、左の A が十分条件、右の B が必要条件">
+        <text class="label figure_text" x="165" y="24">含意</text>
+        <path class="frame" d="M 40 52 V 38 H 290 V 52"/>
+        <rect class="shape_a" x="40" y="62" width="90" height="56" rx="10"/>
+        <rect class="shape_b" x="200" y="62" width="90" height="56" rx="10"/>
+        <text class="label letter letter_a" x="85" y="99">A</text>
+        <text class="label letter" x="165" y="99">→</text>
+        <text class="label letter letter_b" x="245" y="99">B</text>
+        <path class="frame" d="M 85 118 V 142"/>
+        <path class="frame" d="M 245 118 V 142"/>
+        <text class="label figure_text" x="85" y="162">十分条件</text>
+        <text class="label" x="85" y="186">（B の）</text>
+        <text class="label figure_text" x="245" y="162">必要条件</text>
+        <text class="label" x="245" y="186">（A の）</text>
+    </svg>
+    <figcaption class="caption">図: 式 A → B の全体と左右の役割の図</figcaption>
+</figure>
+
+<p><span class="mention">含意</span>は A と B の関係の名前で、<span class="mention">十分条件</span>と<span class="mention">必要条件</span>は、その関係の中での役割の名前です。役割の名前は、式が常に真のときに使います。</p>
+<p>「（A についての条件）→（B についての条件）」という骨組みを<b>論理形式</b>と呼びます。「<span class="mention">A に属するなら、B に属する</span>」と「<span class="mention">A を含むなら、B を含む</span>」は、真理値も意味も違いますが、論理形式は共通です。そのため、外延でも内包でも、「ならば」の左側が十分条件、右側が必要条件になります。</p>
+
+<p>次の図は、「式 A → B が常に真である」という主張と、それと同値な Bool代数の式を表します。</p>
+
+<figure class="figure">
+    <div class="ring">
+        <div class="ring_title"><span class="figure_text">「A → B」が常に真である</span></div>
+        <div>この主張と同値な式</div>
+        <div class="chips">
+            <span class="chip formula figure_text">A ∧ B = A</span>
+            <span class="chip formula figure_text">A ∨ B = B</span>
+            <span class="chip formula figure_text">A ∧ ¬B = 0</span>
+            <span class="chip formula figure_text">A ≤ B</span>
+        </div>
+    </div>
+    <figcaption class="caption">図: 「常に真である」という主張と同値な式の図</figcaption>
+</figure>
+
+<p>これらの式は、式 <span class="mention formula">A → B</span> そのものではなく、「<span class="mention">「A → B」が常に真である</span>」という主張と同値です。「<span class="mention">A は B の十分条件</span>」などを主張として使うときは、これらの式と同値になります。</p>
+
+<h2 class="heading" id="problem">3. 問題点: 数学の基準を、断りなしに「普通」「慣習」「同じ」「同じではない」とすること</h2>
+<p>次の表は、数学の基準を断りなしに使った言い方と、それが隠していること、範囲を示した言い方を比べて表します。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">言葉</th><th class="cell">断りのない言い方</th><th class="cell">隠れていること</th><th class="cell">範囲を示した言い方</th></tr>
+        <tr><td class="cell term">「普通」</td><td class="cell"><span class="figure_text">「A を含むなら、B を含む」を「AならばB」とは普通言わない</span></td><td class="cell">「普通」が、数学で集合を使って表すときの慣習だけを指している</td><td class="cell">数学で、条件に当てはまるものの集合を使って表すときは、外延の意味で使う</td></tr>
+        <tr><td class="cell term">「同じ」</td><td class="cell"><span class="figure_text">「B でないならば A でない」は「AならばB」と同じ</span></td><td class="cell">「同じ」が、論理的同値だけを指している</td><td class="cell">論理的同値だが、同義ではない</td></tr>
+        <tr><td class="cell term">「同じ<br>ではない」</td><td class="cell"><span class="figure_text">外延の「AならばB」と内包の「AならばB」は同じではない</span></td><td class="cell">「同じ」が、同義や論理的同値だけを指している。表記が同じであることに触れていない</td><td class="cell">表記は同じだが、同義でも論理的同値でもない（多義）</td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 断りのない言い方と、範囲を示した言い方を比べる表</figcaption>
+</figure>
+
+<p>数学は、真理値や集合の包含関係だけを扱い、言い方や意味の違いを意図的に捨てます。証明や計算では、それが役に立ちます。問題は、その基準を普遍的なものだと考えているからか、数学の話だと断らずに、数学以外の日常の言葉にも当てはめることです。その結果、次のことが起きます。</p>
+<ul>
+    <li><b>数学の見方が、誰にとっても標準であるように見える</b>: 「普通」や「同じ」という言葉には、誰の、どの場面の基準かが表れません。聞いた人は、基準が選ばれていることに気付けません。</li>
+    <li><b>正しい言い方が、誤りや例外として扱われる</b>: たとえば「カレー セットならサラダもだ」は、「カレー セットを頼むなら、サラダも付いてくる」という内包の意味で、日常の言葉として自然です。「<span class="mention">「A を含むなら、B を含む」を「AならばB」とは普通言わない</span>」と言うと、このような言い方が無いことになります。</li>
+    <li><b>質問と違うことに答える</b>: 「AならばB」という言い方を知りたい人に、論理的同値な式を並べても、答えになりません。「<span class="mention">「B でないならば A でない」は「AならばB」と同じ</span>」という答えは、真理値の話としては正しくても、文の意味の話としては誤りです。</li>
+    <li><b>指摘されても、前提が疑われない</b>: 反例を示されるたびに「普通」の範囲を狭めるだけだと、数学を標準とした前提が残ります。反例を出す負担も、指摘する側だけにかかります。</li>
+    <li><b>表記が同じであることが、無かったことになる</b>: 「どちらも「AならばB」だ」という意見は、表記の話としては正しい意見です。それに対して「<span class="mention">外延の「AならばB」と内包の「AならばB」は同じではない</span>」とだけ断定すると、正しい意見を誤りとして扱います。さらに、表記が同じで意味が違うという、食い違いの原因そのものも見えなくなります。</li>
+</ul>
+<p>このうち最初の 4つは、この資料を作るときの AI の回答で、実際に起きたことです。次の表は、「慣習」と「普通」についての回答のサンプルを表します。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">AI が答えた相手の言葉</th><th class="cell">AI の回答のサンプル</th><th class="cell">隠れていること</th></tr>
+        <tr><td class="cell">内包の意味を「AならばB」とは普通言わない、というコメント</td><td class="cell"><span class="figure_text">用語の慣習として正しい</span></td><td class="cell">誰の慣習かを書いていない。慣習を、正しさの根拠にしている</td></tr>
+        <tr><td class="cell">その普通とは何ですか、という質問</td><td class="cell">「普通」と書いたのは、<span class="figure_text">高校数学や論理学の教科書での慣習</span>のことです</td><td class="cell">国語の教科書が「普通」に入らないことを、書かずに前提にしている</td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 「慣習」と「普通」についての AI の回答のサンプルの表</figcaption>
+</figure>
+
+<ul>
+    <li><b>「<span class="mention">用語の慣習として正しい</span>」の問題</b>: 「慣習として」と付けると、範囲を断ったように見えます。しかし、誰の慣習かが無いので、「普通」と言うのと変わりません。また、慣習は「ある集団でそう言うことが多い」という事実で、別の言い方が誤りだという根拠にはなりません。</li>
+    <li><b>「<span class="mention">高校数学や論理学の教科書での慣習</span>」の問題</b>: どの教科書かを書いたので、範囲を示したように見えます。しかし、「AならばB」は日本語の言い方でもあるのに、国語の教科書や日常の日本語を外したことも、外した理由も書いていません。国語の教科書は、相手に聞かれるまで話に出ませんでした。範囲を示すときは、入れたものだけでなく、外したものも書かないと、外したことが伝わりません。</li>
+</ul>
+<p>次のようにすると防げます。</p>
+<ul>
+    <li>「普通」「慣習」と言う前に、誰の、どの場面でのものかを書く。書けないなら、言わない</li>
+    <li>範囲を示すときは、関係がありそうなのに外したもの（国語、日常の言葉など）も書く</li>
+    <li>「普通」や「慣習」を、ほかの言い方が誤りだという根拠にしない</li>
+    <li>「同じ」や「同じではない」と言うときは、<a class="link" href="#sameness">1章</a>の 4種類のどれかを書く</li>
+    <li>「AならばB」の意味が文脈から分からないときは、外延と内包のどちらの意味でも、「属する」「含む」を省略せずに書く。片方だけを例外として断らない</li>
+</ul>
+
+<h2 class="heading" id="terms">4. 用語の一覧</h2>
+<p>次の表は、「同じ」の関係（<a class="link" href="#sameness">1章</a>の表にあります）以外の用語の意味と、使っている章を表します。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">分類</th><th class="cell">用語</th><th class="cell">意味</th><th class="cell term">章</th></tr>
+        <tr><td class="cell" rowspan="3">関係と役割</td><td class="cell term">含意</td><td class="cell">「AならばB」という関係、または式 A → B の全体</td><td class="cell term"><a class="link" href="#roles">2章</a></td></tr>
+        <tr><td class="cell term">十分条件</td><td class="cell">含意の左側。成り立てば、右側も必ず成り立つ</td><td class="cell term"><a class="link" href="#roles">2章</a></td></tr>
+        <tr><td class="cell term">必要条件</td><td class="cell">含意の右側。成り立たなければ、左側も成り立たない</td><td class="cell term"><a class="link" href="#roles">2章</a></td></tr>
+        <tr><td class="cell" rowspan="4">図</td><td class="cell term">オイラー図</td><td class="cell">包含関係を円の内側と外側で表す図</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
+        <tr><td class="cell term">全体集合</td><td class="cell">対象になるものすべての集まり</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
+        <tr><td class="cell term">外延</td><td class="cell">条件に当てはまるものの集まり</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
+        <tr><td class="cell term">内包</td><td class="cell">条件が求める性質の集まり</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
+        <tr><td class="cell" rowspan="6">論理学</td><td class="cell term">真理値</td><td class="cell">式の値。古典論理では真か偽</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
+        <tr><td class="cell term">付値</td><td class="cell">A や B への真理値の割り当て</td><td class="cell term">なし</td></tr>
+        <tr><td class="cell term">論理形式</td><td class="cell">具体的な中身を除いた、式や文の骨組み</td><td class="cell term"><a class="link" href="#roles">2章</a></td></tr>
+        <tr><td class="cell term">置換定理</td><td class="cell">式の一部を論理的同値な式に置き換えても、全体の真理値は変わらないという定理</td><td class="cell term">なし</td></tr>
+        <tr><td class="cell term">古典論理</td><td class="cell">式は必ず真か偽のどちらかになるとする論理</td><td class="cell term">全体</td></tr>
+        <tr><td class="cell term">直観主義論理</td><td class="cell">「A か、A でないか」が必ず成り立つとは認めない論理。A → B から ¬B → ¬A は導けるが、その逆は一般には導けない</td><td class="cell term">なし</td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 用語の意味と使っている章の表</figcaption>
+</figure>
+
+</main>
+<script>
+function main(
+    // この HTML の本文と図にある同じ文字列を、まとめて強調できるようにする
+    // Let matching strings in the text and figures of this HTML be highlighted together
+) {
+    const content = document.getElementById("content");  // HTMLElement;
+    const texts = Array.from(content.querySelectorAll(".figure_text, .mention"));  // Element[];
+    let hoveredKey = "";
+    let pinnedKey = "";
+
+    addTextBacks(texts);
+
+    content.addEventListener("pointerover", (event) => {
+        if (event.pointerType === "mouse") {
+            hoveredKey = getKey(event.target);
+            highlight(content, texts, hoveredKey, pinnedKey);
+        }
+    });
+    content.addEventListener("pointerleave", () => {
+        hoveredKey = "";
+        highlight(content, texts, hoveredKey, pinnedKey);
+    });
+    document.addEventListener("click", (event) => {
+        const key = getKey(event.target);
+
+        pinnedKey = (key === pinnedKey) ? "" : key;
+        hoveredKey = "";
+        highlight(content, texts, hoveredKey, pinnedKey);
+    });
+}
+
+function highlight(
+    // キーが一致する文字列を強調し、強調の有無に合わせて下線を切り替える
+    // Highlight the strings with the matching key and switch the underlines accordingly
+    content,     // HTMLElement;  下線の表示を切り替える範囲 / The area whose underlines are switched
+    texts,       // Element[];  強調の対象になる文字列の要素 / The elements that can be highlighted
+    hoveredKey,  // string;  ホバリング中のキー。無ければ空文字 / The hovered key, or an empty string
+    pinnedKey,   // string;  タップで固定したキー。無ければ空文字 / The key pinned by a tap, or an empty string
+) {  // void;
+    for (const text of texts) {
+        const key = getKey(text);
+        const isPinned = key === pinnedKey;
+        const isHovered = key === hoveredKey && !isPinned;
+
+        text.classList.toggle("pinned", isPinned);
+        text.classList.toggle("hovered", isHovered);
+        if (text instanceof SVGTextElement) {
+            const back = text.previousElementSibling;
+            const box = text.getBBox();
+
+            back.setAttribute("x", box.x - 3);
+            back.setAttribute("y", box.y);
+            back.setAttribute("width", box.width + 6);
+            back.setAttribute("height", box.height);
+            back.classList.toggle("text_back_pinned", isPinned);
+            back.classList.toggle("text_back_hovered", isHovered);
+        }
+    }
+    content.classList.toggle("show_underlines", hoveredKey !== "" || pinnedKey !== "");
+}
+
+function addTextBacks(
+    // SVG の文字は CSS の background が効かないので、背景用の長方形を文字の直前に置く
+    // CSS background has no effect on SVG text, so put a rectangle just before each text
+    texts,  // Element[];
+) {  // void;
+    for (const text of texts) {
+        if (text instanceof SVGTextElement) {
+            const back = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            back.setAttribute("class", "text_back");
+
+            text.before(back);
+        }
+    }
+}
+
+function getKey(
+    target,  // EventTarget | Element;
+) {  // string;  強調の対象でなければ空文字 / An empty string if it cannot be highlighted
+    const text = target instanceof Element ? target.closest(".figure_text, .mention") : null;
+
+    return text ? (text.dataset.key ?? text.textContent.trim()) : "";
+}
+
+main();
+</script>
+</body>
+</html>
