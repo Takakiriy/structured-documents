@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/iosevka/index.css">
 <style>
     .page {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
         color-scheme: light dark;
         --text: light-dark(#1a1a1a, #f0f0f0);
         --back: light-dark(#ffffff, #17181a);
@@ -77,6 +79,31 @@
     .clash { fill: none; stroke: light-dark(#c62828, #ff8a80); stroke-width: 3; }
     .hidden_shape { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 5; }
     .answer_shape { fill: var(--a-back); stroke: var(--a-line); stroke-width: 2; }
+    .axis_shape { fill: none; stroke: var(--text); stroke-width: 2; }
+    .subheading { font-size: 18px; line-height: 1.4; margin-top: 32px; }
+    .code_box { container-type: inline-size; overflow-x: auto; margin: 8px 0; }
+    .code { font-family: Iosevka, "BIZ UDGothic", monospace; font-size: clamp(5.3px, 2.5cqw, 15px); line-height: 1.6; margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; white-space: pre; width: max-content; min-width: 100%; box-sizing: border-box; }
+    .code_long { font-size: clamp(8px, 2.5cqw, 14px); }
+    .source { margin: 12px 0; }
+    .summary { cursor: pointer; font-weight: bold; }
+    .code_statement { background: light-dark(#cdeedd, #1d5a43); }
+    .code_definition { background: light-dark(#dcd8fb, #3f3a7a); }
+    .code_assumption { background: light-dark(#ffd9b8, #8a4a12); }
+    .legend { margin: 6px 0; }
+    .badge { display: inline-block; border-radius: 6px; padding: 0 8px; font-weight: bold; white-space: nowrap; margin-right: 4px; }
+    .kind_theorem { background: light-dark(#cdeedd, #1d5a43); }
+    .kind_definition { background: light-dark(#dcd8fb, #3f3a7a); }
+    .kind_assumption { background: light-dark(#ffd9b8, #8a4a12); }
+    .dep_none { border: 1px solid var(--line); }
+    .dep_classical { background: light-dark(#ffe9a8, #6b5600); }
+    .dep_standard { background: light-dark(#d5e9ff, #1f4b7a); }
+    .equivalence { text-align: center; margin-top: 14px; }
+    .with_axis { display: flex; gap: 8px; }
+    .axis { display: flex; flex-direction: column; align-items: center; flex: none; }
+    .axis_body { flex: 1 1 0; min-width: 0; }
+    .axis_line { flex: 1 1 0; border-left: 2px solid var(--text); margin-top: 4px; }
+    .axis_head { line-height: 1; margin-top: -4px; }
+    .axis_name { font-weight: bold; margin-top: 4px; text-align: center; line-height: 1.4; }
     .equivalent_shape { fill: none; stroke: var(--line); stroke-width: 2; }
     .notation_shape { fill: none; stroke: light-dark(#b45309, #fbbf6b); stroke-width: 3; stroke-dasharray: 8 5; }
     .chip_shape { fill: var(--back); stroke: var(--line); }
@@ -92,7 +119,7 @@
 <main class="body show_underlines" id="content">
 
 <h1 class="title">「AならばB」の解釈と、「同じ」の種類</h1>
-<p>「AならばB」と「同じ」ものを挙げるとき、「同じ」がどの関係を指すかが人によって違うと、話が噛み合いません。「AならばB」の解釈は片方しかあり得ないと考える人と、両方あり得ると考える人の間でも、噛み合いません。特に、数学の基準を断りなしに「普通」「慣習」「同じ」「同じではない」と言うと、日常の言葉として正しい言い方まで、誤りや例外として扱ってしまいます（<a class="link" href="#problem">3章</a>）。この資料は、その認識を合わせるために、「AならばB」のいろいろな書き方を、「同じ」の種類ごとに分けて示します。式の真理値は、真か偽かの 2つの値だけを使う論理（古典論理）で考えます。</p>
+<p>「AならばB」と「同じ」ものを挙げるとき、「同じ」がどの関係を指すかが人によって違うと、話が噛み合いません。「AならばB」の解釈は片方しかあり得ないと考える人と、両方あり得ると考える人の間でも、噛み合いません。特に、数学の基準を断りなしに「普通」「慣習」「同じ」「同じではない」と言うと、日常の言葉として正しい言い方まで、誤りや例外として扱ってしまいます（<a class="link" href="#problem">3章</a>）。この資料は、その認識を合わせるために、まず「AならばB」を表す 2つの図を比べ、次に「同じ」という言葉が指す 4種類の関係を分け、最後に問題点をまとめます。式の真理値は、真か偽かの 2つの値だけを使う論理（古典論理）で考えます。数学として証明できる部分は、<a class="link" href="#lean">4章</a>で、証明を機械で確かめる言語 Lean を使って確かめます。</p>
 
 <p>次の図は、この資料の内容全体のイメージとして、2人が 2つの「AならばB」を見て、どちらの解釈があり得るかを話している様子を表します。</p>
 
@@ -148,112 +175,8 @@
 <p>2人が<span class="mention">噛み合わない</span>のは、<span class="mention">隠れた前提</span>が違うからです。右の人の解釈は、その人が考えている場面では正しくても、場面を言わずに「<span class="mention">片方しかあり得ない</span>」と言うと、ほかの場面で正しい解釈まで否定してしまいます。「<span class="mention">高校の数学</span>では<span class="mention">外延</span>で解釈する」のように場面と解釈を言えば、2人の意見は両立します。</p>
 <p>「同じ」かどうかの話も、どの「同じ」かを言わないと、同じように噛み合わなくなります。</p>
 
-<h2 class="heading" id="sameness">1. 4種類の「同じ」</h2>
-<p>次の表は、「同じ」という言葉が指す 4種類の関係について、何が一致するかと、それだけが一致してほかが違う場合の呼び名を表します。</p>
-
-<figure class="figure">
-    <div class="table_box">
-    <table class="table">
-        <tr><th class="cell">関係</th><th class="cell">一致するもの</th><th class="cell">一致するが、ほかが違う場合の呼び名</th><th class="cell">例</th></tr>
-        <tr><td class="cell term">構文的に同一</td><td class="cell">省略を補った式の形</td><td class="cell">なし（意味も真理値も一致する）</td><td class="cell"><span class="formula">x∈A → x∈B</span> と <span class="formula">x∈A → x∈B</span></td></tr>
-        <tr><td class="cell term">同義</td><td class="cell">意味</td><td class="cell"><b>言い換え</b>（表記が違う）</td><td class="cell">「AならばB」と if A then B</td></tr>
-        <tr><td class="cell term">論理的同値</td><td class="cell">真理値</td><td class="cell"><b>対偶</b> など（構文や意味が違う）</td><td class="cell"><span class="formula">A → B</span> と <span class="formula">¬B → ¬A</span></td></tr>
-        <tr><td class="cell term">表記が同じ</td><td class="cell">書かれた言葉</td><td class="cell"><b>多義</b>（意味が違う）</td><td class="cell">「属する」の「AならばB」と「含む」の「AならばB」</td></tr>
-    </table>
-    </div>
-    <figcaption class="caption">表: 4種類の関係と、ほかが違う場合の呼び名の表</figcaption>
-</figure>
-
-<p>次の図は、4種類の関係のうち、どれが成り立てばどれが成り立つかを、枠の包含で表します。</p>
-
-<figure class="figure">
-<svg class="drawing" width="460" height="220" viewBox="0 0 460 220" role="img" aria-label="構文的に同一は同義の内側、同義は論理的同値の内側にある。表記が同じは、3つの枠のすべてと一部だけ重なる">
-    <rect class="equivalent_shape" x="6" y="6" width="314" height="208" rx="16"/>
-    <text class="label strong figure_text" x="163" y="31">論理的同値</text>
-    <rect class="shape_b" x="24" y="42" width="278" height="160" rx="14"/>
-    <text class="label strong figure_text" x="163" y="67">同義</text>
-    <rect class="shape_a" x="42" y="78" width="242" height="112" rx="12"/>
-    <text class="label strong figure_text" x="163" y="105">構文的に同一</text>
-    <rect class="notation_shape" x="180" y="128" width="272" height="44" rx="22"/>
-    <text class="label strong figure_text" x="388" y="156">表記が同じ</text>
-</svg>
-<figcaption class="caption">図: 4種類の関係の包含と重なりの図</figcaption>
-</figure>
-
-<ul>
-    <li><b>入れ子の 3種類</b>: 内側の関係が成り立てば、外側の関係も成り立ちます。<span class="mention">構文的に同一</span>なら<span class="mention">同義</span>、<span class="mention">同義</span>なら<span class="mention">論理的同値</span>です。逆は、成り立つとは限りません。</li>
-    <li><b><span class="mention">表記が同じ</span></b>: ほかの 3種類と、一部だけ重なります。言葉が一致していても、意味や真理値が一致する場合と、一致しない場合があるからです。</li>
-</ul>
-
-<p>次の図は、「AならばB」と「同じ」と言える書き方を、この 4種類の関係ごとに囲んで表します。</p>
-
-<figure class="figure">
-<div class="ring">
-<div class="ring ring_synonym">
-<div class="ring ring_identical">
-<div class="ring_title"><span class="figure_text">構文的に同一</span>: 式の形が一致する</div>
-<div class="chips">
-    <span class="chip formula figure_text">A → B</span>
-</div>
-</div>
-<div class="ring_title ring_next"><span class="figure_text">同義</span>: 意味が一致する</div>
-<div>言い換え</div>
-<div class="chips">
-    <span class="chip figure_text">AならばB</span>
-    <span class="chip figure_text">A のとき（必ず）B</span>
-    <span class="chip figure_text">if A then B</span>
-    <span class="chip figure_text">B if A</span>
-    <span class="chip figure_text">B whenever A</span>
-    <span class="chip formula figure_text">A ⊃ B</span>
-</div>
-<div>「常に真である」という主張にも使われる言い換え（式 A → B を指すときだけ、ここに入る）</div>
-<div class="chips">
-    <span class="chip figure_text">A は B の十分条件</span>
-    <span class="chip figure_text">B は A の必要条件</span>
-    <span class="chip figure_text">A is sufficient for B</span>
-    <span class="chip figure_text">B is necessary for A</span>
-    <span class="chip figure_text">A implies B</span>
-    <span class="chip figure_text">B follows from A</span>
-    <span class="chip formula figure_text">A ⇒ B</span>
-</div>
-</div>
-<div class="ring_title ring_next"><span class="figure_text">論理的同値</span>: 真理値がいつも一致する</div>
-<div class="ring ring_disputed">
-<div class="ring_title"><span class="figure_text">限定の表現</span></div>
-<div>同値だが、同義とみなすかは意見が分かれるもの</div>
-<div class="chips">
-    <span class="chip figure_text">B のときに限って A</span>
-    <span class="chip figure_text">A only if B</span>
-</div>
-</div>
-<div class="ring_next">同値だが、同義ではないもの</div>
-<div class="chips">
-    <span class="chip formula figure_text">¬B → ¬A</span>
-    <span class="chip formula figure_text">¬A ∨ B</span>
-    <span class="chip formula figure_text">¬(A ∧ ¬B)</span>
-    <span class="chip figure_text">B でなければ A でない</span>
-    <span class="chip figure_text">not A unless B</span>
-</div>
-</div>
-<div class="ring ring_notation">
-<div class="ring_title"><span class="figure_text">表記が同じ</span>: 書かれた言葉が一致する</div>
-<div>表記「AならばB」が表す、意味の違うもの（多義）</div>
-<div class="chips">
-    <span class="chip figure_text">A に属するなら、B に属する</span>
-    <span class="chip figure_text">A を含むなら、B を含む</span>
-</div>
-</div>
-<figcaption class="caption">図: 「AならばB」と「同じ」ものを 4種類の関係ごとに囲んだ図</figcaption>
-</figure>
-
-<p>この図では、書き方の例を見やすくするために、「表記が同じ」を別の枠に分けています。</p>
-<ul>
-    <li><b>「常に真である」という主張にも使われる言い換え</b>: 「<span class="mention">A は B の十分条件</span>」などは、式そのものではなく、「式 <span class="mention formula">A → B</span> が常に真である」という主張として使われることも多い言い方です。その場合に同値になる式は、<a class="link" href="#roles">2章</a>にあります。</li>
-    <li><b><span class="mention">限定の表現</span></b>: 「<span class="mention">B のときに限って A</span>」と「<span class="mention">A only if B</span>」は、B が必要条件であることを、「限って」や only で示します。論理学で論理式に直すときは <span class="mention formula">A → B</span> とするので、同値です。一方、言葉の上では「B でないときは A でない」ことを強く述べるので、「<span class="mention">AならばB</span>」と同義とみなすかは意見が分かれます。何を同義とみなすかの基準にも、複数の案があります（<a class="link" href="#source-4">出典4</a>。「限って」や only を扱った出典ではありません）。</li>
-    <li><b>同値だが、同義ではないもの</b>: 式 <span class="mention formula">¬B → ¬A</span> は、式 <span class="mention formula">A → B</span> の左右を入れ替えて両方を否定した式で、<b>対偶</b>と呼びます。「<span class="mention">B でなければ A でない</span>」は、対偶を文にしたものです。真理値は一致しますが、「ならば」の左側が ¬B なので、「<span class="mention">AならばB</span>」とは別の文です。論理的に同値な文でも意味は違うことがある、という考えは、フレーゲの研究にあります（<a class="link" href="#source-4">出典4</a>）。</li>
-</ul>
-
-<p>次の図は、「表記が同じ」の例として、表記「AならばB」が、省略された言葉によって 2つの意味に分かれることを表します。</p>
+<h2 class="heading" id="euler">1. 「AならばB」を表す 2つのオイラー図</h2>
+<p>次の図は、「AならばB」を表す 2つのオイラー図と、その 2つが同値であることを表します。</p>
 
 <figure class="figure">
     <div class="origin"><span class="origin_chip figure_text" data-key="ambiguous">AならばB</span></div>
@@ -294,20 +217,1007 @@
             <div class="chips"><span class="chip formula figure_text">B ⊂ A</span></div>
         </div>
     </div>
-    <figcaption class="caption">図: 表記「AならばB」が 2つの意味に分かれる図</figcaption>
+    <div class="equivalence"><span class="origin_chip figure_text" data-key="2つのオイラー図は同値">外延の図と内包の図は同値</span></div>
+    <figcaption class="caption">図: 「AならばB」を表す 2つのオイラー図と、その同値の図</figcaption>
 </figure>
 
-<p>表記「<span class="mention" data-key="ambiguous">AならばB</span>」は「属する」と「含む」のどちらを省略したかで読み方が変わります。このように、<span class="mention">表記が同じ</span>で意味が違うことを<b>多義</b>と呼びます。2つの図では、円に入れるものが違います。「東京にいるなら、日本にいる」を例にすると、次のようになります。</p>
+<p>包含関係を円の内側と外側で表す図を<b>オイラー図</b>と呼びます。2つのオイラー図の関係は、次の 3点にまとめられます。</p>
 <ul>
-    <li><b><span class="mention">外延</span></b>: 条件に当てはまるものの集まりです。東京にいる人は全員、日本にいる人の中に入るので、A（東京にいる）が内側です。大阪にいる人は、B（日本にいる）だけに入ります。</li>
-    <li><b><span class="mention">内包</span></b>: 条件が成り立つときに言えることの集まりです。この資料では、そこから導けることもすべて含めます。東京にいる人については「東京にいる」と「日本にいる」が、日本にいる人については「日本にいる」が言えるので、B（日本にいる）が内側です。</li>
+    <li><b>表記</b>: 同じです。どちらも「<span class="mention" data-key="ambiguous">AならばB</span>」を表し、円の名前も A と B です。</li>
+    <li><b>円に入れるもの</b>: 異なります。<span class="mention">外延</span>の図では「当てはまるものの集まり」、<span class="mention">内包</span>の図では「言えることの集まり」です。</li>
+    <li><b>図が表すこと</b>: 同値です。片方の図が成り立てば、もう片方の図も必ず成り立ちます。同値は、<a class="link" href="#sameness">2章</a>で説明する 4種類の「同じ」の 1つです。</li>
 </ul>
-<p>読み方は違っても、表す事実は同じになることがあります。円に「当てはまるもの」を入れると A が内側、「言えること」を入れると B が内側になりますが、<b>どちらも同じ「AならばB」を表せます</b>。上の例では、どちらの図も「東京にいるなら、日本にいる」という<b>同じ事実</b>を表し、片方が成り立てば、もう片方も必ず成り立ちます。外延と内包で包含の向きが逆になることは、形式概念分析という数学の分野でも示されています（<a class="link" href="#source-3">出典3</a>）。</p>
-<p>どちらからも言えるのは、内包に、言えることをすべて含めているからです。内包を「その条件に必要な性質」だけに絞ると、B が内側の図から A が内側の図は言えますが、逆は言えるとは限りません（<a class="link" href="#source-6">出典6</a>）。たとえば、「東京にいる」の内包を「東京にいる」だけにすると、「日本にいる」が入らないので、B を内側に描けません。</p>
-<p>円の中身を変えずに向きだけを逆にすると、別の主張になります。円に人を入れたまま B を内側にすると、「日本にいる人は、全員東京にいる」という意味になり、大阪にいる人がいるので誤りです。式 <span class="mention formula">A ⊂ B</span> と式 <span class="mention formula">B ⊂ A</span> が同じことを表すかどうかは、向きだけでは決まらず、A と B に何を入れたかで決まります（記号 ⊂ は、等しい場合も含むとします）。</p>
-<p>2つの図のように、包含関係を円の内側と外側で表す図を<b>オイラー図</b>と呼びます。円で外延を表すものと、内包を表すものの両方が研究されています（<a class="link" href="#source-6">出典6</a>）。長方形で示した<span class="mention">全体集合</span>は、対象になるものすべての集まりです。</p>
 
-<h2 class="heading" id="roles">2. 式の全体と、左右の役割の名前</h2>
+<p>円に入れるものの違いは、「東京にいるなら、日本にいる」を例にすると、次のようになります。同じ A という表記が、2つの図で別のものを指すので、<a class="link" href="#sameness">2章</a>で説明する「表記が同じ」（多義）に当たります。B も同じです。</p>
+<ul>
+    <li><b><span class="mention">外延</span></b>: 条件に当てはまるものの集まりです。東京にいる人は全員、日本にいる人の中に入るので、A（東京にいる）が内側です。大阪にいる人は、B（日本にいる）だけに入ります。「AならばB」は、「<span class="mention">A に属するなら、B に属する</span>」と読みます。長方形で示した<span class="mention">全体集合</span>は、対象になるものすべての集まりです。</li>
+    <li><b><span class="mention">内包</span></b>: 条件が成り立つときに言えることの集まりです。この資料では、そこから導けることもすべて含めます。東京にいる人については「東京にいる」と「日本にいる」が、日本にいる人については「日本にいる」が言えるので、B（日本にいる）が内側です。「AならばB」は、「<span class="mention">A を含むなら、B を含む</span>」と読みます。あるもの x について言えることの集まり X が、A を含むなら、B も含む、という意味です。</li>
+</ul>
+<details class="source">
+    <summary class="summary">Lean での書き方: 集まり、外延、内包の定義（タップで開く）</summary>
+    <div class="legend">色の付いた部分が、文章と見比べる部分です（<span class="badge kind_theorem">命題</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span>）。定理の「:=」の後にある、色のない部分は証明で、Lean が検査しています。</div>
+    <div>数学のファイルから</div>
+    <div class="code_box"><pre class="code code_long"><span class="code_definition">def «集まり» (α : Type) : Type := α → Prop</span>
+
+<span class="code_definition">def «含まれる» {α : Type} (S T : «集まり» α) : Prop := ∀ x, S x → T x  -- S ⊂ T</span>
+
+<span class="code_definition">def «外延» {«もの» : Type} (A : «もの» → Prop) : «集まり» «もの» := A</span>
+
+<span class="code_definition">def «内包» {«もの» : Type} (A : «もの» → Prop) : «集まり» («もの» → Prop) :=
+    fun P =&gt; ∀ x, A x → P x</span></pre></div>
+</details>
+
+<p>x が条件A に当てはまることと、A について言えることが全部 x にも言えることは、同じことです。B についても同じです。そのため、<span class="mention">2つのオイラー図は同値</span>です。外延の図（A の円が B の円の内側）が成り立てば、内包の図（B の円が A の円の内側）も成り立ち、その逆も成り立ちます（<a class="link" href="#lean">4章</a>で、Lean を使って証明しています）。図の下の 2つの式、<span class="mention formula">∀x. x∈A → x∈B</span> と <span class="mention formula">∀X. A⊂X → B⊂X</span> も同値です。上の例では、どちらの図も「東京にいるなら、日本にいる」という<b>同じ事実</b>を表します。外延と内包で包含の向きが逆になることは、形式概念分析という数学の分野でも示されています（<a class="link" href="#source-3">出典3</a>）。円で外延を表すオイラー図と、内包を表すオイラー図の両方が研究されています（<a class="link" href="#source-6">出典6</a>）。</p>
+<details class="source">
+    <summary class="summary">Lean での書き方: 2つのオイラー図が同値であることの定理（タップで開く）</summary>
+    <div class="legend">色の付いた部分が、文章と見比べる部分です（<span class="badge kind_theorem">命題</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span>）。定理の「:=」の後にある、色のない部分は証明で、Lean が検査しています。</div>
+    <div>数学のファイルから</div>
+    <div class="code_box"><pre class="code code_long">theorem «AならばBは外延の包含» <span class="code_statement">{«もの» : Type} (A B : «もの» → Prop) :
+        (∀ x, A x → B x) ↔ «含まれる» («外延» A) («外延» B)</span> :=
+    Iff.rfl
+
+theorem «2つのオイラー図は同値» <span class="code_statement">{«もの» : Type} (A B : «もの» → Prop) :
+        «含まれる» («外延» A) («外延» B) ↔ «含まれる» («内包» B) («内包» A)</span> :=
+    ⟨fun h _ hP x a =&gt; hP x (h x a),
+     fun h x a =&gt; h B (fun _ b =&gt; b) x a⟩</pre></div>
+</details>
+<p>同値になるのは、内包に、言えることをすべて含めているからです。内包を「その条件に必要な性質」だけに絞ると、内包の図から外延の図は言えますが、逆は言えるとは限りません（<a class="link" href="#source-6">出典6</a>。<a class="link" href="#lean">4章</a>に証明があります）。たとえば、「東京にいる」の内包を「東京にいる」だけにすると、「日本にいる」が入らないので、B を内側に描けません。</p>
+<details class="source">
+    <summary class="summary">Lean での書き方: 内包を必要な性質だけに絞った場合の定義と定理（タップで開く）</summary>
+    <div class="legend">色の付いた部分が、文章と見比べる部分です（<span class="badge kind_theorem">命題</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span>）。定理の「:=」の後にある、色のない部分は証明で、Lean が検査しています。</div>
+    <div>数学のファイルから</div>
+    <div class="code_box"><pre class="code code_long"><span class="code_definition">def «当てはまる» {«もの» : Type} (A : «集まり» («もの» → Prop)) (x : «もの») : Prop :=
+    ∀ P, A P → P x</span>
+
+<span class="code_definition">def «満たす条件の全体» {«もの» : Type} (x : «もの») : «集まり» («もの» → Prop) :=
+    fun P =&gt; P x</span>
+
+theorem «内包の図から外延の図は言える» <span class="code_statement">{«もの» : Type} (A B : «集まり» («もの» → Prop)) :
+        «含まれる» B A → ∀ x, «当てはまる» A x → «当てはまる» B x</span> :=
+    fun h _ hA P hB =&gt; hA P (h P hB)
+
+theorem «外延の図から内包の図は言えるとは限らない» <span class="code_statement">:
+        ¬ ∀ («もの» : Type) (A B : «集まり» («もの» → Prop)),
+            (∀ x, «当てはまる» A x → «当てはまる» B x) → «含まれる» B A</span> :=
+    fun h =&gt;
+        h Unit (fun _ =&gt; False) (fun P =&gt; P = fun _ =&gt; True)
+            (fun _ _ _ hP =&gt; hP ▸ trivial) (fun _ =&gt; True) rfl</pre></div>
+</details>
+<p>円の中身を変えずに向きだけを逆にすると、同値ではない、別の主張になります。円に人を入れたまま B を内側にすると、「日本にいる人は、全員東京にいる」という意味になり、大阪にいる人がいるので誤りです。</p>
+<details class="source">
+    <summary class="summary">Lean での書き方: 向きだけを逆にすると同値でないことの定理（タップで開く）</summary>
+    <div class="legend">色の付いた部分が、文章と見比べる部分です（<span class="badge kind_theorem">命題</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span>）。定理の「:=」の後にある、色のない部分は証明で、Lean が検査しています。</div>
+    <div>数学のファイルから</div>
+    <div class="code_box"><pre class="code code_long">theorem «向きだけ逆にすると同値ではない» <span class="code_statement">:
+        ¬ ∀ (α : Type) (S T : «集まり» α), «含まれる» S T ↔ «含まれる» T S</span> :=
+    fun h =&gt; (h Unit (fun _ =&gt; False) (fun _ =&gt; True)).mp (fun _ f =&gt; f.elim) () trivial</pre></div>
+</details>
+<p>外延の図の式 <span class="mention formula">A ⊂ B</span> と、内包の図の式 <span class="mention formula">B ⊂ A</span> が同値かどうかは、何について「いつも成り立つ」と言うかで、考え方が分かれます（記号 ⊂ は、等しい場合も含むとします）。</p>
+<ul>
+    <li><b>同値ではない、という考え方</b>: A と B にどんな集まりを入れても成り立つときだけ、同値と言う。</li>
+    <li><b>同値である、という考え方</b>: A と B を、同じ条件の外延と内包に決めた上で、どんな条件でも成り立てば、同値と言う。</li>
+</ul>
+<p>2つの考え方は、文字 A と B の読み方を固定するかどうかが違うだけで、矛盾しません（<a class="link" href="#lean">4章</a>で、どちらも証明しています）。</p>
+
+<h2 class="heading" id="sameness">2. 4種類の「同じ」</h2>
+<p>次の図は、「同じ」という言葉が指す 4種類の関係と、どれが成り立てばどれが成り立つかを、枠の包含で表します。</p>
+
+<figure class="figure">
+<svg class="drawing" width="516" height="220" viewBox="-56 0 516 220" role="img" aria-label="構文的に同一は同義の内側、同義は同値の内側にある。外側ほど比較基準の抽象度が高い。表記が同じは、3つの枠のすべてと一部だけ重なる">
+    <text class="label" x="-30" y="22">低い</text>
+    <path class="axis_shape" d="M -30 32 V 70 M -30 142 V 190 M -37 180 L -30 191 L -23 180"/>
+    <text class="label strong figure_text" data-key="比較基準の抽象度" x="-30" y="91"><tspan x="-30">比較</tspan><tspan x="-30" dy="20">基準の</tspan><tspan x="-30" dy="20">抽象度</tspan></text>
+    <text class="label" x="-30" y="212">高い</text>
+    <rect class="equivalent_shape" x="6" y="6" width="314" height="208" rx="16"/>
+    <text class="label strong figure_text" x="163" y="202">同値</text>
+    <rect class="shape_b" x="24" y="18" width="278" height="160" rx="14"/>
+    <text class="label strong figure_text" x="163" y="166">同義</text>
+    <rect class="shape_a" x="42" y="30" width="242" height="112" rx="12"/>
+    <text class="label strong figure_text" x="163" y="128">構文的に同一</text>
+    <rect class="notation_shape" x="180" y="48" width="272" height="44" rx="22"/>
+    <text class="label strong figure_text" x="388" y="76">表記が同じ</text>
+</svg>
+<figcaption class="caption">図: 4種類の関係の包含と重なりの図</figcaption>
+</figure>
+
+<ul>
+    <li><b>入れ子の 3種類</b>: 内側の関係が成り立てば、外側の関係も成り立ちます。<span class="mention">構文的に同一</span>（式の形が一致する）なら<span class="mention">同義</span>（意味が一致する）、同義なら<span class="mention">同値</span>（真理値がいつも一致する）です。逆は、成り立つとは限りません（この順序は、<a class="link" href="#lean">4章</a>で Lean を使って確かめています）。矢印の先（外側）へ行くほど、「同じ」かどうかを比べる基準が、言い方や意味の違いを無視するので、<span class="mention">比較基準の抽象度</span>が高くなります。式や文そのものが抽象的になるのではありません。</li>
+    <li><b><span class="mention">表記が同じ</span></b>: 書かれた言葉が一致する関係です。ほかの 3種類と、一部だけ重なります。言葉が一致していても、意味や真理値が一致する場合と、一致しない場合があるからです。矢印の順には並びません。</li>
+</ul>
+<details class="source">
+    <summary class="summary">Lean での書き方: 構文的に同一、同義、同値の定義と、その順序の定理（タップで開く）</summary>
+    <div class="legend">色の付いた部分が、文章と見比べる部分です（<span class="badge kind_theorem">命題</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span>）。定理の「:=」の後にある、色のない部分は証明で、Lean が検査しています。</div>
+    <div>数学のファイルから</div>
+    <div class="code_box"><pre class="code code_long"><span class="code_definition">inductive «論理式» where
+    | «原子» (n : Nat)
+    | «否定» (φ : «論理式»)
+    | «ならば» (φ ψ : «論理式»)
+    | «または» (φ ψ : «論理式»)
+    | «かつ» (φ ψ : «論理式»)</span>
+
+<span class="code_definition">def «真理値» (v : Nat → Bool) : «論理式» → Bool  -- v は原子の式への真偽の割り当て / v assigns true or false to atoms
+    | .«原子» n =&gt; v n
+    | .«否定» φ =&gt; !(«真理値» v φ)
+    | .«ならば» φ ψ =&gt; !(«真理値» v φ) || «真理値» v ψ
+    | .«または» φ ψ =&gt; «真理値» v φ || «真理値» v ψ
+    | .«かつ» φ ψ =&gt; «真理値» v φ &amp;&amp; «真理値» v ψ</span>
+
+<span class="code_definition">def «構文的に同一» (φ ψ : «論理式») : Prop := φ = ψ</span>
+
+<span class="code_definition">def «同値» (φ ψ : «論理式») : Prop := ∀ v, «真理値» v φ = «真理値» v ψ</span></pre></div>
+    <div>独自のファイルから</div>
+    <div class="code_box"><pre class="code code_long"><span class="code_definition">def «同じ» {α β : Type} (f : α → β) (x y : α) : Prop := f x = f y</span>
+
+<span class="code_definition">def «抽象度が以下» {α : Type} (R S : α → α → Prop) : Prop := ∀ x y, R x y → S x y</span>
+
+<span class="code_definition">def «同義» {«意味» : Type} («意味する» : «論理式» → «意味») (φ ψ : «論理式») : Prop :=
+    «同じ» «意味する» φ ψ</span>
+
+theorem «構文的に同一なら同義» <span class="code_statement">{«意味» : Type} («意味する» : «論理式» → «意味») :
+        «抽象度が以下» «構文的に同一» («同義» «意味する»)</span> :=
+    fun _ _ h =&gt; congrArg «意味する» h
+
+theorem «同義なら同値» <span class="code_statement">{«意味» : Type} («意味する» : «論理式» → «意味»)
+        («意味から真理値が決まる» : ∀ φ ψ, «意味する» φ = «意味する» ψ → «同値» φ ψ) :
+            -- 仮定。意味が同じ式は、真理値もいつも同じ / Assumption: formulas with the same meaning always have the same truth value
+        «抽象度が以下» («同義» «意味する») «同値»</span> :=
+    fun φ ψ h =&gt; «意味から真理値が決まる» φ ψ h</pre></div>
+</details>
+
+<p>次の表は、4種類の関係について、何が一致するかと、それだけが一致してほかが違う場合の呼び名を、まとめて表します。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">関係</th><th class="cell">一致するもの</th><th class="cell">一致するが、ほかが違う場合の呼び名</th><th class="cell">例</th></tr>
+        <tr><td class="cell term">構文的に同一</td><td class="cell">省略を補った式の形</td><td class="cell">なし（意味も真理値も一致する）</td><td class="cell"><span class="formula">x∈A → x∈B</span> と <span class="formula">x∈A → x∈B</span></td></tr>
+        <tr><td class="cell term">同義</td><td class="cell">意味</td><td class="cell"><b>言い換え</b>（表記が違う）</td><td class="cell">「AならばB」と if A then B</td></tr>
+        <tr><td class="cell term">同値</td><td class="cell">真理値</td><td class="cell"><b>対偶</b> など（構文や意味が違う）</td><td class="cell"><span class="formula">A → B</span> と <span class="formula">¬B → ¬A</span></td></tr>
+        <tr><td class="cell term">表記が同じ</td><td class="cell">書かれた言葉</td><td class="cell"><b>多義</b>（指すものが違う）</td><td class="cell">当てはまるものの集まりを指す A と、言えることの集まりを指す A</td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 4種類の関係と、ほかが違う場合の呼び名の表</figcaption>
+</figure>
+
+<p>次の図は、「AならばB」と「同じ」と言える書き方を、この 4種類の関係ごとに囲んで表します。</p>
+
+<figure class="figure">
+<div class="with_axis">
+<div class="axis"><span>低い</span><span class="axis_line"></span><span class="axis_name figure_text" data-key="比較基準の抽象度">比較<br>基準の<br>抽象度</span><span class="axis_line"></span><span class="axis_head">▼</span><span>高い</span></div>
+<div class="ring axis_body">
+<div class="ring ring_synonym">
+<div class="ring ring_identical">
+<div class="ring_title"><span class="figure_text">構文的に同一</span>: 式の形が一致する</div>
+<div class="chips">
+    <span class="chip formula figure_text">A → B</span>
+</div>
+</div>
+<div class="ring_title ring_next"><span class="figure_text">同義</span>: 意味が一致する</div>
+<div>言い換え</div>
+<div class="chips">
+    <span class="chip figure_text">AならばB</span>
+    <span class="chip figure_text">A のとき（必ず）B</span>
+    <span class="chip figure_text">if A then B</span>
+    <span class="chip figure_text">B if A</span>
+    <span class="chip figure_text">B whenever A</span>
+    <span class="chip formula figure_text">A ⊃ B</span>
+</div>
+<div>「常に真である」という主張にも使われる言い換え（式 A → B を指すときだけ、ここに入る）</div>
+<div class="chips">
+    <span class="chip figure_text">A は B の十分条件</span>
+    <span class="chip figure_text">B は A の必要条件</span>
+    <span class="chip figure_text">A is sufficient for B</span>
+    <span class="chip figure_text">B is necessary for A</span>
+    <span class="chip figure_text">A implies B</span>
+    <span class="chip figure_text">B follows from A</span>
+    <span class="chip formula figure_text">A ⇒ B</span>
+</div>
+</div>
+<div class="ring_title ring_next"><span class="figure_text">同値</span>: 真理値がいつも一致する</div>
+<div class="ring ring_disputed">
+<div class="ring_title"><span class="figure_text">限定の表現</span></div>
+<div>同値だが、同義とみなすかは意見が分かれるもの</div>
+<div class="chips">
+    <span class="chip figure_text">B のときに限って A</span>
+    <span class="chip figure_text">A only if B</span>
+</div>
+</div>
+<div class="ring_next">同値だが、同義ではないもの</div>
+<div class="chips">
+    <span class="chip formula figure_text">¬B → ¬A</span>
+    <span class="chip formula figure_text">¬A ∨ B</span>
+    <span class="chip formula figure_text">¬(A ∧ ¬B)</span>
+    <span class="chip figure_text">B でなければ A でない</span>
+    <span class="chip figure_text">not A unless B</span>
+</div>
+</div>
+</div>
+<div class="ring ring_notation">
+<div class="ring_title"><span class="figure_text">表記が同じ</span>: 書かれた言葉が一致する</div>
+<div>円と式の A が指す、別のもの（多義）</div>
+<div class="chips">
+    <span class="chip figure_text">当てはまるものの集まり</span>
+    <span class="chip figure_text">言えることの集まり</span>
+</div>
+</div>
+<figcaption class="caption">図: 「AならばB」と「同じ」ものを 4種類の関係ごとに囲んだ図</figcaption>
+</figure>
+
+<p>この図では、書き方の例を見やすくするために、「表記が同じ」を別の枠に分けています。</p>
+<ul>
+    <li><b>「常に真である」という主張にも使われる言い換え</b>: 「<span class="mention">A は B の十分条件</span>」などは、式そのものではなく、「式 <span class="mention formula">A → B</span> が常に真である」という主張として使われることも多い言い方です。その場合に同値になる式と、十分条件、必要条件という名前の説明は、<a class="link" href="#roles">5章</a>にあります。</li>
+    <li><b><span class="mention">限定の表現</span></b>: 「<span class="mention">B のときに限って A</span>」と「<span class="mention">A only if B</span>」は、B が必要条件であることを、「限って」や only で示します。論理学で論理式に直すときは <span class="mention formula">A → B</span> とするので、同値です。一方、言葉の上では「B でないときは A でない」ことを強く述べるので、「<span class="mention">AならばB</span>」と同義とみなすかは意見が分かれます。何を同義とみなすかの基準にも、複数の案があります（<a class="link" href="#source-4">出典4</a>。「限って」や only を扱った出典ではありません）。</li>
+    <li><b>同値だが、同義ではないもの</b>: 式 <span class="mention formula">¬B → ¬A</span> は、式 <span class="mention formula">A → B</span> の左右を入れ替えて両方を否定した式で、<b>対偶</b>と呼びます。「<span class="mention">B でなければ A でない</span>」は、対偶を文にしたものです。真理値は一致しますが、「ならば」の左側が ¬B なので、「<span class="mention">AならばB</span>」とは別の文です。論理的に同値な文でも意味は違うことがある、という考えは、フレーゲの研究にあります（<a class="link" href="#source-4">出典4</a>）。
+<details class="source">
+    <summary class="summary">Lean での書き方: 対偶などが同値であることの定理（タップで開く）</summary>
+    <div class="legend">色の付いた部分が、文章と見比べる部分です（<span class="badge kind_theorem">命題</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span>）。定理の「:=」の後にある、色のない部分は証明で、Lean が検査しています。</div>
+    <div>数学のファイルから</div>
+    <div class="code_box"><pre class="code code_long">theorem «対偶は同値» <span class="code_statement">(A B : Prop) : (A → B) ↔ (¬B → ¬A)</span> :=
+    ⟨fun h nb a =&gt; nb (h a),
+     fun h a =&gt; Classical.byContradiction (fun nb =&gt; h nb a)⟩
+
+theorem «選言は同値» <span class="code_statement">(A B : Prop) : (A → B) ↔ (¬A ∨ B)</span> :=
+    ⟨fun h =&gt; (Classical.em A).elim (fun a =&gt; Or.inr (h a)) Or.inl,
+     fun h a =&gt; h.elim (fun na =&gt; absurd a na) id⟩
+
+theorem «否定連言は同値» <span class="code_statement">(A B : Prop) : (A → B) ↔ ¬(A ∧ ¬B)</span> :=
+    ⟨fun h ab =&gt; ab.2 (h ab.1),
+     fun h a =&gt; Classical.byContradiction (fun nb =&gt; h ⟨a, nb⟩)⟩
+
+<span class="code_definition">def «式A» : «論理式» := .«原子» 0
+def «式B» : «論理式» := .«原子» 1
+def «AならばB» : «論理式» := .«ならば» «式A» «式B»
+def «対偶» : «論理式» := .«ならば» (.«否定» «式B») (.«否定» «式A»)</span>
+
+theorem «対偶は同値だが構文的に同一ではない» <span class="code_statement">:
+        «同値» «AならばB» «対偶» ∧ ¬ «構文的に同一» «AならばB» «対偶»</span> := by
+    constructor
+    · intro v
+      show (!(v 0) || v 1) = (!(!(v 1)) || !(v 0))
+      cases v 0 &lt;;&gt; cases v 1 &lt;;&gt; rfl
+    · intro h
+      cases h</pre></div>
+</details>
+    </li>
+    <li><b><span class="mention">表記が同じ</span></b>: 図の円や式の A は、「<span class="mention">当てはまるものの集まり</span>」を指す場合と、「<span class="mention">言えることの集まり</span>」を指す場合があります。それぞれの場合の図は、<a class="link" href="#euler">1章</a>にあります。
+<details class="source">
+    <summary class="summary">Lean での書き方: 表記が同じことの定義と定理（タップで開く）</summary>
+    <div class="legend">色の付いた部分が、文章と見比べる部分です（<span class="badge kind_theorem">命題</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span>）。定理の「:=」の後にある、色のない部分は証明で、Lean が検査しています。</div>
+    <div>独自のファイルから</div>
+    <div class="code_box"><pre class="code code_long"><span class="code_definition">def «表記が同じ» {«文脈» «表記» : Type} (x y : «文脈» × «表記») : Prop := x.2 = y.2</span>
+
+<span class="code_definition">def «読むと同値» {«文脈» «表記» : Type} («読む» : «文脈» → «表記» → «論理式»)
+        (x y : «文脈» × «表記») : Prop :=
+    «同値» («読む» x.1 x.2) («読む» y.1 y.2)</span>
+
+theorem «表記が同じでも同値とは限らない» <span class="code_statement">:
+        ¬ ∀ («文脈» «表記» : Type) («読む» : «文脈» → «表記» → «論理式») (x y : «文脈» × «表記»),
+            «表記が同じ» x y → «読むと同値» «読む» x y</span> := by
+    intro h
+    have k : true = false :=
+        h Bool Unit (fun c _ =&gt; match c with | true =&gt; .«原子» 0 | false =&gt; .«原子» 1)
+            (true, ()) (false, ()) rfl (fun n =&gt; n == 0)
+    cases k
+
+theorem «同値でも表記が同じとは限らない» <span class="code_statement">:
+        ¬ ∀ («文脈» «表記» : Type) («読む» : «文脈» → «表記» → «論理式») (x y : «文脈» × «表記»),
+            «読むと同値» «読む» x y → «表記が同じ» x y</span> := by
+    intro h
+    have k : true = false :=
+        h Unit Bool (fun _ _ =&gt; .«原子» 0) ((), true) ((), false) (fun _ =&gt; rfl)
+    cases k
+
+theorem «文脈も表記も同じなら同値» <span class="code_statement">{«文脈» «表記» : Type} («読む» : «文脈» → «表記» → «論理式»)
+        (x y : «文脈» × «表記») :
+        x.1 = y.1 → «表記が同じ» x y → «読むと同値» «読む» x y</span> :=
+    fun h1 h2 v =&gt; by
+        show «真理値» v («読む» x.1 x.2) = «真理値» v («読む» y.1 y.2)
+        rw [h1, h2]</pre></div>
+</details>
+    </li>
+</ul>
+
+<h2 class="heading" id="problem">3. 問題点: 数学の基準を、断りなしに「普通」「慣習」「同じ」「同じではない」とすること</h2>
+<p>次の表は、数学の基準を断りなしに使った言い方と、それが隠していること、範囲を示した言い方を比べて表します。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">言葉</th><th class="cell">断りのない言い方</th><th class="cell">隠れていること</th><th class="cell">範囲を示した言い方</th></tr>
+        <tr><td class="cell term">「普通」</td><td class="cell"><span class="figure_text">「A を含むなら、B を含む」を「AならばB」とは普通言わない</span></td><td class="cell">「普通」が、高校の数学で集合を使って表すときの慣習だけを指している。数学でも、内包の読み方を A → B と書く分野がある（<a class="link" href="#source-3">出典3</a>）</td><td class="cell">高校の数学で、条件に当てはまるものの集合を使って真偽を調べるときは、外延で表す（<a class="link" href="#source-1">出典1</a>、<a class="link" href="#source-2">出典2</a>）</td></tr>
+        <tr><td class="cell term">「同じ」</td><td class="cell"><span class="figure_text">「B でないならば A でない」は「AならばB」と同じ</span></td><td class="cell">「同じ」が、同値だけを指している</td><td class="cell">同値だが、同義ではない</td></tr>
+        <tr><td class="cell term">「同じ<br>ではない」</td><td class="cell"><span class="figure_text">外延の「AならばB」と内包の「AならばB」は同じではない</span></td><td class="cell">何が違うのかを書いていない。表記が同じで、2つの図が同値であること（<a class="link" href="#euler">1章</a>）に触れていない</td><td class="cell">表記は同じで、図が表すことは同値。円に入れるものと、円の向きが違う</td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 断りのない言い方と、範囲を示した言い方を比べる表</figcaption>
+</figure>
+
+<p>数学や論理学には、言い方や意味の違いを扱う分野もあります。たとえば、形式概念分析は外延と内包の両方を扱い（<a class="link" href="#source-3">出典3</a>）、内包論理は、指すものが同じ言葉の、意味の違いを扱います（<a class="link" href="#source-4">出典4</a>。ここでの「内包」は言葉の意味のことで、<a class="link" href="#euler">1章</a>の内包とは違います）。一方、古典論理や Bool代数で式の値を考えるときは、真理値だけを扱い、言い方や意味の違いを意図的に捨てます（<a class="link" href="#source-4">出典4</a>）。証明や計算では、それが役に立ちます。問題は、その基準を<strong class="emphasis">普遍的なものだと考えているからか</strong>、数学の話だと断らずに、数学以外の日常の言葉にも当てはめることです。その結果、次のことが起きます。</p>
+<ul>
+    <li><b>数学の見方が、誰にとっても標準であるように見える</b>: 「普通」や「同じ」という言葉には、誰の、どの場面の基準かが表れません。聞いた人は、基準が選ばれていることに気付けません。</li>
+    <li><b>正しい言い方が、誤りや例外として扱われる</b>: たとえば「カレー セットならサラダもだ」は、「カレー セットを含む注文なら、サラダも含む」という、「A を含むなら、B を含む」の読み方で、日常の言葉として自然です。また、日本語の「なら」には、仮定の条件のほかに、「田中さんなら安心です」のように話題を示す使い方もあり、いつも論理式の「ならば」と同じ働きをするわけではありません（<a class="link" href="#source-5">出典5</a>）。「<span class="mention">「A を含むなら、B を含む」を「AならばB」とは普通言わない</span>」と言うと、このような言い方が無いことになります。</li>
+    <li><b>質問と違うことに答える</b>: 「AならばB」という言い方を知りたい人に、同値な式を並べても、答えになりません。「<span class="mention">「B でないならば A でない」は「AならばB」と同じ</span>」という答えは、真理値の話としては正しくても、文の意味の話としては誤りです。</li>
+    <li><b>指摘されても、前提が疑われない</b>: 反例を示されるたびに「普通」の範囲を狭めるだけだと、数学を標準とした前提が残ります。反例を出す負担も、指摘する側だけにかかります。</li>
+    <li><b>同じであるものが、無かったことになる</b>: 「どちらも「AならばB」だ」という意見は、表記の話として正しく、2つの図が同値である場合（<a class="link" href="#euler">1章</a>）は、図が表すことの話としても正しい意見です。それに対して「<span class="mention">外延の「AならばB」と内包の「AならばB」は同じではない</span>」とだけ断定すると、正しい意見を誤りとして扱います。円の向きが逆であることだけを見て、別の主張だと決めてしまうのも、その 1つです。</li>
+</ul>
+<p>この 5つは、この資料を作るときの AI の回答で、実際に起きたことです。次の表は、「慣習」と「普通」についての回答のサンプルを表します。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">AI が答えた相手の言葉</th><th class="cell">AI の回答のサンプル</th><th class="cell">隠れていること</th></tr>
+        <tr><td class="cell">内包の意味を「AならばB」とは普通言わない、という意見</td><td class="cell"><span class="figure_text">用語の慣習として正しい</span></td><td class="cell">誰の慣習かを書いていない。慣習を、正しさの根拠にしている</td></tr>
+        <tr><td class="cell">その普通とは何ですか、という質問</td><td class="cell">「普通」と書いたのは、<span class="figure_text">高校数学や論理学の教科書での慣習</span>のことです</td><td class="cell">国語の教科書が「普通」に入らないことを、書かずに前提にしている</td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 「慣習」と「普通」についての AI の回答のサンプルの表</figcaption>
+</figure>
+
+<ul>
+    <li><b>「<span class="mention">用語の慣習として正しい</span>」の問題</b>: 「慣習として」と付けると、範囲を断ったように見えます。しかし、誰の慣習かが無いので、「普通」と言うのと変わりません。また、慣習は「ある集団でそう言うことが多い」という事実で、別の言い方が誤りだという根拠にはなりません。たとえば、論理の図では、外延を表すものが多数です。円の位置関係が、内包よりも外延の関係に合うように見えたことが、理由に挙げられています（<a class="link" href="#source-6">出典6</a>）。しかし、多数であることは、内包の図が誤りだという根拠にはなりません。</li>
+    <li><b>「<span class="mention">高校数学や論理学の教科書での慣習</span>」の問題</b>: どの教科書かを書いたので、範囲を示したように見えます。しかし、「AならばB」は日本語の言い方でもあるのに、国語の教科書や日常の日本語を外したことも、外した理由も書いていません。国語の教科書は、相手に聞かれるまで話に出ませんでした。範囲を示すときは、入れたものだけでなく、外したものも書かないと、外したことが伝わりません。</li>
+</ul>
+<p>次のようにすると防げます。</p>
+<ul>
+    <li>「普通」「慣習」と言う前に、誰の、どの場面でのものかを書く。書けないなら、言わない</li>
+    <li>範囲を示すときは、関係がありそうなのに外したもの（国語、日常の言葉など）も書く</li>
+    <li>「普通」や「慣習」を、ほかの言い方が誤りだという根拠にしない</li>
+    <li>「同じ」や「同じではない」と言うときは、<a class="link" href="#sameness">2章</a>の 4種類のどれかと、何が違うのかを書く</li>
+    <li>「AならばB」の図や式を書くときは、外延と内包のどちらの場合でも、A と B が何の集まりを指すかを書く。片方だけを例外として断らない</li>
+</ul>
+<details class="source">
+    <summary class="summary">Lean での書き方: 「普通」の定義、仮定、定理（タップで開く）</summary>
+    <div class="legend">色の付いた部分が、文章と見比べる部分です（<span class="badge kind_theorem">命題</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span>）。定理の「:=」の後にある、色のない部分は証明で、Lean が検査しています。</div>
+    <div>独自のファイルから</div>
+    <div class="code_box"><pre class="code code_long">theorem «ある集団の普通はすべての集団の普通ではない» <span class="code_statement">:
+        ¬ ∀ («集団» «表現» : Type) («普通» : «集団» → «表現» → Prop) (c : «集団») (e : «表現»),
+            «普通» c e → ∀ d, «普通» d e</span> := by
+    intro h
+    have k : false = true := h Bool Unit (fun c _ =&gt; c = true) true () rfl false
+    cases k
+
+theorem «普通でないことは誤りの根拠にならない» <span class="code_statement">:
+        ¬ ∀ («集団» «表現» : Type) («普通» : «集団» → «表現» → Prop) («正しい» : «表現» → Prop)
+            (c : «集団») (e : «表現»), ¬ «普通» c e → ¬ «正しい» e</span> :=
+    fun h =&gt; h Unit Unit (fun _ _ =&gt; False) (fun _ =&gt; True) () () (fun f =&gt; f) trivial
+
+<span class="code_definition">inductive «集団» where
+    | «高校の数学»
+    | «日常の言葉»</span>
+
+<span class="code_definition">inductive «読み方» where
+    | «外延»
+    | «内包»</span>
+
+<span class="code_definition">opaque «普通である» : «集団» → «読み方» → Prop</span>
+
+<span class="code_assumption">axiom «仮定_高校の数学では外延の読み方が普通» : «普通である» .«高校の数学» .«外延»</span>
+
+theorem «外延の読み方が普通である集団がある» <span class="code_statement">: ∃ c, «普通である» c .«外延»</span> :=
+    ⟨.«高校の数学», «仮定_高校の数学では外延の読み方が普通»⟩</pre></div>
+</details>
+
+<h2 class="heading" id="lean">4. Lean による形式化</h2>
+<p>この章では、資料の内容のうち、数学として証明できる部分を、証明を機械で確かめるプログラミング言語 Lean で確かめます。証明できない部分（同義や「普通」など）は、定義と仮定として Lean に書き、何から何が導けるかという関係だけを表します。目的は、資料のどの部分が証明されていて、どの部分が定義や仮定なのかを、見分けられるようにすることです。</p>
+<p>次の図は、Lean で書いた 2つのファイルと、それぞれが何に頼っているかを表します。</p>
+
+<figure class="figure">
+    <div class="ring">
+        <div class="ring_title"><span class="figure_text">独自のファイル</span>: ./A_implies_B_own_definitions.lean</div>
+        <div>この資料で決めた定義と仮定（4種類の「同じ」、比較基準の抽象度、「普通」）</div>
+        <div class="chips"><span class="badge kind_theorem">定理</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span></div>
+    </div>
+    <div class="arrows"><span>↓ 読み込んで使う</span></div>
+    <div class="ring ring_synonym">
+        <div class="ring_title"><span class="figure_text">数学のファイル</span>: ./A_implies_B_mathematics.lean</div>
+        <div>数学として書ける内容（同値な式、2つのオイラー図）</div>
+        <div class="chips"><span class="badge kind_theorem">定理</span><span class="badge kind_definition">定義</span></div>
+    </div>
+    <div class="arrows"><span>↓ 使う</span></div>
+    <div class="ring ring_identical">
+        <div class="ring_title"><span class="figure_text">Lean に最初からあるもの</span></div>
+        <div>論理の規則と、<span class="figure_text">標準の公理</span>（古典論理など）</div>
+    </div>
+    <figcaption class="caption">図: Lean の 2つのファイルと、頼っているものの図</figcaption>
+</figure>
+
+<p id="lean_sources">2つのファイルの全文は、次の 2行をタップして開くと読めます。文章に対応する部分は、各章にも「Lean での書き方」として折りたたんであります。</p>
+<details class="source">
+    <summary class="summary">Lean のファイル ./A_implies_B_mathematics.lean の全文（タップで開く）</summary>
+    <div class="code_box"><pre class="code code_long">-- AI-generated code
+/-
+「AならばB」について、数学として証明できることを書いたファイル。
+説明の資料は A_implies_B_and_kinds_of_sameness.html で、見出しの章番号はその資料のもの。
+Lean 4.22.0 で確かめた。Lean に最初から入っているものだけを使い、Mathlib は使わない。
+確かめるコマンド: lean  -o ./A_implies_B_mathematics.olean  ./A_implies_B_mathematics.lean
+エラーが出なければ、すべての証明が正しい。
+最後の #print axioms は、それぞれの定理が頼っている公理を表示する。
+
+What can be proved as mathematics about &quot;if A then B&quot;.
+The companion document is A_implies_B_and_kinds_of_sameness.html, and the chapter numbers in the headings are its chapters.
+Checked with Lean 4.22.0. Only what ships with Lean is used, and Mathlib is not used.
+Command to check: lean  -o ./A_implies_B_mathematics.olean  ./A_implies_B_mathematics.lean
+If no error is shown, every proof is correct.
+The #print axioms lines at the end show the axioms that each theorem depends on.
+-/
+
+namespace «数学»
+
+
+/-! # 1章: 2つのオイラー図 / Chapter 1: The two Euler diagrams -/
+
+def «集まり» (α : Type) : Type := α → Prop
+
+def «含まれる» {α : Type} (S T : «集まり» α) : Prop := ∀ x, S x → T x  -- S ⊂ T
+
+/-
+条件は「もの」についての述語で表す。
+外延は、条件に当てはまるものの集まり。
+内包は、条件が成り立つときに言えることの集まりで、導けることもすべて含める。
+
+A condition is a predicate on things.
+The extension is the collection of the things that satisfy the condition.
+The intension is the collection of everything that can be said when the condition holds, including all that follows from it.
+-/
+def «外延» {«もの» : Type} (A : «もの» → Prop) : «集まり» «もの» := A
+
+def «内包» {«もの» : Type} (A : «もの» → Prop) : «集まり» («もの» → Prop) :=
+    fun P =&gt; ∀ x, A x → P x
+
+theorem «AならばBは外延の包含» {«もの» : Type} (A B : «もの» → Prop) :
+        (∀ x, A x → B x) ↔ «含まれる» («外延» A) («外延» B) :=
+    Iff.rfl
+
+theorem «2つのオイラー図は同値» {«もの» : Type} (A B : «もの» → Prop) :
+        «含まれる» («外延» A) («外延» B) ↔ «含まれる» («内包» B) («内包» A) :=
+    ⟨fun h _ hP x a =&gt; hP x (h x a),
+     fun h x a =&gt; h B (fun _ b =&gt; b) x a⟩
+
+theorem «向きだけ逆にすると同値ではない» :
+        ¬ ∀ (α : Type) (S T : «集まり» α), «含まれる» S T ↔ «含まれる» T S :=
+    fun h =&gt; (h Unit (fun _ =&gt; False) (fun _ =&gt; True)).mp (fun _ f =&gt; f.elim) () trivial
+
+/-
+ここからは、内包を「その条件に必要な性質」だけに絞った場合。
+条件を、必要な性質の集まり A で表す。
+
+From here, the intension is narrowed to only the properties that the condition requires.
+A condition is given as the collection A of its required properties.
+-/
+def «当てはまる» {«もの» : Type} (A : «集まり» («もの» → Prop)) (x : «もの») : Prop :=
+    ∀ P, A P → P x
+
+def «満たす条件の全体» {«もの» : Type} (x : «もの») : «集まり» («もの» → Prop) :=
+    fun P =&gt; P x
+
+theorem «当てはまることは条件の包含» {«もの» : Type} (A : «集まり» («もの» → Prop)) (x : «もの») :
+        «当てはまる» A x ↔ «含まれる» A («満たす条件の全体» x) :=
+    Iff.rfl
+
+theorem «内包の図から外延の図は言える» {«もの» : Type} (A B : «集まり» («もの» → Prop)) :
+        «含まれる» B A → ∀ x, «当てはまる» A x → «当てはまる» B x :=
+    fun h _ hA P hB =&gt; hA P (h P hB)
+
+theorem «外延の図から内包の図は言えるとは限らない» :
+        ¬ ∀ («もの» : Type) (A B : «集まり» («もの» → Prop)),
+            (∀ x, «当てはまる» A x → «当てはまる» B x) → «含まれる» B A :=
+    fun h =&gt;
+        h Unit (fun _ =&gt; False) (fun P =&gt; P = fun _ =&gt; True)
+            (fun _ _ _ hP =&gt; hP ▸ trivial) (fun _ =&gt; True) rfl
+
+theorem «すべての集まりで考えると内包の包含» {α : Type} (A B : «集まり» α) :
+        (∀ X, «含まれる» A X → «含まれる» B X) ↔ «含まれる» B A :=
+    ⟨fun h =&gt; h A (fun _ a =&gt; a),
+     fun h _ hA P b =&gt; hA P (h P b)⟩
+
+theorem «実際にあるものの条件で考えると外延の包含» {«もの» : Type} (A B : «集まり» («もの» → Prop)) :
+        (∀ x, «含まれる» A («満たす条件の全体» x) → «含まれる» B («満たす条件の全体» x)) ↔
+            (∀ x, «当てはまる» A x → «当てはまる» B x) :=
+    Iff.rfl
+
+
+/-! # 2章: 式 A → B と同値な式 / Chapter 2: Formulas equivalent to A → B -/
+
+theorem «対偶の順方向» (A B : Prop) : (A → B) → (¬B → ¬A) :=
+    fun h nb a =&gt; nb (h a)
+
+theorem «対偶は同値» (A B : Prop) : (A → B) ↔ (¬B → ¬A) :=
+    ⟨fun h nb a =&gt; nb (h a),
+     fun h a =&gt; Classical.byContradiction (fun nb =&gt; h nb a)⟩
+
+theorem «選言は同値» (A B : Prop) : (A → B) ↔ (¬A ∨ B) :=
+    ⟨fun h =&gt; (Classical.em A).elim (fun a =&gt; Or.inr (h a)) Or.inl,
+     fun h a =&gt; h.elim (fun na =&gt; absurd a na) id⟩
+
+theorem «否定連言は同値» (A B : Prop) : (A → B) ↔ ¬(A ∧ ¬B) :=
+    ⟨fun h ab =&gt; ab.2 (h ab.1),
+     fun h a =&gt; Classical.byContradiction (fun nb =&gt; h ⟨a, nb⟩)⟩
+
+
+/-! # 2章: 構文的に同一と同値 / Chapter 2: Syntactic identity and equivalence -/
+
+/-
+式の形そのものを比べるために、式をデータとして定義する。
+上の定理の A と B は中身のある命題で、形を比べられない。
+
+Formulas are defined as data so that their shapes can be compared.
+A and B in the theorems above are propositions with content, and their shapes cannot be compared.
+-/
+inductive «論理式» where
+    | «原子» (n : Nat)
+    | «否定» (φ : «論理式»)
+    | «ならば» (φ ψ : «論理式»)
+    | «または» (φ ψ : «論理式»)
+    | «かつ» (φ ψ : «論理式»)
+
+def «真理値» (v : Nat → Bool) : «論理式» → Bool  -- v は原子の式への真偽の割り当て / v assigns true or false to atoms
+    | .«原子» n =&gt; v n
+    | .«否定» φ =&gt; !(«真理値» v φ)
+    | .«ならば» φ ψ =&gt; !(«真理値» v φ) || «真理値» v ψ
+    | .«または» φ ψ =&gt; «真理値» v φ || «真理値» v ψ
+    | .«かつ» φ ψ =&gt; «真理値» v φ &amp;&amp; «真理値» v ψ
+
+def «構文的に同一» (φ ψ : «論理式») : Prop := φ = ψ
+
+def «同値» (φ ψ : «論理式») : Prop := ∀ v, «真理値» v φ = «真理値» v ψ
+
+theorem «構文的に同一なら同値» (φ ψ : «論理式») : «構文的に同一» φ ψ → «同値» φ ψ :=
+    fun h v =&gt; congrArg («真理値» v) h
+
+def «式A» : «論理式» := .«原子» 0
+def «式B» : «論理式» := .«原子» 1
+def «AならばB» : «論理式» := .«ならば» «式A» «式B»
+def «対偶» : «論理式» := .«ならば» (.«否定» «式B») (.«否定» «式A»)
+
+theorem «対偶は同値だが構文的に同一ではない» :
+        «同値» «AならばB» «対偶» ∧ ¬ «構文的に同一» «AならばB» «対偶» := by
+    constructor
+    · intro v
+      show (!(v 0) || v 1) = (!(!(v 1)) || !(v 0))
+      cases v 0 &lt;;&gt; cases v 1 &lt;;&gt; rfl
+    · intro h
+      cases h
+
+
+/-! # 5章: 「常に真である」と同値な式 / Chapter 5: Formulas equivalent to &quot;always true&quot; -/
+
+/-
+A と B は、場合 v ごとに真偽が決まるもの。
+「A → B が常に真」は ∀ v, A v = true → B v = true と書く。これが A ≤ B の定義でもある。
+
+A and B take a truth value in each case v.
+&quot;A → B is always true&quot; is written as ∀ v, A v = true → B v = true, which is also the definition of A ≤ B.
+-/
+theorem «常に真は連言の等式と同値» {V : Type} (A B : V → Bool) :
+        (∀ v, A v = true → B v = true) ↔ (∀ v, (A v &amp;&amp; B v) = A v) := by
+    have h : ∀ a b : Bool, (a = true → b = true) ↔ (a &amp;&amp; b) = a := by
+        intro a b
+        cases a &lt;;&gt; cases b &lt;;&gt; decide
+    exact ⟨fun k v =&gt; (h _ _).mp (k v), fun k v =&gt; (h _ _).mpr (k v)⟩
+
+theorem «常に真は選言の等式と同値» {V : Type} (A B : V → Bool) :
+        (∀ v, A v = true → B v = true) ↔ (∀ v, (A v || B v) = B v) := by
+    have h : ∀ a b : Bool, (a = true → b = true) ↔ (a || b) = b := by
+        intro a b
+        cases a &lt;;&gt; cases b &lt;;&gt; decide
+    exact ⟨fun k v =&gt; (h _ _).mp (k v), fun k v =&gt; (h _ _).mpr (k v)⟩
+
+theorem «常に真は反例がないことと同値» {V : Type} (A B : V → Bool) :
+        (∀ v, A v = true → B v = true) ↔ (∀ v, (A v &amp;&amp; !B v) = false) := by
+    have h : ∀ a b : Bool, (a = true → b = true) ↔ (a &amp;&amp; !b) = false := by
+        intro a b
+        cases a &lt;;&gt; cases b &lt;;&gt; decide
+    exact ⟨fun k v =&gt; (h _ _).mp (k v), fun k v =&gt; (h _ _).mpr (k v)⟩
+
+end «数学»
+
+
+/-! # 定理が頼っている公理 / Axioms that the theorems depend on -/
+
+#print axioms «数学».«AならばBは外延の包含»
+#print axioms «数学».«2つのオイラー図は同値»
+#print axioms «数学».«向きだけ逆にすると同値ではない»
+#print axioms «数学».«当てはまることは条件の包含»
+#print axioms «数学».«内包の図から外延の図は言える»
+#print axioms «数学».«外延の図から内包の図は言えるとは限らない»
+#print axioms «数学».«すべての集まりで考えると内包の包含»
+#print axioms «数学».«実際にあるものの条件で考えると外延の包含»
+#print axioms «数学».«対偶の順方向»
+#print axioms «数学».«対偶は同値»
+#print axioms «数学».«選言は同値»
+#print axioms «数学».«否定連言は同値»
+#print axioms «数学».«構文的に同一なら同値»
+#print axioms «数学».«対偶は同値だが構文的に同一ではない»
+#print axioms «数学».«常に真は連言の等式と同値»
+#print axioms «数学».«常に真は選言の等式と同値»
+#print axioms «数学».«常に真は反例がないことと同値»
+</pre></div>
+</details>
+<details class="source">
+    <summary class="summary">Lean のファイル ./A_implies_B_own_definitions.lean の全文（タップで開く）</summary>
+    <div class="code_box"><pre class="code code_long">-- AI-generated code
+/-
+資料 A_implies_B_and_kinds_of_sameness.html で独自に決めた定義と仮定を書いたファイル。
+ここにあるものは、数学で確立した定義ではない。すべて名前空間「独自」に入れてある。
+このファイルで分かるのは、決めた定義と仮定から何が導けるかだけで、定義や仮定が現実に合っているかは分からない。
+Lean 4.22.0 で確かめた。先に A_implies_B_mathematics.lean を確かめて、同じフォルダーに A_implies_B_mathematics.olean を作っておく。
+確かめるコマンド: LEAN_PATH=.  lean  ./A_implies_B_own_definitions.lean
+エラーが出なければ、すべての証明が正しい。#check_failure の行は、書けないことを確かめる行で、メッセージが出るのが正しい。
+
+Definitions and assumptions that the document A_implies_B_and_kinds_of_sameness.html decided on its own.
+Nothing here is an established mathematical definition. Everything is in the namespace whose name means &quot;own&quot;.
+This file only tells what follows from the chosen definitions and assumptions, not whether they match reality.
+Checked with Lean 4.22.0. Check A_implies_B_mathematics.lean first so that A_implies_B_mathematics.olean exists in the same folder.
+Command to check: LEAN_PATH=.  lean  ./A_implies_B_own_definitions.lean
+If no error is shown, every proof is correct. The #check_failure line checks that something cannot be written, and its message is expected.
+-/
+import A_implies_B_mathematics
+
+namespace «独自»
+open «数学»
+
+
+/-! # 2章: 「同じ」と、比較基準の抽象度 / Chapter 2: Sameness and the abstraction level of the criterion -/
+
+/-
+「同じ」を、関数 f で写した結果が一致することと決める。f が比較基準に当たる。
+
+&quot;Same&quot; is defined as having equal images under a function f. The function f is the criterion of comparison.
+-/
+def «同じ» {α β : Type} (f : α → β) (x y : α) : Prop := f x = f y
+
+/-
+関係 R で同じなら関係 S でも同じ、ということ。S の比較基準は、R と同じかそれより抽象度が高い。
+
+Whatever is the same under the relation R is also the same under S. The criterion of S is as abstract as that of R, or more abstract.
+-/
+def «抽象度が以下» {α : Type} (R S : α → α → Prop) : Prop := ∀ x y, R x y → S x y
+
+/-
+同義は、論理式を「意味」に写した結果が一致することと決める。
+意味の型と、写す関数「意味する」は中身を決めない。同義の基準は 1つに決まっていないため。
+
+Synonymy is defined as having equal images when formulas are mapped to meanings.
+The type of meanings and the mapping function are left unspecified, because there is no single agreed criterion of synonymy.
+-/
+def «同義» {«意味» : Type} («意味する» : «論理式» → «意味») (φ ψ : «論理式») : Prop :=
+    «同じ» «意味する» φ ψ
+
+theorem «構文的に同一なら同義» {«意味» : Type} («意味する» : «論理式» → «意味») :
+        «抽象度が以下» «構文的に同一» («同義» «意味する») :=
+    fun _ _ h =&gt; congrArg «意味する» h
+
+theorem «同義なら同値» {«意味» : Type} («意味する» : «論理式» → «意味»)
+        («意味から真理値が決まる» : ∀ φ ψ, «意味する» φ = «意味する» ψ → «同値» φ ψ) :
+            -- 仮定。意味が同じ式は、真理値もいつも同じ / Assumption: formulas with the same meaning always have the same truth value
+        «抽象度が以下» («同義» «意味する») «同値» :=
+    fun φ ψ h =&gt; «意味から真理値が決まる» φ ψ h
+
+theorem «同義を最も厳しく決めた場合» (φ ψ : «論理式») :
+        «同義» (fun χ =&gt; χ) φ ψ ↔ «構文的に同一» φ ψ :=
+    Iff.rfl
+
+theorem «同義を最も緩く決めた場合» (φ ψ : «論理式») :
+        «同義» (fun χ =&gt; fun v =&gt; «真理値» v χ) φ ψ ↔ «同値» φ ψ :=
+    ⟨fun h v =&gt; congrFun h v, fun h =&gt; funext h⟩
+
+theorem «同値だが同義でない決め方がある» :
+        ∃ φ ψ, «同値» φ ψ ∧ ¬ «同義» (fun χ =&gt; χ) φ ψ :=
+    ⟨«AならばB», «対偶», «対偶は同値だが構文的に同一ではない»⟩
+
+
+/-! # 2章: 表記が同じ / Chapter 2: Same notation -/
+
+/-
+表現を、文脈と表記の組で表す。同じ表記でも、文脈によって別の式として読まれる。
+
+An expression is a pair of a context and a notation. The same notation is read as different formulas in different contexts.
+-/
+def «表記が同じ» {«文脈» «表記» : Type} (x y : «文脈» × «表記») : Prop := x.2 = y.2
+
+def «読むと同値» {«文脈» «表記» : Type} («読む» : «文脈» → «表記» → «論理式»)
+        (x y : «文脈» × «表記») : Prop :=
+    «同値» («読む» x.1 x.2) («読む» y.1 y.2)
+
+theorem «表記が同じでも同値とは限らない» :
+        ¬ ∀ («文脈» «表記» : Type) («読む» : «文脈» → «表記» → «論理式») (x y : «文脈» × «表記»),
+            «表記が同じ» x y → «読むと同値» «読む» x y := by
+    intro h
+    have k : true = false :=
+        h Bool Unit (fun c _ =&gt; match c with | true =&gt; .«原子» 0 | false =&gt; .«原子» 1)
+            (true, ()) (false, ()) rfl (fun n =&gt; n == 0)
+    cases k
+
+theorem «同値でも表記が同じとは限らない» :
+        ¬ ∀ («文脈» «表記» : Type) («読む» : «文脈» → «表記» → «論理式») (x y : «文脈» × «表記»),
+            «読むと同値» «読む» x y → «表記が同じ» x y := by
+    intro h
+    have k : true = false :=
+        h Unit Bool (fun _ _ =&gt; .«原子» 0) ((), true) ((), false) (fun _ =&gt; rfl)
+    cases k
+
+theorem «文脈も表記も同じなら同値» {«文脈» «表記» : Type} («読む» : «文脈» → «表記» → «論理式»)
+        (x y : «文脈» × «表記») :
+        x.1 = y.1 → «表記が同じ» x y → «読むと同値» «読む» x y :=
+    fun h1 h2 v =&gt; by
+        show «真理値» v («読む» x.1 x.2) = «真理値» v («読む» y.1 y.2)
+        rw [h1, h2]
+
+
+/-! # 3章: 「普通」と「慣習」 / Chapter 3: &quot;Usual&quot; and &quot;convention&quot; -/
+
+/-
+「普通」を、集団ごとに決まるものとして書く。集団を渡さないと文にならない。
+
+&quot;Usual&quot; is written as something decided per community. It does not form a statement unless a community is given.
+-/
+theorem «ある集団の普通はすべての集団の普通ではない» :
+        ¬ ∀ («集団» «表現» : Type) («普通» : «集団» → «表現» → Prop) (c : «集団») (e : «表現»),
+            «普通» c e → ∀ d, «普通» d e := by
+    intro h
+    have k : false = true := h Bool Unit (fun c _ =&gt; c = true) true () rfl false
+    cases k
+
+theorem «普通でないことは誤りの根拠にならない» :
+        ¬ ∀ («集団» «表現» : Type) («普通» : «集団» → «表現» → Prop) («正しい» : «表現» → Prop)
+            (c : «集団») (e : «表現»), ¬ «普通» c e → ¬ «正しい» e :=
+    fun h =&gt; h Unit Unit (fun _ _ =&gt; False) (fun _ =&gt; True) () () (fun f =&gt; f) trivial
+
+inductive «集団» where
+    | «高校の数学»
+    | «日常の言葉»
+
+inductive «読み方» where
+    | «外延»
+    | «内包»
+
+/-
+中身を決めない述語。どの集団でどの読み方が普通かは、このファイルでは決めない。
+
+A predicate with no content. This file does not decide which reading is usual in which community.
+-/
+opaque «普通である» : «集団» → «読み方» → Prop
+
+/-
+証明せずに置く仮定。根拠は資料の出典1 と出典2 で、Lean は正しさを確かめていない。
+
+An assumption placed without proof. Its grounds are sources 1 and 2 of the document, and Lean has not checked that it is true.
+-/
+axiom «仮定_高校の数学では外延の読み方が普通» : «普通である» .«高校の数学» .«外延»
+
+theorem «外延の読み方が普通である集団がある» : ∃ c, «普通である» c .«外延» :=
+    ⟨.«高校の数学», «仮定_高校の数学では外延の読み方が普通»⟩
+
+end «独自»
+
+
+/-! # 集団を書かないと文にならないことの確認 / Checking that no statement is formed without a community -/
+
+#check_failure («独自».«普通である» «独自».«読み方».«外延» : Prop)
+
+
+/-! # 定理が頼っている公理 / Axioms that the theorems depend on -/
+
+#print axioms «独自».«構文的に同一なら同義»
+#print axioms «独自».«同義なら同値»
+#print axioms «独自».«同義を最も厳しく決めた場合»
+#print axioms «独自».«同義を最も緩く決めた場合»
+#print axioms «独自».«同値だが同義でない決め方がある»
+#print axioms «独自».«表記が同じでも同値とは限らない»
+#print axioms «独自».«同値でも表記が同じとは限らない»
+#print axioms «独自».«文脈も表記も同じなら同値»
+#print axioms «独自».«ある集団の普通はすべての集団の普通ではない»
+#print axioms «独自».«普通でないことは誤りの根拠にならない»
+#print axioms «独自».«外延の読み方が普通である集団がある»
+</pre></div>
+</details>
+
+<p>置き場所によって、確立した数学か、この資料で決めたものかを見分けます。<span class="mention">数学のファイル</span>にあるものは数学として標準的な内容で、<span class="mention">独自のファイル</span>にあるものは、すべてこの資料で決めた定義と仮定です。独自のものは、名前の前に「独自」と付きます。色の付いた札は、証明したもの（<span class="badge kind_theorem">定理</span>）、言葉の意味を決めたもの（<span class="badge kind_definition">定義</span>）、証明せずに置いたもの（<span class="badge kind_assumption">仮定</span>）を表します。</p>
+<p>Lean のコードの読み方は、<a class="link" href="#lean_reading">この章の最後</a>で説明します。</p>
+
+<h3 class="subheading">Lean で確かめて分かったこと</h3>
+<ul>
+    <li><b>2つのオイラー図の同値は、古典論理なしで証明できました</b>: 内包に、言えることをすべて含める定義の場合です（<a class="link" href="#euler">1章</a>）。内包を必要な性質だけに絞ると、内包の図から外延の図は導けますが、逆は導けない例があることも、証明できました。</li>
+    <li><b>式 ∀X. A⊂X → B⊂X は、X の範囲で意味が変わります</b>: X をすべての集まりとすると、B ⊂ A と同値です。X を「実際にある x が満たす条件の全体」に限ると、「A に当てはまるものは、B にも当てはまる」と同値です。</li>
+    <li><b>古典論理を使ったのは、<a class="link" href="#sameness">2章</a>の 3つの同値だけでした</b>: 対偶、¬A ∨ B、¬(A ∧ ¬B) との同値です。「A → B なら、¬B → ¬A」の向きだけなら、古典論理は要りません。冒頭の「古典論理で考えます」という断りは、この 3つに効いています。</li>
+    <li><b>入れ子の 3種類の順序は、同義の決め方によらず成り立ちます</b>: 同義を「式を意味に写した結果が一致すること」とし、意味の中身を決めずに証明しました。構文的に同一なら同義です。同義なら同値、のほうは、「意味が同じなら、真理値もいつも同じ」という前提が必要でした。</li>
+    <li><b>同義は、構文的に同一から同値までの間で、自由に決められます</b>: 最も厳しく決めると構文的に同一と一致し、最も緩く決めると同値と一致します。同義の基準が 1つに決まらないこと（<a class="link" href="#source-4">出典4</a>）は、この幅として表せます。</li>
+    <li><b>「表記が同じ」は、同値とどちら向きにも導けません</b>: 表現を文脈と表記の組で表すと、表記が同じでも同値でない例と、同値でも表記が違う例を、どちらも作れます。文脈も同じなら、同値が導けます。</li>
+    <li><b>「普通」は、集団を書かないと文になりません</b>: 「普通である」を、集団と読み方を受け取る述語として書きました。集団を書かずに使うと、Lean は次のエラーを出します。<a class="link" href="#problem">3章</a>の「範囲を断らない」書き方が、書けなくなります。「ある集団で普通」から「すべての集団で普通」が導けないことも、証明できました。</li>
+</ul>
+<div class="code_box"><pre class="code">Application type mismatch: In the application
+  «独自».«普通である» «独自».«読み方».«外延»
+the argument
+  «独自».«読み方».«外延»
+has type
+  «独自».«読み方» : Type
+but is expected to have type
+  «独自».«集団» : Type</pre></div>
+<p>このエラーは、「読み方（外延）が渡されたが、ここには集団が要る」という意味です。</p>
+
+<h3 class="subheading">できないこと</h3>
+<ul>
+    <li><b>定義や仮定が現実に合っているかは、分かりません</b>: Lean が確かめるのは、決めた定義と仮定から、定理が正しく導かれていることだけです。たとえば「高校の数学では外延の読み方が普通」は、仮定として置いただけで、確かめていません。</li>
+    <li><b>Lean に書いた定義が、資料の言葉と合っているかは、人が判断します</b>: 判断するには、資料の文章と、Lean の定義や定理の命題を見比べます。証明の部分は、Lean が確かめているので、見比べなくてかまいません。対応するコードは、各章の文章の近くに「Lean での書き方」として折りたたんであります。次のコードは、その 1つです。色の付いた部分が命題で、「外延で A が B に含まれることと、内包で B が A に含まれることは、同値である」と読みます。「:=」の後の色のない部分が証明です。Lean は、証明が命題に合っているかを検査し、合っていなければエラーを出します。
+<div class="code_box"><pre class="code">theorem «2つのオイラー図は同値» <span class="code_statement">{«もの» : Type} (A B : «もの» → Prop) :
+        «含まれる» («外延» A) («外延» B) ↔ «含まれる» («内包» B) («内包» A)</span> :=
+    ⟨fun h _ hP x a =&gt; hP x (h x a),
+     fun h x a =&gt; h B (fun _ b =&gt; b) x a⟩</pre></div>
+検査が働くことは、誤った命題に証明を付けて確かめました。次のコードは、「A → B ならば、B → A」という誤った命題です（2つのファイルには入っていません）。
+<div class="code_box"><pre class="code">example (A B : Prop) : <span class="code_statement">(A → B) → (B → A)</span> := fun h b =&gt; h b</pre></div>
+Lean は、このコードに対して「error: Application type mismatch: In the application」で始まるエラーを出しました。見比べるときは、定義の決め方で結果が変わることに注意します。たとえば、内包を必要な性質だけに絞る定義に変えると、2つのオイラー図の同値は、片方向しか導けなくなります。
+    </li>
+    <li><b>反例は、小さな作り物の例です</b>: 「導けない」ことは、導けない例を 1つ作って示しています。実際の言葉にその例があるかどうかは、別の話です。</li>
+</ul>
+
+<h3 class="subheading" id="lean_list">定理、定義、仮定の一覧</h3>
+<p>次の 2つの表は、数学のファイルと独自のファイルの定理が、何を表し、どの公理に頼っているかを表します。「頼っている公理」の列は、Lean の <span class="formula">#print axioms</span> の出力から作りました。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">章</th><th class="cell">Lean での名前</th><th class="cell">内容</th><th class="cell">頼っている公理</th></tr>
+        <tr><td class="cell term">1章</td><td class="cell">AならばBは外延の包含</td><td class="cell">「すべての x で、A なら B」は、外延の図（A が内側）そのもの</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">1章</td><td class="cell">2つのオイラー図は同値</td><td class="cell">外延の図（A が内側）と内包の図（B が内側）は同値</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">1章</td><td class="cell">向きだけ逆にすると同値ではない</td><td class="cell">円の中身を変えずに向きだけを逆にすると、同値にならない場合がある</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">1章</td><td class="cell">当てはまることは条件の包含</td><td class="cell">「x が A の条件を全部満たす」は、「A ⊂ X」と同じ（X は x が満たす条件の全体）</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">1章</td><td class="cell">内包の図から外延の図は言える</td><td class="cell">内包を必要な性質だけに絞っても、内包の図から外延の図は導ける</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">1章</td><td class="cell">外延の図から内包の図は言えるとは限らない</td><td class="cell">内包を必要な性質だけに絞ると、外延の図から内包の図は導けない場合がある</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">1章</td><td class="cell">すべての集まりで考えると内包の包含</td><td class="cell">式 ∀X. A⊂X → B⊂X の X をすべての集まりとすると、B ⊂ A と同値</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">1章</td><td class="cell">実際にあるものの条件で考えると外延の包含</td><td class="cell">式 ∀X. A⊂X → B⊂X の X を、実際にある x が満たす条件の全体に限ると、「A に当てはまるものは、B にも当てはまる」と同値</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">対偶の順方向</td><td class="cell">A → B なら、¬B → ¬A</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">対偶は同値</td><td class="cell">A → B と ¬B → ¬A は同値</td><td class="cell term"><span class="badge dep_classical">古典論理</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">選言は同値</td><td class="cell">A → B と ¬A ∨ B は同値</td><td class="cell term"><span class="badge dep_classical">古典論理</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">否定連言は同値</td><td class="cell">A → B と ¬(A ∧ ¬B) は同値</td><td class="cell term"><span class="badge dep_classical">古典論理</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">構文的に同一なら同値</td><td class="cell">式の形が同じなら、真理値もいつも同じ</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">対偶は同値だが構文的に同一ではない</td><td class="cell">データとしての式 A → B と ¬B → ¬A は、同値だが、形は違う</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">5章</td><td class="cell">常に真は連言の等式と同値</td><td class="cell">「A → B が常に真」は、A ∧ B = A と同値</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">5章</td><td class="cell">常に真は選言の等式と同値</td><td class="cell">「A → B が常に真」は、A ∨ B = B と同値</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">5章</td><td class="cell">常に真は反例がないことと同値</td><td class="cell">「A → B が常に真」は、A ∧ ¬B = 0 と同値</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 数学のファイルの定理の表</figcaption>
+</figure>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">章</th><th class="cell">Lean での名前</th><th class="cell">内容</th><th class="cell">頼っている公理</th></tr>
+        <tr><td class="cell term">2章</td><td class="cell">構文的に同一なら同義</td><td class="cell">同義をどう決めても、構文的に同一なら同義</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">同義なら同値</td><td class="cell">「意味が同じなら、真理値もいつも同じ」という前提のもとで、同義なら同値</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">同義を最も厳しく決めた場合</td><td class="cell">意味を式の形そのものと決めると、同義は構文的に同一と一致する</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">同義を最も緩く決めた場合</td><td class="cell">意味を真理値の表と決めると、同義は同値と一致する</td><td class="cell term"><span class="badge dep_standard">関数の等しさ</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">同値だが同義でない決め方がある</td><td class="cell">同義を最も厳しく決めると、A → B と対偶は、同値だが同義ではない</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">表記が同じでも同値とは限らない</td><td class="cell">文脈が違うと、同じ表記が、同値でない式として読まれる場合がある</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">同値でも表記が同じとは限らない</td><td class="cell">違う表記が、同値な式として読まれる場合がある</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">2章</td><td class="cell">文脈も表記も同じなら同値</td><td class="cell">文脈と表記の両方が同じなら、読んだ結果は同値</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">3章</td><td class="cell">ある集団の普通はすべての集団の普通ではない</td><td class="cell">「ある集団で普通」から「すべての集団で普通」は導けない</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">3章</td><td class="cell">普通でないことは誤りの根拠にならない</td><td class="cell">「普通でない」から「誤りである」は導けない</td><td class="cell term"><span class="badge dep_none">なし</span></td></tr>
+        <tr><td class="cell term">3章</td><td class="cell">外延の読み方が普通である集団がある</td><td class="cell">独自の仮定を使った定理の例</td><td class="cell term"><span class="badge kind_assumption">独自の仮定</span></td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 独自のファイルの定理の表</figcaption>
+</figure>
+
+
+<ul>
+    <li><span class="badge dep_none">なし</span>: 公理に頼らず、論理の規則だけで証明できたものです。</li>
+    <li><span class="badge dep_classical">古典論理</span>: <span class="mention">標準の公理</span>のうち、「命題は、成り立つか成り立たないかのどちらかである」を使ったものです。</li>
+    <li><span class="badge dep_standard">関数の等しさ</span>: <span class="mention">標準の公理</span>のうち、「すべての入力で値が等しい関数は、等しい」を導くものを使ったものです。古典論理ではありません。</li>
+    <li><span class="badge kind_assumption">独自の仮定</span>: 独自のファイルに <span class="formula">axiom</span> で置いた仮定を使ったものです。</li>
+</ul>
+
+<p>次の表は、2つのファイルの定義と仮定を表します。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">置き場所</th><th class="cell">Lean での名前</th><th class="cell">種類</th><th class="cell">内容</th></tr>
+        <tr><td class="cell term">数学</td><td class="cell">論理式、真理値</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">式をデータとして表したものと、その真偽の計算</td></tr>
+        <tr><td class="cell term">数学</td><td class="cell">構文的に同一、同値</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">式の形が等しいことと、真理値がいつも等しいこと</td></tr>
+        <tr><td class="cell term">数学</td><td class="cell">集まり、含まれる</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">ものの集まりと、その包含（⊂）</td></tr>
+        <tr><td class="cell term">数学</td><td class="cell">外延、内包</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">条件に当てはまるものの集まりと、言えることの集まり</td></tr>
+        <tr><td class="cell term">数学</td><td class="cell">当てはまる、満たす条件の全体</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">内包を必要な性質だけに絞った場合に使う定義</td></tr>
+        <tr><td class="cell term">独自</td><td class="cell">同じ</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">関数で写した結果が一致すること。関数が比較基準に当たる</td></tr>
+        <tr><td class="cell term">独自</td><td class="cell">抽象度が以下</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">関係 R で同じなら、関係 S でも同じであること</td></tr>
+        <tr><td class="cell term">独自</td><td class="cell">同義</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">式を「意味」に写した結果が一致すること。意味の中身は決めない</td></tr>
+        <tr><td class="cell term">独自</td><td class="cell">表記が同じ、読むと同値</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">表現を文脈と表記の組で表したときの、2つの関係</td></tr>
+        <tr><td class="cell term">独自</td><td class="cell">集団、読み方</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">高校の数学と日常の言葉、外延と内包を、それぞれ列挙したもの</td></tr>
+        <tr><td class="cell term">独自</td><td class="cell">普通である</td><td class="cell term"><span class="badge kind_definition">定義</span></td><td class="cell">集団と読み方を受け取る述語。中身は決めない</td></tr>
+        <tr><td class="cell term">独自</td><td class="cell">仮定_高校の数学では外延の読み方が普通</td><td class="cell term"><span class="badge kind_assumption">仮定</span></td><td class="cell">証明せずに置いた仮定。根拠は出典1 と出典2 で、Lean は正しさを確かめていない</td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: 定義と仮定の表</figcaption>
+</figure>
+
+
+<h3 class="subheading">確かめる手順</h3>
+<p>Lean 4.22.0 が入っているコンピューターで、2つのファイルを順に Lean に渡します。エラーが出なければ、すべての証明が正しいことが確かめられます。Lean の入れ方は、<a class="link" href="https://lean-lang.org/">Lean の公式サイト</a>にあります。この資料の確認では、GitHub で配られている Lean 4.22.0 の Linux 用のファイルを展開して使いました。ほかの版や OS では試していません。数学のライブラリ Mathlib は使っていません。そのため、「集まり」や「含まれる」などの基本的な定義も、<span class="mention">数学のファイル</span>の中で定義しています。</p>
+<ol>
+    <li>作業用のフォルダーを作り、そこへ移動します。2つのファイルを同じ場所に置くためです。
+<div class="code_box"><pre class="code">mkdir -p  ~/A_implies_B_Lean
+cd  ~/A_implies_B_Lean</pre></div></li>
+    <li>2つのファイルを保存します。<a class="link" href="#lean_sources">この章の最初にある「Lean のファイルの全文」</a>を開いて中身をコピーし、エディターに貼り付けて保存します。次のコマンドは、エディター nano を使う例です。
+<div class="code_box"><pre class="code">nano  ./A_implies_B_mathematics.lean  #// 数学のファイルの全文を貼り付けて、保存する
+nano  ./A_implies_B_own_definitions.lean  #// 独自のファイルの全文を貼り付けて、保存する</pre></div></li>
+    <li>数学のファイルを確かめます。独自のファイルが読み込めるように、確かめた結果をファイル ./A_implies_B_mathematics.olean に保存します（lean のオプション -o の働き）。
+<div class="code_box"><pre class="code">lean  -o ./A_implies_B_mathematics.olean  ./A_implies_B_mathematics.lean</pre></div></li>
+    <li>独自のファイルを確かめます。環境変数 LEAN_PATH は、読み込むファイルを探すフォルダーを Lean に伝えます。ここでは、現在のフォルダーを指定します。
+<div class="code_box"><pre class="code">LEAN_PATH=.  lean  ./A_implies_B_own_definitions.lean</pre></div></li>
+</ol>
+<p>手順3 では、定理ごとに、頼っている公理についての行が 17行表示されます（行の意味は、<a class="link" href="#lean_list">定理、定義、仮定の一覧</a>にあります）。手順4 では、「Application type mismatch」から始まるメッセージと、同じ形の行が 11行表示されます。このメッセージは、集団を書かないと文にならないことを確かめた結果で、正しい動作です。どちらの手順でも、「error:」を含む行が表示されなければ、成功です。</p>
+
+
+<h3 class="subheading" id="lean_reading">Lean の読み方</h3>
+<p>次のコードは、数学のファイルにある定理の 1つです。</p>
+
+<figure class="figure">
+<div class="code_box"><pre class="code"><span class="figure_text">theorem</span> <span class="figure_text">«対偶の順方向»</span> <span class="figure_text">(A B : Prop)</span> <span class="figure_text" data-key="colon">:</span> <span class="figure_text">(A → B) → (¬B → ¬A)</span> <span class="figure_text">:=</span>
+    <span class="figure_text">fun h nb a =&gt; nb (h a)</span></pre></div>
+    <figcaption class="caption">図: 定理を書いた Lean のコードの図</figcaption>
+</figure>
+
+<ul>
+    <li><span class="mention formula">theorem</span>: 「これから定理を書く」という印です。</li>
+    <li><span class="mention formula">«対偶の順方向»</span>: 定理の名前です。Lean は、日本語の名前を « » で囲んで書く決まりです。</li>
+    <li><span class="mention formula">(A B : Prop)</span>: 「A と B は命題とする」という意味です。Prop は命題の型です。</li>
+    <li><span class="mention formula" data-key="colon">:</span>: この記号の右が、証明したい命題です。</li>
+    <li><span class="mention formula">(A → B) → (¬B → ¬A)</span>: 命題です。「A ならば B、ならば、B でないならば A でない」と読みます。</li>
+    <li><span class="mention formula">:=</span>: この記号の右が、証明です。</li>
+    <li><span class="mention formula">fun h nb a =&gt; nb (h a)</span>: 証明です。「A → B の証明 h、¬B の証明 nb、A の証明 a を受け取ったら、h と a から B を作り、nb に渡して矛盾を作る」という関数です。「ならば」の証明は、前提の証明を受け取って結論の証明を返す関数として書きます。</li>
+</ul>
+
+<p>次のコードは、独自のファイルにある、中身を決めない述語と、仮定です。</p>
+
+<figure class="figure">
+<div class="code_box"><pre class="code"><span class="figure_text">opaque</span> «普通である» : <span class="figure_text">«集団» → «読み方» → Prop</span>
+
+<span class="figure_text">axiom</span> «仮定_高校の数学では外延の読み方が普通» : <span class="figure_text">«普通である» .«高校の数学» .«外延»</span></pre></div>
+    <figcaption class="caption">図: 中身を決めない述語と仮定を書いた Lean のコードの図</figcaption>
+</figure>
+
+<ul>
+    <li><span class="mention formula">opaque</span>: 型だけを決めて、中身を決めないものを置く印です。</li>
+    <li><span class="mention formula">«集団» → «読み方» → Prop</span>: 「集団と読み方を受け取ると、命題になる」という型です。集団を渡さないと命題にならないので、「誰にとっての普通か」を省略できません。</li>
+    <li><span class="mention formula">axiom</span>: 証明せずに置く仮定の印です。<span class="mention formula">:=</span> と証明がありません。</li>
+    <li><span class="mention formula">«普通である» .«高校の数学» .«外延»</span>: 仮定の内容です。「高校の数学では、外延の読み方が普通である」と読みます。</li>
+</ul>
+
+<p>このように、Lean では、命題を「型」、証明を「その型の値」として書きます。Lean は、証明が命題に合っているかを、型の検査として機械的に確かめます。エラーが出なければ、書かれた命題は証明されています。そのため、証明の部分は読めなくてもかまいません。読む必要があるのは、定義と、定理の命題の部分です。</p>
+
+<p>次の表は、2つのファイルに出てくる、先頭の単語と記号の意味を表します。</p>
+
+<figure class="figure">
+    <div class="table_box">
+    <table class="table">
+        <tr><th class="cell">書き方</th><th class="cell">意味</th></tr>
+        <tr><td class="cell term"><span class="formula">theorem</span></td><td class="cell">定理。命題と、その証明を書く</td></tr>
+        <tr><td class="cell term"><span class="formula">example</span></td><td class="cell">名前を付けない定理</td></tr>
+        <tr><td class="cell term"><span class="formula">def</span></td><td class="cell">定義。名前と、その中身を書く</td></tr>
+        <tr><td class="cell term"><span class="formula">inductive</span></td><td class="cell">定義の一種。あり得る形を列挙して、新しい型を作る（論理式、集団など）</td></tr>
+        <tr><td class="cell term"><span class="formula">opaque</span></td><td class="cell">型だけを決めて、中身を決めないもの</td></tr>
+        <tr><td class="cell term"><span class="formula">axiom</span></td><td class="cell">証明せずに置く仮定</td></tr>
+        <tr><td class="cell term"><span class="formula">namespace</span>、<span class="formula">end</span></td><td class="cell">名前の置き場所。この間で作った名前には、置き場所の名前（数学、独自）が前に付く</td></tr>
+        <tr><td class="cell term"><span class="formula">import</span></td><td class="cell">ほかのファイルを読み込む</td></tr>
+        <tr><td class="cell term"><span class="formula">#print axioms</span></td><td class="cell">定理が頼っている公理と仮定を表示する</td></tr>
+        <tr><td class="cell term"><span class="formula">#check_failure</span></td><td class="cell">書けない（エラーになる）ことを確かめる</td></tr>
+        <tr><td class="cell term"><span class="formula">→</span></td><td class="cell">ならば。型では「左を受け取って右を返す関数」</td></tr>
+        <tr><td class="cell term"><span class="formula">↔</span></td><td class="cell">両方向の「ならば」。命題どうしの同値</td></tr>
+        <tr><td class="cell term"><span class="formula">¬</span>、<span class="formula">∧</span>、<span class="formula">∨</span></td><td class="cell">でない、かつ、または</td></tr>
+        <tr><td class="cell term"><span class="formula">∀ x,</span>、<span class="formula">∃ x,</span></td><td class="cell">すべての x について、ある x が存在して</td></tr>
+        <tr><td class="cell term"><span class="formula">Prop</span>、<span class="formula">Type</span></td><td class="cell">命題の型、データの型</td></tr>
+        <tr><td class="cell term"><span class="formula">Bool</span>、<span class="formula">!</span>、<span class="formula">&amp;&amp;</span>、<span class="formula">||</span></td><td class="cell">true か false の値と、その「でない」「かつ」「または」</td></tr>
+        <tr><td class="cell term"><span class="formula">fun x =&gt; …</span></td><td class="cell">x を受け取る関数</td></tr>
+        <tr><td class="cell term"><span class="formula">by …</span></td><td class="cell">証明を、手順の並びとして書く書き方</td></tr>
+        <tr><td class="cell term"><span class="formula">-- …</span>、<span class="formula">/- … -/</span></td><td class="cell">コメント。Lean は読み飛ばす</td></tr>
+    </table>
+    </div>
+    <figcaption class="caption">表: Lean の先頭の単語と記号の意味の表</figcaption>
+</figure>
+
+<p>仮定の置き方は 2通りあります。<span class="formula">axiom</span> で置いた仮定は、ファイル全体で使えます。定理のカッコの中に書いた前提は、その定理だけで使えます。「同義なら同値」の前提は、後者の書き方です。</p>
+
+<h2 class="heading" id="roles">5. 式の全体と、左右の役割の名前</h2>
 <p>次の図は、式 A → B の全体と左右の部分を、それぞれ何と呼ぶかを表します。</p>
 
 <figure class="figure">
@@ -348,80 +1258,56 @@
     <figcaption class="caption">図: 「常に真である」という主張と同値な式の図</figcaption>
 </figure>
 
-<p>これらの式は、式 <span class="mention formula">A → B</span> そのものではなく、「<span class="mention">「A → B」が常に真である</span>」という主張と同値です。「<span class="mention">A は B の十分条件</span>」などを主張として使うときは、これらの式と同値になります。</p>
+<p>これらの式は、式 <span class="mention formula">A → B</span> そのものではなく、「<span class="mention">「A → B」が常に真である</span>」という主張と同値です。「<span class="mention">A は B の十分条件</span>」などを主張として使うときは、これらの式と同値になります。A ≤ B 以外の 3つの式の同値は、<a class="link" href="#lean">4章</a>で証明しています。A ≤ B は、「A → B が常に真である」ことを表す書き方として定義しています。</p>
+<details class="source">
+    <summary class="summary">Lean での書き方: 「常に真である」と同値な式の定理（タップで開く）</summary>
+    <div class="legend">色の付いた部分が、文章と見比べる部分です（<span class="badge kind_theorem">命題</span><span class="badge kind_definition">定義</span><span class="badge kind_assumption">仮定</span>）。定理の「:=」の後にある、色のない部分は証明で、Lean が検査しています。</div>
+    <div>数学のファイルから</div>
+    <div class="code_box"><pre class="code code_long">theorem «常に真は連言の等式と同値» <span class="code_statement">{V : Type} (A B : V → Bool) :
+        (∀ v, A v = true → B v = true) ↔ (∀ v, (A v &amp;&amp; B v) = A v)</span> := by
+    have h : ∀ a b : Bool, (a = true → b = true) ↔ (a &amp;&amp; b) = a := by
+        intro a b
+        cases a &lt;;&gt; cases b &lt;;&gt; decide
+    exact ⟨fun k v =&gt; (h _ _).mp (k v), fun k v =&gt; (h _ _).mpr (k v)⟩
 
-<h2 class="heading" id="problem">3. 問題点: 数学の基準を、断りなしに「普通」「慣習」「同じ」「同じではない」とすること</h2>
-<p>次の表は、数学の基準を断りなしに使った言い方と、それが隠していること、範囲を示した言い方を比べて表します。</p>
+theorem «常に真は選言の等式と同値» <span class="code_statement">{V : Type} (A B : V → Bool) :
+        (∀ v, A v = true → B v = true) ↔ (∀ v, (A v || B v) = B v)</span> := by
+    have h : ∀ a b : Bool, (a = true → b = true) ↔ (a || b) = b := by
+        intro a b
+        cases a &lt;;&gt; cases b &lt;;&gt; decide
+    exact ⟨fun k v =&gt; (h _ _).mp (k v), fun k v =&gt; (h _ _).mpr (k v)⟩
 
-<figure class="figure">
-    <div class="table_box">
-    <table class="table">
-        <tr><th class="cell">言葉</th><th class="cell">断りのない言い方</th><th class="cell">隠れていること</th><th class="cell">範囲を示した言い方</th></tr>
-        <tr><td class="cell term">「普通」</td><td class="cell"><span class="figure_text">「A を含むなら、B を含む」を「AならばB」とは普通言わない</span></td><td class="cell">「普通」が、高校の数学で集合を使って表すときの慣習だけを指している。数学でも、内包の読み方を A → B と書く分野がある（<a class="link" href="#source-3">出典3</a>）</td><td class="cell">高校の数学で、条件に当てはまるものの集合を使って真偽を調べるときは、外延の意味で使う（<a class="link" href="#source-1">出典1</a>、<a class="link" href="#source-2">出典2</a>）</td></tr>
-        <tr><td class="cell term">「同じ」</td><td class="cell"><span class="figure_text">「B でないならば A でない」は「AならばB」と同じ</span></td><td class="cell">「同じ」が、論理的同値だけを指している</td><td class="cell">論理的同値だが、同義ではない</td></tr>
-        <tr><td class="cell term">「同じ<br>ではない」</td><td class="cell"><span class="figure_text">外延の「AならばB」と内包の「AならばB」は同じではない</span></td><td class="cell">何が違うのかを書いていない。表記や論理形式が同じで、表す事実も同じ場合があることに触れていない</td><td class="cell">表記と論理形式は同じだが、円に入れるものと、円の向きが違う</td></tr>
-    </table>
-    </div>
-    <figcaption class="caption">表: 断りのない言い方と、範囲を示した言い方を比べる表</figcaption>
-</figure>
+theorem «常に真は反例がないことと同値» <span class="code_statement">{V : Type} (A B : V → Bool) :
+        (∀ v, A v = true → B v = true) ↔ (∀ v, (A v &amp;&amp; !B v) = false)</span> := by
+    have h : ∀ a b : Bool, (a = true → b = true) ↔ (a &amp;&amp; !b) = false := by
+        intro a b
+        cases a &lt;;&gt; cases b &lt;;&gt; decide
+    exact ⟨fun k v =&gt; (h _ _).mp (k v), fun k v =&gt; (h _ _).mpr (k v)⟩</pre></div>
+</details>
 
-<p>数学や論理学には、言い方や意味の違いを扱う分野もあります。たとえば、形式概念分析は外延と内包の両方を扱い（<a class="link" href="#source-3">出典3</a>）、内包論理は、指すものが同じ言葉の、意味の違いを扱います（<a class="link" href="#source-4">出典4</a>。ここでの「内包」は言葉の意味のことで、<a class="link" href="#sameness">1章</a>の内包とは違います）。一方、古典論理や Bool代数で式の値を考えるときは、真理値だけを扱い、言い方や意味の違いを意図的に捨てます（<a class="link" href="#source-4">出典4</a>）。証明や計算では、それが役に立ちます。問題は、その基準を<strong class="emphasis">普遍的なものだと考えているからか</strong>、数学の話だと断らずに、数学以外の日常の言葉にも当てはめることです。その結果、次のことが起きます。</p>
-<ul>
-    <li><b>数学の見方が、誰にとっても標準であるように見える</b>: 「普通」や「同じ」という言葉には、誰の、どの場面の基準かが表れません。聞いた人は、基準が選ばれていることに気付けません。</li>
-    <li><b>正しい言い方が、誤りや例外として扱われる</b>: たとえば「カレー セットならサラダもだ」は、「カレー セットを含む注文なら、サラダも含む」という、「A を含むなら、B を含む」の読み方で、日常の言葉として自然です。また、日本語の「なら」には、仮定の条件のほかに、「田中さんなら安心です」のように話題を示す使い方もあり、いつも論理式の「ならば」と同じ働きをするわけではありません（<a class="link" href="#source-5">出典5</a>）。「<span class="mention">「A を含むなら、B を含む」を「AならばB」とは普通言わない</span>」と言うと、このような言い方が無いことになります。</li>
-    <li><b>質問と違うことに答える</b>: 「AならばB」という言い方を知りたい人に、論理的同値な式を並べても、答えになりません。「<span class="mention">「B でないならば A でない」は「AならばB」と同じ</span>」という答えは、真理値の話としては正しくても、文の意味の話としては誤りです。</li>
-    <li><b>指摘されても、前提が疑われない</b>: 反例を示されるたびに「普通」の範囲を狭めるだけだと、数学を標準とした前提が残ります。反例を出す負担も、指摘する側だけにかかります。</li>
-    <li><b>同じであるものが、無かったことになる</b>: 「どちらも「AならばB」だ」という意見は、表記や論理形式の話として正しく、どちらの図も同じ事実を表しているなら、事実の話としても正しい意見です。それに対して「<span class="mention">外延の「AならばB」と内包の「AならばB」は同じではない</span>」とだけ断定すると、正しい意見を誤りとして扱います。円の向きが逆であることだけを見て、別の主張だと決めてしまうのも、その 1つです。</li>
-</ul>
-<p>この 5つは、この資料を作るときの AI の回答で、実際に起きたことです。次の表は、「慣習」と「普通」についての回答のサンプルを表します。</p>
-
-<figure class="figure">
-    <div class="table_box">
-    <table class="table">
-        <tr><th class="cell">AI が答えた相手の言葉</th><th class="cell">AI の回答のサンプル</th><th class="cell">隠れていること</th></tr>
-        <tr><td class="cell">内包の意味を「AならばB」とは普通言わない、という意見</td><td class="cell"><span class="figure_text">用語の慣習として正しい</span></td><td class="cell">誰の慣習かを書いていない。慣習を、正しさの根拠にしている</td></tr>
-        <tr><td class="cell">その普通とは何ですか、という質問</td><td class="cell">「普通」と書いたのは、<span class="figure_text">高校数学や論理学の教科書での慣習</span>のことです</td><td class="cell">国語の教科書が「普通」に入らないことを、書かずに前提にしている</td></tr>
-    </table>
-    </div>
-    <figcaption class="caption">表: 「慣習」と「普通」についての AI の回答のサンプルの表</figcaption>
-</figure>
-
-<ul>
-    <li><b>「<span class="mention">用語の慣習として正しい</span>」の問題</b>: 「慣習として」と付けると、範囲を断ったように見えます。しかし、誰の慣習かが無いので、「普通」と言うのと変わりません。また、慣習は「ある集団でそう言うことが多い」という事実で、別の言い方が誤りだという根拠にはなりません。たとえば、論理の図では、外延を表すものが多数です。円の位置関係が、内包よりも外延の関係に合うように見えたことが、理由に挙げられています（<a class="link" href="#source-6">出典6</a>）。しかし、多数であることは、内包の図が誤りだという根拠にはなりません。</li>
-    <li><b>「<span class="mention">高校数学や論理学の教科書での慣習</span>」の問題</b>: どの教科書かを書いたので、範囲を示したように見えます。しかし、「AならばB」は日本語の言い方でもあるのに、国語の教科書や日常の日本語を外したことも、外した理由も書いていません。国語の教科書は、相手に聞かれるまで話に出ませんでした。範囲を示すときは、入れたものだけでなく、外したものも書かないと、外したことが伝わりません。</li>
-</ul>
-<p>次のようにすると防げます。</p>
-<ul>
-    <li>「普通」「慣習」と言う前に、誰の、どの場面でのものかを書く。書けないなら、言わない</li>
-    <li>範囲を示すときは、関係がありそうなのに外したもの（国語、日常の言葉など）も書く</li>
-    <li>「普通」や「慣習」を、ほかの言い方が誤りだという根拠にしない</li>
-    <li>「同じ」や「同じではない」と言うときは、<a class="link" href="#sameness">1章</a>の 4種類のどれかと、何が違うのかを書く</li>
-    <li>「AならばB」の意味が文脈から分からないときは、外延と内包のどちらの意味でも、「属する」「含む」を省略せずに書く。片方だけを例外として断らない</li>
-</ul>
-
-<h2 class="heading" id="terms">4. 用語の一覧</h2>
-<p>次の表は、「同じ」の関係（<a class="link" href="#sameness">1章</a>の表にあります）以外の用語の意味と、使っている章を表します。</p>
+<h2 class="heading" id="terms">6. 用語の一覧</h2>
+<p>次の表は、「同じ」の関係（<a class="link" href="#sameness">2章</a>の表にあります）以外の用語の意味と、使っている章を表します。</p>
 
 <figure class="figure">
     <div class="table_box">
     <table class="table">
         <tr><th class="cell">分類</th><th class="cell">用語</th><th class="cell">意味</th><th class="cell term">章</th></tr>
-        <tr><td class="cell" rowspan="3">関係と役割</td><td class="cell term">含意</td><td class="cell">「AならばB」という関係、または式 A → B の全体</td><td class="cell term"><a class="link" href="#roles">2章</a></td></tr>
-        <tr><td class="cell term">十分条件</td><td class="cell">含意の左側。成り立てば、右側も必ず成り立つ</td><td class="cell term"><a class="link" href="#roles">2章</a></td></tr>
-        <tr><td class="cell term">必要条件</td><td class="cell">含意の右側。成り立たなければ、左側も成り立たない</td><td class="cell term"><a class="link" href="#roles">2章</a></td></tr>
-        <tr><td class="cell" rowspan="4">図</td><td class="cell term">オイラー図</td><td class="cell">包含関係を円の内側と外側で表す図</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
-        <tr><td class="cell term">全体集合</td><td class="cell">対象になるものすべての集まり</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
-        <tr><td class="cell term">外延</td><td class="cell">条件に当てはまるものの集まり</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
-        <tr><td class="cell term">内包</td><td class="cell">条件が成り立つときに言えることの集まり。この資料では、導けることもすべて含める</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
-        <tr><td class="cell" rowspan="3">論理学</td><td class="cell term">真理値</td><td class="cell">式の値。古典論理では真か偽</td><td class="cell term"><a class="link" href="#sameness">1章</a></td></tr>
-        <tr><td class="cell term">論理形式</td><td class="cell">具体的な中身を除いた、式や文の骨組み</td><td class="cell term"><a class="link" href="#roles">2章</a></td></tr>
+        <tr><td class="cell" rowspan="3">関係と役割</td><td class="cell term">含意</td><td class="cell">「AならばB」という関係、または式 A → B の全体</td><td class="cell term"><a class="link" href="#roles">5章</a></td></tr>
+        <tr><td class="cell term">十分条件</td><td class="cell">含意の左側。成り立てば、右側も必ず成り立つ</td><td class="cell term"><a class="link" href="#roles">5章</a></td></tr>
+        <tr><td class="cell term">必要条件</td><td class="cell">含意の右側。成り立たなければ、左側も成り立たない</td><td class="cell term"><a class="link" href="#roles">5章</a></td></tr>
+        <tr><td class="cell" rowspan="4">図</td><td class="cell term">オイラー図</td><td class="cell">包含関係を円の内側と外側で表す図</td><td class="cell term"><a class="link" href="#euler">1章</a></td></tr>
+        <tr><td class="cell term">全体集合</td><td class="cell">対象になるものすべての集まり</td><td class="cell term"><a class="link" href="#euler">1章</a></td></tr>
+        <tr><td class="cell term">外延</td><td class="cell">条件に当てはまるものの集まり</td><td class="cell term"><a class="link" href="#euler">1章</a></td></tr>
+        <tr><td class="cell term">内包</td><td class="cell">条件が成り立つときに言えることの集まり。この資料では、導けることもすべて含める</td><td class="cell term"><a class="link" href="#euler">1章</a></td></tr>
+        <tr><td class="cell" rowspan="3">論理学</td><td class="cell term">真理値</td><td class="cell">式の値。古典論理では真か偽</td><td class="cell term"><a class="link" href="#sameness">2章</a></td></tr>
+        <tr><td class="cell term">論理形式</td><td class="cell">具体的な中身を除いた、式や文の骨組み</td><td class="cell term"><a class="link" href="#roles">5章</a></td></tr>
         <tr><td class="cell term">古典論理</td><td class="cell">式は必ず真か偽のどちらかになるとする論理</td><td class="cell term">全体</td></tr>
     </table>
     </div>
     <figcaption class="caption">表: 用語の意味と使っている章の表</figcaption>
 </figure>
 
-<h2 class="heading" id="sources">5. 出典</h2>
+<h2 class="heading" id="sources">7. 出典</h2>
 <p>2つの図と式は、かそろさん（@casolot_）の<a class="link" href="https://x.com/casolot_/status/2137889240252047550">「AならばB」の図についてのポスト</a>をきっかけにしたものです。</p>
 <p>次の資料で、本文の説明を確認しました。どれも、説明に関係する部分を、資料の本文で確認しています。</p>
 <ol>
